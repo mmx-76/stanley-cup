@@ -28,3 +28,7 @@ While playing, edit a file in the build's `data` folder and press F6 to reload i
 ## Credits
 
 Bonk's main look uses "Tung Tung Tung Sahur" (https://skfb.ly/pvzUO) by Eks.Art, licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/). It was cut into parts, recoloured by vertex and given a new bat grip for this game.
+
+## Movement data
+
+The dances and emotes in `data/moves` were made from recordings in the CMU motion capture library. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

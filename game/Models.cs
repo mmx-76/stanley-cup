@@ -22,21 +22,16 @@ public static class Models
     static Rig Tom(int skin)
     {
         var r = new Rig(skin) { Look = Style.Oils };
-        var flesh = r.M("f3bd9b"); var hair = r.M("ffd23f"); var shirt = r.Cloth("f7f0d6", 0.022f, "7fa0d2", -10); var gilet = r.Cloth("5d6b2f"); var trousers = r.M("6d5138");
+        var flesh = r.M("f3bd9b"); var hair = r.M("ffd23f"); var shirt = r.Cloth("d8322a", 0.022f, "2a1416", 7); var trousers = r.M("6d5138");
         var boot = r.M("c98d43"); var mud = r.M("e2cfa0", 0.012f); var steel = r.M("9fb6cc"); var edge = r.M("ffffff", 0); var dark = r.M("3a2a22", 0.012f); var belt = r.M("3b2a1c"); var blush = r.M("f58a7c", 0);
         r.Joints(0.12f, 0.03f, 0.72f, 0.50f, 0.37f, 0.125f);
         Sculptor.Blob(r.Hips, trousers, 0.12f, 0.03f, Clay.Egg(-0.01f, 0.06f, 0, 0.19f, 0.14f, 0.235f), Clay.Egg(-0.04f, -0.03f, 0.10f, 0.165f, 0.14f, 0.14f), Clay.Egg(-0.04f, -0.03f, -0.10f, 0.165f, 0.14f, 0.14f));
         var body = new Tailor.Trunk([(0, 0.172f), (0.3f, 0.180f), (0.7f, 0.205f), (0.9f, 0.150f), (1, 0.095f)], [(0, 0.215f), (0.3f, 0.225f), (0.76f, 0.335f), (0.9f, 0.235f), (1, 0.105f)], -0.02f, 0.66f, 0.03f);
         Tailor.Wear(r, shirt, body);
         Tailor.Surface(r.Chest, belt, (a, v) => body.At(a, 0.02f, 0.022f) + new Vector3(0, v * 0.06f - 0.03f, 0), 0, 1, rows: 2); Sculptor.Blob(r.Chest, r.M("e8c257", 0.01f), 0.02f, 0.012f, Clay.Block(0.205f, -0.005f, 0, 0.012f, 0.036f, 0.044f, 0.01f));
-        // Waxed gilet, open down the front so the checked shirt shows, with a cord collar and flap pockets
-        float Open(float v) => 0.30f + 0.25f * MathF.Max(0, v - 0.5f);
-        Tailor.Wear(r, gilet, body, 0.030f, -0.10f, 0.97f, Open, 0.008f);
-        foreach (int s in Both)
-        {
-            Tailor.Surface(r.Chest, belt, (t, v) => body.At(s * (0.62f + 0.42f * t), v, 0.046f), 0.10f, 0.25f, 0, 1, 8, 4); Tailor.Surface(r.Chest, belt, (t, v) => body.At(s * (Open(v) + 0.07f * t), v, 0.040f), -0.10f, 0.96f, 0, 1, 3, 40);
-        }
-        Tailor.Surface(r.Chest, belt, (t, v) => { float a = Mathf.Lerp(0.6f, MathF.Tau - 0.6f, t); return new(MathF.Cos(a) * (0.135f + 0.03f * v), 0.58f + 0.10f * v, MathF.Sin(a) * (0.15f + 0.03f * v)); }, 0, 1, 0, 1, 40, 6);
+        // A lumberjack shirt: a button strip down the front and a soft collar lying open
+        Tailor.Surface(r.Chest, shirt, (t, v) => body.At(0.13f * (t * 2 - 1), v, 0.016f), 0.04f, 0.93f, 0, 1, 4, 30); for (int i = 0; i < 4; i++) { var at = body.At(0, 0.16f + i * 0.2f, 0.022f); Mats.Ball(r.Chest, belt, at, Vector3.One * 0.018f); }
+        Tailor.Surface(r.Chest, shirt, (t, v) => { float a = Mathf.Lerp(0.45f, MathF.Tau - 0.45f, t); return new(MathF.Cos(a) * (0.135f + 0.045f * v), 0.69f - 0.09f * v, MathF.Sin(a) * (0.15f + 0.05f * v)); }, 0, 1, 0, 1, 40, 6);
         Tube(r.Chest, flesh, 0.02f, 0.66f, 0, 0.10f, 0.26f);
         r.Sculpt("perfect_tom", 0.045f, 0.075f);
         r.Arms(shirt, flesh, flesh, 0.094f, 0.080f, 0.125f, 0.45f, 1.18f, 0.014f, 0.010f);

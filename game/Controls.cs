@@ -268,10 +268,22 @@ public sealed class Controls
     /// Whose right stick does tilts instead of smashes, by device.
     public readonly bool[] StickTilts = new bool[Devices];
 
+    /// The direction pad does emotes in a fight instead of moving.
+    public bool PadEmotes = true;
+    static readonly Key[][] EmoteKeys = [[Key.Key1, Key.Key2, Key.Key3, Key.Key4], [Key.Key7, Key.Key8, Key.Key9, Key.Key0]];
+    static readonly JoyButton[] EmotePads = [JoyButton.DpadUp, JoyButton.DpadLeft, JoyButton.DpadRight, JoyButton.DpadDown];
+    /// Which of the four emotes was just asked for, or -1. A key that somebody has bound to a move is left to the move.
+    public int Emote(int device)
+    {
+        if (device < 0) return -1;
+        if (device >= 2) return PadEmotes ? Array.FindIndex(EmotePads, b => pads[device - 2].Tapped.Contains(b)) : -1;
+        return Array.FindIndex(EmoteKeys[device], k => tapped.Contains(k) && !KeysOf(0).ContainsValue(k) && !KeysOf(1).ContainsValue(k));
+    }
+
     public InputFrame Read(int device)
     {
         if (device < 0) return default;
-        if (device >= 2) return ReadPad(pads[device - 2], own[device] ?? shared, StickTilts[device]);
+        if (device >= 2) return ReadPad(pads[device - 2], own[device] ?? shared, StickTilts[device], !PadEmotes);
         var mine = KeysOf(device); bool K(string a) => Down(mine[a]);
         float size = K("gentle") ? 0.5f : 1;
         return new InputFrame
@@ -282,7 +294,7 @@ public sealed class Controls
         };
     }
 
-    static InputFrame ReadPad(Pad p, Layout o, bool tilts)
+    static InputFrame ReadPad(Pad p, Layout o, bool tilts, bool dpad)
     {
         bool B(string a)
         {
@@ -295,7 +307,7 @@ public sealed class Controls
         var s = new Vector2(p.Axis[0], -p.Axis[1]); float len = s.Length();
         s = len < 0.22f ? Vector2.Zero : s / len * Math.Clamp((len - 0.22f) / 0.66f, 0, 1) * 1.05f;
         if (MathF.Abs(s.X) > 0.92f) s.X = MathF.Sign(s.X); if (MathF.Abs(s.Y) > 0.92f) s.Y = MathF.Sign(s.Y);
-        if (H(JoyButton.DpadLeft)) s.X = -1; if (H(JoyButton.DpadRight)) s.X = 1; if (H(JoyButton.DpadUp)) s.Y = 1; if (H(JoyButton.DpadDown)) s.Y = -1;
+        if (dpad) { if (H(JoyButton.DpadLeft)) s.X = -1; if (H(JoyButton.DpadRight)) s.X = 1; if (H(JoyButton.DpadUp)) s.Y = 1; if (H(JoyButton.DpadDown)) s.Y = -1; }
         var i = new InputFrame { X = Math.Clamp(s.X, -1, 1), Y = Math.Clamp(s.Y, -1, 1), Jump = B("jump"), Attack = B("attack"), Special = B("special"), Shield = B("shield"), Grab = B("grab") };
         var c = new Vector2(p.Axis[2], -p.Axis[3]);
         if (c.Length() > 0.6f)

@@ -14,14 +14,25 @@ public sealed partial class Fighter
         if (!AboutToFly || State != State.Hitstun) return false;
         float speed = pendingLaunch.Length(); if (speed < 5) return false;
         // Steering is strongest straight across the path, so between the two ends every bend is possible
-        for (int i = -4; i <= 4; i++) if (!Leaves(i / 4f * R.SteerDegrees * MathF.PI / 180)) return false;
+        for (int i = -4; i <= 4; i++) if (!Leaves(Turned(pendingLaunch, i / 4f * R.SteerDegrees * MathF.PI / 180))) return false;
         return true;
     }
 
-    bool Leaves(float bend)
+    static Vector2 Turned(Vector2 v, float bend) => new(v.X * MathF.Cos(bend) - v.Y * MathF.Sin(bend), v.X * MathF.Sin(bend) + v.Y * MathF.Cos(bend));
+
+    /// The steering is over once they fly, so a hit that wasn't certain when it landed may be certain now.
+    bool SureNow() => State == State.Hitstun && Launch.Length() >= 5 && Leaves(Launch);
+
+    /// Whether they are out within a few frames whatever anyone does: falling past the bottom, or drifting off the side.
+    public bool AboutToLeave(int frames)
     {
-        var s = W.Stage; var v = pendingLaunch; float h = Def.Height;
-        v = new(v.X * MathF.Cos(bend) - v.Y * MathF.Sin(bend), v.X * MathF.Sin(bend) + v.Y * MathF.Cos(bend));
+        if (State is State.Dead or State.Respawn or State.Out || Hitstop > 0) return false;
+        var s = W.Stage; var p = Pos + new Vector2(0, Def.Height / 2) + (Vel + Launch) * Dt * frames; return p.X <= s.BlastLeft || p.X >= s.BlastRight || p.Y <= s.BlastBottom || p.Y > s.BlastTop && State == State.Hitstun;
+    }
+
+    bool Leaves(Vector2 v)
+    {
+        var s = W.Stage; float h = Def.Height;
         if (Grounded && v.Y < 0) v.Y *= -0.8f;
         if (Grounded && v.Y <= 1.5f) return false;       // slides along the floor instead
         var p = Pos; float fall = 0;

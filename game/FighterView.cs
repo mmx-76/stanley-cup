@@ -19,7 +19,10 @@ public sealed partial class FighterView : Node3D
     MeshInstance3D shadow = null!, swoosh = null!;
     ImmediateMesh swooshMesh = null!;
     public Color Tint = Colors.White;
-    Dance moves = null!; int won;
+    Dance moves = null!; int won; Dance? emote; int emoted;
+    /// Only for show: it changes nothing in the fight, and anything the fighter does or suffers ends it.
+    public void Emote(Dance d) { if (F.State != State.Idle || F.Hitstop > 0 || Won || Lost) return; emote = d; emoted = 0; blendFrom = cur; blend = 9; }
+    public bool Emoting => emote != null;
     public bool Won, Lost;       // poses for the end of a match
 
     Pose cur = null!, last = null!, blendFrom = null!;
@@ -47,7 +50,7 @@ public sealed partial class FighterView : Node3D
     /// The same body for the same fighter in another telling of the fight.
     public void Follow(Fighter f)
     {
-        F = f; Won = Lost = false; won = blend = djump = 0; cur = last = blendFrom = book["guard"]; yaw = lastYaw = f.Facing > 0 ? -28 : -152; lastFacing = f.Facing; lastState = f.State; pos = lastPos = f.Pos; velWas = f.Vel;
+        F = f; Won = Lost = false; emote = null; won = blend = djump = 0; cur = last = blendFrom = book["guard"]; yaw = lastYaw = f.Facing > 0 ? -28 : -152; lastFacing = f.Facing; lastState = f.State; pos = lastPos = f.Pos; velWas = f.Vel;
         tumbleSpin = lastTumble = flash = leanX = leanV = rise = riseV = 0; squash = lastSquash = 1;
     }
 
@@ -180,6 +183,7 @@ public sealed partial class FighterView : Node3D
             default:
             {
                 if (Won) { var d = moves.At(won++ / 60f); float turn = Math.Clamp(won / 14f, 0, 1); d.Spin += turn * (-80 - yaw); return d; }
+                if (emote != null) { var d = emote.At(emoted++ / 60f); float turn = Math.Clamp(emoted / 12f, 0, 1); if (!emote.Loops) turn = MathF.Min(turn, Math.Clamp((emote.Seconds * 60 - emoted) / 12f, 0, 1)); d.Spin += turn * (-80 - yaw); if (!emote.Loops && emoted > emote.Seconds * 60) { emote = null; blendFrom = cur; blend = 9; } return d; }
                 if (Lost) { var q = book["clap"].Copy(); float w = MathF.Sin(clock * 0.16f); q.Squat += 4 + 4 * w; q.A[1].X += 24 * w; q.A[3].X += 24 * w; return q; }
                 var p = book["guard"].Copy();
                 float b = MathF.Sin(clock * 0.09f);
@@ -227,8 +231,9 @@ public sealed partial class FighterView : Node3D
         {
             if (djump > 0) djump--;
             if (F.State != State.Air) djump = 0;
+            if (emote != null && (F.State != State.Idle || Won || Lost)) emote = null;
             var target = StatePose();
-            cur = blend > 0 ? Pose.Lerp(blendFrom, target, 1f - (blend - 1) / 4f) : target;
+            cur = blend > 0 ? Pose.Lerp(blendFrom, target, blend > 4 ? (9 - blend) * 0.08f : 1f - (blend - 1) / 4f) : target;
             if (blend > 0) blend--;
             Loosen();
             if (F.Tumbling && F.State is State.Hitstun or State.Air && F.Tumbling)

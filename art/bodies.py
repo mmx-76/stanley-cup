@@ -1,7 +1,7 @@
 # Builds the fighters' bodies in Blender: layered clothes with seams, folds and wear, painted by hand-like rules.
 #   tools\blender\blender.exe -b --factory-startup -P art\bodies.py -- perfect_tom
 # Directions are the game's: x forwards, y up, z to the side. Each piece belongs to a joint and is named joint__material__flag__number.
-# Flags: s changes colour when two players pick the same fighter, c is a woven check, o has no ink line round it.
+# Flags: s changes colour when two players pick the same fighter, c is a woven check, p is red and black flannel, o has no ink line round it.
 import bpy, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -145,11 +145,11 @@ def line_paint(base, dark, *seams):
     return f
 
 
-# ------------------------------------------------------------------ Perfect Tom: gentleman farmer, waxed gilet, two hunting knives
+# ------------------------------------------------------------------ Perfect Tom: lumberjack shirt, two hunting knives
 
 def perfect_tom():
     B = Body(); UPPER, FORE, THIGH, SHIN = 0.37, 0.33, 0.53, 0.53; SH = (0, 0.53, 0.245)
-    shirt, wax, waxdark, cord, trouser, hide, dark, brass, flesh = "efe4cc", "4c5a2c", "2f3a1c", "5a3a22", "5f4630", "b9793a", "3a2518", "c79a45", "e3a887"
+    shirt, trouser, hide, dark, brass, flesh = "c8261f", "5f4630", "b9793a", "3a2518", "c79a45", "e3a887"
 
     # The trunk: chest forwards, a hollow back, shoulders wider than the hips
     front = lambda y: curve(y, (-0.20, 0.118), (0.0, 0.112), (0.14, 0.116), (0.30, 0.146), (0.41, 0.158), (0.50, 0.128), (0.58, 0.084), (0.66, 0.062))
@@ -157,44 +157,30 @@ def perfect_tom():
     wide = lambda y: curve(y, (-0.20, 0.186), (0.0, 0.158), (0.14, 0.166), (0.32, 0.212), (0.42, 0.236), (0.50, 0.232), (0.55, 0.180), (0.60, 0.100), (0.66, 0.064))
     def trunk(a, y, fat=0.0):
         c = np.cos(a); x, z = ring(np.where(c > 0, front(y), rear(y)) + fat, wide(y) + fat, a, 2.35); x = x + 0.020 * bump(np.abs(np.mod(a + PI, 2 * PI) - PI), 0.62, 0.35) * bump(y, 0.37, 0.09) - 0.014 * bump(np.abs(np.mod(a + PI, 2 * PI) - PI), PI, 0.25) * bump(y, 0.25, 0.2) * -1; return x, y, z
-    pull = [((0.10, 0.44, s * 0.16), (0.13, 0.20, s * 0.03), 0.013, 0.007) for s in (1, -1)] + [((0.12, 0.06, 0.02), (0.05, 0.02, s * 0.15), 0.012, 0.007) for s in (1, -1)] + [((0.13, 0.30, 0.01), (0.12, 0.12, -0.03), 0.010, 0.005)]
-    placket = lambda p: np.where(p[:, 0] > 0, np.abs(p[:, 2]) - 0.017, 1)
-    B.add("chest", "cotton", line_paint(shirt, "8c8068", placket), grid(lambda u, v: trunk(u * 2 * PI, -0.10 + 0.74 * v), 150, 110, bend=lambda P, u, v: creases(P, pull, 1) + 0.004 * (np.abs(P[..., 2]) < 0.017) * (P[..., 0] > 0)), "sc", wear=0.2)
-    for i in range(6): B.add("chest", "steel", "f3ecd8", slab((0.004, 0.0075, 0.0075), (float(front(0.02 + i * 0.09)) + 0.010, 0.02 + i * 0.09, 0), soft=0.7, n=3), inked=False)
+    # A heavy flannel shirt, tucked in and blousing a little over the belt, with two buttons left undone. The red and black checks are woven in by the shader.
+    pull = [((0.11, 0.45, s * 0.17), (0.14, 0.24, s * 0.04), 0.017, 0.010) for s in (1, -1)] + [((0.10, 0.02, s * 0.10), (0.13, 0.16, s * 0.05), 0.014, 0.012) for s in (1, -1)] + [((0.03, 0.01, s * 0.17), (0.06, 0.18, s * 0.17), 0.015, 0.012) for s in (1, -1)] + [((-0.02, 0.42, s * 0.23), (0.10, 0.30, s * 0.17), 0.017, 0.010) for s in (1, -1)] + [((-0.13, 0.40, s * 0.12), (-0.11, 0.10, s * 0.05), 0.017, 0.011) for s in (1, -1)] + [((-0.12, 0.20, s * 0.04), (-0.06, 0.02, s * 0.17), 0.016, 0.012) for s in (1, -1)] + [((0.14, 0.12, 0.05), (0.13, 0.02, -0.05), 0.012, 0.009)]
+    blouse = lambda y: 0.014 + 0.024 * bump(y, 0.045, 0.045)
+    opening = lambda y: 0.05 + 0.50 * step(0.40, 0.62, y)       # how far each front edge stands from the middle: shut below, open at the throat
+    def front_of(u, v): y = -0.02 + 0.655 * v; g = np.where(y > 0.40, opening(y), 0.0); a = g + u * (2 * PI - 2 * g); return trunk(a, y, blouse(y))
+    seams = lambda p: np.where(p[:, 0] < 0, p[:, 1] - 0.44 + 0.03 * bump(p[:, 2], 0, 0.08), 1)
+    B.add("chest", "flannel", line_paint(shirt, dark, seams), grid(front_of, 230, 140, False, bend=lambda P, u, v: creases(P, pull, 1), thick=0.010), "sp", wear=0.35)
+    # The undershirt at the throat
+    B.add("chest", "cotton", "efe6d2", grid(lambda u, v: trunk(u * 2 * PI, 0.30 + 0.295 * v, 0.003), 90, 40, bend=lambda P, u, v: 0.004 * bump(v, 0.97, 0.03)), wear=0.3)
+    # Button strip, buttons, and two flapped chest pockets
+    def strip(u, v): y = -0.01 + 0.43 * v; q = trunk((u - 0.5) * 0.30, y, blouse(y) + 0.008); return q
+    B.add("chest", "flannel", line_paint(shirt, dark, lambda p: np.abs(p[:, 2]) - 0.016), grid(strip, 14, 60, False, bend=lambda P, u, v: creases(P, pull, 1), thick=0.008), "sp", wear=0.6)
+    for y in (0.07, 0.17, 0.27, 0.37): q = trunk(0, y, blouse(y) + 0.015); B.add("chest", "steel", "2a2322", slab((0.0045, 0.0095, 0.0095), (float(q[0]), y, 0), soft=0.7, n=4), inked=False)
+    for s in (1, -1):
+        def pocket(u, v, s=s): y = 0.215 + 0.125 * v - 0.014 * (1 - v) * (1 - np.abs(2 * u - 1)); q = trunk(0.50 + 0.50 * u, y, 0.020 + 0.009 * np.minimum(1, 6 * np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)))); return q[0], q[1], q[2] * s
+        B.add("chest", "flannel", shirt, grid(pocket, 26, 24, False, thick=0.008), "sp", wear=0.7)
+        def flap(u, v, s=s): y = 0.352 - (0.036 + 0.016 * (1 - np.abs(2 * u - 1))) * v; q = trunk(0.48 + 0.54 * u, y, 0.033 + 0.006 * v); return q[0], q[1], q[2] * s
+        B.add("chest", "flannel", shirt, grid(flap, 26, 12, False, thick=0.008), "sp", wear=0.8); q = trunk(0.75, 0.313, 0.048); B.add("chest", "steel", "2a2322", slab((0.0045, 0.0085, 0.0085), (float(q[0]), 0.313, float(q[2]) * s), s * 0.75, 0.7, 4), inked=False)
+        # A wide soft collar, folded down and lying open
+        def collar(u, v, s=s):
+            a = 0.52 + u * (PI - 0.50); r = 0.086 + 0.046 * v + 0.014 * np.sin(PI * v); point = np.exp(-(u / 0.22) ** 2); return r * np.cos(a) * 1.04 - 0.006 + 0.030 * v * point, 0.650 - v * (0.058 + 0.072 * point) + 0.024 * (1 - np.cos(a)) * 0.5, s * (r * np.sin(a) * 1.06 + 0.026 * v * point)
+        B.add("chest", "flannel", shirt, grid(collar, 60, 14, False, thick=0.010), "sp", wear=0.7)
     # Neck: two cords running from behind the ears to the collar bone
     B.add("chest", "skin", flesh, grid(lambda u, v: ((0.064 + 0.012 * (1 - v) ** 2) * np.cos(u * 2 * PI) - 0.012 + 0.034 * v, 0.56 + 0.22 * v, (0.064 + 0.018 * (1 - v) ** 2) * np.sin(u * 2 * PI)), 56, 26, bend=lambda P, u, v: 0.007 * bump(np.abs(np.mod(u + 0.5, 1) - 0.5) * 2 * PI, 0.5 + 0.9 * v, 0.24) + 0.006 * bump(u, 0, 0.03) * bump(v, 0.45, 0.14) + 0.006 * bump(u, 1, 0.03) * bump(v, 0.45, 0.14)), wear=0.1)
-    # Shirt collar: two crisp points folded over a knotted neckerchief
-    for s in (1, -1):
-        def collar(u, v, s=s):
-            a = 0.30 + u * (PI - 0.28); r = 0.080 + 0.030 * v + 0.010 * np.sin(PI * v); point = np.exp(-(u / 0.20) ** 2); return r * np.cos(a) * 1.02 - 0.004 + 0.020 * v * point, 0.655 - v * (0.052 + 0.062 * point) + 0.018 * (1 - np.cos(a)) * 0.5, s * (r * np.sin(a) + 0.014 * v * point)
-        B.add("chest", "cotton", shirt, grid(collar, 46, 12, False, thick=0.007), "s", wear=0.5)
-        B.add("chest", "cotton", "8e2b2c", grid(lambda u, v, s=s: (0.096 + 0.020 * np.sin(v * PI) - 0.004 * v + 0.012 * v, 0.605 - 0.135 * v - 0.012 * np.abs(u - 0.5), s * (0.010 + 0.030 * v) + (u - 0.5) * (0.030 + 0.060 * v)), 12, 22, False, bend=lambda P, u, v: 0.006 * np.sin(u * 14 + v * 3), thick=0.007, flip=False), "", wear=0.4)
-    B.add("chest", "cotton", "a23434", slab((0.018, 0.022, 0.024), (0.102, 0.600, 0), soft=0.7), wear=0.5)
-    # The gilet: heavy waxed cotton, hanging open, with a quilted yoke, storm flap, piping and square pockets
-    gap = lambda y: curve(y, (-0.20, 0.62), (0.05, 0.40), (0.30, 0.44), (0.50, 0.62), (0.62, 0.95)); lay = lambda P: 0.010 * bump(P[..., 1], 0.02, 0.05) * np.sin(P[..., 2] * 34) + creases(P, [((-0.02, 0.42, s * 0.22), (0.10, 0.14, s * 0.15), 0.016, 0.011) for s in (1, -1)] + [((-0.12, 0.20, s * 0.02), (-0.05, 0.05, s * 0.17), 0.016, 0.011) for s in (1, -1)] + [((0.12, 0.10, s * 0.09), (0.02, 0.01, s * 0.18), 0.013, 0.010) for s in (1, -1)] + [((-0.13, 0.36, 0.03), (-0.10, 0.12, -0.12), 0.015, 0.009), ((-0.13, 0.34, -0.04), (-0.10, 0.08, 0.11), 0.014, 0.008)], 3)
-    def gilet(u, v): y = -0.19 + 0.785 * v; g = gap(y); a = g + u * (2 * PI - 2 * g); flare = 0.030 * np.clip(-y / 0.19, 0, 1) ** 1.5; return trunk(a, y, 0.020 + flare)
-    side = lambda p: np.abs(p[:, 0] + 0.01) + 10 * (np.abs(p[:, 2]) < 0.1); yoke = lambda p: np.where(p[:, 0] < 0, p[:, 1] - 0.41 + 0.05 * bump(p[:, 2], 0, 0.1), 1); hem = lambda p: p[:, 1] + 0.165; back = lambda p: np.where((p[:, 0] < 0) & (p[:, 1] < 0.4), p[:, 2], 1)
-    B.add("chest", "waxed", line_paint(wax, waxdark, side, yoke, hem, back), grid(gilet, 190, 120, False, bend=lambda P, u, v: lay(P), thick=0.012), "s", wear=0.75)
-    for s in (1, -1):
-        # Piped front edges, brass studs, and the storm flap on the right shoulder
-        ys = np.linspace(-0.185, 0.56, 40); B.add("chest", "leather", cord, pipe([(lambda q: (float(q[0]), float(q[1]), float(q[2]) * s))(trunk(gap(y), y, 0.024 + 0.030 * max(0, -y / 0.19) ** 1.5)) for y in ys], 0.0085), wear=0.8)
-        for y in (-0.10, 0.02, 0.14, 0.26):
-            q = trunk(gap(y) + 0.13, y, 0.032 + 0.030 * max(0, -y / 0.19) ** 1.5); B.add("chest", "steel", brass, slab((0.006, 0.010, 0.010), (float(q[0]), y, float(q[2]) * s), s * float(gap(y) + 0.13), 0.6, 4), wear=0.8)
-        def pocket(u, v, s=s, lift=0.030): y = -0.135 + 0.135 * v; q = trunk(0.92 + 0.62 * u, y, lift + 0.026 * np.clip(-y / 0.19, 0, 1) ** 1.5 + 0.012 * np.minimum(1, 6 * np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)))); return q[0], q[1], q[2] * s
-        B.add("chest", "waxed", line_paint(wax, waxdark), grid(pocket, 26, 20, False, thick=0.010), "s", wear=0.8)
-        def flap(u, v, s=s): y = 0.012 - (0.050 + 0.016 * np.sin(PI * u)) * v; q = trunk(0.89 + 0.68 * u, y, 0.046 + 0.010 * v); return q[0], q[1], q[2] * s
-        B.add("chest", "waxed", waxdark, grid(flap, 26, 10, False, thick=0.010), "s", wear=0.9); q = trunk(1.23, -0.036, 0.062); B.add("chest", "steel", brass, slab((0.006, 0.010, 0.010), (float(q[0]), -0.036, float(q[2]) * s), s * 1.23, 0.6, 4), wear=0.8)
-        # Arm holes: a thick rolled edge
-        B.add("chest", "leather", cord, grid(lambda u, v, s=s: ((0.096 + 0.010 * np.cos(v * 2 * PI)) * np.cos(u * 2 * PI) - 0.004, 0.508 + (0.112 + 0.010 * np.cos(v * 2 * PI)) * np.sin(u * 2 * PI), s * (0.212 - 0.050 * np.sin(u * 2 * PI) + 0.012 * np.sin(v * 2 * PI))), 60, 10), wear=0.7)
-        # Turned-down cord collar
-        def neck(u, v, s=s): a = 0.55 + u * (PI - 0.53); r = 0.098 + 0.042 * v + 0.012 * np.sin(PI * v); p = np.exp(-(u / 0.22) ** 2); return r * np.cos(a) * 1.05 - 0.008 + 0.018 * p * v, 0.642 - 0.070 * v - 0.055 * p * v + 0.026 * (1 - np.cos(a)) * 0.5, s * (r * np.sin(a) * 1.08 + 0.020 * p * v)
-        B.add("chest", "twill", cord, grid(neck, 60, 14, False, bend=lambda P, u, v: 0.0022 * np.sin(u * 190), thick=0.013), wear=0.8)
-    def yokeflap(u, v): a = 0.70 + 0.95 * u; y = 0.55 - (0.13 + 0.05 * u) * v; q = trunk(a, y, 0.040 + 0.010 * v); return q
-    B.add("chest", "waxed", waxdark, grid(yokeflap, 34, 18, False, thick=0.010), "s", wear=0.9)
-    # A strap across the chest that carries the sheaths, with a buckle
-    def strap(u, v): a = u * 2 * PI; y = 0.235 + 0.215 * np.sin(a + 0.10) + (v - 0.5) * 0.038; q = trunk(a, y, 0.040); return q[0], q[1], q[2]
-    B.add("chest", "leather", line_paint("6a4024", "2c180c"), grid(strap, 150, 7, bend=lambda P, u, v: 0.003 * np.sin(v * PI), thick=0.009), wear=0.9)
-    q = trunk(0.22, 0.235 + 0.215 * math.sin(0.32), 0.056); at = [float(t) for t in q]; frame = [(at[0] + 0.004, at[1] + y, at[2] + z) for y, z in ((0.030, -0.024), (0.034, 0.020), (-0.022, 0.026), (-0.028, -0.018), (0.030, -0.024))]; B.add("chest", "steel", brass, pipe(frame, 0.0055, 7), wear=0.9); B.add("chest", "steel", brass, pipe([frame[0], tuple((np.array(frame[2]) + frame[1]) / 2)], 0.0035, 6), wear=0.9)
 
     # Hips, belt and the sheaths
     eggs = [heads.blob((-0.006, 0.075, 0), (0.128, 0.100, 0.176)), heads.blob((-0.030, -0.005, 0.082), (0.124, 0.118, 0.106)), heads.blob((-0.030, -0.005, -0.082), (0.124, 0.118, 0.106)), heads.blob((0.030, 0.000, 0), (0.080, 0.085, 0.080))]
@@ -217,8 +203,8 @@ def perfect_tom():
             return (r + fat) * c * (1 + 0.10 * step(0.55, 0.7, d)), y, (r + fat) * np.sin(a) * (1 - 0.14 * step(0.55, 0.7, d))
         B.add(j, "skin", flesh, grid(lambda u, v: shape(u * 2 * PI, -0.34 - 0.37 * v), 48, 60, bend=lambda P, u, v: 0.0035 * bump(np.mod(u * 2 * PI, 2 * PI), 1.2 + 1.5 * v, 0.12) * np.sin(PI * v)), wear=0.15)
         folds = [((0.07, -0.02, 0.02 * s), (-0.03, -0.12, 0.075 * s), 0.012, 0.010), ((0.03, 0.02, 0.07 * s), (0.06, -0.14, 0.05 * s), 0.012, 0.009), ((-0.07, -0.05, 0), (0.0, -0.17, -0.07 * s), 0.013, 0.010), ((0.075, -0.20, -0.02 * s), (-0.02, -0.27, 0.07 * s), 0.011, 0.012), ((0.07, -0.26, 0.03 * s), (-0.05, -0.23, 0.05 * s), 0.010, 0.010), ((0.07, -0.25, 0), (-0.02, -0.31, -0.065 * s), 0.010, 0.011), ((-0.065, -0.30, 0), (0.03, -0.33, 0.055 * s), 0.009, 0.010)]
-        B.add(j, "cotton", shirt, grid(lambda u, v: shape(u * 2 * PI, 0.092 - 0.435 * v, (0.011 + 0.009 * v) * np.minimum(1, v / 0.07) - 0.004 * (v == 0)), 90, 90, bend=lambda P, u, v: creases(P, folds, 7 + s) * step(0.0, 0.2, v)), "sc", wear=0.4)
-        for k in range(3): B.add(j, "cotton", shirt, grid(lambda u, v, k=k: shape(u * 2 * PI, -0.300 - 0.026 * k - (0.030 + 0.003 * np.sin(u * 13 + k)) * v, 0.026 + 0.009 * np.sin(PI * v) - 0.002 * k), 60, 8, bend=lambda P, u, v: 0.003 * np.sin(u * 25 + k * 2 + v * 2), thick=0.006), "sc", wear=0.6)
+        B.add(j, "flannel", shirt, grid(lambda u, v: shape(u * 2 * PI, 0.092 - 0.435 * v, (0.011 + 0.009 * v) * np.minimum(1, v / 0.07) - 0.004 * (v == 0)), 90, 90, bend=lambda P, u, v: creases(P, folds, 7 + s) * step(0.0, 0.2, v)), "sp", wear=0.4)
+        for k in range(3): B.add(j, "flannel", shirt, grid(lambda u, v, k=k: shape(u * 2 * PI, -0.300 - 0.026 * k - (0.030 + 0.003 * np.sin(u * 13 + k)) * v, 0.026 + 0.009 * np.sin(PI * v) - 0.002 * k), 60, 8, bend=lambda P, u, v: 0.003 * np.sin(u * 25 + k * 2 + v * 2), thick=0.006), "sp", wear=0.6)
         # A leather wrist strap with a small buckle
         B.add(j, "leather", "5a3420", grid(lambda u, v: shape(u * 2 * PI, -0.615 - 0.050 * v, 0.007), 44, 6, thick=0.006), wear=0.9); q = shape(np.array(0.3), -0.64, 0.016); B.add(j, "steel", brass, slab((0.005, 0.016, 0.012), (float(q[0]), -0.64, float(q[2])), 0.3, 0.3, 4), wear=0.9)
     B.both("arm", arm)
@@ -279,8 +265,8 @@ def perfect_tom():
     B.both("knife", knife)
 
     # The head: a grown face with cut planes, and hair in thick shaped locks swept across the brow
-    p = dict(iris="5f8a96", adult=1.0, skin="e3a887", rosy="c96a55", stubble="a07252", lip="ad564e", shadow=0.55, wide=0.96, long=0.030, face=(0.056, 0.116, 0.130, 0.147, 0.152), square=2.65, jaw_y=0.006, chin=1, ridge=1, ears=0.9, eye=(0.160, 0.200, 0.068), eye_size=0.034, lid=0.46, lidcolour="cf9274", nose=dict(len=1.10, wide=0.80, down=0.004),
-        brow=dict(colour="7a5330", y=0.243, arch=0.007, thick=0.0085, slant=0.006), mouth=dict(wide=0.052, curve=0.004, tilt=0.004, lips=0.85, y=0.040))
+    p = dict(iris="5f8a96", adult=1.0, skin="e3a887", rosy="c96a55", stubble="a07252", lip="ad564e", shadow=0.55, wide=0.96, long=0.030, face=(0.056, 0.116, 0.130, 0.147, 0.152), square=2.65, jaw_y=0.006, chin=1, ridge=1, ears=0.9, eye=(0.160, 0.200, 0.068), eye_size=0.034, lid=0.38, lidcolour="cf9274", nose=dict(len=1.10, wide=0.80, down=0.004),
+        brow=dict(colour="7a5330", y=0.243, arch=0.007, thick=0.0085, slant=0.0), mouth=dict(wide=0.058, curve=0.013, tilt=0.006, lips=0.85, y=0.040))
     skull = heads.skull(p); f = heads.Face(skull); tone = heads.skin_colour(p)
     def face_paint(q):
         c = tone(q); b, y = abs(q.z), q.y; front = max(0, min(1, (q.x - 0.03) / 0.08)); m = heads.mix; g = heads.bump
@@ -292,7 +278,7 @@ def perfect_tom():
     for s, side in ((1, "brow_r"), (-1, "brow_l")):
         parts = []
         for k in range(3):
-            pts = [f.at((0.022 + 0.088 * t) * s, 0.236 + (k - 1) * 0.0050 * (1 - t) + 0.017 * math.sin(math.pi * min(1, t * 0.72 + 0.05)) - 0.004, 0.005) for t in [i / 9 for i in range(10)]]; parts.append(heads.tube(pts, [0.0072 * (0.75 + 0.4 * math.sin(math.pi * min(1, i / 9 + 0.25))) * (1 - 0.7 * max(0, i / 9 - 0.6) / 0.4) for i in range(10)], n=6))
+            pts = [f.at((0.022 + 0.088 * t) * s, 0.241 + (k - 1) * 0.0050 * (1 - t) + 0.017 * math.sin(math.pi * min(1, t * 0.72 + 0.05)) - 0.004, 0.005) for t in [i / 9 for i in range(10)]]; parts.append(heads.tube(pts, [0.0072 * (0.75 + 0.4 * math.sin(math.pi * min(1, i / 9 + 0.25))) * (1 - 0.7 * max(0, i / 9 - 0.6) / 0.4) for i in range(10)], n=6))
         o = heads.weld(side, parts, 0.0028, 1, 0); heads.paint(o, lambda q: heads.linear("7a5330")); heads.pivot(o, f.at(0.066 * s, 0.240)); B.add("head", "hair", None, o, side, False, 0.2)
     # Hair sculpted in thick clumps: short sides, and a long top swept forwards and across, so the ends hang over one brow
     def sweep(q, start, t): f = max(0, min(1, (q.x - 0.02) / 0.13)); return (0.95 - 0.80 * f, 0.16 - 0.95 * f * (0.25 + 1.1 * t), 0.55 + 0.25 * f)

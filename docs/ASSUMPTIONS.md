@@ -164,3 +164,13 @@ Choices made without asking, all easy to change.
 - In the new look, Perfect Tom's light attacks draw slashes along the hit area, so the white flash is left out for him.
 - Each fighter's light attack effects (`game/StrikeStyles.cs`) are laid along the real hit areas and replace the white flash in the new look only. Smashes and specials keep their old effects for now.
 - The older models are lit about a third less on the rebuilt fête, because its light is made for the rebuilt look and bleached Zogggy and James's hat.
+
+## M13: dances, emotes, own music, the last knockout
+- "Every single time" was read as every knockout that ends a one-on-one. Four-player fights are still never slowed until two are left.
+- "Just slightly" was cut off, so the contrails are thin and subtle.
+- Dances and emotes come from the CMU motion capture library (mocap.cs.cmu.edu, BVH copies), which its notes say is free for commercial use. It is credited on the Credits page. The recordings stay out of the repository; `art/mocap.py` turns chosen parts, listed in `art/mocap.json`, into `data/moves`. No clip copies a named artist's routine or another game's emote.
+- Emotes are only for show: they never change a hit area, a speed or a rule, and they end the moment the fighter does anything else.
+- The direction pad does emotes by default, as in Smash. An option turns it back into movement.
+- `data/emotes.json` says which fighter does what.
+- A player's own music lives in the Windows Music folder, so every build finds it and none of it reaches the repository.
+- In Champion Selection, clicking a fighter with the mouse makes that place the clicker's. If only controllers have joined, the click joins as somebody new.

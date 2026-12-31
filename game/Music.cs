@@ -48,13 +48,20 @@ public sealed partial class Music : Node
         foreach (var (id, s) in GameData.Read<Dictionary<string, SongDef>>(file)) { var prev = before; var t = Task.Run(async () => { await prev; return Render(s); }); made[id] = t; before = t.ContinueWith(_ => { }); }
     }
 
-    readonly Dictionary<string, float> left = [];
+    readonly Dictionary<string, float> left = []; string paused = "";     // whose turn it was when the fight was paused
     public string Playing => playing;
     public void Want(string id, bool resume = false)
     {
-        if (id == playing || !made.TryGetValue(id, out var t) || !t.IsCompleted) return;
-        if (now.Playing) left[playing] = now.GetPlaybackPosition();
-        playing = id;
+        if (id == "select" && !Has(id)) id = "menu";
+        if (id == playing) return; made.TryGetValue(id, out var t); if (!Has(id) && t is not { IsCompleted: true }) return;
+        if (now.Playing && playing != "") left[playing] = now.GetPlaybackPosition();
+        playing = id; string before = file; bool back = resume && own.TryGetValue(id, out var l) && l.Contains(paused);
+        if (back) file = paused; else if (id == "pause") paused = before;
+        if ((back ? Read(file) : Own(id)) is { } mine)
+        {
+            (now, old) = (old, now); now.Stream = mine; fade = 0; Tick(0); now.Play(resume && left.TryGetValue(id, out float from) ? from : 0); return;
+        }
+        file = ""; if (t == null) return;
         if (t.IsFaulted) { GD.PrintErr($"Tune '{id}': {t.Exception!.InnerException!.Message}"); return; }
         if (!streams.TryGetValue(id, out var s)) { var d = t.Result; streams[id] = s = new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Stereo = true, Data = d, LoopMode = AudioStreamWav.LoopModeEnum.Forward, LoopBegin = 0, LoopEnd = d.Length / 4 }; }
         (now, old) = (old, now);

@@ -12,6 +12,7 @@ public sealed class Pose
     public float Squat, Root, Spin, Flip, X, Y, Z;
     public float Front;          // 1 turns the whole body to face the camera, whichever way the fighter was facing
     public Vector3 Hip;          // turns the hips alone
+    public float Lift;           // recorded movement: how high the hips are, in leg lengths, for jumps, handstands and spins on the floor
     public bool Planted;         // keeps the lowest foot on the floor, whatever the legs are doing
     public string Face = "";
 
@@ -20,7 +21,7 @@ public sealed class Pose
     public static Pose Lerp(Pose a, Pose b, float t)
     {
         t = Math.Clamp(t, 0, 1);
-        var p = new Pose { Face = t < 0.5f ? a.Face : b.Face, Squat = Mathf.Lerp(a.Squat, b.Squat, t), Root = Mathf.Lerp(a.Root, b.Root, t), Spin = Mathf.Lerp(a.Spin, b.Spin, t), Front = Mathf.Lerp(a.Front, b.Front, t), Flip = Mathf.Lerp(a.Flip, b.Flip, t), X = Mathf.Lerp(a.X, b.X, t), Y = Mathf.Lerp(a.Y, b.Y, t), Z = Mathf.Lerp(a.Z, b.Z, t), Hip = a.Hip.Lerp(b.Hip, t), Planted = a.Planted || b.Planted };
+        var p = new Pose { Face = t < 0.5f ? a.Face : b.Face, Squat = Mathf.Lerp(a.Squat, b.Squat, t), Root = Mathf.Lerp(a.Root, b.Root, t), Spin = Mathf.Lerp(a.Spin, b.Spin, t), Front = Mathf.Lerp(a.Front, b.Front, t), Flip = Mathf.Lerp(a.Flip, b.Flip, t), X = Mathf.Lerp(a.X, b.X, t), Y = Mathf.Lerp(a.Y, b.Y, t), Z = Mathf.Lerp(a.Z, b.Z, t), Hip = a.Hip.Lerp(b.Hip, t), Planted = a.Planted || b.Planted, Lift = Mathf.Lerp(a.Lift, b.Lift, t) };
         for (int i = 0; i < p.A.Length; i++) p.A[i] = a.A[i].Lerp(b.A[i], t);
         return p;
     }

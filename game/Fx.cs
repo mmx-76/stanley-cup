@@ -113,7 +113,7 @@ public sealed partial class Fx : Node3D
             float sp = f.Launch.Length();
             if (f.Damage >= 100 && f.State is not (State.Dead or State.Out or State.Respawn) && rng.Next(f.Damage >= 150 ? 12 : 24) == 0)
                 Add(new(f.Pos.X + R(-0.25f, 0.25f), f.Pos.Y + f.Def.Height * 0.95f, 0.3f), new(R(-1.5f, 1.5f), R(1.5f, 3), 0), Vector3.One * R(0.07f, 0.12f), 22, new(1, 1, 1, 0.75f), 0.8f);
-            if (f.State == State.Hitstun && f.Hitstop == 0 && sp > 14)
+            if (f.State == State.Hitstun && f.Hitstop == 0 && sp > 14 && !Game.Finisher.Trailing(f))
             {
                 float s = Math.Clamp(sp / 90, 0.16f, 0.5f);
                 Add(new(f.Pos.X, f.Pos.Y + 1, -0.35f), new(R(-0.6f, 0.6f), R(-0.6f, 0.6f), 0), Vector3.One * s, 26, Overlay.SideOf(f) with { A = 0.8f });

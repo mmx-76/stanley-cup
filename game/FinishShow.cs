@@ -156,12 +156,12 @@ public sealed partial class FinishShow : SubViewport
     void Film()
     {
         var won = Winners.ToList(); var sad = Losers.ToList(); var star = won[0]; float t = time; int now; Vector3 from, to; float side = 0;
-        // Close on the winner; back and up to show everybody; along the losers; then round and round
-        const float A = 3.6f, B = 3.0f, C = 2.4f, D = 9; float round = A + B + C + D; t %= round; bool wide = won.Count > 1;
+        // Close on the winner, then quickly back until the whole dance shows above the name; back and up to show everybody; along the losers; then round and round
+        const float A = 6.0f, B = 2.4f, C = 2.4f, D = 10; float round = A + B + C + D; t %= round; bool wide = won.Count > 1;
         if (t < A)
         {
-            now = 0; float k = Ease(t / A), a = Mathf.DegToRad(Mathf.Lerp(-30, 26, k)), dist = Mathf.Lerp(4.2f, 3.5f, k) * MathF.Max(1, star.High / 1.9f) * (wide ? 1.25f : 1); var target = new Vector3(wide ? Mathf.Lerp(won[0].At.X, won[^1].At.X, k) : 0, Drum + star.High * 0.72f, 0);
-            to = target; from = target + new Vector3(MathF.Sin(a) * dist, 0.22f, MathF.Cos(a) * dist); side = 0.14f;
+            now = 0; float k = Ease(t / A), back = Ease((t - 0.7f) / 0.8f), a = Mathf.DegToRad(Mathf.Lerp(-26, 22, k)), high = MathF.Max(1.5f, star.High), dist = Mathf.Lerp(1.9f, 3.15f, back) * high * (wide ? 1.25f : 1); var target = new Vector3(wide ? Mathf.Lerp(won[0].At.X, won[^1].At.X, k) : 0, Drum + high * Mathf.Lerp(0.70f, 0.31f, back), 0);
+            to = target; from = target + new Vector3(MathF.Sin(a) * dist, 0.22f + 0.4f * back, MathF.Cos(a) * dist); side = 0.14f;
         }
         else if (t < A + B)
         {
@@ -174,7 +174,7 @@ public sealed partial class FinishShow : SubViewport
         }
         else
         {
-            now = 9; float k = t - A - B - (sad.Count > 0 ? C : 0), a = 0.42f * MathF.Sin(k * 0.5f - 0.5f), dist = 7.7f + (wide ? 1 : 0); to = new(0, 2.02f, -0.6f);     // room above the losers for the replay
+            now = 9; float k = t - A - B - (sad.Count > 0 ? C : 0), a = 0.42f * MathF.Sin(k * 0.5f - 0.5f), dist = 8.6f + (wide ? 1 : 0); to = new(0, 1.45f, -0.6f);     // room above the losers for the replay
             from = to + new Vector3(MathF.Sin(a) * dist, 0.5f + 0.4f * MathF.Sin(k * 0.4f), MathF.Cos(a) * dist); side = 0.12f;
         }
         if (now != shot) { shot = now; Cut = 0; if (now is >= 2 and < 9) game.Sfx.Play("sob", -9, 0.12f); }

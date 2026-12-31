@@ -7,7 +7,7 @@ public sealed partial class Rig
     /// How each surface of a sculpted fighter answers the light: texture, tiles per metre, dents, contrast, shine, metal.
     static readonly Dictionary<string, (string tex, float size, float dents, float contrast, float shine, float metal)> Surfaces = new()
     {
-        ["skin"] = ("skin", 3.0f, 0.10f, 0.35f, 0.02f, 0), ["cotton"] = ("cotton", 5, 0.35f, 0.40f, 0, 0), ["waxed"] = ("waxed", 2.4f, 0.45f, 0.75f, 0.10f, 0), ["twill"] = ("twill", 4.5f, 0.45f, 0.55f, 0, 0),
+        ["skin"] = ("skin", 3.0f, 0.10f, 0.35f, 0.02f, 0), ["cotton"] = ("cotton", 5, 0.35f, 0.40f, 0, 0), ["flannel"] = ("cotton", 4, 0.45f, 0.45f, -0.05f, 0), ["waxed"] = ("waxed", 2.4f, 0.45f, 0.75f, 0.10f, 0), ["twill"] = ("twill", 4.5f, 0.45f, 0.55f, 0, 0),
         ["leather"] = ("leather", 3.4f, 0.40f, 0.65f, 0.14f, 0), ["steel"] = ("steel", 2.5f, 0.10f, 0.5f, 0.02f, 0.85f), ["wood"] = ("wood", 3, 0.5f, 0.8f, 0.25f, 0), ["hair"] = ("hair", 2.2f, 0.25f, 0.45f, 0.05f, 0), ["eye"] = ("skin", 2, 0, 0, 0.35f, 0),
     };
 
@@ -15,17 +15,17 @@ public sealed partial class Rig
     public void Painted(string id, float headSize, float mouthY, float mouthW, Color edge)
     {
         string path = $"res://models/{id}_body.glb"; if (!Heads.TryGetValue(path, out var packed)) Heads[path] = packed = GD.Load<PackedScene>(path); var scene = packed.Instantiate(); Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * headSize; var kept = new Dictionary<string, ShaderMaterial>();
-        ShaderMaterial Mat(string surface, string flag, bool line)
+        ShaderMaterial Mat(string surface, string flag, bool line, bool limb)
         {
-            string key = $"{surface}{flag.Contains('s')}{flag.Contains('c')}{line}"; if (kept.TryGetValue(key, out var m)) return m; var s = Surfaces[surface];
-            m = Real.Make(s.tex, Colors.White, s.size, s.dents, new(0.5f, 0.48f, 0.52f), s.contrast, s.shine, s.metal).With("edge", edge with { A = surface == "eye" ? 0 : 1.6f }); if (surface == "skin") m.With("under", 0.35f); if (flag.Contains('c')) m.Check("6d7fa8", 15, 0.55f); if (flag.Contains('s') && Skin > 0) m.With("hue", Skin * 1.7f);
+            string key = $"{surface}{flag.Contains('s')}{flag.Contains('c')}{line}{flag.Contains('p') && limb}{flag.Contains('p')}"; if (kept.TryGetValue(key, out var m)) return m; var s = Surfaces[surface];
+            m = Real.Make(s.tex, Colors.White, s.size, s.dents, new(0.5f, 0.48f, 0.52f), s.contrast, s.shine, s.metal).With("edge", edge with { A = surface == "eye" ? 0 : 2.2f }).With("edge_cool", new Color(0.55f, 0.74f, 1, surface == "eye" ? 0 : 1.5f)); if (surface == "skin") m.With("under", 0.35f); if (flag.Contains('p')) m.With("flannel", new Vector2(limb ? 5 : 11, 9.5f)); if (flag.Contains('c')) m.Check("6d7fa8", 15, 0.55f); if (flag.Contains('s') && Skin > 0) m.With("hue", Skin * 1.7f);
             if (line) m.NextPass = StanleyCup.Mats.Ink(0.0042f, new("1a0f12")); Mats.Add(m); return kept[key] = m;
         }
         foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
         {
             string[] n = ((string)piece.Name).Split("__"); int side = n[0].EndsWith("_l") ? 1 : 0; string flag = n[2].Length > 3 ? n[2].TrimEnd('o') : n[2]; bool word = flag is "mouth" or "lids" or "shut" or "brow_r" or "brow_l";
             Node3D to = n[0] switch { "chest" => Chest, "hips" => Hips, "head" => flag switch { "mouth" => MouthShut, "lids" => Eyes, "shut" => Shut, _ => Head }, "arm_r" or "arm_l" => J[side * 2], "fore_r" or "fore_l" => J[side * 2 + 1], "leg_r" or "leg_l" => J[4 + side * 2], "shin_r" or "shin_l" => J[5 + side * 2], _ => J[10 + side] };
-            piece.GetParent().RemoveChild(piece); piece.Owner = null; to.AddChild(piece); piece.MaterialOverride = Mat(n[1], word ? "" : flag, !word && !flag.Contains('o')); if (word) piece.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            piece.GetParent().RemoveChild(piece); piece.Owner = null; to.AddChild(piece); piece.MaterialOverride = Mat(n[1], word ? "" : flag, !word && !flag.Contains('o'), n[0].StartsWith("arm")); if (word) piece.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             if (n[0].StartsWith("arm")) Bends(piece, side * 2, 0.085f); else if (n[0].StartsWith("leg")) Bends(piece, 4 + side * 2, 0.10f); if (flag == "brow_r") Brows[0] = piece; else if (flag == "brow_l") Brows[1] = piece;
         }
         scene.Free(); Lips(id + "_body", Head, mouthY, mouthW);

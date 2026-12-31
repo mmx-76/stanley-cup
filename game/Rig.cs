@@ -192,6 +192,7 @@ public sealed partial class Rig
         {
             float low = 0; foreach (int o in new[] { 4, 6 }) { var up = Hips.Quaternion * J[o].Quaternion; low = MathF.Min(low, (Hips.Quaternion * J[o].Position + up * new Vector3(0, -Thigh, 0) + up * J[o + 1].Quaternion * new Vector3(0, -Shin, 0)).Y); }
             stand = Legs - Thigh - Shin - low;
+            if (p.Lift > 0) stand += MathF.Max(0, Legs * p.Lift - stand - 0.05f);
         }
         BendSkins();
         Hips.Position = new(0, stand - 1 + 0.04f, p.Z);

@@ -68,6 +68,10 @@ void fragment() {
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = mix(c, flash_tint, flash);
 	EMISSION = c * edge * 0.10 * rim + flash_tint * flash * 0.6;
+	if (painted_light < 0.9 && rim > 0.5) {     // on the rebuilt stages, a warm and a cool light from behind, so nobody sinks into the dark
+		float e = smoothstep(0.50, 0.72, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+		EMISSION += (0.30 + c) * e * (vec3(1.0, 0.48, 0.16) * smoothstep(0.15, 0.55, dot(NORMAL, vec3(-0.61, 0.69, -0.39))) * 1.3 + vec3(0.27, 0.50, 1.0) * smoothstep(0.10, 0.50, dot(NORMAL, vec3(0.83, 0.42, -0.36)))) * 0.9;
+	}
 	if (style == 4) EMISSION += c * 0.12 * metal;
 	if (style == 2) EMISSION += c * vec3(0.10, 0.12, 0.20);
 	if (style == 1) EMISSION += c * 0.07;

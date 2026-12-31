@@ -1,0 +1,18 @@
+{
+  // The win dance and the four emotes of each fighter: up, left, right, down on the direction pad (1 2 3 4, or 7 8 9 0, on the keyboard).
+  // Names are files in data/moves, made from recordings of real people by art/mocap.py. "own" is the fighter's hand-made dance in data/dances.json.
+  // "wide" holds the arms this many degrees further out when they hang down, for wide bodies.
+  "perfect_tom": { "dance": "charleston", "wide": 4, "emotes": ["charleston", "wave", "flex", "bow_two"] },
+  "cal": { "dance": "twist", "wide": 24, "emotes": ["twist", "cheers", "laugh", "own"] },
+  "mr_pog": { "dance": "salsa", "wide": 12, "emotes": ["salsa", "bow", "moonwalk", "delighted"] },
+  "bonk": { "dance": "squat_kicks", "wide": 10, "emotes": ["squat_kicks", "own", "monkey", "stretch"] },
+  "glug": { "dance": "ant", "wide": 14, "emotes": ["ant", "ghost", "laugh_two", "own"] },
+  "gog": { "dance": "bear", "wide": 8, "emotes": ["bear", "wave_two", "traffic", "own"] },
+  "arun": { "dance": "groove", "wide": 6, "emotes": ["groove", "robot", "stretch", "own"] },
+  "foxy": { "dance": "animal", "wide": 8, "emotes": ["animal", "monkey", "laugh", "own"] },
+  "luc": { "dance": "own", "wide": 14, "emotes": ["own", "headspin", "wave", "flex"] },
+  "freddy": { "dance": "own", "wide": 6, "emotes": ["own", "toprock", "moonwalk", "delighted"] },
+  "james": { "dance": "wiggle", "wide": 6, "emotes": ["wiggle", "ghost", "cartwheel", "own"] },
+  "ajay": { "dance": "salsa_two", "wide": 8, "emotes": ["salsa_two", "shadow_box", "bow", "own"] },
+  "zogggy": { "dance": "strut", "wide": 8, "emotes": ["strut", "cheers", "laugh_two", "whirl"] }
+}

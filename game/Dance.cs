@@ -11,6 +11,42 @@ public sealed class Dance
     public string Name = "";
     float beats = 8, snap = 1, bob; readonly List<(float at, Pose p)> keys = [];
 
+    // Recorded from a real person: every frame, as the angles of the 12 joints and the hips, then the height of the hips, and how far they are to the side and in front
+    float[][]? film; float seconds; readonly float wide;
+    /// Goes round and round, or is done once.
+    public bool Loops = true;
+    public float Seconds => film != null ? seconds : beats * Beat;
+
+    /// Each fighter's winning dance and four emotes, from data/emotes.json.
+    public sealed record Set(Dance Win, Dance[] Emotes);
+    public static Dictionary<string, Set> ReadSets(string dir, Dictionary<string, Dance> own)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "emotes.json")), new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }); var films = new Dictionary<string, JsonDocument>();
+        return doc.RootElement.EnumerateObject().ToDictionary(p => p.Name, p =>
+        {
+            float wide = p.Value.TryGetProperty("wide", out var w) ? w.GetSingle() : 0;
+            Dance One(string id) { if (id == "own") return own[p.Name]; if (!films.TryGetValue(id, out var f)) films[id] = f = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "moves", id + ".json"))); return new Dance(f.RootElement, wide); }
+            var four = p.Value.GetProperty("emotes").EnumerateArray().Select(e => One(e.GetString()!)).ToArray(); if (four.Length != 4) throw new InvalidDataException($"emotes.json: {p.Name} needs four emotes"); return new Set(One(p.Value.GetProperty("dance").GetString()!), four);
+        });
+    }
+
+    Dance(JsonElement e, float wide)
+    {
+        Name = e.GetProperty("name").GetString()!; seconds = e.GetProperty("seconds").GetSingle(); Loops = e.GetProperty("loop").GetBoolean(); face = e.GetProperty("face").GetString()!; this.wide = wide;
+        film = e.GetProperty("frames").EnumerateArray().Select(f => f.EnumerateArray().Select(x => x.GetInt32() / 10f).ToArray()).ToArray();
+    }
+    readonly string face = "";
+
+    Pose Film(float t)
+    {
+        int n = film!.Length; float at = Loops ? t / seconds % 1 * n : Math.Clamp(t / seconds, 0, 1) * (n - 1); int i = (int)at % n; float k = at - (int)at; float[] a = film[i], b = film[Loops ? (i + 1) % n : Math.Min(i + 1, n - 1)];
+        // Turning past the join of a loop goes the short way round
+        float V(int q) { float d = b[q] - a[q]; if (q < 39) d -= 360 * MathF.Round(d / 360); return a[q] + d * k; }
+        var p = new Pose { Planted = true, Face = face, Lift = V(39) / 100, Z = V(40) / 100, X = V(41) / 100, Hip = new(V(36), V(37), V(38)) }; for (int j = 0; j < 12; j++) if (j < 10) p.A[j] = new(V(j * 3), V(j * 3 + 1), V(j * 3 + 2));
+        foreach (int j in new[] { 0, 2 }) { float down = MathF.Max(0, MathF.Cos(Mathf.DegToRad(p.A[j].X)) * MathF.Cos(Mathf.DegToRad(p.A[j].Y))); p.A[j].Y += (j == 0 ? wide : -wide) * down; }
+        return p;
+    }
+
     public static Dictionary<string, Dance> Read(string dir)
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "dances.json")), new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
@@ -35,6 +71,7 @@ public sealed class Dance
 
     public Pose At(float seconds)
     {
+        if (film != null) return Film(seconds);
         float t = seconds / Beat % beats; int i = keys.Count - 1; while (i > 0 && keys[i].at > t) i--;
         var (at, a) = keys[i]; bool last = i == keys.Count - 1; var b = last ? keys[0].p : keys[i + 1].p; float next = last ? beats : keys[i + 1].at;
         if (last && (a.Spin != 0 || a.Flip != 0)) { b = b.Copy(); b.Spin = MathF.Round(a.Spin / 360) * 360; b.Flip = MathF.Round(a.Flip / 360) * 360; }      // whole turns don't unwind

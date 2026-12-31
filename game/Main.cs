@@ -27,6 +27,7 @@ public sealed class Settings
     public bool SmoothMotion { get; set; }
     public bool FightTheme { get; set; } = true;      // the sung theme in every fight, or each stage's own tune
     public bool FullLighting { get; set; } = true;
+    public bool PadEmotes { get; set; } = true;      // the direction pad does emotes in a fight; off, it moves like the left stick
     public bool StickTilts { get; set; }             // the right stick does tilts instead of smashes
     public bool HitFlash { get; set; } = true;       // light attacks light up the area they hit
     public float Volume { get; set; } = 0.8f;
@@ -103,7 +104,7 @@ public sealed partial class Main : Node3D
 
         Cam = new Camera3D { Fov = 36, Position = new(0, 2.6f, 20), Current = true }; AddChild(Cam);
         AddChild(Sfx = new Sfx()); AddChild(Music = new Music());
-        try { ReadData(); Sfx.LoadVoices(Path.Combine(DataDir, "sounds.json")); Music.Load(Path.Combine(DataDir, "music.json")); }
+        try { ReadData(); Sfx.LoadVoices(Path.Combine(DataDir, "sounds.json")); Music.Load(Path.Combine(DataDir, "music.json")); Music.Folder = t >= 0 ? Path.Combine(SaveDir, "music") : Path.Combine(OS.GetSystemDir(OS.SystemDir.Music), "Stanley Cup"); Music.Look(); }
         catch (Exception e)
         {
             GD.PrintErr(e.Message);
@@ -130,13 +131,14 @@ public sealed partial class Main : Node3D
         Keys = new Controls(Path.Combine(DataDir, "controls.json"), Path.Combine(SaveDir, "controls.json"));
         Bios = GameData.Read<Dictionary<string, Bio>>(Path.Combine(DataDir, "bios.json"));
         Looks = GameData.Read<Dictionary<string, Dictionary<string, Look>>>(Path.Combine(DataDir, "looks.json"));
-        books.Clear(); dances = StanleyCup.Dance.Read(DataDir);
+        books.Clear(); dances = StanleyCup.Dance.ReadSets(DataDir, StanleyCup.Dance.Read(DataDir));
         foreach (var id in Roster) books[id] = new PoseBook(Path.Combine(DataDir, "poses"), id);
     }
 
     public PoseBook Book(string fighter) => books[fighter];
-    Dictionary<string, Dance> dances = [];
-    public Dance Dance(string fighter) => dances[fighter];
+    Dictionary<string, Dance.Set> dances = [];
+    public Dance Dance(string fighter) => dances[fighter].Win;
+    public Dance[] Emotes(string fighter) => dances[fighter].Emotes;
 
     // ---------------------------------------------------------------- settings and presets
 
@@ -262,7 +264,7 @@ public sealed partial class Main : Node3D
     {
         for (int d = 0; d < Controls.Devices; d++) Keys.SetOwn(d, null);
         var people = slots.Where(s => s.Cpu == 0 && s.Device >= 0).ToList();
-        for (int d = 0; d < Controls.Devices; d++) Keys.StickTilts[d] = Prefs.StickTilts;
+        Keys.PadEmotes = Prefs.PadEmotes; for (int d = 0; d < Controls.Devices; d++) Keys.StickTilts[d] = Prefs.StickTilts;
         foreach (var s in people) Keys.StickTilts[s.Device] = Records.Find(s.Who)?.StickTilts ?? Prefs.StickTilts;
         foreach (var s in people) if (!Keys.SetOwn(s.Device, Records.Find(s.Who)?.Controls)) Ui.Toast($"{s.Name}'s own controls could not be read, so the shared ones are used", 300);
         if (people.Any(s => s.Device == 0) && people.Any(s => s.Device == 1) && Keys.KeysClash) { Keys.SetOwn(0, null); Keys.SetOwn(1, null); Ui.Toast("Two players' own keys clash, so the shared ones are used", 300); }
@@ -279,7 +281,7 @@ public sealed partial class Main : Node3D
         {
             int skin = SkinOf(slots, i);
             var v = new FighterView(); AddChild(v);
-            v.Setup(World.Fighters[i], slots[i].Fighter, books[slots[i].Fighter], dances[slots[i].Fighter], Looks.GetValueOrDefault(slots[i].Fighter) ?? [], skin, Overlay.Side[i]);
+            v.Setup(World.Fighters[i], slots[i].Fighter, books[slots[i].Fighter], Dance(slots[i].Fighter), Looks.GetValueOrDefault(slots[i].Fighter) ?? [], skin, Overlay.Side[i]);
             Views.Add(v);
         }
         fx.Colours = Views.Select(v => v.R.Swoosh).ToList();
@@ -419,7 +421,7 @@ public sealed partial class Main : Node3D
         }
     }
 
-    public override void _Notification(int what) { if (what == NotificationWMWindowFocusOut && test == null) { Keys?.Clear(); if (Mode == Mode.Fight && Screens.Page == Page.None && Match?.Phase != Phase.Over) Screens.Go(Page.Pause); } }
+    public override void _Notification(int what) { if (what == NotificationWMWindowFocusIn && test == null && Music?.Folder is not (null or "")) Music.Look(); if (what == NotificationWMWindowFocusOut && test == null) { Keys?.Clear(); if (Mode == Mode.Fight && Screens.Page == Page.None && Match?.Phase != Phase.Over) Screens.Go(Page.Pause); } }
 
     // ---------------------------------------------------------------- one fight frame
 
@@ -444,7 +446,7 @@ public sealed partial class Main : Node3D
         if (endHold > 0 && --endHold % 3 != 0) run = false;      // slow motion on the last KO
         bool held = run && Finisher.Skip && !stepOnce;            // slow motion on a hit that is sure to be a KO
         stepOnce = false;
-        if (run) Finisher.Tick();
+        if (run) { Finisher.Tick(); if (Finisher.Slow && Finisher.Blown == 0) { shake = 1.1f; Sfx.Play("blastoff", 2, 0); Sfx.Play("slam", 3, 0); } }
         if (run && !held) StepFight();
         if (!held) Keys.EndFrame();                              // a quick tap during the slow motion still counts
         MoveCamera();
@@ -491,6 +493,8 @@ public sealed partial class Main : Node3D
     /// What one step of the fight does to the picture.
     void ShowStep()
     {
+        if (Match == null || Match.Phase != Phase.Over)
+            for (int i = 0; i < Playing.Length && i < Views.Count; i++) if (Playing[i].Cpu == 0 && Keys.Emote(Playing[i].Device) is >= 0 and var emote) Views[i].Emote(Emotes(Playing[i].Fighter)[emote]);
         foreach (var v in Views) v.Tick(World.Events);
         fx.OnEvents(World); fx.Puffs(World, Views);
         foreach (var e in World.Events)
@@ -502,6 +506,11 @@ public sealed partial class Main : Node3D
                 { Finisher.Start(World, e, Match); shake = MathF.Max(shake, 0.3f); }
             if (e.Type == Ev.Ko) { shake = 0.85f; koFrames = 30; koAt = new(e.Pos.X, e.Pos.Y, 0); }
         }
+        // Every match ends with it: whoever is about to go out for the last time without a clean hit gets it at the edge
+        if (Match != null && Mode != Mode.Menu && Screens.Page == Page.None && !Finisher.Holding)
+            foreach (var f in World.Fighters)
+                if (f.AboutToLeave(3) && Finisher.Ends(World, Match, f) && !Finisher.Shown(World, f))
+                { var go = f.Vel + f.Launch; Finisher.Start(World, new GameEvent(Ev.Finisher, f.Pos + new System.Numerics.Vector2(0, f.Def.Height / 2), f.Id, MathF.Atan2(go.Y, go.X), "late", f.LastHitBy), Match); shake = MathF.Max(shake, 0.3f); break; }
         if (World.Hazards && (World.HazardWarning > 0 || World.HazardOn) && World.Stage.Hazard?.Kind == "avalanche") shake = MathF.Max(shake, 0.09f);
     }
 
@@ -531,9 +540,10 @@ public sealed partial class Main : Node3D
             koFrames--;
             if (koFrames > 8 && World.Fighters.Count(f => f.State != State.Out) <= 2) { want = new Vector3(Mathf.Lerp(want.X, koAt.X, 0.5f), Mathf.Lerp(want.Y, koAt.Y, 0.35f), want.Z * 0.72f); speed = 0.2f; }
         }
-        if (Finisher.Holding) { want = new Vector3(Finisher.At.X, Finisher.At.Y, 5.4f / (2 * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)))); speed = 0.26f; }
+        if (Finisher.Holding) { want = new Vector3(Finisher.At.X, Finisher.At.Y, Finisher.Tall / (2 * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)))); speed = 0.26f; }
+        else if (Finisher.Slow && Finisher.Blown is >= 0 and < 5) { want = camPos; speed = 0; }      // they leave the picture before the view goes after them
         else if (Finisher.Age >= 0 && !Finisher.Duel) want.Z *= 0.9f;      // with more people fighting, only a nudge
-        tilt = Mathf.Lerp(tilt, Finisher.Holding ? Finisher.Lean * 0.06f : 0, 0.2f);
+        tilt = Mathf.Lerp(tilt, Finisher.Holding ? Finisher.Lean * (Finisher.Slow ? 0.10f : 0.06f) : 0, 0.2f);
         camPos = camPos.Lerp(want, speed);
         shake *= 0.86f;
     }
@@ -557,8 +567,8 @@ public sealed partial class Main : Node3D
         Cam.HOffset = Mathf.Lerp(Cam.HOffset, room, Math.Clamp((float)delta * 9, 0, 1));
         Overlay.QueueRedraw(); Screens.QueueRedraw();
         bool fighting = Mode == Mode.Fight, over = fighting && Match is { Phase: Phase.Over, Frame: > 20 };
-        string tune = Mode == Mode.Menu ? "menu" : Screens.Page == Page.Results ? "results" : Screens.Page == Page.Finish || over ? "victory" : Screens.Halted ? "pause" : fighting && Prefs.FightTheme ? "theme" : StageId;
+        string tune = Mode == Mode.Menu ? "menu" : Screens.Page == Page.Results ? "results" : Screens.Page == Page.Finish || over ? "victory" : Screens.Halted ? "pause" : fighting && (Prefs.FightTheme || Music.Has("theme")) && !Music.Has(StageId.Replace("_big", "")) ? "theme" : StageId.Replace("_big", "");
         Music.Want(Screens.Tune ?? tune, Music.Playing == "pause");
-        Music.Duck = Mathf.Lerp(Music.Duck, Screens.Page == Page.Pause ? 0.8f : koFrames > 0 || Finisher.Holding ? 0.6f : 1, 0.1f); Music.Tick((float)delta);
+        Music.Duck = Mathf.Lerp(Music.Duck, Screens.Page == Page.Pause ? 0.8f : koFrames > 0 || Finisher.Holding ? Finisher.Slow ? 0.25f : 0.6f : 1, 0.1f); Music.Tick((float)delta);
     }
 }

@@ -95,7 +95,7 @@ public sealed partial class Screens : Control
             case Page.Stage: PressVote(e); return;
             case Page.Learn: PressLearn(e); return;
             case Page.Results: if (clock - opened > 40 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); AfterResults(); } return;
-            case Page.Finish: if (clock - finishAt > 30 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); EndFinish(); } return;
+            case Page.Finish: if (clock - finishAt > Watch && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); EndFinish(); } return;
             case Page.Controls: PressControls(e); return;
             case Page.Moves:
                 if (e.Kind == Nav.Left) moveFighter = (moveFighter + Main.Roster.Length - 1) % Main.Roster.Length; else if (e.Kind == Nav.Right) moveFighter = (moveFighter + 1) % Main.Roster.Length; else if (e.Kind is Nav.Back or Nav.Ok or Nav.Start) Back();
@@ -199,12 +199,14 @@ public sealed partial class Screens : Control
             new("Fight music", () => s.FightTheme ? "The theme" : "Stage tunes", null, _ => Game.ToggleTheme(), "The theme plays in every fight, or each stage plays its own tune."),
             new("Smooth motion", () => OnOff(s.SmoothMotion), null, _ => Game.ToggleSmooth(), "Draws in-between frames on a fast monitor. The fight itself always runs at 60."),
             new("Right stick", () => s.StickTilts ? "Tilts" : "Smashes", null, _ => { s.StickTilts = !s.StickTilts; Game.SaveSettings(); }, "What the right stick does on a controller. A saved player can have their own choice, under Players."),
+            new("Direction pad", () => s.PadEmotes ? "Emotes" : "Moves", null, _ => { s.PadEmotes = !s.PadEmotes; Game.SaveSettings(); Game.Keys.PadEmotes = s.PadEmotes; }, "In a fight: four emotes, or moving like the left stick. On the keyboard, 1 to 4 and 7 to 0 do the emotes."),
             new("Light attack flash", () => OnOff(s.HitFlash), null, _ => { s.HitFlash = !s.HitFlash; Game.SaveSettings(); }, "Lights up the exact area a light attack hits, once for every hit"),
             new("Lighting", () => s.FullLighting ? "Full" : "Simple", null, _ => Game.ToggleLighting(), "Simple turns off glow, soft corners and the blurred distance, for a slower computer"),
             new("Feel", () => Game.Feel.Name, null, d => { var ids = Game.Data.Feels.Keys.OrderBy(x => x).ToList(); int i = ids.FindIndex(k => Game.Data.Feels[k].Name == Game.Feel.Name); Game.PickFeel(ids[(i + d + ids.Count) % ids.Count]); }, "Make your own in the practice yard with F2"),
             new("Done", null, Back, null),
         ];
         if (Game.Sfx.HasMusic) l.Insert(1, new("Music", () => $"{s.Music * 100:0}%", null, d => { s.Music = Math.Clamp(MathF.Round(s.Music * 10 + d) / 10, 0, 1); Game.SaveSettings(); }));
+        l.Insert(2, new("Your own music", () => Game.Music.OwnCount is > 0 and var n ? $"{n} {(n == 1 ? "file" : "files")}" : "Open folder", () => Game.Music.Open(), null, Game.Music.Odd.Count > 0 ? $"Not used, check the name: {Game.Music.Odd[0]}" : "Opens a folder for MP3s: menu, select, fight, village fete, night dockyard, snowy mountain, practice, victory, results, pause"));
         return l;
     }
 
@@ -470,11 +472,11 @@ public sealed partial class Screens : Control
             {
                 int rr = r, cc = c; var box = new Rect2(470 + c * 350, y, 330, 52); bool on = r == conRow && c == conCol; bool can = r == 10 || CanBind(r, c);
                 Plate(box, on ? new Color("e0602f") : r == 10 ? new Color("3b3352") : Card, on ? 3 : 0, null, 8);
-                string s = r == 10 ? "Original" : !can ? r < 4 ? "Left stick or D-pad" : "Push the stick gently" : on && listening ? "Press it now" : Game.Keys.Show(c, Rows[r].id);
+                string s = r == 10 ? "Original" : !can ? r < 4 ? Game.Keys.PadEmotes ? "Left stick" : "Left stick or D-pad" : "Push the stick gently" : on && listening ? "Press it now" : Game.Keys.Show(c, Rows[r].id);
                 Text(Bold, box.Position + new Vector2(0, 35), s, can ? 22 : 17, can ? Colors.White : Faint, HorizontalAlignment.Center, 330, 5);
                 hot.Add((box, () => { conRow = rr; conCol = cc; PickControl(); }));
             }
         }
-        Foot("Right stick on a controller does smash attacks. F4 tests how many keys your keyboard reports at once. Esc or B goes back.");
+        Foot("Emotes: the D-pad, or 1 2 3 4 and 7 8 9 0. Right stick does smash attacks. F4 tests how many keys your keyboard reports at once. Esc or B goes back.");
     }
 }

@@ -7,6 +7,7 @@ namespace StanleyCup;
 public sealed partial class Screens
 {
     FinishShow? show; int finishAt;
+    const int Watch = 210;      // the winner's dance can't be skipped before this many frames, or a fight's last button presses would do it
 
     void OpenFinish(Match m)
     {
@@ -68,7 +69,7 @@ public sealed partial class Screens
             var (v, by) = Game.ClipAbout; string name = m.World.Fighters[v].Def.Name, line = by >= 0 && by != v ? $"{m.World.Fighters[by].Def.Name} knocks out {name}" : $"{name} falls"; Text(Bold, new(o.Position.X, o.End.Y + 40), line, Lettering.Fit(Bold, line, 28, o.Size.X - 20), Colors.White, HorizontalAlignment.Center, o.Size.X, 6);
             DrawSetTransform(Shift, 0, Vector2.One * Fit);
         }
-        if (t > 60) Text(Body, new(1100, 880), "Attack, A or Enter to carry on", 20, Colors.White, HorizontalAlignment.Right, 470, 6);
-        hot.Add((new(x0, y0, x1 - x0, y1 - y0), () => { if (clock - finishAt > 30) EndFinish(); }));
+        if (t > Watch) Text(Body, new(1100, 880), "Attack, A or Enter to carry on", 20, Colors.White, HorizontalAlignment.Right, 470, 6);
+        hot.Add((new(x0, y0, x1 - x0, y1 - y0), () => { if (clock - finishAt > Watch) EndFinish(); }));
     }
 }

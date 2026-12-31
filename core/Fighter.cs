@@ -598,9 +598,10 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         Hitstun = (int)MathF.Round((R.HitstunBase + speed * R.HitstunPerSpeed) * Feel.Hitstun);
         Tumbling = speed >= R.TumbleSpeed;
         Set(State.Hitstun);
-        if (attacker >= 0 && attacker != Id && SureKo()) W.Emit(Ev.Finisher, Pos + new Vector2(0, Def.Height / 2), Id, MathF.Atan2(pendingLaunch.Y, pendingLaunch.X), "", attacker);
+        if (attacker >= 0 && attacker != Id && (doomed = SureKo())) W.Emit(Ev.Finisher, Pos + new Vector2(0, Def.Height / 2), Id, MathF.Atan2(pendingLaunch.Y, pendingLaunch.X), "", attacker);
     }
 
+    bool doomed;        // the hit they are frozen by was already called a sure KO
     void ReleaseLaunch()
     {
         launchPending = false;
@@ -620,6 +621,8 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         FastFalling = false;
         if (Grounded && v.Y > 1.5f) LeaveGround();
         W.Emit(Ev.Launched, Pos, Id, speed);
+        if (!doomed && LastHitBy >= 0 && LastHitBy != Id && SureNow()) W.Emit(Ev.Finisher, Pos + new Vector2(0, Def.Height / 2), Id, MathF.Atan2(v.Y, v.X), "late", LastHitBy);
+        doomed = false;
     }
 
     void StepDown()

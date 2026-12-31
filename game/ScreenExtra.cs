@@ -21,7 +21,7 @@ public sealed partial class Screens
         new("Players", null, () => Go(Page.Players, true), null, "Save your name, controls and records"),
     ];
 
-    public string? Tune => Page switch { Page.Trophy => "results", Page.Cup or Page.Bracket or Page.Select or Page.Stage => "menu", _ => null };
+    public string? Tune => Page switch { Page.Trophy => "results", Page.Cup or Page.Bracket => "menu", Page.Select or Page.Stage => "select", _ => null };
 
     void OpenExtra(Page p)
     {
@@ -70,7 +70,7 @@ public sealed partial class Screens
         Button(new(590, 392, 370, 50), "Model:  skfb.ly/pvzUO", () => OS.ShellOpen(ModelPage), null, 19); Button(new(980, 392, 390, 50), "Licence:  CC BY 4.0", () => OS.ShellOpen(Licence), null, 19);
         Text(Body, new(590, 474), ModelPage, 17, Faint); Text(Body, new(590, 500), Licence, 17, Faint);
         Text(Bold, new(240, 570), "James", 30, Gold); Text(Body, new(400, 570), "Drawn by hand for Stanley Cup", 22, Colors.White);
-        Text(Bold, new(240, 615), "Made with", 30, Gold); Text(Body, new(400, 615), "Godot Engine and Blender", 22, Colors.White);
+        Text(Bold, new(240, 615), "Made with", 30, Gold); Text(Body, new(400, 615), "Godot Engine and Blender", 22, Colors.White); Text(Bold, new(760, 570), "Dances", 30, Gold); Text(Body, new(905, 566), "Movement data from mocap.cs.cmu.edu.", 18, Colors.White); Text(Body, new(905, 590), "Created with funding from NSF EIA-0196217.", 18, Colors.White);
         Text(Bold, new(240, 660), "Starring", 30, Gold); Text(Body, new(400, 660), "The friends", 22, Colors.White);
         Foot("Special or B to go back");
     }

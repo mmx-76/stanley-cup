@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -222,8 +222,23 @@ public sealed partial class SelfTest : Node
             var w = Game.World; w.Fighters[0].Place(new(3, 0), 1); w.Fighters[1].Place(new(4.4f, 0), -1); w.Fighters[1].Damage = 220; if (people == 4) { w.Fighters[2].Place(new(-5, 0), 1); w.Fighters[3].Place(new(-3, 0), -1); } yield return 30;
             w.Fighters[0].StartMove(w.Fighters[0].Def.Moves["smash_side"]); for (int g = 0; g < 80 && Game.Finisher.Age < 0; g++) yield return 1;
             Check(Game.Finisher.Age >= 0 && Game.Finisher.Last == (people == 2) && Game.Finisher.Duel == (people == 2), $"{stage}: {(people == 2 ? "the last hit strikes red" : "four players get a small one")}");
-            while (Game.Finisher.Age >= 0) { int at = Game.Finisher.Age; if (at is 4 or 16) Shot($"ko_{stage}_{at:00}"); yield return 1; }
+            float wide = Game.Cam.Position.Z; int held = 0;
+            while (Game.Finisher.Age >= 0)
+            {
+                int at = Game.Finisher.Age, gone = Game.Finisher.Blown; if (Game.Finisher.Holding) held++; if (gone < 0 && at is 4 or 16 or 40 or 75) Shot($"ko_{stage}_{at:00}"); if (gone is 2 or 8 or 16 or 28) Shot($"ko_{stage}_gone_{gone:00}");
+                if (at == 75 && people == 2) Check(Game.Finisher.Holding && Game.Cam.Position.Z < wide * 0.6f, $"the last hit is held and seen close, {wide:0.0} to {Game.Cam.Position.Z:0.0}"); yield return 1;
+            }
+            if (people == 2) { Check(held is > 70 and < 145, $"the last hit was held {held} frames"); for (int g = 0; g < 150 && w.Fighters[1].State is not (State.Dead or State.Out); g++) yield return 1; Check(w.Fighters[1].State is State.Dead or State.Out, "and it really ends the match"); }
             yield return 60; Check(!Game.Finisher.Holding, "the fight goes on");
+        }
+        // However the last life goes, the moment is shown: a fall, a jump off the side, and a hit that only just reaches
+        foreach (var how in new[] { "fall", "side", "nudge" })
+        {
+            for (int i = 0; i < 4; i++) Game.Slots[i].On = i < 2; Game.Prefs.Lives = 1; Game.StartMatch("night_dockyard"); while (Game.Match!.Phase == Phase.Countdown) yield return 1;
+            var w = Game.World; var f = w.Fighters[1]; w.Fighters[0].Place(new(0, 0), 1); f.Place(how == "fall" ? new(w.Stage.Right + 4, -2) : how == "side" ? new(w.Stage.BlastRight - 3, 1) : new(w.Stage.Right - 1, 0), 1); f.Grounded = how == "nudge"; if (!f.Grounded) f.Set(State.Air); if (how == "side") f.Vel = new(14, 6);
+            if (how == "nudge") { f.Damage = 95; w.Fighters[0].Place(new(w.Stage.Right - 2.4f, 0), 1); yield return 5; w.Fighters[0].StartMove(w.Fighters[0].Def.Moves["smash_side"]); }
+            int seen = 0; bool red = false; for (int g = 0; g < 900 && Game.Match!.Phase != Phase.Over; g++) { if (Game.Finisher.Slow && Game.Finisher.Holding) { red = true; if (++seen == 40) Shot($"ko_{how}_held"); } if (Game.Finisher.Slow && Game.Finisher.Blown == 10) Shot($"ko_{how}_gone"); yield return 1; }
+            Say($"{how}: out: {Game.Match!.Phase == Phase.Over}, shown for {seen}"); Check(red == (Game.Match.Phase == Phase.Over), $"{how}: a match never ends without the last hit being shown"); yield return 5;
         }
         Game.ToMenu(); yield return 5;
     }
@@ -344,6 +359,23 @@ public sealed partial class SelfTest : Node
         Game.CloseUp = null;
     }
 
+    /// Every emote of some fighters, a row of pictures each: emotes:cal,glug
+    IEnumerable<int> EmoteSheets(string who)
+    {
+        foreach (var id in who.Split(','))
+        {
+            var cells = new List<Image>(); Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, 9); Game.Ui.Hide(); Game.Overlay.Hide(); Game.CloseUp = (new(0, 1.5f, 5.2f), new(0, 1.15f, 0)); yield return 20; var v = Game.Views[0]; var all = Game.Emotes(id); Key[] keys = [Key.Key1, Key.Key2, Key.Key3, Key.Key4];
+            for (int e = 0; e < 4; e++)
+            {
+                foreach (var x in Tap(keys[e])) yield return x; yield return 2; Check(v.Emoting && v.F.State == State.Idle, $"{id}: {all[e].Name}, {all[e].Seconds:0.0}s"); int gap = (int)(MathF.Min(all[e].Seconds, 7) * 60 / 9); yield return 8;
+                for (int i = 0; i < 8; i++) { int want = cells.Count + 1; RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight(); var r = im.GetRegion(new((im.GetWidth() - h) / 2, 0, h, h)); r.Resize(300, 300); cells.Add(r); }), (uint)ConnectFlags.OneShot); while (cells.Count < want) yield return 1; yield return gap; }
+                Send(Key.D, true); yield return 4; Send(Key.D, false); yield return 6; Check(!v.Emoting, "moving ends it"); v.F.Place(new(0, 0), 1); yield return 25;
+            }
+            var sheet = Image.CreateEmpty(2400, 1200, false, cells[0].GetFormat()); for (int i = 0; i < cells.Count; i++) sheet.BlitRect(cells[i], new(0, 0, 300, 300), new(i % 8 * 300, i / 8 * 300)); sheet.SavePng(Path.Combine(OutDir, $"emotes_{id}.png")); shots++;
+        }
+        Game.CloseUp = null;
+    }
+
     /// Fight chosen with the mouse or Enter, then played with controllers only.
     IEnumerable<int> Joining()
     {
@@ -360,6 +392,16 @@ public sealed partial class SelfTest : Node
         Check(Game.Slots[0].Device == 2 && Game.Screens.CellNow(0) != cell, "moving the stick is enough to take player 1's place");
         foreach (var x in TapPad(0, JoyButton.B)) yield return x; Check(Game.Screens.Page == Page.Main, "and B goes back");
         foreach (var x in Tap(Key.G)) yield return x; foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Game.Slots[0].Device == 0 && Game.Slots[1].Device == 2, "a keyboard that chose Fight itself keeps its place");
+    }
+
+    /// The direction pad does emotes or moves, as the option says, and a hit ends an emote.
+    IEnumerable<int> EmotePads()
+    {
+        Yard("cal", "luc", 0, 1.2f); Controls.Fake.Add(0); Game.Playing[0].Device = 2; yield return 20; var v = Game.Views[0]; float x = v.F.Pos.X;
+        foreach (var b in new[] { JoyButton.DpadUp, JoyButton.DpadLeft, JoyButton.DpadRight, JoyButton.DpadDown }) { foreach (var y in TapPad(0, b)) yield return y; yield return 12; Check(v.Emoting && MathF.Abs(v.F.Pos.X - x) < 0.01f && v.F.State == State.Idle, $"{b} does an emote and nobody moves"); }
+        Stick(0, 1, 0); yield return 4; Stick(0, 0, 0); yield return 2; Check(!v.Emoting, "the stick ends it"); yield return 30;
+        Game.Keys.PadEmotes = false; x = v.F.Pos.X; Pad(0, JoyButton.DpadRight, true); yield return 15; Pad(0, JoyButton.DpadRight, false); yield return 10; Check(!v.Emoting && v.F.Pos.X > x + 0.2f, "set to Moves, it walks"); Game.Keys.PadEmotes = true;
+        v.F.Place(new(0, 0), 1); yield return 20; foreach (var y in TapPad(0, JoyButton.DpadUp)) yield return y; yield return 10; bool on = v.Emoting; v.F.Damage = 0; Pad(0, JoyButton.X, true); yield return 2; Pad(0, JoyButton.X, false); yield return 3; Check(on && !v.Emoting, "an attack ends it at once"); Shot("emote_pad"); yield return 3;
     }
 
     /// A wireless controller that goes silent with the stick held must let go and pause, one that is only held steady must not, and one that comes back under another number still works.
@@ -529,7 +571,7 @@ public sealed partial class SelfTest : Node
 
     /// Presses past the finish screen, as somebody in a hurry would.
     int waited;
-    bool AtResults() { if (Game.Screens.Page == Page.Finish) { if (++waited > 45) Game.Screens.Press(new(0, Nav.Ok)); } else waited = 0; return Game.Screens.Page == Page.Results; }
+    bool AtResults() { if (Game.Screens.Page == Page.Finish) { if (++waited > 225) Game.Screens.Press(new(0, Nav.Ok)); } else waited = 0; return Game.Screens.Page == Page.Results; }
 
     /// Real fights between computer players, hurried along, and then the whole finish screen: 2, 3 and 4 players, and teams.
     IEnumerable<int> Finishes()
@@ -754,6 +796,16 @@ public sealed partial class SelfTest : Node
     IEnumerable<int> Sound()
     {
         int t = 0; while (Game.Music.Made.Values.Any(m => !m.IsCompleted) && t++ < 3000) yield return 1;
+        // Files in the music folder take over from the game's tunes, loop, and give way again when they are taken out
+        var mu = Game.Music; if (Directory.Exists(mu.Folder)) Directory.Delete(mu.Folder, true); mu.Look(); mu.Open(false); Check(Directory.GetFiles(mu.Folder).Length == 1, "the music folder is made with a note in it");
+        byte[] Beep(int hz) { var b = new MemoryStream(); var o = new BinaryWriter(b); int n = 22050; o.Write("RIFF"u8); o.Write(36 + n * 2); o.Write("WAVEfmt "u8); o.Write(16); o.Write((short)1); o.Write((short)1); o.Write(22050); o.Write(44100); o.Write((short)2); o.Write((short)16); o.Write("data"u8); o.Write(n * 2); for (int i = 0; i < n; i++) o.Write((short)(MathF.Sin(i * MathF.Tau * hz / 22050) * 6000)); return b.ToArray(); }
+        File.WriteAllBytes(Path.Combine(mu.Folder, "Menu.wav"), Beep(330)); File.WriteAllBytes(Path.Combine(mu.Folder, "fight 1.wav"), Beep(440)); File.WriteAllBytes(Path.Combine(mu.Folder, "Fight 2.wav"), Beep(550)); File.WriteAllBytes(Path.Combine(mu.Folder, "holiday.wav"), Beep(550)); File.WriteAllBytes(Path.Combine(mu.Folder, "victory.mp3"), [1, 2, 3]);
+        string mp3 = ProjectSettings.GlobalizePath("res://build/look/test.mp3"); if (File.Exists(mp3)) File.Copy(mp3, Path.Combine(mu.Folder, "Village Fete.mp3"));
+        mu.Look(); for (int g = 0; g < 90 && mu.OwnFile == ""; g++) yield return 1; Check(mu.OwnFile.EndsWith("Menu.wav") && mu.OwnCount >= 3 && mu.Odd.Count == 2, $"menu music is ours: {mu.OwnFile}, {mu.OwnCount} used, not used: {string.Join(", ", mu.Odd)}"); yield return 150; Check(mu.Sounding, "it loops");
+        for (int i = 0; i < 4; i++) { Game.Slots[i].On = i < 2; Game.Slots[i].Cpu = 0; Game.Slots[i].Device = -1; } Game.StartMatch("night_dockyard"); yield return 10; string first = mu.OwnFile; Check(first.Contains("ight "), $"the fight has ours: {Path.GetFileName(first)}");
+        Game.Screens.Go(Page.Pause); yield return 10; Check(mu.OwnFile == "", "pause keeps the game's tune"); Game.Screens.Go(Page.None); yield return 10; Check(mu.OwnFile == first, "and the same fight music carries on after it");
+        if (File.Exists(mp3)) { Game.StartMatch("village_fete"); yield return 10; Check(mu.OwnFile.EndsWith("Fete.mp3"), "a stage's own MP3 comes before the fight music"); yield return 100; Check(mu.Sounding, "an MP3 plays and loops"); }
+        Game.ToMenu(); Game.Screens.Go(Page.Options); yield return 5; Shot("own_music"); yield return 3; Directory.Delete(mu.Folder, true); mu.Look(); Game.Screens.Go(Page.Main); for (int g = 0; g < 90 && (mu.OwnFile != "" || mu.Playing != "menu"); g++) yield return 1; Check(mu.OwnFile == "" && mu.Playing == "menu", "taking the files away brings the game's tunes back");
         string dir = Path.Combine(OutDir, "sound"); Directory.CreateDirectory(dir);
         foreach (var (id, m) in Game.Music.Made) { Check(m.IsCompletedSuccessfully, $"tune {id} is made {m.Exception?.InnerException?.Message}"); if (m.IsCompletedSuccessfully) File.WriteAllBytes(Path.Combine(dir, $"tune_{id}.raw"), m.Result); }
         if (ProjectSettings.GlobalizePath("res://build/song/check.json") is var plain && File.Exists(plain)) File.WriteAllBytes(Path.Combine(dir, "tune_check.raw"), Music.Render(GameData.Read<Dictionary<string, SongDef>>(plain)["check"]));

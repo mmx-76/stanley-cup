@@ -91,10 +91,11 @@ public sealed partial class Overlay : Control
         if (Game.Finisher.Wash > 0) DrawRect(new(Vector2.Zero, Size), Game.Finisher.Colour.Lightened(0.35f) with { A = Game.Finisher.Wash });
         if (Game.Prefs.HitFlash && !Game.ShowBoxes) DrawFlashes(w);
         if (Game.ShowBoxes) DrawBoxes(w);
-        Pops?.Draw(this, P, Size);
+        bool alone = Game.Finisher.Bars > 0.4f;      // nothing but the two of them on the last hit
+        if (!alone || Game.Finisher.Age < 16) Pops?.Draw(this, P, Size);
         var m = Game.Match;
         int n = w.Fighters.Count; float pw = 300, gap = n == 4 ? 34 : 70, x0 = (Size.X - n * pw - (n - 1) * gap) / 2;
-        for (int i = 0; i < n; i++)
+        for (int i = alone ? n : 0; i < n; i++)
         {
             var f = w.Fighters[i]; bool gone = f.State == State.Out;
             float x = x0 + i * (pw + gap), y = Size.Y - 122;
@@ -159,11 +160,19 @@ public sealed partial class Overlay : Control
             if (cb.Best > 1) Text(Body, new(62, 400), $"Longest true combo: {cb.Best}", 18, new(1, 1, 1, 0.8f));
         }
         if (Rivals is { } rv && m is { Phase: Core.Phase.Countdown, Frame: < 0 } && Game.Mode == Mode.Fight) DrawRivals(m, rv.a, rv.b);
-        if (bigTimer > 0)
+        if (bigTimer > 0 && !alone)
         {
             float a = Math.Clamp(bigTimer / 12f, 0, 1), pop = 1 + MathF.Max(0, bigTimer - bigLife + 10) * 0.06f;
             Text(Bold, new(0, Size.Y * 0.38f), bigText, (int)(118 * pop), new(1, 0.93f, 0.4f, a), HorizontalAlignment.Center, Size.X, 28);
             if (small != "") Text(Body, new(0, Size.Y * 0.38f + 54), small, 30, new(1, 1, 1, a), HorizontalAlignment.Center, Size.X, 10);
+        }
+        // The last hit of a match: dark corners, and black bars that cover the numbers so there is nothing to look at but the two of them
+        if (Game.Finisher.Bars is > 0 and var bars)
+        {
+            float h = Size.Y * 0.125f * bars; Color black = new(0, 0, 0, 0.94f * bars), none = new(0, 0, 0, 0); float sx = Size.X * 0.22f, sy = Size.Y * 0.40f;
+            DrawPolygon([new(0, 0), new(sx, 0), new(sx, Size.Y), new(0, Size.Y)], [black, none, none, black]); DrawPolygon([new(Size.X, 0), new(Size.X - sx, 0), new(Size.X - sx, Size.Y), new(Size.X, Size.Y)], [black, none, none, black]);
+            DrawPolygon([new(0, Size.Y), new(Size.X, Size.Y), new(Size.X, Size.Y - sy), new(0, Size.Y - sy)], [black, black, none, none]);
+            DrawRect(new(0, 0, Size.X, h), Colors.Black); DrawRect(new(0, Size.Y - h, Size.X, h), Colors.Black);
         }
     }
 
