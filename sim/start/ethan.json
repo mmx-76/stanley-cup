@@ -1,0 +1,278 @@
+{
+  "name": "Ethan",
+  "class": "Heavy",
+  "weight": 112,
+  "speed": 92,
+  "damage": 99,
+  "fallSpeed": 102,
+  "jump": 94,
+  "height": 1.85,
+  "width": 0.48,
+  "timing": {"hitstopMax": 15},
+  "moves": {
+    "jab1": {
+      "name": "Beep",
+      "startup": 6,
+      "active": 3,
+      "recovery": 12,
+      "next": "jab2",
+      "nextFrom": 10,
+      "hits": [{"x": 0.35, "y": 1.08, "x2": 0.8, "y2": 1.08, "r": 0.37, "damage": 3.4, "angle": 60, "base": 6, "growth": 0.02}],
+      "swooshes": [{"x": 0.2, "y": 1.08, "r": 1.0, "fromAngle": 50, "toAngle": -25}]
+    },
+    "jab2": {
+      "name": "Beep Beep",
+      "startup": 6,
+      "active": 3,
+      "recovery": 12,
+      "next": "jab3",
+      "nextFrom": 10,
+      "hits": [{"x": 0.35, "y": 1.08, "x2": 0.8, "y2": 1.08, "r": 0.37, "damage": 3.4, "angle": 60, "base": 6, "growth": 0.02}],
+      "swooshes": [{"x": 0.2, "y": 1.08, "r": 1.0, "fromAngle": -35, "toAngle": 45}]
+    },
+    "jab3": {
+      "name": "Airbag",
+      "startup": 7,
+      "active": 4,
+      "recovery": 19,
+      "hits": [{"x": 0.45, "y": 1.1, "x2": 1.0, "y2": 1.1, "r": 0.46, "damage": 4.6, "angle": 42, "base": 17, "growth": 0.23}],
+      "swooshes": [{"x": 0.2, "y": 1.1, "r": 1.25, "fromAngle": 50, "toAngle": -25}]
+    },
+    "dash_attack": {
+      "name": "Belly Landing",
+      "startup": 10,
+      "active": 12,
+      "recovery": 18,
+      "motion": [{"from": 1, "to": 22, "vx": 8.8}],
+      "hits": [{"x": 0.2, "y": 0.42, "x2": 1.05, "y2": 0.42, "r": 0.42, "damage": 8.8, "angle": 50, "base": 17, "growth": 0.29}],
+      "swooshes": [{"x": 0.2, "y": 0.5, "r": 1.3, "fromAngle": 40, "toAngle": -20}]
+    },
+    "tilt_side": {
+      "name": "Car Door",
+      "startup": 12,
+      "active": 4,
+      "recovery": 16,
+      "hits": [{"x": 0.35, "y": 1.0, "x2": 1.45, "y2": 1.0, "r": 0.46, "damage": 10.2, "angle": 38, "base": 13, "growth": 0.4}],
+      "swooshes": [{"x": 0.1, "y": 1.0, "r": 1.7, "fromAngle": 65, "toAngle": -35}]
+    },
+    "tilt_up": {
+      "name": "Bonnet Up",
+      "startup": 11,
+      "active": 4,
+      "recovery": 16,
+      "hits": [{"x": 0.7, "y": 1.0, "x2": 0.62, "y2": 1.95, "r": 0.46, "damage": 9.8, "angle": 90, "base": 16, "growth": 0.29}, {"x": -0.4, "y": 2.2, "x2": 0.6, "y2": 2.25, "r": 0.45, "damage": 9.8, "angle": 90, "base": 16, "growth": 0.29}],
+      "swooshes": [{"x": 0, "y": 1.0, "r": 1.55, "fromAngle": -10, "toAngle": 150}]
+    },
+    "tilt_down": {
+      "name": "Oil Change",
+      "startup": 11,
+      "active": 4,
+      "recovery": 15,
+      "hits": [{"x": 0.35, "y": 0.2, "x2": 1.25, "y2": 0.2, "r": 0.33, "damage": 8.4, "angle": 40, "base": 8, "growth": 0, "effect": "trip", "effectFrames": 30}],
+      "swooshes": [{"x": 0.1, "y": 0.4, "r": 1.4, "fromAngle": 25, "toAngle": -15}]
+    },
+    "smash_side": {
+      "name": "Full Throttle",
+      "startup": 22,
+      "active": 4,
+      "recovery": 31,
+      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "hits": [{"x": 0.6, "y": 0.8, "x2": 1.8, "y2": 0.8, "r": 0.6, "damage": 19, "angle": 38, "base": 9, "growth": 0.445}],
+      "swooshes": [{"x": 0.2, "y": 0.8, "r": 2.1, "fromAngle": 45, "toAngle": -45}]
+    },
+    "smash_up": {
+      "name": "Propeller",
+      "startup": 21,
+      "active": 8,
+      "recovery": 28,
+      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "hits": [{"x": -0.7, "y": 2.45, "x2": 0.8, "y2": 2.45, "r": 0.5, "damage": 17.4, "angle": 88, "base": 9, "growth": 0.4}],
+      "swooshes": [{"x": 0, "y": 1.6, "r": 1.3, "fromAngle": 0, "toAngle": 180}]
+    },
+    "smash_down": {
+      "name": "Burnout",
+      "startup": 21,
+      "active": 5,
+      "recovery": 30,
+      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "hits": [{"x": 0.35, "y": 0.38, "x2": 1.2, "y2": 0.38, "r": 0.46, "damage": 18.4, "angle": 35, "base": 8.8, "growth": 0.415, "away": true}, {"x": -0.35, "y": 0.38, "x2": -1.2, "y2": 0.38, "r": 0.46, "damage": 18.4, "angle": 35, "base": 8.8, "growth": 0.415, "away": true}],
+      "swooshes": [{"x": 0, "y": 0.4, "r": 1.6, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 1.6, "fromAngle": 130, "toAngle": 185}]
+    },
+    "air_neutral": {
+      "name": "Barrel Roll",
+      "startup": 9,
+      "active": 12,
+      "recovery": 14,
+      "landLag": 8,
+      "hits": [{"x": -0.72, "y": 0.92, "x2": 0.72, "y2": 0.92, "r": 0.55, "damage": 7, "angle": 45, "base": 13, "growth": 0.315, "away": true}],
+      "swooshes": [{"x": 0, "y": 0.92, "r": 1.25, "fromAngle": 170, "toAngle": -150}]
+    },
+    "air_forward": {
+      "name": "Wing Chop",
+      "startup": 10,
+      "active": 4,
+      "recovery": 16,
+      "landLag": 10,
+      "hits": [{"x": 0.5, "y": 1.45, "x2": 1.25, "y2": 0.8, "r": 0.46, "damage": 8.4, "angle": 45, "base": 13, "growth": 0.37}],
+      "swooshes": [{"x": 0.1, "y": 1.0, "r": 1.5, "fromAngle": 100, "toAngle": -45}]
+    },
+    "air_back": {
+      "name": "Backfire",
+      "startup": 10,
+      "active": 5,
+      "recovery": 16,
+      "landLag": 10,
+      "hits": [{"x": -0.42, "y": 0.95, "x2": -1.35, "y2": 0.95, "r": 0.43, "damage": 8.9, "angle": 142, "base": 13, "growth": 0.41}],
+      "swooshes": [{"x": -0.1, "y": 0.95, "r": 1.6, "fromAngle": 200, "toAngle": 165}]
+    },
+    "air_up": {
+      "name": "Loop the Loop",
+      "startup": 9,
+      "active": 6,
+      "recovery": 14,
+      "landLag": 9,
+      "hits": [{"x": -0.55, "y": 2.1, "x2": 0.65, "y2": 2.25, "r": 0.5, "damage": 7, "angle": 80, "base": 16, "growth": 0.275}],
+      "swooshes": [{"x": 0, "y": 1.0, "r": 1.75, "fromAngle": 15, "toAngle": 160}]
+    },
+    "air_down": {
+      "name": "Nose Dive",
+      "startup": 13,
+      "active": 15,
+      "recovery": 23,
+      "landLag": 17,
+      "through": true,
+      "hits": [{"x": 0, "y": 0.15, "x2": 0.1, "y2": -0.55, "r": 0.42, "damage": 9.2, "angle": 285, "base": 12, "growth": 0.31}],
+      "swooshes": [{"x": 0, "y": 0.3, "r": 1.1, "fromAngle": -50, "toAngle": -130}]
+    },
+    "grab": {
+      "name": "Seat Belt",
+      "startup": 7,
+      "active": 3,
+      "recovery": 28,
+      "hits": [{"x": 0.4, "y": 1.05, "x2": 0.85, "y2": 1.05, "r": 0.34, "effect": "grab"}]
+    },
+    "pummel": {
+      "name": "Honk",
+      "startup": 4,
+      "active": 2,
+      "recovery": 8,
+      "hits": [{"damage": 1.2}]
+    },
+    "throw_forward": {
+      "name": "Hit the Road",
+      "startup": 7,
+      "active": 1,
+      "recovery": 18,
+      "holdX": 1.15,
+      "holdY": 0.35,
+      "hits": [{"damage": 8.2, "angle": 40, "base": 19, "growth": 0.21}]
+    },
+    "throw_back": {
+      "name": "Reverse Gear",
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "holdX": -1.15,
+      "holdY": 0.6,
+      "hits": [{"damage": 8, "angle": 140, "base": 18, "growth": 0.27}]
+    },
+    "throw_up": {
+      "name": "Ejector Seat",
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "holdX": 0.3,
+      "holdY": 1.6,
+      "hits": [{"damage": 9, "angle": 88, "base": 19, "growth": 0.195}]
+    },
+    "throw_down": {
+      "name": "Flat Tyre",
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "holdX": 0.94,
+      "holdY": 0.05,
+      "hits": [{"damage": 7, "angle": 70, "base": 19, "growth": 0.115}]
+    },
+    "special_neutral": {
+      "name": "Spare Wheel",
+      "startup": 17,
+      "active": 1,
+      "recovery": 23,
+      "spawn": "spare_wheel"
+    },
+    "special_side": {
+      "name": "Sunday Drive",
+      "startup": 16,
+      "active": 24,
+      "recovery": 26,
+      "motion": [{"from": 1, "to": 15, "vx": 0}, {"from": 16, "to": 40, "vx": 12}, {"from": 41, "to": 48, "vx": 5}],
+      "jumpFrom": 32,
+      "oncePerAir": true,
+      "hits": [{"x": 0.1, "y": 0.5, "x2": 1.2, "y2": 0.5, "r": 0.5, "damage": 9.6, "angle": 48, "base": 19, "growth": 0.25}]
+    },
+    "special_up": {
+      "name": "Take-off",
+      "startup": 12,
+      "active": 22,
+      "recovery": 18,
+      "landLag": 14,
+      "helpless": true,
+      "oncePerAir": true,
+      "glide": 0.6,
+      "motion": [{"from": 1, "to": 12, "vx": 0, "vy": 0}],
+      "aim": {"from": 13, "to": 34, "speed": 10.4, "tilt": 32},
+      "hits": [{"x": 0, "y": 0.9, "x2": 0.2, "y2": 1.95, "r": 0.52, "damage": 1.7, "angle": 80, "base": 9, "growth": 0, "group": 0, "from": 0, "to": 7}, {"x": 0, "y": 0.9, "x2": 0.2, "y2": 1.95, "r": 0.52, "damage": 1.7, "angle": 80, "base": 9, "growth": 0, "group": 1, "from": 8, "to": 14}, {"x": 0, "y": 0.9, "x2": 0.2, "y2": 1.95, "r": 0.55, "damage": 3.4, "angle": 80, "base": 18, "growth": 0.22, "group": 2, "from": 15, "to": 21}]
+    },
+    "special_down": {
+      "name": "Fly-by",
+      "startup": 18,
+      "active": 1,
+      "recovery": 24,
+      "spawn": "fly_by"
+    },
+    "ledge_attack": {
+      "name": "Pull Up",
+      "startup": 19,
+      "active": 4,
+      "recovery": 21,
+      "invincible": 23,
+      "hits": [{"x": 0.34, "y": 0.62, "x2": 1.3, "y2": 0.62, "r": 0.47, "damage": 8.6, "angle": 45, "base": 18, "growth": 0.14}],
+      "swooshes": [{"x": 0.1, "y": 0.65, "r": 1.6, "fromAngle": 60, "toAngle": -20}]
+    },
+    "getup_attack": {
+      "name": "Doughnut",
+      "startup": 19,
+      "active": 8,
+      "recovery": 23,
+      "invincible": 21,
+      "hits": [{"x": -1.25, "y": 0.34, "x2": 1.25, "y2": 0.34, "r": 0.42, "damage": 7.5, "angle": 45, "base": 18, "growth": 0.126, "away": true}],
+      "swooshes": [{"x": 0, "y": 0.35, "r": 1.5, "fromAngle": 180, "toAngle": -100}]
+    }
+  },
+  "projectiles": {
+    "spare_wheel": {
+      "model": "spare_wheel",
+      "x": 0.75,
+      "y": 0.42,
+      "speed": 7.8,
+      "gravity": true,
+      "heaviness": 0.8,
+      "bounces": 3,
+      "bounceSpeed": 5,
+      "life": 90,
+      "vanishOnHit": true,
+      "hit": {"x": 0, "y": 0, "r": 0.4, "damage": 6.8, "angle": 50, "base": 16, "growth": 0.21}
+    },
+    "fly_by": {
+      "model": "fly_by",
+      "x": -1.6,
+      "y": 3.1,
+      "speed": 9.5,
+      "vy": -7.5,
+      "curve": 13,
+      "life": 78,
+      "hit": {"x": -0.1, "y": 0, "x2": 0.45, "y2": 0, "r": 0.38, "damage": 7.4, "angle": 55, "base": 18, "growth": 0.23}
+    }
+  }
+}

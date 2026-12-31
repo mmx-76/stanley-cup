@@ -3,7 +3,7 @@ using Godot;
 namespace StanleyCup;
 
 /// How a fighter is drawn. The numbers match "style" in shaders/toon.gdshader.
-public enum Style { Plain, Comic, Anime, Console, Enamel, Lifelike, Knitted, Ink, Fur, Watercolour, Oils, Clay, Sticker }
+public enum Style { Plain, Comic, Anime, Console, Enamel, Lifelike, Knitted, Ink, Fur, Watercolour, Oils, Clay, Sticker, Poster, Kit }
 
 /// Shared materials: soft painted shading with a thin dark outline, and lights that don't need a lamp.
 public static class Mats
@@ -12,7 +12,7 @@ public static class Mats
     static readonly Dictionary<Style, (float width, string colour, float wobble)> inks = new()
     {
         [Style.Plain] = (0.55f, "1a121a", 0), [Style.Comic] = (1.35f, "0c0808", 0.35f), [Style.Anime] = (0.62f, "1b2350", 0), [Style.Console] = (0, "000000", 0), [Style.Enamel] = (0, "000000", 0), [Style.Lifelike] = (0, "000000", 0),
-        [Style.Knitted] = (0, "000000", 0), [Style.Ink] = (1.05f, "0d0a18", 0.7f), [Style.Fur] = (0, "000000", 0), [Style.Watercolour] = (0.75f, "5a3320", 0.8f), [Style.Oils] = (0.30f, "3a2414", 0.5f), [Style.Clay] = (0, "000000", 0), [Style.Sticker] = (0.95f, "fdfdff", 0),
+        [Style.Knitted] = (0, "000000", 0), [Style.Ink] = (1.05f, "0d0a18", 0.7f), [Style.Fur] = (0, "000000", 0), [Style.Watercolour] = (0.75f, "5a3320", 0.8f), [Style.Oils] = (0.30f, "3a2414", 0.5f), [Style.Clay] = (0, "000000", 0), [Style.Sticker] = (0.95f, "fdfdff", 0), [Style.Poster] = (0.40f, "f2dfae", 0), [Style.Kit] = (0.22f, "14141a", 0),
     };
     static readonly Shader FurLayer = GD.Load<Shader>("res://shaders/fur.gdshader");
 

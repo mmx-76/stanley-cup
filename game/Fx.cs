@@ -187,6 +187,9 @@ public sealed partial class Fx : Node3D
             case "bubble": Add(p, new(dir * R(-1, 4), R(1, 5), 0), Vector3.One * R(0.06f, 0.16f) * s, R(18, 36), rng.Next(3) switch { 0 => new(1, 1, 1, 0.85f), 1 => new(1, 0.72f, 0.86f, 0.8f), _ => new(0.70f, 0.88f, 1, 0.8f) }, 0.4f, 0.95f); break;
             case "strand": Add(p, new(R(-5, 5), R(0, 6), 0), new(R(0.10f, 0.22f), 0.016f, 0.016f), R(16, 32), new(0.10f, 0.07f, 0.06f), 0, 0.92f, new(0, 0, R(0, 180))); break;
             case "feather": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.15f), 0.04f, 0.02f), R(24, 44), new(1, 1, 1), 0, 0.92f, new(0, 0, R(0, 180))); break;
+            case "chalk": Add(p, new(dir * R(0, 5), R(0, 3), 0), Vector3.One * R(0.07f, 0.20f) * s, R(16, 32), new(1, 1, 1, 0.75f), 0.9f, 0.9f); break;
+            case "smoke": { float g = R(0.55f, 0.85f); Add(p, new(-dir * R(-1, 4), R(0.5f, 3), 0), Vector3.One * R(0.10f, 0.26f) * s, R(18, 34), new(g, g, g * 1.03f, 0.7f), 1.1f, 0.94f); break; }
+            case "notes": if (rng.Next(3) > 0) { var c = rng.Next(3) switch { 0 => new Color(1, 0.95f, 0.75f), 1 => new Color(1, 0.76f, 0.24f), _ => new Color(0.36f, 0.66f, 1) }; var v = new Vector3(dir * R(1, 5), R(1, 5), 0); float q = R(0.8f, 1.4f); Add(p, v, new(0.085f * q, 0.060f * q, 0.04f), 30, c, 0, 0.95f, new(0, 0, 22)); Add(p + new Vector3(0.07f, 0.16f, 0) * q, v, new(0.014f, 0.17f * q, 0.014f), 30, c, 0, 0.95f); Add(p + new Vector3(0.12f, 0.29f, 0) * q, v, new(0.06f * q, 0.022f, 0.014f), 30, c, 0, 0.95f, new(0, 0, -34)); } break;
             case "sleep": if (rng.Next(4) == 0) Add(p + new Vector3(0, 0.4f, 0), new(R(0, 1), 2, 0), Vector3.One * R(0.08f, 0.13f), 34, new(0.8f, 0.8f, 1, 0.8f), 0.8f, 0.97f); break;
         }
     }
@@ -213,7 +216,7 @@ public sealed partial class Fx : Node3D
                     n.RotationDegrees = new(0, e.Facing > 0 ? -18 : 198, 0);
                     for (int i = 0; i < 4; i++) n.GetNode<Node3D>("leg" + i).RotationDegrees = new(0, 0, MathF.Sin(t * 0.42f + (i < 2 ? 0 : 2.2f) + i % 2 * 0.5f) * 48);
                     n.Position += new Vector3(0, MathF.Abs(MathF.Sin(t * 0.42f)) * 0.16f, 0); break;
-                case "volleyball": case "spike_ball": case "tennis_ball": case "hairball": n.RotationDegrees = new(0, 0, -t * 14 * e.Facing); break;
+                case "volleyball": case "spike_ball": case "tennis_ball": case "hairball": case "spare_wheel": n.RotationDegrees = new(0, 0, -t * 14 * e.Facing); break;
                 case "top_hat": n.RotationDegrees = new(12, t * 26, 0); break;
                 case "curl_cream": { float b = MathF.Sin(t * 0.55f) * 0.12f; n.Scale *= new Vector3(1 + b, 1 - b, 1); n.RotationDegrees = new(0, t * 9, -t * 6 * e.Facing); break; }
                 case "shampoo": n.RotationDegrees = new(0, -25, e.Grounded ? 4 * MathF.Sin(t * 0.25f) : -t * 12 * e.Facing); break;
@@ -221,6 +224,7 @@ public sealed partial class Fx : Node3D
                 case "bat":
                     n.RotationDegrees = new(0, e.Facing > 0 ? -20 : 200, 0); float w1 = MathF.Sin(t * 0.7f) * 46;
                     n.GetNode<Node3D>("wingL").RotationDegrees = new(w1, 0, 0); n.GetNode<Node3D>("wingR").RotationDegrees = new(-w1, 0, 0); break;
+                case "fly_by": n.RotationDegrees = new(14 * MathF.Sin(t * 0.12f), e.Vel.X >= 0 ? -14 : 194, Mathf.RadToDeg(MathF.Atan2(e.Vel.Y, MathF.Abs(e.Vel.X) + 0.01f))); if (n.FindChild("spinner", true, false) is Node3D blades) blades.RotationDegrees = new(t * 47, 0, 0); if (e.Hitstop == 0) Puff("steam", n.Position + new Vector3(-0.6f * e.Facing, 0, 0), 0, Colors.White, -0.2f); break;
                 case "drone": n.RotationDegrees = new(0, e.Facing > 0 ? -20 : 200, -10); break;
                 case "puddle": case "snare": break;
                 case "beer_can": n.RotationDegrees = new(0, -20, e.Armed ? 7 * MathF.Sin(t * 1.3f) : 26 * MathF.Sin(t * 1.9f)); break;

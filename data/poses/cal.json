@@ -16,7 +16,7 @@
   "air_up": "belly_up",
   "air_down": "sit",
   "special_neutral": "belly",
-  "special_side": "roll_along",
+  "special_side": {"use": "ride", "strike": {"y": -0.36, "aR": [70, 4], "fR": [20], "aL": [70, -4], "fL": [20], "ch": [10, 0, 0], "hd": [4, 0, 0], "tR": [70], "sR": [-60], "tL": [70], "sL": [-60], "face": "shout"}},
   "special_up": "raise1",
   "special_down": "flop",
   "grab": "hug",

@@ -426,6 +426,30 @@ def james_extra(p, f):
     out.append(group("hat", parts)); return out
 
 
+def round_hat(at, n=72):
+    """Marcus's hat: a perfectly round, flat brim as wide as his shoulders with a bound edge, and a low round crown. at(a, r, y) puts a point on his head."""
+    rows = [(0.150, 0.010), (0.250, 0.012), (0.350, 0.010), (0.432, 0.010), (0.446, 0.004), (0.446, -0.010), (0.432, -0.016), (0.300, -0.010), (0.200, -0.008), (0.150, -0.008)]
+    crown = [(0.176, 0.006), (0.176, 0.040), (0.172, 0.085), (0.158, 0.112), (0.120, 0.128), (0.060, 0.133), (0.001, 0.134)]
+    out = []
+    for name, rr in (("brim", rows), ("crown", crown)):
+        v, f = [], []
+        for r, y in rr: v += [at(math.tau * i / n, r, y) for i in range(n)]
+        for j in range(len(rr) - 1):
+            for i in range(n): f.append((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i))
+        out.append((name, v, f))
+    return out
+
+def hat_seat(a, r, y, back=0.20):
+    """Worn tipped back, so that the brim frames the face instead of hiding it."""
+    x, z = r * math.cos(a), r * math.sin(a); c, s = math.cos(back), math.sin(back); return V((x * c - y * s - 0.028, 0.372 + x * s + y * c, z))
+
+def marcus_extra(p, f):
+    felt, edge = linear("1d1b22"), linear("3a3642"); parts = []
+    for name, v, faces in round_hat(hat_seat): parts.append(paint(outwards(new_mesh("hat", v, faces), V((-0.03, 0.40, 0))), lambda q, name=name: edge if name == "brim" and math.hypot(q.x + 0.03, q.z) > 0.424 else felt))
+    band = [hat_seat(math.tau * i / 48, 0.180, 0.030) for i in range(49)]; parts.append(paint(weld("band", [tube(band, [0.015] * 49, n=8)], 0.004, 1, 0), lambda q: linear("8c1a22")))
+    return [group("hat", parts)]
+
+
 PEOPLE = {
     "james": dict(iris="0d0a12", lidcolour="0b090f", extra=james_extra,
         skin="dcaa7a", rosy="d2986a", stubble="c4925f", lip="b97a55", shadow=0, wide=0.96, long=0.012, face=(0.04, 0.098, 0.12, 0.146, 0.156), square=2.2, jaw_y=0.03, chin=0.4, ears=1.7, eye=(0.146, 0.205, 0.074), eye_size=0.046, lid=0.52, nose=dict(len=0.95, wide=1.0),
@@ -484,6 +508,19 @@ PEOPLE = {
         brow=dict(colour="86705a", y=0.264, arch=0.016, thick=0.0072), mouth=dict(wide=0.074, curve=0.028, teeth=0.028, lips=1.0, y=0.044), studs=[(0.012, 0.128, 0.166), (0.012, 0.128, -0.166)],
         hair=dict(dark="7f6d55", light="ecd29a", roots=0.55, seed=77, line=[(0, 0.36), (30, 0.345), (55, 0.29), (72, 0.20), (100, 0.19), (125, 0.09), (180, 0.0)], faces=20000, locks=[
             dict(n=64, a=(6, 60), y=(0.40, 0.455), r=0.0145, len=0.36, lift=0.026, flow=curtain(), messy=0.04), dict(n=84, a=(70, 125), y=(0.28, 0.42), r=0.0155, len=0.36, lift=0.024, free=True, flow=lambda q, s, t: (-0.06, -1, 0.16 * math.copysign(1, s.z)), messy=0.05), dict(n=90, a=(115, 180), y=(0.26, 0.44), r=0.016, len=0.38, lift=0.024, free=True, flow=lambda q, s, t: (-0.12, -1, 0.06 * s.z), messy=0.05)])),
+    # A black wig to the shoulders with the fringe swept across, under the widest hat in the game. The beard is his own, and lighter
+    "marcus": dict(iris="7c9484", extra=marcus_extra,
+        skin="f2c4a6", rosy="e39582", stubble="a5764c", lip="c97c74", shadow=0.62, wide=0.95, long=0.016, face=(0.048, 0.100, 0.122, 0.142, 0.150), square=2.3, jaw_y=0.026, ears=0.9, eye=(0.146, 0.198, 0.072), eye_size=0.045, lid=0.27, nose=dict(len=1.12, wide=0.98),
+        brow=dict(colour="3a281d", y=0.250, arch=0.007, thick=0.0118), mouth=dict(wide=0.066, curve=0.014, teeth=0.018, lips=0.9, y=0.045), tache=dict(dark="7a5230", light="b98a58", wide=0.062, y=0.082, thick=0.0075),
+        hair=dict(dark="0b0a0d", light="38363f", seed=91, line=[(0, 0.350), (30, 0.330), (55, 0.27), (72, 0.20), (100, 0.19), (125, 0.09), (180, 0.0)], faces=21000, locks=[
+            dict(n=52, a=(0, 58), y=(0.38, 0.44), r=0.0145, len=0.25, lift=0.022, flow=lambda q, s, t: (0.35 - 0.6 * t, -0.35 - 1.2 * t, (0.75 if s.z > -0.035 else -1.0) * (1.1 - 0.5 * t)), messy=0.08),
+            dict(n=84, a=(62, 125), y=(0.28, 0.42), r=0.0225, len=0.36, lift=0.030, free=True, flow=lambda q, s, t: (0.10 * (t > 0.75), -1, (0.24 if t < 0.35 else -0.05 if t < 0.72 else 0.55) * math.copysign(1, s.z)), messy=0.10), dict(n=80, a=(115, 180), y=(0.26, 0.42), r=0.0225, len=0.36, lift=0.028, free=True, flow=lambda q, s, t: (-0.12 - 0.35 * (t > 0.75), -1, 0.06 * s.z), messy=0.07)])),
+    # Curtains from a middle parting that flick out over the collar, and eyes that are never in a hurry
+    "ethan": dict(iris="3a261a",
+        skin="f4c6aa", rosy="ea8d7e", stubble="c99a80", lip="cf7d78", shadow=0.16, wide=1.04, long=0.004, face=(0.062, 0.122, 0.142, 0.156, 0.156), square=2.15, jaw_y=0.018, ears=1.05, eye=(0.146, 0.198, 0.073), eye_size=0.044, lid=0.42, nose=dict(len=1.02, wide=1.08),
+        brow=dict(colour="2c1c15", y=0.252, arch=0.008, thick=0.0112), mouth=dict(wide=0.064, curve=0.010, teeth=0.016, lips=1.1, y=0.047),
+        hair=dict(dark="24150f", light="5f3f2d", seed=96, line=[(0, 0.372), (30, 0.350), (55, 0.29), (72, 0.215), (100, 0.20), (125, 0.10), (180, 0.02)], faces=20000, locks=[
+            dict(n=72, a=(3, 64), y=(0.405, 0.452), r=0.0175, len=0.34, lift=0.024, flow=lambda q, s, t: (0.40 - 0.75 * t, -0.35 - 1.0 * t, (1.05 if t < 0.6 else 0.30) * math.copysign(1, s.z if abs(s.z) > 1e-3 else 1)), messy=0.05), dict(n=80, a=(55, 150), y=(0.35, 0.45), r=0.0165, len=0.28, lift=0.036, flow=lambda q, s, t: (-0.22, -1, (0.55 if t < 0.7 else 1.0) * math.copysign(1, s.z)), messy=0.12), dict(n=62, a=(105, 180), y=(0.16, 0.40), r=0.0150, len=0.25, lift=0.018, free=True, flow=lambda q, s, t: (-0.10 - 0.6 * (t > 0.62), -1, (0.10 if t < 0.62 else 0.75) * math.copysign(1, s.z)), messy=0.14)])),
 }
 
 if __name__ == "__main__":

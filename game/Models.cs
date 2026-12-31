@@ -3,13 +3,13 @@ using static StanleyCup.Rig;
 
 namespace StanleyCup;
 
-/// The thirteen fighters, built from simple shapes on the shared rig.
+/// The fifteen fighters, built from simple shapes on the shared rig.
 public static class Models
 {
     public static Rig Build(string id, int skin) => id switch
     {
         "cal" => StageView.Studio ? CalReal(skin) : Cal(skin), "foxy" => Foxy(skin), "freddy" => Freddy(skin), "mr_pog" => Pog(skin), "bonk" => skin >= Other ? Bonk(skin - Other) : Eksart(skin), "glug" => Glug(skin),
-        "gog" => Gog(skin), "arun" => StageView.Studio ? ArunReal(skin) : Arun(skin), "luc" => StageView.Studio ? LucReal(skin) : Luc(skin), "james" => James(skin), "ajay" => StageView.Studio ? AjayReal(skin) : Ajay(skin), "zogggy" => Zogggy(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
+        "gog" => Gog(skin), "arun" => StageView.Studio ? ArunReal(skin) : Arun(skin), "luc" => StageView.Studio ? LucReal(skin) : Luc(skin), "james" => James(skin), "ajay" => StageView.Studio ? AjayReal(skin) : Ajay(skin), "zogggy" => Zogggy(skin), "marcus" => StageView.Studio ? MarcusReal(skin) : Marcus(skin), "ethan" => StageView.Studio ? EthanReal(skin) : Ethan(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
     };
 
     static readonly int[] Both = [-1, 1];
@@ -52,11 +52,14 @@ public static class Models
         r.Joints(0.12f, 0.022f, 0.745f, 0.53f, 0.245f, 0.10f); r.Painted("perfect_tom", 0.74f, 0.040f, 0.052f, new("ffb066")); return r;
     }
 
+    /// Cal at the wheel: the pint is put away before he drives, and his legs are down inside the car.
+    static void Drives(Rig r, Node3D pint) => r.Extras.Add(m => { bool car = m.Move == "special_side"; pint.Visible = !car; r.J[4].Visible = r.J[6].Visible = !(car && m.Striking); });
+
     static Rig CalReal(int skin)
     {
         var r = new Rig(skin) { Look = Style.Comic, Thigh = 0.50f, Shin = 0.52f, Upper = 0.42f, Fore = 0.40f, Size = 0.96f, Stars = 2.5f, Swoosh = new(1, 0.72f, 0.2f), Stretch = false };
         r.Joints(0.10f, 0.02f, 0.86f, 0.60f, 0.285f, 0.12f); var belly = r.Parts["belly"] = Group(r.Chest, 0.10f, 0.20f, 0); Wobble(r, belly, 1.72f);
-        var pint = r.Parts["pint"] = Group(r.J[10]); r.Extras.Add(_ => { if (pint.IsInsideTree()) pint.GlobalBasis = r.Body.GlobalBasis; });      // he never spills a drop
+        var pint = r.Parts["pint"] = Group(r.J[10]); r.Extras.Add(_ => { if (pint.IsInsideTree()) pint.GlobalBasis = r.Body.GlobalBasis; }); Drives(r, pint);      // he never spills a drop
         r.Painted("cal", 0.78f, 0.040f, 0.052f, new("ffb66b")); return r;
     }
 
@@ -78,7 +81,7 @@ public static class Models
         r.Sculpt("cal", 0.045f, 0.075f);
         r.Arms(shirt, flesh, flesh, 0.058f, 0.050f, 0.105f, 0.05f, 0.62f, 0.022f, 0.012f);
         // A pint in the right hand
-        var pint = Group(r.J[10]); r.Extras.Add(_ => { if (pint.IsInsideTree()) pint.GlobalBasis = r.Body.GlobalBasis; });      // he never spills a drop
+        var pint = Group(r.J[10]); r.Extras.Add(_ => { if (pint.IsInsideTree()) pint.GlobalBasis = r.Body.GlobalBasis; }); Drives(r, pint);      // he never spills a drop
         var glass = r.M("d98e1f", 0.014f); var foam = r.M("fff8e6", 0.012f);
         Cone(pint, glass, 0.06f, 0.02f, 0, 0.075f, 0.10f, 0.26f); Cone(pint, foam, 0.06f, 0.17f, 0, 0.10f, 0.105f, 0.07f); Ball(pint, foam, 0.06f, 0.20f, 0, 0.095f, 0.05f, 0.095f); Sculptor.Pipe(pint, r.M("e9f3f7", 0.01f), [new(0.13f, 0.10f, 0), new(0.21f, 0.10f, 0), new(0.235f, 0.03f, 0), new(0.20f, -0.05f, 0), new(0.12f, -0.06f, 0)], _ => 0.017f);
         r.LegPair(jeans, jeans, shoe, 0.074f, 0.060f, 0.165f, 0.085f, 0.10f, 0.1f, 1.95f, 0.016f, 0.013f, r.M("b9402f"));
@@ -475,6 +478,71 @@ public static class Models
             bool fight = m.State == StanleyCup.Core.State.Attack; sling.Visible = !(fight && Props.Rifled.Contains(m.Move)); foreach (var k in skis) k.Visible = fight && m.Move == "dash_attack";
             puffed.Visible = fight && m.Move == "special_side" && m.Winding; if (puffed.Visible) puffed.Scale = Vector3.One * (1.08f + 0.06f * MathF.Sin(m.Time * 40));
         });
+        return r;
+    }
+
+    // ---------------------------------------------------------------- Marcus
+
+    static Node3D Caped(Rig r, float x, float y)
+    {
+        var cape = Group(r.Chest, x, y, 0); r.Springy(cape, 80, 7, (n, a, b, m) => { n.RotationDegrees = new(0, 0, -MathF.Max(-0.25f, a * 0.9f + MathF.Max(0, b) * 1.1f) * 34); n.Scale = new(1, 1, 1 + MathF.Max(0, b) * 0.20f); }); return cape;
+    }
+
+    static Rig MarcusReal(int skin)
+    {
+        var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.41f, Shin = 0.42f, Upper = 0.32f, Fore = 0.30f, Size = 0.90f, Stars = 2.35f, Swoosh = new(1, 0.76f, 0.28f), Stretch = false };
+        r.Joints(0.12f, 0.03f, 0.70f, 0.432f, 0.250f, 0.108f); r.Parts["cape"] = Caped(r, 0, 0.44f); r.Painted("marcus", 0.79f, 0.038f, 0.050f, new("ffcf7a")); return r;
+    }
+
+    static Rig Marcus(int skin)
+    {
+        // Black shirt and cape under the widest hat in the game, and a climbing harness that never comes off
+        var r = new Rig(skin) { Look = Style.Poster, Thigh = 0.41f, Shin = 0.42f, Upper = 0.32f, Fore = 0.30f, Size = 0.82f, Stars = 2.35f, Swoosh = new(1, 0.76f, 0.28f), Stretch = false };
+        var flesh = r.M("f2c4a6"); var shirt = r.M("2e2c36"); var collar = r.M("45424f"); var cape = r.M("2a2732", 0); var red = r.Cloth("b3242c", 0); var web = r.Cloth("d0353a"); var trousers = r.M("3a3d4a"); var boot = r.M("8a5a34"); var sole = r.M("26222a", 0.012f); var steel = r.M("d5dde6", 0.010f); var chalk = r.M("ffffff", 0.010f);
+        r.Joints(0.12f, 0.03f, 0.73f, 0.49f, 0.31f, 0.12f);
+        Sculptor.Blob(r.Hips, trousers, 0.12f, 0.03f, Clay.Egg(-0.01f, 0.05f, 0, 0.17f, 0.14f, 0.20f), Clay.Egg(-0.03f, -0.03f, 0.09f, 0.15f, 0.14f, 0.13f), Clay.Egg(-0.03f, -0.03f, -0.09f, 0.15f, 0.14f, 0.13f));
+        var body = new Tailor.Trunk([(0, 0.165f), (0.3f, 0.165f), (0.65f, 0.190f), (0.88f, 0.150f), (1, 0.090f)], [(0, 0.205f), (0.3f, 0.215f), (0.70f, 0.285f), (0.88f, 0.235f), (1, 0.100f)], -0.10f, 0.72f, 0.012f);
+        Tailor.Wear(r, shirt, body, 0.004f, folds: 0.008f); Tube(r.Chest, flesh, 0.02f, 0.66f, 0, 0.080f, 0.24f);
+        for (int i = 0; i < 5; i++) { var q = body.At(0, 0.80f - i * 0.155f, 0.012f); Ball(r.Chest, steel, q.X, q.Y, q.Z, 0.008f, 0.014f, 0.014f); }
+        foreach (int s in Both) Sculptor.Blob(r.Chest, collar, 0.03f, 0.016f, Clay.Roll(new(0.09f, 0.62f, 0.07f * s), new(0.185f, 0.50f, 0.115f * s), 0.050f, 0.020f), Clay.Roll(new(0.09f, 0.62f, 0.07f * s), new(-0.06f, 0.66f, 0.09f * s), 0.046f, 0.040f));
+        Sculptor.Pipe(r.Chest, steel, Enumerable.Range(0, 25).Select(i => { float a = (i / 12f - 1) * 1.05f; return body.At(a, 0.90f - 0.26f * MathF.Pow(MathF.Cos(a * 1.45f) * 0.5f + 0.5f, 1.2f), 0.024f); }).ToArray(), _ => 0.012f, rings: 60);
+        // The cape: a gathered yoke, and a long back that swings, red inside
+        Tailor.Surface(r.Chest, cape, (a, v) => { float c = MathF.Cos(a), s = MathF.Sin(a), k = MathF.Pow(v, 0.9f), pleat = 0.012f * k * MathF.Sin(a * 17); return new((0.105f + 0.115f * k + pleat) * c - 0.02f, 0.655f - 0.03f * v - k * (0.17f + 0.07f * MathF.Abs(s)) * (0.25f + 0.75f * v), (0.110f + 0.275f * MathF.Pow(v, 0.62f) + pleat) * s); }, 0, 1, 0.70f, MathF.Tau - 0.70f, round: 90, rows: 16);
+        var back = Caped(r, -0.02f, 0.50f); foreach (var (mat, inn) in new[] { (cape, 0f), (red, 0.014f) }) Tailor.Surface(back, mat, (a, v) => { float u = (a - 1.75f) / (MathF.Tau - 3.5f), pleat = (0.004f + 0.026f * v) * MathF.Sin(u * 40), wide = 0.31f * (1 + 0.40f * v); return new(-0.19f - 0.10f * v - 0.05f * MathF.Sin(MathF.PI * u) + pleat + inn, 0.02f - 0.86f * v - 0.012f * MathF.Sin(u * 21) * v, wide * MathF.Cos(MathF.PI * u) * (1 - inn)); }, 0, 1, 1.75f, MathF.Tau - 1.75f, round: 80, rows: 22);
+        // Harness, clips and chalk bag
+        Sculptor.Pipe(r.Hips, web, Enumerable.Range(0, 33).Select(i => { float a = i * MathF.Tau / 32; return new Vector3(MathF.Cos(a) * 0.180f - 0.01f, 0.09f, MathF.Sin(a) * 0.212f); }).ToArray(), _ => 0.030f, rings: 48); Box(r.Hips, steel, 0.185f, 0.09f, 0, 0.03f, 0.055f, 0.065f); int clip = 0; foreach (var hue in new[] { "3f7fd0", "e0a02e", "3aa06a", "d5dde6" }) { int s = clip % 2 == 0 ? 1 : -1; Ring(r.Hips, r.M(hue, 0.010f), clip < 2 ? 0.06f : -0.03f, 0.015f, 0.225f * s, 0.042f, 0.012f, 80, 0, 0); clip++; }
+        Cone(r.Hips, r.M("2f6f9e"), -0.235f, 0, 0, 0.060f, 0.070f, 0.15f); Ring(r.Hips, chalk, -0.235f, 0.080f, 0, 0.058f, 0.018f);
+        r.Sculpt("marcus", 0.045f, 0.066f);
+        r.Arms(shirt, collar, flesh, 0.074f, 0.060f, 0.105f, 0.1f, 1.92f, 0.014f, 0.010f);
+        r.LegPair(trousers, trousers, boot, 0.092f, 0.072f, 0.160f, 0.095f, 0.108f, 0.15f, 1.93f, 0.010f, 0.011f, sole); foreach (int o in new[] { 4, 6 }) Ring(r.J[o], web, 0, -0.10f, 0, 0.112f, 0.024f, 0, 0, 10);
+        foreach (int o in new[] { 5, 7 }) for (int i = 0; i < 3; i++) Box(r.J[o], web, 0.085f + i * 0.035f, -r.Shin + 0.125f - i * 0.018f, 0, 0.014f, 0.014f, 0.085f, 0, 0, -24);
+        return r;
+    }
+
+    // ---------------------------------------------------------------- Ethan
+
+    static Rig EthanReal(int skin)
+    {
+        var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.38f, Shin = 0.40f, Upper = 0.32f, Fore = 0.30f, Size = 0.92f, Stars = 2.20f, Swoosh = new(1, 0.25f, 0.22f), Stretch = false };
+        r.Joints(0.12f, 0.03f, 0.69f, 0.430f, 0.272f, 0.118f); r.Painted("ethan", 0.81f, 0.040f, 0.050f, new("ff9a8a")); return r;
+    }
+
+    static Rig Ethan(int skin)
+    {
+        // A black fleece onesie with a big white belly, unzipped at the neck, and red driving shoes
+        var r = new Rig(skin) { Look = Style.Kit, Thigh = 0.38f, Shin = 0.40f, Upper = 0.32f, Fore = 0.30f, Size = 0.84f, Stars = 2.20f, Swoosh = new(1, 0.25f, 0.22f), Stretch = false };
+        var flesh = r.M("f4c6aa"); var fleece = r.M("2f2f3a"); var cuff = r.M("1f1f27", 0.012f); var white = r.M("f2f0ea"); var tee = r.M("ffffff"); var zip = r.M("c3cad4", 0.008f); var shoe = r.Cloth("d01c26"); var sole = r.M("f6f3ea", 0.012f);
+        r.Joints(0.12f, 0.03f, 0.72f, 0.49f, 0.33f, 0.125f);
+        Sculptor.Blob(r.Hips, fleece, 0.12f, 0.03f, Clay.Egg(0, 0.05f, 0, 0.200f, 0.16f, 0.235f), Clay.Egg(-0.03f, -0.04f, 0.09f, 0.170f, 0.15f, 0.145f), Clay.Egg(-0.03f, -0.04f, -0.09f, 0.170f, 0.15f, 0.145f));
+        var body = new Tailor.Trunk([(0, 0.215f), (0.3f, 0.228f), (0.65f, 0.215f), (0.88f, 0.155f), (1, 0.092f)], [(0, 0.245f), (0.3f, 0.262f), (0.70f, 0.300f), (0.88f, 0.245f), (1, 0.105f)], -0.12f, 0.74f, 0.012f);
+        Tailor.Wear(r, fleece, body, 0.006f, folds: 0.012f); Tube(r.Chest, flesh, 0.02f, 0.65f, 0, 0.088f, 0.24f);
+        // The belly, and the shirt showing in the open neck
+        Tailor.Surface(r.Chest, white, (a, v) => { float t = v * 0.98f, g = a; return body.At(MathF.Sin(g) * t * 0.72f, 0.36f + MathF.Cos(g) * t * 0.33f, 0.016f); }, 0.001f, 1, round: 48, rows: 14);
+        Tailor.Surface(r.Chest, tee, (a, v) => body.At(a * 0.46f * v, 0.70f + 0.29f * v, 0.017f), 0.001f, 1, -1, 1, round: 14, rows: 12); foreach (int s in Both) Sculptor.Pipe(r.Chest, zip, Enumerable.Range(0, 9).Select(i => body.At(0.47f * s * i / 8f, 0.695f + 0.295f * i / 8f, 0.022f)).ToArray(), _ => 0.010f); Sculptor.Pipe(r.Chest, zip, Enumerable.Range(0, 9).Select(i => body.At(0, 0.03f + 0.665f * i / 8f, 0.022f)).ToArray(), _ => 0.009f); var pull = body.At(0, 0.655f, 0.030f); Ball(r.Chest, zip, pull.X, pull.Y, 0, 0.010f, 0.036f, 0.014f);
+        Sculptor.Blob(r.Chest, fleece, 0.07f, 0.024f, Clay.Roll(new(0.10f, 0.545f, 0.115f), new(-0.10f, 0.63f, 0.150f), 0.050f, 0.072f), Clay.Roll(new(0.10f, 0.545f, -0.115f), new(-0.10f, 0.63f, -0.150f), 0.050f, 0.072f), Clay.Roll(new(-0.13f, 0.63f, 0.12f), new(-0.13f, 0.63f, -0.12f), 0.085f, 0.085f), Clay.Egg(-0.21f, 0.52f, 0, 0.09f, 0.13f, 0.14f));
+        r.Sculpt("ethan", 0.047f, 0.064f);
+        r.Arms(fleece, cuff, flesh, 0.088f, 0.072f, 0.110f, 0.1f, 1.90f, 0.022f, 0.013f);
+        r.LegPair(fleece, cuff, shoe, 0.112f, 0.090f, 0.165f, 0.095f, 0.112f, 0.15f, 1.85f, 0.022f, 0.014f, sole);
         return r;
     }
 }

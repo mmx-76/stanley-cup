@@ -187,3 +187,14 @@ Choices made without asking, all easy to change.
 - Arun's headphones, water bottle and wireless mouse, and Ajay's chain, belt and wrist beads, are additions. The coat, rucksack, laptop, pony badge, stitched jeans and curls are as before.
 - Their skin is painted a little lighter than in the old look, because the new lighting made their faces too dark to read.
 - Ajay's curls cast no shadow, or his face would always be dark.
+
+## M15: Marcus and Ethan, fighters 14 and 15
+- They fight in what they wear in the photos max sent. The photos are not in the repository or the game, and the pink and blue light in them was read as party lighting.
+- Additions: Marcus's climbing harness, chalk bag and boots, the red lining of his cape, and Ethan's red trainers. The photos stop above the waist or knees.
+- Marcus is an All-rounder and Ethan a Heavy, 1.90 m and 1.85 m tall. max gave themes only, so the classes, heights and every number are proposals.
+- Marcus: "Germany" is a bratwurst, a pretzel, a cuckoo clock, a thigh-slapping dance and an oompah march; "climbing" is chalk, a dyno, an ice axe, crampons, ropes, a belay and a crash mat; the rest is saxophone.
+- Ethan: "Alfa Romeo" is an unnamed red Italian sports car with a shield-shaped grille and round lights. There is no badge, logo or brand name anywhere, so nothing has to come out if the game is ever shared. The planes are made up too.
+- Marcus's art style is a grainy airbrushed travel poster, Ethan's a glossy plastic model kit. Both have a new-look body as well.
+- Marcus plays the saxophone in his win dance. `data/dances.json` can now put a thing in a dancer's hand for part of the dance ("hold").
+- Champion Selection and Learn to play have eight fighters in the top row and seven below.
+- "Make Cal's side heavy a car, Toyota Celica" was read as his side special, which already rolled along the ground (Barrel Roll, now Rally Run). It is a cream 1970s fastback coupe with rally lamps, from memory of the shape, with no badge or name on it. Its hit area was reshaped to the car: a little longer in front and lower than the rolling barrel. He puts his pint away before he drives.

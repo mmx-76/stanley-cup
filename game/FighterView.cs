@@ -3,7 +3,7 @@ using StanleyCup.Core;
 
 namespace StanleyCup;
 
-public sealed class Look { public string Prop { get; set; } = ""; public string Held { get; set; } = "";     /* in the right hand for the whole move, pointing along the arm */ public string Puff { get; set; } = ""; }
+public sealed class Look { public string Prop { get; set; } = ""; public string Held { get; set; } = "";     /* in the right hand for the whole move, pointing along the arm */ public string Puff { get; set; } = ""; public string Worn { get; set; } = "";     /* on the body for the whole move */ }
 
 /// Poses one fighter's model from the fight state, and draws what goes with it: swooshes, props, shields, stars.
 public sealed partial class FighterView : Node3D
@@ -70,8 +70,9 @@ public sealed partial class FighterView : Node3D
         }
         var ropeMat = Mats.Make(new("d9b36a"), 0.012f);
         rope = new Node3D { Visible = false }; AddChild(rope);
-        Mats.Cone(rope, ropeMat, new(0, 0.5f, 0), 0.03f, 0.03f, 1);
-        loop = Mats.Ring(this, ropeMat, default, 0.24f, 0.03f, new(90, 0, 0)); loop.Visible = false;
+        bool climber = F.Def.Name == "Marcus"; Mats.Cone(rope, climber ? Mats.Make(new("e0402f"), 0.010f) : ropeMat, new(0, 0.5f, 0), 0.03f, 0.03f, 1);     // Tom throws a lasso, Marcus a climbing rope with a clip on the end
+        if (climber) for (int i = 0; i < 9; i++) Mats.Cone(rope, Mats.Make(new("ffe08a"), 0), new(0, 0.08f + i * 0.105f, 0), 0.034f, 0.034f, 0.03f);
+        loop = Mats.Ring(this, climber ? Mats.Make(new("d5dde6"), 0.010f) : ropeMat, default, climber ? 0.14f : 0.24f, climber ? 0.035f : 0.03f, new(90, 0, 0)); loop.Visible = false;
         snareLoop = Mats.Ring(this, ropeMat, new(0, 0.25f, 0), 0.30f, 0.04f); snareLoop.Visible = false;
 
         bubbleMat = Mats.Bubble(Tint);
@@ -325,7 +326,7 @@ public sealed partial class FighterView : Node3D
 
         DrawRope();
         DrawSwoosh(k);
-        DrawHeld(); DrawProp(striking, time);
+        DrawWorn(time); DrawHeld(); DrawProp(striking, time);
 
         bool dodge = F.Dodging && F.Untouchable;
         bool hot = flash > 0.3f; float light = hot ? 0.72f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : dodge ? 0.45f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
@@ -388,7 +389,7 @@ public sealed partial class FighterView : Node3D
         Vector3 to; float size = 1;
         if (h != null) { float x = h.X2 ?? h.X, y = h.Y2 ?? h.Y; to = new(Mathf.Lerp(h.X, x, 0.75f) * F.Facing, Mathf.Lerp(h.Y, y, 0.75f), 0.5f); size = Math.Clamp(h.R / 0.42f, 0.7f, 1.6f); }
         else to = new(0.9f * F.Facing, F.Def.Height * 0.6f, 0.4f);
-        bool round = look.Prop is "brackets" or "duvet" or "cosy" or "planets" or "leaf_ring"; if (round) to = new(0, F.Def.Height / 2, 0);
+        bool round = look.Prop is "brackets" or "duvet" or "cosy" or "planets" or "leaf_ring" or "rope_ring"; if (round) to = new(0, F.Def.Height / 2, 0);
         float grow = f < 0 ? 0.3f + (f + 3) * 0.2f : f > m.Active ? 1 - (f - m.Active) * 0.28f : 1;
         prop.Visible = true; prop.Position = to; prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * (round ? 1 : size);
         float dir = m.Id is "air_back" or "throw_back" ? -F.Facing : F.Facing;
@@ -410,24 +411,47 @@ public sealed partial class FighterView : Node3D
                 break;
             case "fizz": prop.Position = new(0.04f * F.Facing, to.Y, 0.15f); break;
             case "tow_rope": prop.Visible = f >= -3; prop.Position = new(0.52f * F.Facing, 0.62f, 0.12f); prop.Scale = Vector3.One; break;
+            case "propeller": prop.Position = new(0.05f * F.Facing, 2.45f, 0.05f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(4, time * 1500, 0); return;
+            case "burnout": prop.Position = new(0, 0.38f, 0.15f); prop.Scale = new Vector3(MathF.Max(0.3f, grow), 1, 1); foreach (int s in Two) if (prop.GetNodeOrNull<Node3D>(s > 0 ? "tyre_a" : "tyre_b") is { } tyre) tyre.RotationDegrees = new(0, 0, -s * time * 1900); prop.RotationDegrees = Vector3.Zero; return;
+            case "red_car" or "coupe": prop.Position = new(0.34f * F.Facing, 0.02f + 0.02f * MathF.Sin(time * 60), 0); prop.Scale = Vector3.One * (f < 0 ? 0.6f + (f + 3) * 0.14f : f > m.Active ? MathF.Max(0.05f, grow) : 1); foreach (var w in prop.FindChildren("wheel*", "Node3D", true, false)) ((Node3D)w).RotationDegrees = new(0, 0, -time * 1500); break;
+            case "car_front": { float drive = f < 0 ? 0.25f * (f + 3) / 3f : f <= m.Active ? 1 : grow; prop.Scale = Vector3.One * (f < 0 ? 0.55f : MathF.Max(0.3f, drive)) * (m.Charge == null ? 0.72f : 1); prop.Position = new(to.X + (0.32f - 0.75f * (1 - drive)) * F.Facing, 0.02f, 0.1f); break; }
+            case "sound": prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * size * (1 + 0.10f * MathF.Sin(f * 2.4f)); break;
+            case "cuckoo": prop.Position = new(0.15f * F.Facing, 2.18f, 0.15f); prop.Scale = Vector3.One; if (prop.GetNodeOrNull<Node3D>("bird") is { } bird) bird.Scale = new(1, f < 0 ? 0.15f : f <= m.Active ? 1 : MathF.Max(0.15f, grow), 1); break;
+            case "crash_mat": prop.Position = new(0.72f * F.Facing, 0, 0.05f); prop.Scale = new Vector3(1, f < 0 ? 0.35f + 0.2f * (f + 3) : f > m.Active ? MathF.Max(0.1f, grow) : 1, 1); break;
+            case "crampons": prop.Scale = Vector3.One; prop.Position = new(0.03f * F.Facing, 0.02f, 0.05f); break;
             case "dryer": prop.Position = new(2.15f * F.Facing, 1.32f, 0.3f); break;
         }
-        if (look.Prop is "slick" or "beer_puddle") prop.Position = new(to.X, 0.05f, 0.1f);
+        if (look.Prop is "slick" or "beer_puddle" or "oil_slick") prop.Position = new(to.X, 0.05f, 0.1f);
         prop.RotationDegrees = new(0, dir > 0 ? 0 : 180, round ? 0 : m.Id is "smash_up" or "tilt_up" && look.Prop is "flame" ? 90 : 0);
         if (round) prop.RotationDegrees = new(8, time * 900, 0);
         if (look.Prop == "knife_body") prop.RotationDegrees = Vector3.Zero;
         if (look.Prop is "wrecking_ball" or "pint" or "pillow" or "bone") prop.RotationDegrees += new Vector3(0, 0, f < 0 ? 40 : -10 * Math.Min(f, 4));
     }
 
+    /// Something on the body from the first frame of a move to the last, and for as long as it is still falling from it.
+    void DrawWorn(float time)
+    {
+        if (worn != null) worn.Visible = false; worn = null; string move = F.State == State.Attack && F.Move != null ? F.Move.Id : F.State == State.Helpless ? "special_up" : "";
+        if (move == "" || !looks.TryGetValue(move, out var look) || look.Worn == "") return;
+        if (!worns.TryGetValue(look.Worn, out worn)) { worns[look.Worn] = worn = Props.Build(look.Worn, R.Swoosh); if (worn != null) R.Chest.AddChild(worn); }
+        if (worn == null) return; worn.Visible = true; if (worn.FindChild("spinner", true, false) is Node3D blades) blades.RotationDegrees = new(time * (F.State == State.Helpless ? 500 : 1700), 0, 0);
+    }
+    Node3D? worn; readonly Dictionary<string, Node3D?> worns = [];
+
     /// Something kept in the right hand from the first frame of a move to the last. "a/b" swaps a for b when the move strikes.
     void DrawHeld()
     {
         if (held != null) held.Visible = false; held = null;
+        string dancing = Won ? moves.Holds(won / 60f) : emote?.Holds(emoted / 60f) ?? "";
+        if (dancing != "") { if (Hold(dancing) is { } toy) toy.RotationDegrees = new(0, 0, -90); return; }
         if (F.State != State.Attack || F.Move is not { } m || !looks.TryGetValue(m.Id, out var look) || look.Held == "") return;
-        var ways = look.Held.Split('/'); string id = ways[F.MoveFrame < m.Startup ? 0 : ^1]; if (id == "") return;
+        var ways = look.Held.Split('/'); string id = ways[F.MoveFrame < m.Startup ? 0 : ^1]; if (id == "" || Hold(id) == null) return;
+        float tilt = m.Spawn != null && F.Def.Projectiles.TryGetValue(m.Spawn, out var shot) && F.MoveFrame <= m.Startup + 6 ? Math.Clamp(F.In.Y, -1, 1) * shot.Aim : 0; held!.RotationDegrees = new(0, 0, -90 + tilt);
+    }
+    Node3D? Hold(string id)
+    {
         if (!helds.TryGetValue(id, out held)) { helds[id] = held = Props.Build(id, R.Swoosh); if (held != null) { R.J[10].AddChild(held); held.RotationDegrees = new(0, 0, -90); } }
-        if (held == null) return; held.Visible = true;
-        float tilt = m.Spawn != null && F.Def.Projectiles.TryGetValue(m.Spawn, out var shot) && F.MoveFrame <= m.Startup + 6 ? Math.Clamp(F.In.Y, -1, 1) * shot.Aim : 0; held.RotationDegrees = new(0, 0, -90 + tilt);
+        if (held != null) held.Visible = true; return held;
     }
     Node3D? held; readonly Dictionary<string, Node3D?> helds = [];
 

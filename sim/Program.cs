@@ -140,14 +140,14 @@ int Tune(int rounds, int each)
 {
     if (!Directory.Exists("sim/start")) { Directory.CreateDirectory("sim/start"); foreach (var id in ids) File.Copy($"data/fighters/{id}.json", $"sim/start/{id}.json"); }
     var start = ids.Select(id => GameData.Read<FighterDef>($"sim/start/{id}.json")).ToArray(); foreach (var f in start) foreach (var (id, m) in f.Moves) m.Id = id; KnowProjectiles(start);
-    const int K = Knobs.Count; string saved = "sim/knobs.json";
+    const int K = Knobs.Count; string saved = "sim/knobs.json"; var named = args.FirstOrDefault(a => a.StartsWith("new="))?[4..].Split(',') ?? []; var fresh = ids.Select(id => named.Contains(id)).ToArray(); bool some = named.Length > 0;
     var x = File.Exists(saved) && !args.Contains("fresh") ? JsonSerializer.Deserialize<double[][]>(File.ReadAllText(saved))! : ids.Select(_ => new double[K]).ToArray();
     for (int round = 1; round <= rounds; round++)
     {
         bool fine = args.Contains("fine"); double spread = args.Contains("slopes") ? 0.5 : fine ? 0.22 : round < rounds ? 0.45 : 0.3;
         var fit = new double[Lot.All, Lot.All][]; int[,] won = new int[Lot.All, Lot.All];
         var samples = new List<(double[] z, bool won)>[Lot.All, Lot.All]; for (int a = 0; a < Lot.All; a++) for (int b = a + 1; b < Lot.All; b++) samples[a, b] = [];
-        var jobs = new List<(int a, int b, int n)>(); for (int a = 0; a < Lot.All; a++) for (int b = a + 1; b < Lot.All; b++) if (!args.Contains("newest") || b == Lot.All - 1) for (int n = 0; n < each; n += 6) jobs.Add((a, b, n));
+        var jobs = new List<(int a, int b, int n)>(); for (int a = 0; a < Lot.All; a++) for (int b = a + 1; b < Lot.All; b++) if (!some || fresh[a] || fresh[b]) for (int n = 0; n < each; n += 6) jobs.Add((a, b, n));
         var order = new Random(round); jobs = [.. jobs.OrderBy(_ => order.Next())];
         Parallel.ForEach(jobs, new() { MaxDegreeOfParallelism = threads }, j =>
         {
@@ -168,10 +168,10 @@ int Tune(int rounds, int each)
             }
         });
         Parallel.For(0, Lot.All * Lot.All, ab => { int a = ab / Lot.All, b = ab % Lot.All; if (a < b && samples[a, b].Count > 0) fit[a, b] = Knobs.Fit(samples[a, b], 2 * K); });
-        if (args.Contains("newest"))
+        if (some)
         {
-            var old = JsonSerializer.Deserialize<double[][]>(File.ReadAllText("sim/slopes.json"))!; int at = 0; bool grown = old.Length == Lot.Pairs; if (!grown && old.Length != (Lot.All - 1) * (Lot.All - 2) / 2) throw new InvalidDataException("sim/slopes.json is for some other number of fighters");
-            for (int a = 0; a < Lot.All; a++) for (int b = a + 1; b < Lot.All; b++) if (b < Lot.All - 1) fit[a, b] = [.. old[at++], 0]; else if (grown) at++;
+            var old = JsonSerializer.Deserialize<double[][]>(File.ReadAllText("sim/slopes.json"))!; int at = 0; bool grown = old.Length == Lot.Pairs; if (!grown && old.Length != (Lot.All - fresh.Count(f => f)) * (Lot.All - fresh.Count(f => f) - 1) / 2) throw new InvalidDataException("sim/slopes.json is for some other number of fighters");
+            for (int a = 0; a < Lot.All; a++) for (int b = a + 1; b < Lot.All; b++) if (!fresh[a] && !fresh[b]) fit[a, b] = [.. old[at++], 0]; else if (grown) at++;
         }
         double Rate(double l) => 100 / (1 + Math.Exp(-l));
         var now = (from a in Enumerable.Range(0, Lot.All) from b in Enumerable.Range(a + 1, Lot.All - 1 - a) select Rate(fit[a, b][2 * K])).ToArray();
@@ -372,5 +372,5 @@ static class Knobs
     }
 }
 
-/// How many fighters there are, and how many pairs that makes. "newest" is whoever comes last in the alphabet.
-static class Lot { public const int All = 13, Pairs = All * (All - 1) / 2; }
+/// How many fighters there are, and how many pairs that makes.
+static class Lot { public const int All = 15, Pairs = All * (All - 1) / 2; }

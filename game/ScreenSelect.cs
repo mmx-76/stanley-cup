@@ -9,7 +9,7 @@ public sealed partial class Screens
     enum Zone { Rules, Grid, Panels }
     sealed class Marker { public Zone Zone = Zone.Grid; public int Cell = 5, Panel, Target; }
     readonly Dictionary<int, Marker> marks = [];
-    const int Cols = 7;     // 7 over 6, with the lower row centred
+    const int Cols = 8;     // 8 over 7, with the lower row centred
     static int RowStart(int c) => c < Cols ? 0 : Cols; static int RowLength(int c) => c < Cols ? Cols : Main.Roster.Length - Cols;
     static int Slide(int c, int d) => RowStart(c) + (c - RowStart(c) + d + RowLength(c)) % RowLength(c);
     /// To the other row, to whichever picture is nearest.

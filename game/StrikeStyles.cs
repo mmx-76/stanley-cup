@@ -22,7 +22,8 @@ public sealed partial class FighterView
         ["Freddy"] = ("ffffff", ["3f8cff", "ffd23c", "dfeaff"], "0a1c4a", "ffe27a", 2.0f), ["Glug"] = ("ffffff", ["ff3f9f", "22c4e8", "ffcf22"], "4a0830", "ffffff", 1.2f),
         ["Gog"] = ("ffffff", ["bfe6ff", "ffffff", "ff5a8a"], "2b5f8f", "ffffff", 1.6f), ["James"] = ("ffd834", ["4b2a86", "1c1238", "28d8e8"], "0c0618", "ffd834", 1.6f),
         ["Luc"] = ("fff6d8", ["ff8a1e", "d83412", "59b8ff"], "2a1512", "ffd060", 2.6f), ["Mr. Pog"] = ("fff6b8", ["2a2833", "f7d53a", "0e0d14"], "000000", "ffe86a", 1.3f),
-        ["Zogggy"] = ("ffffff", ["ffd76a", "f6f3ea", "8fb4ff"], "3a3a63", "fff6cf", 1.6f)
+        ["Zogggy"] = ("ffffff", ["ffd76a", "f6f3ea", "8fb4ff"], "3a3a63", "fff6cf", 1.6f),
+        ["Marcus"] = ("fff4cc", ["f0b23a", "4a8ff0", "f7f4ee"], "1a1016", "ffe08a", 1.8f), ["Ethan"] = ("ffffff", ["d81e28", "f4f1ea", "7fb6e8"], "22060a", "ffc45a", 1.8f)
     };
     Color Hue(int i) => new(Paints[F.Def.Name].body[i]);
 
@@ -32,7 +33,7 @@ public sealed partial class FighterView
         switch (F.Def.Name)
         {
             case "Perfect Tom": Steel(m); break; case "Ajay": Curls(m); break; case "Arun": Terminal(m); break; case "Bonk": Timber(m); break; case "Cal (Bulk)": Lager(m); break; case "Foxy": Claws(m); break;
-            case "Freddy": Volley(m); break; case "Glug": Gloss(m); break; case "Gog": Snow(m); break; case "James": Cape(m); break; case "Luc": Thrust(m); break; case "Mr. Pog": Fur(m); break; case "Zogggy": Fizz(m); break;
+            case "Freddy": Volley(m); break; case "Glug": Gloss(m); break; case "Gog": Snow(m); break; case "James": Cape(m); break; case "Luc": Thrust(m); break; case "Mr. Pog": Fur(m); break; case "Zogggy": Fizz(m); break; case "Marcus": Brass(m); break; case "Ethan": Racing(m); break;
         }
     }
 
@@ -88,7 +89,7 @@ public sealed partial class FighterView
         var l = letters[letterCount++]; l.Visible = true; l.Text = text; l.Font = font; l.PixelSize = size / 96; l.Position = at; l.Rotation = new(0, 0, tilt); l.Modulate = c; l.OutlineModulate = new Color(Paints[F.Def.Name].ink) with { A = c.A };
     }
 
-    // ---------------------------------------------------------------- the thirteen
+    // ---------------------------------------------------------------- the fifteen
 
     /// Tom: the cut, a thinner one crossing under it from the other knife, a glint where the points land, sparks, and cut grass when it is low.
     void Steel(Mark m)
@@ -209,6 +210,37 @@ public sealed partial class FighterView
         if (m.Low) { Block(new(m.Mid.X, 0.035f, 0.3f), Vector3.Right, m.Long * 0.5f * m.Grow, 0.022f, new(1, 1, 1, m.Left)); }
         Ring(end, m.R * 0.72f * pop + 0.03f, 0.10f * m.Left + 0.02f, new Color(Paints["Freddy"].ink) with { A = m.Left }); Ring(end + new Vector3(0, 0, 0.004f), m.R * 0.70f * pop, 0.06f * m.Left + 0.01f, new(1.5f, 1.5f, 1.5f, m.Left));
         for (int i = 0; i < 10; i++) { float a = i * MathF.Tau / 10 + m.N; var o = new Vector3(MathF.Cos(a), MathF.Sin(a), 0); Bit(end + o * m.R * (0.65f + 0.35f * pop), o, 0.09f * m.Left, 0.014f, (i % 2 == 0 ? Hue(1) : Colors.White) with { A = m.Left }); }
+    }
+
+    /// Marcus: a stave of golden sound with notes riding on it. Anything done with his hands or ropes is a cloud of chalk.
+    void Brass(Mark m)
+    {
+        if (m.Jab || m.Is("dash_attack", "tilt_side", "tilt_up", "air_neutral", "air_down", "ledge_attack", "getup_attack"))
+        {
+            float full = m.Is("tilt_side", "tilt_up") ? 0.42f : 0.80f;      // thinner where there is something in his hand to see
+            Paint(Line(m, 0, 0.26f), t => m.R * full * Crescent(t), m.Grow, m.Gone, m.Seed, Powder, 1); Paint(t => Line(m, 0, 0.26f)(t) + new Vector3(0, 0, 0.02f), t => m.R * 0.20f * Crescent(t), m.Grow, m.Gone, m.Seed + 0.3f, Bristle, 0);
+            if (m.Is("tilt_up", "air_down", "ledge_attack")) Glint(m.Q - m.D * m.R * 0.2f, m.Age, 0.45f); return;
+        }
+        for (int i = 0; i < 5; i++) { float a = (i - 2) * 0.36f; int k = i; var line = Line(m, a, 0.22f, i * 0.1f); Paint(t => line(t) + m.Up * m.R * 0.13f * MathF.Sin(t * 9 - m.T * 0.7f + k * 0.2f), t => m.R * 0.085f * MathF.Sqrt(Crescent(t)), Math.Clamp(m.Grow * 1.15f - 0.04f * i, 0.05f, 1), m.Gone, m.Seed + i * 0.1f, Liquid, 0); }
+        for (int i = 0; i < 4; i++) { float t = 0.25f + 0.24f * i; if (t > m.Grow + 0.1f) continue; var at = m.At(t, (i % 2 == 0 ? 0.45f : -0.30f) + 0.1f * MathF.Sin(m.T * 0.6f + i)) + new Vector3(0, 0.015f * m.Age, 0.07f); Note(at, 0.13f + 0.05f * (i % 2), (i % 3 == 1 ? Hue(1) : i % 3 == 2 ? Hue(2) : Hue(0)) with { A = m.Left }, 0.2f * MathF.Sin(m.T * 0.3f + i * 2)); }
+    }
+    void Note(Vector3 at, float r, Color c, float lean)
+    {
+        if (c.A < 0.03f) return; var up = new Vector3(-MathF.Sin(lean), MathF.Cos(lean), 0); var right = new Vector3(up.Y, -up.X, 0); var ink = new Color(Paints["Marcus"].ink) with { A = c.A };
+        for (int pass = 0; pass < 2; pass++) { float g = pass == 0 ? 0.020f : 0; var k = pass == 0 ? ink : c; var o = at + new Vector3(0, 0, pass * 0.004f); Disc(o, r * 0.62f + g, k, 1.32f, 0); Block(o + right * r * 0.72f + up * r * 1.05f, up, r * 1.05f + g, r * 0.11f + g, k); Block(o + right * r * 1.12f + up * r * 1.85f, (right - up * 0.75f).Normalized(), r * 0.52f + g, r * 0.16f + g, k); }
+    }
+
+    /// Ethan: on the ground a stripe of red paint with white lines and rubber smoke, in the air vapour trails.
+    void Racing(Mark m)
+    {
+        bool air = m.Id.StartsWith("air_") && m.Id != "air_back" || m.Is("dash_attack", "ledge_attack");
+        if (air)
+        {
+            foreach (float a in new[] { -0.55f, 0.55f }) Paint(Line(m, a, 0.20f, a * 0.3f), t => m.R * 0.20f * MathF.Sqrt(Crescent(t)), m.Grow, m.Gone, m.Seed + a, Powder, 1); Paint(Line(m, 0, 0.22f), t => m.R * 0.42f * Crescent(t), m.Grow, m.Gone, m.Seed, Bristle, 0); Paint(t => Line(m, 0, 0.22f)(t) + new Vector3(0, 0, 0.02f), t => m.R * 0.12f * Crescent(t), m.Grow, m.Gone, m.Seed + 0.2f, Bristle, 1); return;
+        }
+        if (m.Jab) { var end = m.Q - m.D * m.R * 0.6f; float pop = 1 - MathF.Exp(-(m.Age + 0.6f) * 0.5f); for (int i = 0; i < 3; i++) Ring(end - m.D * (0.22f - 0.16f * i), m.R * (0.45f + 0.22f * i) * pop, 0.05f * m.Left + 0.012f, (i == 1 ? Hue(1) : Hue(0)) with { A = m.Left }, 0.55f, -1.2f, 1.2f); }
+        Paint(Line(m, 0, 0.24f), t => m.R * (m.Is("tilt_side", "tilt_up", "tilt_down") ? 0.40f : 0.72f) * Crescent(t), m.Grow, m.Gone, m.Seed, m.Id == "air_back" ? Fire : Liquid, 0); foreach (float a in new[] { -0.16f, 0.16f }) { float q = a; Paint(t => Line(m, q, 0.24f)(t) + new Vector3(0, 0, 0.02f), t => m.R * 0.075f * Crescent(t), m.Grow, m.Gone, m.Seed + 0.3f, Bristle, 1); }
+        if (!m.Jab) Sparks(m, 10, new(1, 0.6f, 0.2f));
     }
 
     /// Glug: thick gloss in a new colour every time, a splat where it lands, and drips running off it.

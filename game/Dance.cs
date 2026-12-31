@@ -9,6 +9,9 @@ public sealed class Dance
 {
     public const float Beat = 0.5f;      // seconds: the results tune plays at 120 beats a minute
     public string Name = "";
+    string hold = ""; float holdFrom, holdTo;
+    /// What is in the right hand at this moment of the dance: "hold": ["sax", 4, 8] is a saxophone from beat 4 to beat 8.
+    public string Holds(float time) { float t = time / Beat % beats; return film == null && t >= holdFrom && t < holdTo ? hold : ""; }
     float beats = 8, snap = 1, bob; readonly List<(float at, Pose p)> keys = [];
 
     // Recorded from a real person: every frame, as the angles of the 12 joints and the hips, then the height of the hips, and how far they are to the side and in front
@@ -56,6 +59,7 @@ public sealed class Dance
     Dance(JsonElement e)
     {
         Name = e.GetProperty("name").GetString()!; beats = e.GetProperty("beats").GetSingle(); snap = e.GetProperty("snap").GetSingle(); bob = e.GetProperty("bob").GetSingle(); string mirror = e.GetProperty("mirror").GetString()!;
+        if (e.TryGetProperty("hold", out var h)) { hold = h[0].GetString()!; holdFrom = h[1].GetSingle(); holdTo = h[2].GetSingle(); }
         var from = PoseBook.Read(e.GetProperty("base"), new Pose { Planted = true });
         foreach (var k in e.GetProperty("keys").EnumerateArray()) keys.Add((k[0].GetSingle(), PoseBook.Read(k[1], from)));
         if (mirror != "none") foreach (var (at, p) in keys.ToArray()) keys.Add((at + beats / 2, Flipped(p, mirror == "all")));

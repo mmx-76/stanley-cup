@@ -261,6 +261,10 @@ def combed(g):
     if not g.ch.isalnum(): return
     for k in range(-3, 9): g.cut(0.5 + np.where(g.d < 0.40, (abs(g.X + 0.35 * g.Y - 0.115 * k - 0.030 * np.sin(g.Y * 15 + k)) - 0.0085) / g.pw, 9))
 
+def horizon(g):
+    """A thin sloping gap right across, the way chrome lettering catches the skyline, and a wing swept off the left of the first letter's middle."""
+    if g.ch.isalnum(): g.cut(0.5 + (abs(g.Y - 0.47 - 0.10 * (g.X - g.w / 2)) - 0.024) / g.pw)
+
 def shot(g):
     """Two clean bullet holes in each letter, with a short crack or two."""
     if not g.ch.isalnum(): return
@@ -313,6 +317,10 @@ FONTS = {
     "ajay": dict(name="Stanley Ajay", wide=0.60, stem=0.275, bar=0.225, corner="round", caps="round", space=0.045, warp=[rough(0.030, 2.6), lean(0.12)], effects=[combed], small=1),
     # Short, wide and wobbly, shot full of holes
     "zogggy": dict(name="Stanley Zogggy", wide=0.74, stem=0.285, bar=0.235, corner="round", radius=0.10, space=0.045, warp=[tilt(0.10), belly(0.08)], effects=[shot], small=1),
+    # Broken strokes and diamond feet, like the sign outside an old mountain inn
+    "marcus": dict(name="Stanley Marcus", wide=0.50, stem=0.225, bar=0.120, corner="cut", radius=0.24, space=0.055, effects=[serifs(0.035, 0.130, 0.8), points(0.05, "all")], facet=1.4, small=1),
+    # The badge on the back of a fast red car
+    "ethan": dict(name="Stanley Ethan", wide=0.72, stem=0.205, bar=0.185, corner="round", radius=0.24, space=0.050, warp=[lean(0.30)], effects=[horizon], small=1),
 }
 FONTS["cal"]["effects"] = []
 

@@ -14,5 +14,7 @@
   "freddy": { "dance": "own", "wide": 6, "emotes": ["own", "toprock", "moonwalk", "delighted"] },
   "james": { "dance": "wiggle", "wide": 6, "emotes": ["wiggle", "ghost", "cartwheel", "own"] },
   "ajay": { "dance": "salsa_two", "wide": 8, "emotes": ["salsa_two", "shadow_box", "bow", "own"] },
-  "zogggy": { "dance": "strut", "wide": 8, "emotes": ["strut", "cheers", "laugh_two", "whirl"] }
+  "zogggy": { "dance": "strut", "wide": 8, "emotes": ["strut", "cheers", "laugh_two", "whirl"] },
+  "marcus": { "dance": "own", "wide": 6, "emotes": ["own", "groove", "bow_two", "charleston"] },
+  "ethan": { "dance": "own", "wide": 8, "emotes": ["own", "traffic", "party", "laugh"] }
 }

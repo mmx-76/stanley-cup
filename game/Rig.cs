@@ -142,6 +142,7 @@ public sealed partial class Rig
             var to = name.StartsWith("mouth") ? MouthShut : name.StartsWith("lids") ? Eyes : name.StartsWith("shut") ? Shut : Head;
             piece.GetParent().RemoveChild(piece); piece.Owner = null; to.AddChild(piece); piece.MaterialOverride = big ? line : plain;
             piece.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; if (name.StartsWith("hat")) Hat = piece;
+            if (Look == Style.Poster && name.StartsWith("hat")) { var h = M("ffffff", 0.013f); h.SetShaderParameter("rim", 0.10f); piece.MaterialOverride = h; }      // a brim seen edge-on is all rim, and would turn a black hat white
             if (Look == Style.Enamel && name.StartsWith("hair")) { var h = StanleyCup.Mats.Styled(Style.Fur, Colors.White, 0.008f, null, 0, 0); h.SetShaderParameter("rim", 0.07f); Mats.Add(h); piece.MaterialOverride = h; }
             if (name.StartsWith("brow_r")) Brows[0] = piece; else if (name.StartsWith("brow_l")) Brows[1] = piece;
         }

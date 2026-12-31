@@ -206,12 +206,12 @@
       "hits": [{"x": 0.321, "y": 1.097, "x2": 0.802, "y2": 1.097, "r": 0.642, "damage": 8, "angle": 45, "base": 20.0, "growth": 0.26}]
     },
     "special_side": {
-      "name": "Barrel Roll",
+      "name": "Rally Run",
       "startup": 18,
       "active": 26,
       "recovery": 24,
       "motion": [{"from": 19, "to": 44, "vx": 11.5}],
-      "hits": [{"x": 0.107, "y": 0.776, "x2": 0.589, "y2": 1.022, "r": 0.535, "damage": 10, "angle": 55, "base": 18.0, "growth": 0.27}]
+      "hits": [{"x": 0.05, "y": 0.62, "x2": 0.72, "y2": 0.62, "r": 0.6, "damage": 10, "angle": 55, "base": 18.0, "growth": 0.27}]
     },
     "special_up": {
       "name": "Fizz Lift",

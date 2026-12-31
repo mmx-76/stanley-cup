@@ -19,7 +19,7 @@ public sealed partial class Screens
     /// Controllers that are plugged in but not playing yet.
     List<int> Waiting => InTournament ? [] : Enumerable.Range(2, 4).Where(d => Controls.Connected(d) && SlotOf(d) < 0).ToList();
 
-    static Rect2 CellRect(int i) => new((i < Cols ? 134 : 228) + (i < Cols ? i : i - Cols) * 188, 146 + i / Cols * 156, 180, 146);
+    static Rect2 CellRect(int i) => new((i < Cols ? 104 : 191) + (i < Cols ? i : i - Cols) * 175, 146 + i / Cols * 156, 167, 146);
     public Rect2 CellAt(int i) => CellRect(i);
     public Rect2 PanelAt(int i) => PanelRect(i);
     Rect2 PanelRect(int i)

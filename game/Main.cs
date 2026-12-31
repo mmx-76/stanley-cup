@@ -44,7 +44,7 @@ public sealed class Settings
 /// Runs the game: menus on top of a background fight, matches, and the practice yard.
 public sealed partial class Main : Node3D
 {
-    public static readonly string[] Roster = ["cal", "mr_pog", "bonk", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "ajay", "zogggy"];
+    public static readonly string[] Roster = ["cal", "mr_pog", "bonk", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "ajay", "zogggy", "marcus", "ethan"];
     public static readonly string[] StageIds = ["snowy_mountain", "village_fete", "night_dockyard", "practice_yard"];
 
     public World World = null!;

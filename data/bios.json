@@ -12,5 +12,7 @@
   "freddy":      { "tags": ["Lanky", "Net-worthy", "Spike-happy"], "pro": "Jumps high, hits from afar", "con": "Needs good timing" },
   "james":       { "tags": ["Daywalker", "Hate This Guy", "Bats"], "pro": "Teleports out of trouble", "con": "Struggles when cornered" },
   "ajay":        { "tags": ["Voluminous", "Conditioned", "Fitted ASF"], "pro": "Hair hits from a distance", "con": "Slow to escape" },
-  "zogggy":      { "tags": ["Pocket-sized", "Loaded", "Dead Shot"], "pro": "Hard to hit, hits from afar", "con": "Tiny reach up close" }
+  "zogggy":      { "tags": ["Pocket-sized", "Loaded", "Dead Shot"], "pro": "Hard to hit, hits from afar", "con": "Tiny reach up close" },
+  "marcus":      { "tags": ["Deutsch", "Send It", "Saxy"], "pro": "Climbs back from anywhere", "con": "Big moves are loud and slow" },
+  "ethan":       { "tags": ["Red Paint", "Cleared to Land", "Cosy"], "pro": "Hits hard, takes a beating", "con": "Slow off the lights" }
 }
