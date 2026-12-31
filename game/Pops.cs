@@ -45,6 +45,7 @@ public sealed class Pops
                 case Ev.Trip: Add("trip", over, f.Id); break;
                 case Ev.Reflect: Add("reflect", over, f.Id); break;
                 case Ev.Swing when f.Move is { } m && m.Hits.Any(h => h.Effect == "stun"): Add("dazzle", f.Pos + new System.Numerics.Vector2(0.5f * f.Facing, f.Def.Height + 1.5f), f.Id); break;
+                case Ev.Hit when e.Other >= 0 && e.Other < w.Fighters.Count && w.Fighters[e.Other] is { Zone.Best: true } hero && hero.Move?.Id == e.Text: Add("homer", e.Pos + new System.Numerics.Vector2(0, 1.5f), f.Id); break;
                 case Ev.Hit when defs.TryGetValue("hit", out var d) && e.Value >= d.From && e.Text != "pummel": Add("hit", e.Pos + new System.Numerics.Vector2(0, 1.3f), f.Id); break;
             }
         }

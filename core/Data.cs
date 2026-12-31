@@ -40,6 +40,24 @@ public sealed class ChargeDef
     /// Damage and knockback multipliers at full charge.
     public float Damage { get; set; } = 1.375f;
     public float Knockback { get; set; } = 1.15f;
+    /// Instead of simply growing, the charge runs through these colours in turn, and what counts is which one it is let go in.
+    public List<ZoneDef> Zones { get; set; } = [];
+    public ZoneDef? ZoneAt(int frames) => Zones.Count == 0 ? null : Zones.Find(z => frames < z.Until) ?? Zones[^1];
+}
+
+/// One colour of a timed charge.
+public sealed class ZoneDef
+{
+    public string Name { get; set; } = "";
+    public string Colour { get; set; } = "ffffff";
+    /// The first frame of holding that belongs to the next colour.
+    public int Until { get; set; }
+    public float Damage { get; set; } = 1;
+    public float Knockback { get; set; } = 1;
+    /// Scales the hit area and its reach.
+    public float Size { get; set; } = 1;
+    /// The one to aim for.
+    public bool Best { get; set; }
 }
 
 public sealed class MotionDef

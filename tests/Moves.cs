@@ -139,7 +139,7 @@ static class Moves
         if (best is not { } b) { problems.Add("never hits anything"); return; }
         if (verbose) Console.WriteLine($"    {def.Name,-12}{slot,-16} first {b.First,3}  dmg {b.Damage,5:0.0}  hits {b.Hits}  speed {b.Speed,5:0.0}  free {b.Free}");
 
-        float scale = def.Damage / 100;
+        float scale = def.Damage / 100 * (m.Charge?.ZoneAt(0)?.Damage ?? 1);
         if (shot == null)
         {
             int want = m.Startup + 1 + hits.Min(h => h.From);
@@ -162,7 +162,7 @@ static class Moves
             var later = Try(d, def, slot, at, 100);
             if (b.Speed < 5 || later is not { } l || l.Speed <= b.Speed) problems.Add($"launch must grow with damage ({b.Speed:0.0} to {later?.Speed:0.0})");
         }
-        if (m.Charge != null)
+        if (m.Charge is { Zones.Count: 0 })
         {
             var w = New(d, def); var a = w.Fighters[0]; a.Place(new(-3, 0), 1); w.Fighters[1].Place(new Vector2(-3, 0) + at, -1); a.StartMove(m); int n = 0;
             for (; n < 160 && w.Fighters[1].Damage == 0; n++) w.Step([new() { Attack = true }]);

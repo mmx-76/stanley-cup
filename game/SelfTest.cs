@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -319,6 +319,17 @@ public sealed partial class SelfTest : Node
         Check(Game.Slots[0].Device == 2 && Game.Screens.CellNow(0) != cell, "moving the stick is enough to take player 1's place");
         foreach (var x in TapPad(0, JoyButton.B)) yield return x; Check(Game.Screens.Page == Page.Main, "and B goes back");
         foreach (var x in Tap(Key.G)) yield return x; foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Game.Slots[0].Device == 0 && Game.Slots[1].Device == 2, "a keyboard that chose Fight itself keeps its place");
+    }
+
+    /// Bonk's timed charge, let go in each colour.
+    IEnumerable<int> Homer()
+    {
+        foreach (var (hold, what) in new[] { (12, "soon"), (30, "nearly"), (43, "perfect"), (60, "late") })
+        {
+            Yard("bonk", "perfect_tom", 0, 1.3f, 30); yield return 30; var a = Game.World.Fighters[0]; float was = Game.World.Fighters[1].Damage;
+            Send(Key.H, true); while (a.ChargeFrames < hold && a.State == State.Attack || a.State != State.Attack && a.Frame < 90) yield return 1; Check(a.Charging, what + ": holding it"); Shot($"homer_{what}_1"); yield return 1; Send(Key.H, false);
+            for (int t = 0; t < 40 && Game.World.Fighters[1].Damage == was; t++) yield return 1; yield return 3; Shot($"homer_{what}_2"); Check(Game.World.Fighters[1].Damage > was, $"{what}: {Game.World.Fighters[1].Damage - was:0.0}%"); Check(Game.Overlay.Pops.Newest == "HOME RUN!" == (what == "perfect"), what + ": the right word"); yield return 60;
+        }
     }
 
     /// The shield on all three stages, at rest, moving, just hit and nearly used up.

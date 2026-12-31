@@ -8,5 +8,6 @@
   "stun":   { "words": ["WOOZY!", "ZING!"], "fill": "fff27a", "burst": "a24bff", "size": 0.9, "frames": 24 },
   "trip":   { "words": ["WHOOPS!", "SPLAT!"], "fill": "ffffff", "burst": "2fb45a", "size": 0.85, "frames": 22 },
   "reflect":{ "words": ["BOING!", "PING!"], "fill": "ffffff", "burst": "18b8a8", "size": 0.9, "frames": 22 },
+  "homer":  { "words": ["HOME RUN!"], "fill": "ffffff", "burst": "24b53a", "size": 1.45, "frames": 40 },
   "hit":    { "words": ["POW!", "BAM!", "WHAM!", "KAPOW!", "THWACK!"], "fill": "ffe14d", "burst": "ef3b2c", "size": 1.1, "frames": 24, "from": 12 }
 }

@@ -35,6 +35,25 @@ static class Feedback
             check(hit, id + ": a down air that reaches the ground still hits"); check(f.Actionable && f.Grounded, id + ": and then it is over");
         }
 
+        // Bonk's Home Run: hold special, and let go in the green
+        {
+            var home = data.Fighters["bonk"].Moves["special_neutral"]; var c = home.Charge!; float best = 0; var got = new List<(string name, float dmg, float speed)>(); int from = 0;
+            foreach (var z in c.Zones)
+            {
+                foreach (int hold in new[] { from, (from + z.Until) / 2, z.Until - 1 })
+                {
+                    var w = Make("bonk"); var f = w.Fighters[0]; var foe = w.Fighters[1]; f.Place(new(0, 0), 1); foe.Place(new(1, 0), -1); foe.Damage = 40; bool cue = false; ZoneDef? swung = null;
+                    for (int i = 1; i < 160; i++) { Go(w, 1, new() { Special = i < c.HoldFrame + hold + 1 }); foe.Pos.X = foe.Hitstop == 0 && foe.State == State.Idle ? 1 : foe.Pos.X; cue |= w.Events.Any(e => e.Type == Ev.ChargeFull); if (swung == null && w.Events.Any(e => e.Type == Ev.Hit)) { swung = f.Zone; got.Add((z.Name, foe.Damage - 40, foe.LastLaunchSpeed)); } }
+                    check(swung == z, $"Home Run held {hold} frames is let go in '{z.Name}' ({swung?.Name})"); check(cue == (hold >= c.Zones[1].Until), "the sound comes with the green");
+                }
+                from = z.Until;
+            }
+            best = got.Where(g => g.name == "Perfect").Min(g => g.dmg); check(got.Where(g => g.name != "Perfect").All(g => g.dmg < best * 0.7f), $"the green does the most damage, {best:0.0}%");
+            Console.WriteLine("  Home Run: " + string.Join(", ", got.DistinctBy(g => g.name).Select(g => $"{g.name} {g.dmg:0.0}% at speed {g.speed:0}")));
+            float Far(int hold) { float far = 0; var w = Make("bonk"); var f = w.Fighters[0]; w.Fighters[1].Place(new(-7, 0), 1); f.Place(new(0, 0), 1); for (int i = 1; i < 140; i++) { Go(w, 1, new() { Special = i < c.HoldFrame + hold + 1 }); foreach (var (_, q) in f.ActiveHits()) far = MathF.Max(far, MathF.Max(q.A.X, q.B.X) + q.R - f.Pos.X); } return far; }
+            float green = Far(42), soon = Far(5), late = Far(60); check(green > soon * 1.3f && green > late * 1.3f && green < 2.7f, $"and reaches furthest: {green:0.0} m, against {soon:0.0} and {late:0.0}");
+        }
+
         // The stag
         {
             var w = Make("perfect_tom"); var f = w.Fighters[0]; w.Fighters[1].Place(new(-7.5f, 0), 1); f.Place(new(-5, 0), 1);

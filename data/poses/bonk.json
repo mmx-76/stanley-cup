@@ -14,7 +14,7 @@
   "air_back": {"use": "air_back", "strike": {"aR": [20, 40]}},
   "air_up": "bat_up",
   "air_down": {"use": "stomp", "strike": {"aR": [10, 6], "fR": [0]}},
-  "special_neutral": "brace",
+  "special_neutral": {"use": "bat_swing", "windup": {"ch": [10, 0, -78], "sq": 16, "tL": [40], "sL": [-40]}, "strike": {"ch": [-12, 0, 96], "hd": [8, 0, -70], "sq": 20, "x": 0.12}},
   "special_side": {"use": "place", "strike": {"sq": 44}},
   "special_up": "hang",
   "special_down": "spin_ground",

@@ -128,7 +128,8 @@ public sealed partial class World
             if (from != null)
             {
                 source = from.Move?.Id ?? "";
-                if (from.Move?.Charge is ChargeDef c && from.ChargeFrames > 0)
+                if (from.Zone is { } zone) { dmg *= zone.Damage; knock *= zone.Knockback; }
+                else if (from.Move?.Charge is ChargeDef c && from.ChargeFrames > 0)
                 {
                     float k = (float)from.ChargeFrames / c.MaxFrames;
                     dmg *= 1 + (c.Damage - 1) * k;

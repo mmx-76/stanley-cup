@@ -17,7 +17,7 @@ sealed class MoveInfo
 public sealed class Cpu
 {
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FighterDef, Dictionary<string, MoveInfo>> Known = [];
-    readonly Random rng;
+    readonly Random rng; int misjudged;
     readonly int level, react;
     readonly float skill;
     readonly Queue<InputFrame> plan = new();
@@ -110,6 +110,16 @@ public sealed class Cpu
         if (OffStage(w, me)) return Recover(w, me);
         if (me.State == State.Attack && me.Move is { } mv)
         {
+            // A timed charge: wait for the best colour, or swing early at somebody walking into it. Weaker players misjudge the moment by more
+            if (mv.Charge is { Zones.Count: > 0 } timed && me.MoveFrame <= timed.HoldFrame)
+            {
+                if (me.ChargeFrames <= 1) misjudged = (int)MathF.Round((float)(rng.NextDouble() + rng.NextDouble() - 1) * (3 + 22 * (1 - skill)));
+                int seen = me.ChargeFrames + misjudged; int best = timed.Zones.FindIndex(z => z.Best), from = best > 0 ? timed.Zones[best - 1].Until : 0;
+                var gap = foe.Pos + (foe.Vel + foe.Launch) * 0.08f - me.Pos; float reach = mv.Hits[0].X2 ?? mv.Hits[0].X;
+                bool near = gap.X * me.Facing > -0.3f && gap.X * me.Facing < reach + 0.9f && MathF.Abs(gap.Y) < 1.8f && !foe.Untouchable;
+                bool now = near && seen >= from + 1 || near && best > 1 && seen >= timed.Zones[best - 2].Until && !Helpless(foe) || seen >= timed.Zones[best].Until - 2;
+                return new() { Special = !now };
+            }
             // Charge a smash while the target is helpless, and keep a jab combo going
             if (mv.Charge != null && me.Charging) return new() { Attack = Helpless(foe) && foe.EffectLeft > mv.Startup - mv.Charge.HoldFrame + 4 };
             if (mv.Next != null && MathF.Abs(foe.Pos.X - me.Pos.X) < 2 && me.MoveFrame >= mv.NextFrom - 1) return new() { Attack = !me.In.Attack };
@@ -384,7 +394,8 @@ public sealed class Cpu
             if (!info.TryGetValue(id, out var m)) continue;
             if (id == "special_up" && (me.Damage > 40 || !Chance(0.08f))) continue;
             if (m.MaxX < m.MinX && !m.Guards) continue;
-            int start = m.Def.Startup + 1;
+            int wait = m.Def.Charge is { Zones.Count: > 0 } ch ? ch.Zones[0].Until + 8 : 0;      // a timed charge has to be held first
+            int start = m.Def.Startup + 1 + wait;
             // Where the target will be, relative to me, once the move is out
             float t = start / 60f;
             var gap = foe.Pos + new Vector2(fv.X * t * 0.7f, foe.Grounded ? 0 : fv.Y * t * 0.5f) - me.Pos - (me.Grounded ? Vector2.Zero : new Vector2(me.Vel.X * t, me.Vel.Y * t * 0.6f));
@@ -406,7 +417,7 @@ public sealed class Cpu
             float need = 62 + 3 * MathF.Max(0, 8 - MathF.Abs(foe.Pos.X - mid));
             if (speed > need && !m.Grabs) score += 16;
             bool busy = Helpless(foe) || foe.State is State.Landing or State.Released or State.Down || foe.State == State.Attack && foe.Move != null && foe.MoveFrame > foe.Move.Startup + foe.Move.Active;
-            score -= (m.Def.Startup * (busy ? 0.12f : 0.32f)) + m.Def.Recovery * 0.05f;
+            score -= ((m.Def.Startup + wait) * (busy ? 0.12f : 0.32f)) + m.Def.Recovery * 0.05f;
             if (foe.Shielding) score += m.Grabs || m.Def.Hits.Any(h => h.Unblockable) ? 14 : -5;
             score -= 4.5f * recent.GetValueOrDefault(id);
             if (m.Shoots) score -= 1.5f;

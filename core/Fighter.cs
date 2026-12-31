@@ -419,12 +419,12 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
 
         if (TetherTo is Vector2 anchor) { StepTether(anchor, m); return; }
 
-        if (m.Charge != null && MoveFrame == m.Charge.HoldFrame && In.Attack && ChargeFrames < m.Charge.MaxFrames)
+        if (m.Charge != null && MoveFrame == m.Charge.HoldFrame && (m.Charge.Zones.Count > 0 ? In.Special : In.Attack) && ChargeFrames < m.Charge.MaxFrames)
         {
             Charging = true;
             ChargeFrames++;
             Friction(1);
-            if (ChargeFrames == m.Charge.MaxFrames) W.Emit(Ev.ChargeFull, Pos, Id);
+            if (m.Charge.Zones.Count == 0 ? ChargeFrames == m.Charge.MaxFrames : Zone!.Best && !m.Charge.ZoneAt(ChargeFrames - 1)!.Best) W.Emit(Ev.ChargeFull, Pos, Id);
             return;
         }
         Charging = false;
@@ -505,12 +505,15 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         int f = MoveFrame - Move.Startup - 1;
         if (f < 0 || f >= Move.Active) yield break;
         foreach (var h in Move.Hits)
-            if (f >= h.From && f <= h.To) yield return (h, Shape(h, Pos, Facing));
+            if (f >= h.From && f <= h.To) yield return (h, Shape(h, Pos, Facing, Zone?.Size ?? 1));
     }
 
-    public static Capsule Shape(HitDef h, Vector2 pos, int facing) => new(
-        pos + new Vector2(h.X * facing, h.Y),
-        pos + new Vector2((h.X2 ?? h.X) * facing, h.Y2 ?? h.Y), h.R);
+    /// The colour a timed charge is in, or was let go in.
+    public ZoneDef? Zone => State == State.Attack ? Move?.Charge?.ZoneAt(ChargeFrames) : null;
+
+    public static Capsule Shape(HitDef h, Vector2 pos, int facing, float size = 1) => new(
+        pos + new Vector2(h.X * size * facing, h.Y),
+        pos + new Vector2((h.X2 ?? h.X) * size * facing, h.Y2 ?? h.Y), h.R * size);
 
     public bool AlreadyHit(int group, int target) => hitBy.TryGetValue(group, out var s) && s.Contains(target);
     public void MarkHit(int group, int target) { if (!hitBy.TryGetValue(group, out var s)) hitBy[group] = s = []; s.Add(target); }

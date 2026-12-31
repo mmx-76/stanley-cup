@@ -27,6 +27,21 @@ public sealed partial class Overlay : Control
 
     public void NewFight((string, int)[] fighters) { who = fighters; bigTimer = 0; (Pops ??= new(Game.DataDir)).Clear(); Array.Clear(bump); }
 
+    /// The bar over a fighter holding a timed charge: it fills through the colours, and stays a moment after letting go.
+    void Bar(Fighter f)
+    {
+        if (f.Zone is not { } z || f.Move!.Charge is not { } c || f.ChargeFrames == 0 || !f.Charging && f.MoveFrame > f.Move.Startup + 14) return;
+        var at = P(f.Pos + new System.Numerics.Vector2(0, f.Def.Height + 0.55f)); const float w = 168, h = 22; var r = new Rect2(at.X - w / 2, at.Y - h - 26, w, h);
+        DrawRect(r.Grow(5), Colors.White); DrawRect(r.Grow(2.5f), new(0.08f, 0.05f, 0.1f)); float from = 0;
+        foreach (var q in c.Zones)
+        {
+            float a = from / c.MaxFrames, b = MathF.Min(1, q.Until / (float)c.MaxFrames), full = Math.Clamp(f.ChargeFrames / (float)c.MaxFrames, a, b); var col = new Color(q.Colour);
+            DrawRect(new(r.Position.X + a * w, r.Position.Y, (b - a) * w, h), col.Lerp(new Color("4a4454"), 0.62f)); DrawRect(new(r.Position.X + a * w, r.Position.Y, (full - a) * w, h), q == c.Zones[0] ? col.Lightened(0.08f) : col); from = q.Until;
+        }
+        float x = r.Position.X + w * f.ChargeFrames / c.MaxFrames; DrawRect(new(x - 2.5f, r.Position.Y - 6, 5, h + 12), Colors.White);
+        if (z.Best || !f.Charging) Text(Bold, new(r.Position.X - 60, r.Position.Y - 12), z.Best && f.Charging ? "NOW!" : z.Name + (z.Best ? "!" : ""), 24, z == c.Zones[0] ? Colors.White : new(z.Colour), HorizontalAlignment.Center, w + 120, 8);
+    }
+
     void Say(string s, int frames, string under = "") { bigText = s; bigTimer = bigLife = frames; small = under; }
 
     public void Phase(Phase was, Match m)
@@ -94,6 +109,7 @@ public sealed partial class Overlay : Control
                 for (int k = 0; k < Math.Max(0, f.Lives); k++) { var at = new Vector2(x + pw - 16 - k * 21, y + 18); DrawCircle(at, 9, new(0.08f, 0.05f, 0.1f)); DrawCircle(at, 6.5f, Side[i]); }
             else if (m != null) Text(Bold, new(x + pw - 100, y + 26), $"{m.Tallies[i].Kos} KO", 20, Colors.White, HorizontalAlignment.Right, 90, 6);
             if (Game.Mode == Mode.Fight && !gone) Tag(f, i);
+            Bar(f);
             if (f.Item != null && !gone) Text(Bold, new(x, y - 12), $"{f.Item.Def.Name}: grab to {(f.Item.Def.Speed > 0 ? "throw" : f.Item.Def.Rise > 0 ? "let go" : "put down")}", 16, new("ffe08a"), HorizontalAlignment.Right, pw, 6);
         }
         if (m != null)

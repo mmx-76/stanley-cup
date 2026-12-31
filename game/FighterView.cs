@@ -452,7 +452,8 @@ public sealed partial class FighterView : Node3D
         if (m.Active > 8) grow = Math.Clamp(f / m.Active, 0, 1);
         float fade = f <= length ? 1 : 1 - (f - length) / 5f;
         bool big = m.Charge != null;
-        var tint = big ? new Color(1, 0.55f, 0.1f) : R.Swoosh;
+        var tint = F.Zone is { } z && F.ChargeFrames >= F.Move!.Charge!.Zones[0].Until ? new Color(z.Colour) : big ? new Color(1, 0.55f, 0.1f) : R.Swoosh;
+        float wide = F.Zone?.Size ?? 1;
         foreach (var s in m.Swooshes)
         {
             const int N = 26;
@@ -462,11 +463,11 @@ public sealed partial class FighterView : Node3D
             {
                 float u = i / (float)N;
                 float ang = Mathf.DegToRad(Mathf.Lerp(s.FromAngle, s.ToAngle, Mathf.Lerp(tail, grow, u)));
-                float w = MathF.Sin(MathF.PI * MathF.Pow(u, 1.7f)) * s.R * 0.36f + 0.01f;
-                foreach (float r in new[] { s.R, s.R - w })
+                float w = MathF.Sin(MathF.PI * MathF.Pow(u, 1.7f)) * s.R * wide * 0.36f + 0.01f;
+                foreach (float r in new[] { s.R * wide, s.R * wide - w })
                 {
                     // White at the cutting edge, strong colour on the inside
-                    var c = r == s.R ? Colors.White : tint; c.A = MathF.Sqrt(u) * 0.95f * fade;
+                    var c = r == s.R * wide ? Colors.White : tint; c.A = MathF.Sqrt(u) * 0.95f * fade;
                     swooshMesh.SurfaceSetColor(c);
                     swooshMesh.SurfaceAddVertex(new((s.X + MathF.Cos(ang) * r) * F.Facing, s.Y + MathF.Sin(ang) * r, 0.45f));
                 }
