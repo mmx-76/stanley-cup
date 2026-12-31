@@ -58,7 +58,7 @@ public sealed partial class Screens
         // The knockouts, in the corner
         if (Game.ClipCount > 0 && Game.ClipsHonest && t > 40)
         {
-            float slide = 620 * (1 - Ease((t - 40) / 16f)); var r = new Rect2(1042 + slide, 34, 520, 292.5f); int kick = Game.ClipFlash; if (kick > 0) r.Position += new Vector2(MathF.Sin(kick * 2.3f), MathF.Cos(kick * 3.1f)) * kick;
+            float slide = 720 * (1 - Ease((t - 40) / 16f)); var r = new Rect2(942 + slide, 24, 620, 348.75f); int kick = Game.ClipFlash; if (kick > 0) r.Position += new Vector2(MathF.Sin(kick * 2.3f), MathF.Cos(kick * 3.1f)) * kick;
             DrawSetTransform(Shift + r.GetCenter() * Fit, 0.018f, Vector2.One * Fit); var o = new Rect2(-r.Size / 2, r.Size);
             Plate(new(o.Position - new Vector2(9, 9), o.Size + new Vector2(18, 74)), new(0.06f, 0.04f, 0.1f, 0.95f), 4, Gold, 10);
             if (Game.ClipEver && Game.ClipPicture is { } pic) DrawTextureRect(pic, o, false, Game.ClipPlaying ? Colors.White : new(0.45f, 0.42f, 0.55f)); else DrawRect(o, new(0.10f, 0.08f, 0.16f));

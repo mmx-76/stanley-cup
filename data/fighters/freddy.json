@@ -1,9 +1,9 @@
 {
   "name": "Freddy",
   "class": "Ranged",
-  "weight": 95.6,
+  "weight": 95.1,
   "speed": 95.5,
-  "damage": 93.4,
+  "damage": 92.6,
   "fallSpeed": 98,
   "jump": 112,
   "height": 2.15,
@@ -44,7 +44,7 @@
       "active": 9,
       "recovery": 24,
       "motion": [{"from": 1, "to": 18, "vx": 10.4}],
-      "hits": [{"x": 0.224, "y": 0.711, "x2": 1.736, "y2": 0.711, "r": 0.426, "damage": 7.8, "angle": 60, "base": 17.0, "growth": 0.286}],
+      "hits": [{"x": 0.224, "y": 0.711, "x2": 1.736, "y2": 0.711, "r": 0.426, "damage": 7.7, "angle": 60, "base": 17.0, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.75, "r": 1.9, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
@@ -52,7 +52,7 @@
       "startup": 10,
       "active": 4,
       "recovery": 17,
-      "hits": [{"x": 0.336, "y": 1.193, "x2": 1.501, "y2": 1.193, "r": 0.403, "damage": 8.8, "angle": 38, "base": 13.0, "growth": 0.39}],
+      "hits": [{"x": 0.336, "y": 1.193, "x2": 1.501, "y2": 1.193, "r": 0.403, "damage": 8.7, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 1.18, "r": 1.7, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
@@ -61,8 +61,8 @@
       "active": 4,
       "recovery": 17,
       "hits": [
-        {"x": 0.616, "y": 0.957, "x2": 0.672, "y2": 2.156, "r": 0.47, "damage": 7.8, "angle": 88, "base": 16.0, "growth": 0.28},
-        {"x": -0.504, "y": 2.29, "x2": 0.56, "y2": 2.29, "r": 0.47, "damage": 7.8, "angle": 88, "base": 16.0, "growth": 0.28}
+        {"x": 0.616, "y": 0.957, "x2": 0.672, "y2": 2.156, "r": 0.47, "damage": 7.7, "angle": 88, "base": 16.0, "growth": 0.28},
+        {"x": -0.504, "y": 2.29, "x2": 0.56, "y2": 2.29, "r": 0.47, "damage": 7.7, "angle": 88, "base": 16.0, "growth": 0.28}
       ],
       "swooshes": [{"x": 0, "y": 1.07, "r": 1.5, "fromAngle": -10, "toAngle": 150}]
     },
@@ -71,7 +71,7 @@
       "startup": 10,
       "active": 4,
       "recovery": 16,
-      "hits": [{"x": 0.336, "y": 0.151, "x2": 1.366, "y2": 0.151, "r": 0.314, "damage": 7.8, "angle": 40, "effect": "trip", "effectFrames": 30}],
+      "hits": [{"x": 0.336, "y": 0.151, "x2": 1.366, "y2": 0.151, "r": 0.314, "damage": 7.7, "angle": 40, "effect": "trip", "effectFrames": 30}],
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.5, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
@@ -80,7 +80,7 @@
       "active": 6,
       "recovery": 30,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.312, "knockback": 1.15},
-      "hits": [{"x": 0.428, "y": 1.07, "x2": 1.498, "y2": 1.07, "r": 0.535, "damage": 14.2, "angle": 40, "base": 8.8, "growth": 0.553}],
+      "hits": [{"x": 0.428, "y": 1.07, "x2": 1.498, "y2": 1.07, "r": 0.535, "damage": 13.5, "angle": 40, "base": 8.8, "growth": 0.557}],
       "motion": [{"from": 17, "to": 22, "vx": 4}],
       "swooshes": [{"x": 0.1, "y": 1.07, "r": 1.9, "fromAngle": 75, "toAngle": -50}]
     },
@@ -91,9 +91,9 @@
       "recovery": 30,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
-        {"x": 0.589, "y": 0.963, "x2": 0.642, "y2": 2.108, "r": 0.535, "damage": 18.9, "angle": 90, "base": 8.8, "growth": 0.43},
-        {"x": -0.482, "y": 2.279, "x2": 0.535, "y2": 2.279, "r": 0.535, "damage": 18.9, "angle": 90, "base": 8.8, "growth": 0.43},
-        {"x": 0, "y": 2.225, "x2": 0, "y2": 3.541, "r": 0.535, "damage": 18.9, "angle": 90, "base": 8.8, "growth": 0.43}
+        {"x": 0.589, "y": 0.963, "x2": 0.642, "y2": 2.108, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.434},
+        {"x": -0.482, "y": 2.279, "x2": 0.535, "y2": 2.279, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.434},
+        {"x": 0, "y": 2.225, "x2": 0, "y2": 3.541, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.434}
       ],
       "swooshes": [{"x": 0, "y": 1.07, "r": 2.8, "fromAngle": -10, "toAngle": 150}]
     },
@@ -104,8 +104,8 @@
       "recovery": 32,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
-        {"x": 0.321, "y": 0.299, "x2": 1.498, "y2": 0.299, "r": 0.428, "damage": 19.2, "angle": 35, "base": 8.8, "growth": 0.495, "away": true},
-        {"x": -0.321, "y": 0.299, "x2": -1.498, "y2": 0.299, "r": 0.428, "damage": 19.2, "angle": 35, "base": 8.8, "growth": 0.495, "away": true}
+        {"x": 0.321, "y": 0.299, "x2": 1.498, "y2": 0.299, "r": 0.428, "damage": 19.2, "angle": 35, "base": 8.8, "growth": 0.499, "away": true},
+        {"x": -0.321, "y": 0.299, "x2": -1.498, "y2": 0.299, "r": 0.428, "damage": 19.2, "angle": 35, "base": 8.8, "growth": 0.499, "away": true}
       ],
       "swooshes": [{"x": 0, "y": 0.4, "r": 1.8, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 1.8, "fromAngle": 130, "toAngle": 185}]
     },
@@ -114,7 +114,7 @@
       "startup": 8,
       "active": 10,
       "recovery": 14,
-      "hits": [{"x": -0.84, "y": 1.069, "x2": 0.84, "y2": 1.069, "r": 0.538, "damage": 7.8, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
+      "hits": [{"x": -0.84, "y": 1.069, "x2": 0.84, "y2": 1.069, "r": 0.538, "damage": 7.9, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 1.07, "r": 1.3, "fromAngle": 170, "toAngle": -150}],
       "landLag": 7
     },
@@ -123,7 +123,7 @@
       "startup": 11,
       "active": 4,
       "recovery": 18,
-      "hits": [{"x": 0.448, "y": 1.674, "x2": 1.254, "y2": 0.957, "r": 0.448, "damage": 11.1, "angle": 325, "base": 13.0, "growth": 0.338}],
+      "hits": [{"x": 0.448, "y": 1.674, "x2": 1.254, "y2": 0.957, "r": 0.448, "damage": 11.3, "angle": 325, "base": 13.0, "growth": 0.338}],
       "swooshes": [{"x": 0.1, "y": 1.18, "r": 1.5, "fromAngle": 100, "toAngle": -45}],
       "landLag": 9
     },
@@ -169,7 +169,7 @@
       "recovery": 18,
       "holdX": 1.3,
       "holdY": 0.5,
-      "hits": [{"damage": 8.1, "angle": 40, "base": 19.0, "growth": 0.208}]
+      "hits": [{"damage": 8.7, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Over the Head",
@@ -178,7 +178,7 @@
       "recovery": 20,
       "holdX": -1.3,
       "holdY": 0.6,
-      "hits": [{"damage": 8.1, "angle": 140, "base": 18.0, "growth": 0.267}]
+      "hits": [{"damage": 8.7, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Perfect Set",
@@ -187,7 +187,7 @@
       "recovery": 20,
       "holdX": 0.2,
       "holdY": 2.04,
-      "hits": [{"damage": 6.9, "angle": 88, "base": 19.0, "growth": 0.192}]
+      "hits": [{"damage": 7.5, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Bounce Pass",
@@ -196,7 +196,7 @@
       "recovery": 20,
       "holdX": 0.9,
       "holdY": 0.05,
-      "hits": [{"damage": 6.9, "angle": 75, "base": 19.0, "growth": 0.112}]
+      "hits": [{"damage": 7.5, "angle": 75, "base": 19.0, "growth": 0.112}]
     },
     "special_neutral": {"name": "Float Serve", "startup": 18, "active": 1, "recovery": 24, "spawn": "volleyball"},
     "special_side": {
@@ -217,7 +217,7 @@
       "oncePerAir": true,
       "motion": [{"from": 1, "to": 10, "vx": 0, "vy": 0}],
       "aim": {"from": 11, "to": 26, "speed": 12.1, "tilt": 30},
-      "hits": [{"x": 0, "y": 1.07, "x2": 0.268, "y2": 2.279, "r": 0.535, "damage": 4.5, "angle": 80, "base": 18.0, "growth": 0.22}]
+      "hits": [{"x": 0, "y": 1.07, "x2": 0.268, "y2": 2.279, "r": 0.535, "damage": 4.3, "angle": 80, "base": 18.0, "growth": 0.22}]
     },
     "special_down": {
       "name": "Dig",
@@ -225,7 +225,7 @@
       "active": 18,
       "recovery": 22,
       "guard": {"from": 7, "to": 24, "x": 0.5, "y": 0.5, "x2": 0.7, "y2": 1.8, "r": 0.7, "reflect": true},
-      "hits": [{"x": 0.428, "y": 0.567, "x2": 1.016, "y2": 0.674, "r": 0.374, "damage": 4.6, "angle": 70, "base": 17.0, "growth": 0.1}]
+      "hits": [{"x": 0.428, "y": 0.567, "x2": 1.016, "y2": 0.674, "r": 0.374, "damage": 4.7, "angle": 70, "base": 17.0, "growth": 0.1}]
     },
     "ledge_attack": {
       "name": "Pancake Save",
@@ -233,7 +233,7 @@
       "active": 4,
       "recovery": 20,
       "invincible": 22,
-      "hits": [{"x": 0.336, "y": 0.543, "x2": 1.568, "y2": 0.543, "r": 0.47, "damage": 7.8, "angle": 45, "base": 18.0, "growth": 0.14}],
+      "hits": [{"x": 0.336, "y": 0.543, "x2": 1.568, "y2": 0.543, "r": 0.47, "damage": 7.7, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.8, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
@@ -257,7 +257,7 @@
       "wavePeriod": 34,
       "life": 80,
       "vanishOnHit": true,
-      "hit": {"x": 0.0, "y": 0.0, "r": 0.42, "damage": 5, "angle": 40, "base": 17.0, "growth": 0.17}
+      "hit": {"x": 0.0, "y": 0.0, "r": 0.42, "damage": 5.1, "angle": 40, "base": 17.0, "growth": 0.17}
     },
     "spike_ball": {
       "model": "spike_ball",

@@ -35,7 +35,7 @@ public sealed partial class Main
         clips = kos.TakeLast(Most).ToList(); ClipsShown = clips.Count == 0; ClipsHonest = true; ClipEver = false;
         if (corner == null)
         {
-            corner = new SubViewport { Size = new(800, 450), OwnWorld3D = false, Msaa3D = Viewport.Msaa.Msaa2X, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled }; AddChild(corner);
+            corner = new SubViewport { Size = new(960, 540), OwnWorld3D = false, Msaa3D = Viewport.Msaa.Msaa2X, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled }; AddChild(corner);
             corner.AddChild(cornerCam = new Camera3D { Fov = Cam.Fov, Current = true });
         }
         GetViewport().Disable3D = true; Rewind();

@@ -21,6 +21,7 @@ def linear(h):
 
 # ------------------------------------------------------------------ building blocks
 
+DETAIL = 1.0
 def new_mesh(name, verts, faces):
     m = bpy.data.meshes.new(name); m.from_pydata([put(v) for v in verts], [], faces); m.update()
     o = bpy.data.objects.new(name, m); bpy.context.collection.objects.link(o); return o
@@ -146,6 +147,9 @@ def skull(p):
         d = -0.030 * bump(b, eye[2], 0.040) * bump(y, y0 - 0.002, 0.030)               # eye sockets
         d += -0.007 * bump(b, 0.052, 0.012) * bump(y, 0.075, 0.03) + 0.004 * bump(b, 0.082, 0.02) * bump(y, 0.075, 0.03)   # smile lines
         d += -0.006 * bump(b, 0, 0.010) * bump(y, 0.082 - nd, 0.014) - 0.008 * bump(b, 0, 0.05) * bump(y, 0.008 - long * 0.5, 0.012)
+        if p.get("adult"):
+            # Planes of a grown face: cheekbones, hollows under them, a brow that shades the eyes, a cut jaw
+            g = p["adult"]; d += g * (0.008 * bump(b, 0.112, 0.026) * bump(y, 0.150, 0.020) - 0.013 * bump(b, 0.108, 0.026) * bump(y, 0.078, 0.030) + 0.007 * bump(b, 0.060, 0.034) * bump(y, 0.240, 0.012) - 0.006 * bump(b, 0, 0.018) * bump(y, 0.238, 0.014) - 0.006 * bump(b, 0.060, 0.016) * bump(y, 0.125, 0.030) + 0.008 * bump(b, 0, 0.032) * bump(y, -0.030 - long, 0.022))
         ear = max(0, min(1, (b - 0.186 * w) / 0.012)) * bump(y, 0.17, 0.034) * bump(x, -0.012, 0.020)
         return V((x + d * f, y, z - math.copysign(0.014 * ear, z)))
     move(o, shape); return thin(o, 9000)
@@ -197,11 +201,14 @@ def hair(p, centre=V((-0.025, 0.25, 0)), r=V((0.212, 0.212, 0.190))):
         for c in h["coils"]:
             for i in range(c["n"]):
                 a = math.radians(c["a"][0] + (c["a"][1] - c["a"][0]) * ((i * 0.618034) % 1)) * (1 if i % 2 else -1); up = c["y"][0] + (c["y"][1] - c["y"][0]) * ((i * 0.754878 + 0.3) % 1); s = math.sqrt(max(0, 1 - ((up - centre.y) / r.y) ** 2))
-                q = centre + V((math.cos(a) * r.x * s, up - centre.y, math.sin(a) * r.z * s)); n = out(q); far, fall = c["out"] * rng.uniform(0.8, 1.2), c["fall"] * rng.uniform(0.75, 1.25); flat = V((n.x, 0, n.z)); flat = flat.normalized() if flat.length > 0.05 else V((1, 0, 0)); ph = rng.uniform(0, 6.28); steps = 34; pts = []
+                q = centre + V((math.cos(a) * r.x * s, up - centre.y, math.sin(a) * r.z * s)); n = out(q); far, fall = c["out"] * rng.uniform(0.8, 1.2), c["fall"] * rng.uniform(0.75, 1.25); flat = V((n.x, 0, n.z)); flat = flat.normalized() if flat.length > 0.05 else V((1, 0, 0)); ph = rng.uniform(0, 6.28); steps = 40; pts = []
                 line = lambda t: q + n * far * math.sin(t * 1.9) + flat * far * 0.45 * t + V((0, -1, 0)) * fall * t * t
+                # A flat ribbon wound round the middle line, each turn touching the next, so a lock reads as one fat curl that narrows to a tip
+                faces_out = []
                 for k in range(steps):
-                    t = k / (steps - 1); p0 = line(t); d = (line(t + 0.02) - line(t - 0.02)).normalized(); side = d.cross(V((0.3, 0.1, 1))).normalized(); w = d.cross(side); g = ph + t * c["turns"] * math.tau; e = c["wide"] * (0.35 + 0.65 * min(1, t * 3)) * (1 - 0.25 * t); pts.append(p0 + side * math.cos(g) * e + w * math.sin(g) * e)
-                parts.append(tube(pts, [c["r"] * (1 - 0.45 * max(0, k / steps - 0.7) / 0.3) for k in range(steps)], n=7))
+                    t = k / (steps - 1); p0 = line(t); d = (line(t + 0.02) - line(t - 0.02)).normalized(); side = d.cross(V((0.3, 0.1, 1))).normalized(); w = d.cross(side); g = ph + t * c["turns"] * math.tau; e = c["wide"] * (0.45 + 0.55 * min(1, t * 4)) * (1 - 0.75 * max(0, (t - 0.45) / 0.55) ** 1.5); ray = side * math.cos(g) + w * math.sin(g); pts.append(p0 + ray * e); faces_out.append(ray)
+                look = {tuple(p): o for p, o in zip(pts, faces_out)}
+                parts.append(tube(pts, [c["r"] * (1 - 0.85 * max(0, (k / (steps - 1) - 0.5) / 0.5) ** 1.6) for k in range(steps)], c.get("flat", 0.5), lambda p: look[tuple(p)], n=8))
         o = new_mesh("hair", *join(parts)); dark, light = linear(h["dark"]), linear(h["light"]); return paint(o, lambda q: mix(dark, light, max(0, min(1, (level(q) - 1.10) / 0.5 + 0.35 * noise.noise(q * 30)))))
     o = weld("hair", parts, 0.0055, 2, 0); thin(o, h.get("faces", 15000)); dark, light = linear(h["dark"]), linear(h["light"])
     # Lighter where a lock sticks out, darker in the gaps and at the roots
@@ -459,9 +466,9 @@ PEOPLE = {
     "ajay": dict(iris="3f2616",
         skin="c48e62", rosy="b87050", stubble="8c5d3f", lip="a55a52", shadow=0.16, wide=1.0, long=0.014, face=(0.056, 0.112, 0.132, 0.148, 0.152), square=2.2, jaw_y=0.030, ears=0.9, eye=(0.146, 0.200, 0.075), eye_size=0.046, lid=0.30, nose=dict(len=1.05, wide=1.18, down=0.002),
         brow=dict(colour="17100e", y=0.254, arch=0.011, thick=0.0130), mouth=dict(wide=0.072, curve=0.018, teeth=0.020, lips=1.1, y=0.046),
-        hair=dict(dark="0a0707", light="2e1c17", seed=52, close=0.030, line=[(0, 0.350), (30, 0.335), (55, 0.28), (72, 0.20), (100, 0.19), (125, 0.10), (180, 0.03)], locks=[], coils=[
-            dict(n=120, a=(0, 180), y=(0.38, 0.462), out=0.115, fall=0.15, turns=3.6, wide=0.021, r=0.0115), dict(n=70, a=(60, 180), y=(0.24, 0.39), out=0.085, fall=0.15, turns=3.4, wide=0.020, r=0.0115), dict(n=46, a=(88, 180), y=(0.10, 0.25), out=0.060, fall=0.11, turns=2.8, wide=0.018, r=0.011),
-            dict(n=26, a=(0, 62), y=(0.35, 0.39), out=0.060, fall=0.085, turns=2.8, wide=0.018, r=0.0105), dict(n=26, a=(0, 180), y=(0.445, 0.4635), out=0.135, fall=0.09, turns=3.4, wide=0.021, r=0.0115)])),
+        hair=dict(dark="0d0908", light="3c2720", seed=52, close=0.030, line=[(0, 0.350), (30, 0.335), (55, 0.28), (72, 0.20), (100, 0.19), (125, 0.10), (180, 0.03)], locks=[], coils=[
+            dict(n=58, a=(0, 180), y=(0.38, 0.462), out=0.100, fall=0.19, turns=3.0, wide=0.027, r=0.030, flat=0.72), dict(n=38, a=(60, 180), y=(0.24, 0.39), out=0.074, fall=0.19, turns=2.9, wide=0.027, r=0.030, flat=0.72), dict(n=26, a=(88, 180), y=(0.10, 0.25), out=0.046, fall=0.12, turns=2.1, wide=0.025, r=0.029, flat=0.72),
+            dict(n=13, a=(0, 62), y=(0.365, 0.40), out=0.060, fall=0.080, turns=1.9, wide=0.023, r=0.026, flat=0.72), dict(n=15, a=(0, 180), y=(0.445, 0.4635), out=0.105, fall=0.11, turns=2.4, wide=0.028, r=0.031, flat=0.72)])),
     # Rides Luc's sled: long straight hair under a plain cap
     "amelia": dict(iris="5b4630",
         skin="f3c5a6", rosy="ee9a8b", stubble="f3c5a6", lip="d9777a", shadow=0.0, wide=0.94, long=0.004, face=(0.040, 0.092, 0.122, 0.146, 0.150), square=2.0, jaw_y=0.040, ears=0.8, eye=(0.146, 0.200, 0.072), eye_size=0.047, lid=0.22, nose=dict(len=0.88, wide=0.86),

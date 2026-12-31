@@ -451,7 +451,7 @@
       "heaviness": 0.6,
       "bounces": 3,
       "bounceSpeed": 6.5,
-      "life": 90,
+      "life": 66,
       "vanishOnHit": true,
       "hit": {"x": 0.0, "y": 0.0, "r": 0.32, "damage": 6, "angle": 45, "base": 17.0, "growth": 0.22}
     },

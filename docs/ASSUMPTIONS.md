@@ -150,3 +150,8 @@ Choices made without asking, all easy to change.
 - Skiing is only in her dash attack, where a tow rope pulls her along, because Gog's moves are all skis and poles. Cal drinks from a glass and hits with it; she spits, shakes and stamps cans.
 - She stands on an ammunition box when she wins, because she is too short to be seen otherwise.
 - Champion Selection has seven fighters in the top row and six below.
+
+## M12: small changes from M11
+- "Neutral throw bomb" was read as Hairball, Mr. Pog's neutral special. It got more range, not more damage: 4.1 m to about 5.3 m on flat ground.
+- "Shampoo globule" was read as Curl Cream, the bouncing glob Ajay throws, because his shampoo only lies on the floor. It lasts 66 frames where it lasted 90, so it covers about 8.3 m where it covered 11.3 m.
+- Zogggy's Long Shot keeps its M11 numbers whatever the balancer suggests.
