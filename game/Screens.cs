@@ -49,6 +49,7 @@ public sealed partial class Screens : Control
         bool live = p is Page.Select or Page.Results;
         foreach (var s in stands) s.RenderTargetUpdateMode = live ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
         if (p == Page.Select) OpenSelect();
+        if (p == Page.Stage) OpenVote();
         if (p == Page.Moves) moveFighter = Array.IndexOf(Main.Roster, Game.Mode == Mode.Menu ? "perfect_tom" : Game.Slots[0].Fighter);
     }
 
@@ -77,7 +78,7 @@ public sealed partial class Screens : Control
     {
         clock++;
         if (noteLeft > 0 && --noteLeft == 0) sure = "";
-        TickExtra(); if (Page == Page.Finish) TickFinish();
+        TickExtra(); if (Page == Page.Finish) TickFinish(); if (Page == Page.Stage) TickVote();
         if (Sided && items.Count > Fits) top = Math.Clamp(top, Math.Max(0, index - Fits + 1), Math.Min(index, items.Count - Fits)); else top = 0;
         if (Page == Page.Select) for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; if (!s.On) continue; stands[i].Put(Game, Shown(i), SkinOf(i)); stands[i].Pose = s.Ready ? "win" : "guard"; }
         if (Page == Page.Select) TickShow();
@@ -91,7 +92,7 @@ public sealed partial class Screens : Control
         switch (Page)
         {
             case Page.Select: PressSelect(e); return;
-            case Page.Stage: PressStage(e); return;
+            case Page.Stage: PressVote(e); return;
             case Page.Results: if (clock - opened > 40 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); AfterResults(); } return;
             case Page.Finish: if (clock - finishAt > 30 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); EndFinish(); } return;
             case Page.Controls: PressControls(e); return;
@@ -309,7 +310,7 @@ public sealed partial class Screens : Control
                 if (LostPad == -2) { Plate(new(350, 150, 900, 74), new("2f8f4e")); Text(Bold, new(0, 197), "Controller is back. Press Start to resume.", 28, Colors.White, HorizontalAlignment.Center, 1600); }
                 break;
             case Page.Select: DrawSelect(); break;
-            case Page.Stage: DrawStage(); break;
+            case Page.Stage: DrawVote(); break;
             case Page.Results: DrawResults(); break;
             case Page.Controls: DrawControls(); break;
             case Page.Moves: DrawMoves(); break;
@@ -318,44 +319,6 @@ public sealed partial class Screens : Control
         if (Page is not (Page.Main or Page.Pause or Page.Results or Page.Trophy)) Button(ExitAt, "Exit", Back, new("a8431c"), 22);
         if (noteLeft > 0) { float ny = Page == Page.Bracket ? 112 : 770; Plate(new(400, ny, 800, 54), new("a83232")); Text(Bold, new(0, ny + 35), note, 22, Colors.White, HorizontalAlignment.Center, 1600); }
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-    }
-
-    // ---------------------------------------------------------------- stage choice
-
-    int stagePick;
-    void PressStage(NavEvent e)
-    {
-        switch (e.Kind)
-        {
-            case Nav.Left: stagePick = (stagePick + 4) % 5; break;
-            case Nav.Right: stagePick = (stagePick + 1) % 5; break;
-            case Nav.Up: case Nav.Down: stagePick = stagePick >= 3 ? stagePick - 3 : Math.Min(4, stagePick + 3); break;
-            case Nav.Ok: case Nav.Start: PlayStage(); break;
-            case Nav.Back: Back(); break;
-        }
-    }
-
-    void PlayStage()
-    {
-        Ok();
-        Launch(stagePick == 4 ? Main.StageIds[new Random().Next(3)] : Main.StageIds[stagePick]);
-    }
-
-    void DrawStage()
-    {
-        Heading("Choose a stage");
-        for (int i = 0; i < 5; i++)
-        {
-            int k = i; bool top = i < 3; var r = top ? new Rect2(70 + i * 495, 180, 470, 290) : new Rect2(317 + (i - 3) * 495, 520, 470, 290);
-            Plate(r, i == stagePick ? new Color("e0602f") : Card, i == stagePick ? 5 : 0);
-            var pic = new Rect2(r.Position + new Vector2(10, 10), new(450, 225));
-            if (i < 4 && Pics.Stage(Main.StageIds[i], Slots.Count(s => s.On)) is { } t) DrawTextureRectRegion(t, pic, new(0, 20, 640, 320));
-            else { DrawRect(pic, new("2a2340")); Text(Bold, pic.Position + new Vector2(0, 155), i == 4 ? "?" : "", 120, Gold, HorizontalAlignment.Center, 450); }
-            Text(Bold, r.Position + new Vector2(0, 270), i == 4 ? "Random" : Game.Data.Stages[Main.StageIds[i]].Name, 26, Colors.White, HorizontalAlignment.Center, 470);
-            hot.Add((r, () => { stagePick = k; PlayStage(); }));
-            if (Over(r)) stagePick = i;
-        }
-        Foot(Slots.Count(s => s.On) > 2 ? "These are the larger versions, for three or four fighters.   Attack or A to pick, special or B to go back." : "Anyone can choose. Attack or A to pick, special or B to go back.   Three or four fighters get larger versions.");
     }
 
     // ---------------------------------------------------------------- results

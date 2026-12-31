@@ -141,9 +141,22 @@ public sealed class Controls
 
     // ---------------------------------------------------------------- events
 
+    readonly int[] sideRun = new int[2]; int sideQuiet;
+    /// Presses in a row on one side of the keyboard with none on the other. A pause of three seconds starts the count again.
+    public int SideRun(int side) => sideRun[side];
+    public void ForgetSides() => sideRun[0] = sideRun[1] = 0;
+
+    void CountSide(Key k)
+    {
+        bool a = KeysOf(0).ContainsValue(k), b = KeysOf(1).ContainsValue(k); if (a == b) return;
+        if (sideQuiet > 180) ForgetSides(); sideQuiet = 0;
+        sideRun[a ? 0 : 1]++; sideRun[a ? 1 : 0] = 0;
+    }
+
     public void OnKey(InputEventKey e)
     {
         var k = e.PhysicalKeycode != Key.None ? e.PhysicalKeycode : e.Keycode;
+        if (e.Pressed && !e.Echo) CountSide(k);
         if (!e.Echo) { if (e.Pressed) { held.Add(k); tapped.Add(k); } else held.Remove(k); }
         if (!e.Pressed) return;
         for (int p = 0; p < 2; p++)
@@ -243,5 +256,5 @@ public sealed class Controls
         return i;
     }
 
-    public void EndFrame() { tapped.Clear(); foreach (var p in pads) { p.Tapped.Clear(); p.TapL = p.TapR = false; } }
+    public void EndFrame() { sideQuiet++; tapped.Clear(); foreach (var p in pads) { p.Tapped.Clear(); p.TapL = p.TapR = false; } }
 }

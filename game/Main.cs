@@ -239,6 +239,23 @@ public sealed partial class Main : Node3D
     }
 
     /// Everyone's own controls, unless two people on the keyboard would share a key.
+    const int SideSwitch = 4;      // presses in a row on the free side of the keyboard before somebody is moved to it
+
+    /// One person on the keyboard who keeps using the other side is moved to that side. With two people on it, nobody is ever moved.
+    void FollowKeyboard()
+    {
+        if (Ui.Blocking || Mode == Mode.Menu && Screens.Page is not (Page.Select or Page.Stage) || Mode != Mode.Menu && Screens.Page != Page.None || Mode == Mode.Practice && Practice.Mode == DummyMode.Player2) return;
+        for (int side = 0; side < 2; side++)
+        {
+            if (Keys.SideRun(side) < SideSwitch) continue;
+            var here = Slots.Where(s => s.On && s.Cpu == 0 && s.Device is 0 or 1).ToList(); Keys.ForgetSides();
+            if (here.Count != 1 || here[0].Device == side || Mode != Mode.Menu && !Playing.Contains(here[0])) return;
+            var s = here[0]; Screens.Moved(s.Device, side); s.Device = side; s.Loose = false;
+            if (Mode != Mode.Menu) GiveControls(Playing);
+            Screens.Tell($"{(s.Name != "" ? s.Name : $"Player {Array.IndexOf(Slots, s) + 1}")} is now on the {(side == 0 ? "left side of the keyboard (WASD)" : "right side of the keyboard (arrow keys)")}"); Sfx.Play("ready", -10, 0); return;
+        }
+    }
+
     void GiveControls(IEnumerable<Slot> slots)
     {
         for (int d = 0; d < Controls.Devices; d++) Keys.SetOwn(d, null);
@@ -373,6 +390,7 @@ public sealed partial class Main : Node3D
         if (World == null) return;
         lastCam = camPos;
         var nav = Keys.TakeNav();
+        FollowKeyboard();
         if (Slots[0].Loose && Mode != Mode.Menu && nav.FirstOrDefault(n => n.Device >= 0) is { } first && nav.Any(n => n.Device >= 0) && !Playing.Skip(1).Any(s => s.On && s.Cpu == 0 && s.Device == first.Device))
         { Slots[0].Loose = false; if (Slots[0].Device != first.Device) { Slots[0].Device = first.Device; GiveControls(Playing); } }
         if (Ui.Blocking) { if (nav.Any(n => n.Device < 0 && n.Kind == Nav.Back)) Ui.ToggleKeyTester(); }

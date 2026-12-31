@@ -57,6 +57,10 @@ public sealed partial class Screens
         marks.Remove(device); MarkOf(i); Game.Sfx.Play("back", -8, 0); return i;
     }
 
+    /// Somebody's keys moved to the other side of the keyboard, so their marker goes with them.
+    public void Moved(int from, int to) { if (marks.Remove(from, out var m)) marks[to] = m; }
+    public void Tell(string s) { if (Page == Page.None) Game.Overlay.Tell(s); else Note(s); }
+
     void Begin() { if (AllReady) { Ok(); Game.SaveSettings(); Go(Page.Stage); } else Note(WhyNot); }
 
     void PressSelect(NavEvent e)

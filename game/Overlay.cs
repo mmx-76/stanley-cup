@@ -42,6 +42,10 @@ public sealed partial class Overlay : Control
         if (z.Best || !f.Charging) Text(Bold, new(r.Position.X - 60, r.Position.Y - 12), z.Best && f.Charging ? "NOW!" : z.Name + (z.Best ? "!" : ""), 24, z == c.Zones[0] ? Colors.White : new(z.Colour), HorizontalAlignment.Center, w + 120, 8);
     }
 
+    string told = ""; int toldLeft;
+    /// A quiet line above the fighters' panels.
+    public void Tell(string s) { told = s; toldLeft = 170; }
+
     void Say(string s, int frames, string under = "") { bigText = s; bigTimer = bigLife = frames; small = under; }
 
     public void Phase(Phase was, Match m)
@@ -58,6 +62,7 @@ public sealed partial class Overlay : Control
     {
         for (int i = 0; i < 4; i++) bump[i] *= 0.82f;
         if (bigTimer > 0) bigTimer--;
+        if (toldLeft > 0) toldLeft--;
         Pops?.Tick(w);
         foreach (var e in w.Events)
         {
@@ -117,6 +122,7 @@ public sealed partial class Overlay : Control
             int sec = Math.Max(0, (m.TimeLeft + 59) / 60);
             if (m.Phase is Core.Phase.Countdown or Core.Phase.Fight && m.Frame >= 0) Text(Bold, new(0, 62), $"{sec / 60}:{sec % 60:00}", 46, sec <= 10 ? new("ff5a4d") : Colors.White, HorizontalAlignment.Center, Size.X, 12);
         }
+        if (toldLeft > 0) Text(Bold, new(0, Size.Y - 176), told, 26, new Color(1, 0.94f, 0.7f, MathF.Min(1, toldLeft / 20f)), HorizontalAlignment.Center, Size.X, 9);
         // Arrows for anyone outside the picture
         for (int i = 0; i < n; i++)
         {

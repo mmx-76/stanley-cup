@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "vote" => Voting(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -102,9 +102,12 @@ public sealed partial class SelfTest : Node
         Check(Game.Slots.All(s => s.Ready), "all four have picked: " + string.Join(", ", Game.Slots.Select(s => s.Fighter)));
         yield return 40; Shot("menu_3_ready"); yield return 5;
         foreach (var x in TapPad(1, JoyButton.Start)) yield return x;
-        Check(Game.Screens.Page == Page.Stage, "Start goes to the stage choice"); yield return 40; Shot("menu_4_stage"); yield return 5;
-        foreach (var x in Tap(Key.D)) yield return x;
-        foreach (var x in Tap(Key.G)) yield return x;
+        Check(Game.Screens.Page == Page.Stage, "Start goes to the stage choice"); yield return 20;
+        foreach (var x in Tap(Key.D)) yield return x; Shot("menu_4_stage"); yield return 5;
+        foreach (var x in Tap(Key.G)) yield return x; Check(Game.Screens.VotesIn == 1 && Game.Screens.Page == Page.Stage, "one vote is in, and it waits for the others");
+        foreach (var x in Tap(Key.L)) yield return x; foreach (var x in TapPad(0, JoyButton.A)) yield return x; foreach (var x in TapPad(0, JoyButton.B)) yield return x; Check(Game.Screens.VotesIn == 2, "a vote can be taken back");
+        Stick(0, -1, 0); yield return 3; Stick(0, 0, 0); yield return 3; foreach (var x in TapPad(0, JoyButton.A)) yield return x; Stick(1, -1, 0); yield return 3; Stick(1, 0, 0); yield return 3; foreach (var x in TapPad(1, JoyButton.A)) yield return x;
+        Check(Game.Screens.VotesIn == 4, "all four votes are in"); Shot("menu_5_votes"); for (int g = 0; g < 200 && Game.Mode != Mode.Fight; g++) yield return 1;
         Check(Game.Mode == Mode.Fight && Game.StageId == "village_fete", "the match starts on the stage picked"); yield return 30; Shot("match_1_countdown"); yield return 170;
         // Everyone jumps, to prove all four controls reach their own fighter
         Send(Key.F, true); Send(Key.K, true); Pad(0, JoyButton.A, true); Pad(1, JoyButton.A, true); yield return 10;
@@ -321,6 +324,36 @@ public sealed partial class SelfTest : Node
         foreach (var x in Tap(Key.G)) yield return x; foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Game.Slots[0].Device == 0 && Game.Slots[1].Device == 2, "a keyboard that chose Fight itself keeps its place");
     }
 
+    /// Three people vote for different stages, then time runs out on two of them. After that, one person changes sides of the keyboard.
+    IEnumerable<int> Voting()
+    {
+        for (int i = 0; i < 3; i++) Controls.Fake.Add(i);
+        for (int round = 0; round < 2; round++)
+        {
+            for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = i < 3; s.Cpu = 0; s.Device = i + 2; s.Fighter = Main.Roster[i]; }
+            Game.Screens.Go(Page.Select); for (int i = 0; i < 3; i++) Game.Slots[i].Ready = true; yield return 5; foreach (var x in TapPad(0, JoyButton.Start)) yield return x; Check(Game.Screens.Page == Page.Stage, "the vote opens"); yield return 20;
+            if (round == 0)
+            {
+                foreach (var x in TapPad(0, JoyButton.A)) yield return x; foreach (var x in TapPad(1, JoyButton.A)) yield return x; Shot("vote_1"); yield return 5; foreach (var x in TapPad(2, JoyButton.A)) yield return x;
+                for (int g = 0; g < 60 && !Game.Screens.Drawing; g++) yield return 1; Check(Game.Screens.Drawing, "the draw starts once everyone is in"); yield return 40; Shot("vote_2_draw"); yield return 85; Shot("vote_3_won"); yield return 5;
+            }
+            else
+            {
+                Stick(2, 0, -1); yield return 3; Stick(2, 0, 0); yield return 3; int left = Game.Screens.VoteNow.left; Check(left is > 800 and < 900, "fifteen seconds to vote");
+                yield return left + 5; Check(Game.Screens.Drawing, "time runs out and the draw goes ahead");
+            }
+            int ticket = Game.Screens.VoteNow.ticket, stage = Game.Screens.VoteNow.stage; Check(round == 0 ? ticket == stage && ticket is >= 0 and <= 2 : ticket == 4, $"a vote that was cast wins ({ticket})");
+            for (int g = 0; g < 200 && Game.Mode != Mode.Fight; g++) yield return 1; Check(Game.Mode == Mode.Fight && Game.StageId == Main.StageIds[stage], "and the match starts there"); yield return 20; Game.ToMenu(); yield return 10;
+        }
+        foreach (bool shared in new[] { false, true })
+        {
+            for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = i < 2; s.Cpu = i == 1 && !shared ? 1 : 0; s.Device = i == 0 ? 0 : shared ? 1 : -1; }
+            Game.StartMatch("village_fete"); yield return 230; foreach (var x in Presses(Key.Left, Key.Right, Key.Left, Key.Right)) yield return x; yield return 2;
+            Check(Game.Slots[0].Device == (shared ? 0 : 1), shared ? "two people on the keyboard are never moved" : "four presses on the arrow side move player 1 there"); if (!shared) { Shot("vote_4_sides"); yield return 3; Send(Key.K, true); yield return 8; Check(!Game.World.Fighters[0].Grounded, "and their keys work"); Send(Key.K, false); foreach (var x in Presses(Key.A, Key.D, Key.A, Key.D)) yield return x; yield return 2; Check(Game.Slots[0].Device == 0, "and back again"); }
+            Game.ToMenu(); yield return 10;
+        }
+    }
+
     /// Bonk's timed charge, let go in each colour.
     IEnumerable<int> Homer()
     {
@@ -438,7 +471,7 @@ public sealed partial class SelfTest : Node
         if (Game.Slots.Take(2).Any(s => !s.Ready)) foreach (var x in Presses(Key.G, Key.L)) yield return x;
         if (Game.Slots.Take(2).Any(s => !s.Ready)) Check(false, "both people are ready");
         yield return 4; if (shotSelect) { Shot("night_4_select"); yield return 3; shotSelect = false; }
-        foreach (var x in Presses(Key.Enter, Key.G)) yield return x;
+        foreach (var x in Presses(Key.Enter, Key.G, Key.L)) yield return x; for (int g = 0; g < 300 && Game.Mode != Mode.Fight; g++) yield return 1;
         if (Game.Mode != Mode.Fight) { Check(false, "the tournament match starts"); yield break; }
         for (int g = 0; g < 500 && Game.Match!.Phase == Phase.Countdown; g++) yield return 1;
         var f = Game.World.Fighters[loser]; f.Place(new(Game.World.Stage.BlastRight - 0.4f, 2), 1); f.Vel = new(30, 0);
