@@ -1,0 +1,8 @@
+tools/
+build/
+saves/
+.godot/
+bin/
+obj/
+*.translation
+play/

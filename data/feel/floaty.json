@@ -1,0 +1,1 @@
+{ "name": "Floaty", "gravity": 27, "fallSpeed": 7.8, "fullHop": 3.8, "shortHop": 1.7, "airControl": 1, "hitstun": 1, "knockback": 1 }

@@ -1,0 +1,5 @@
+{
+  // Key names are positions on a UK/US keyboard. Change them here until the rebinding menu arrives in M4.
+  "player1": { "left": "A", "right": "D", "up": "W", "down": "S", "jump": "F", "attack": "G", "special": "H", "shield": "R", "grab": "T", "gentle": "Shift" },
+  "player2": { "left": "Left", "right": "Right", "up": "Up", "down": "Down", "jump": "K", "attack": "L", "special": "Semicolon", "shield": "I", "grab": "O", "gentle": "Slash" }
+}

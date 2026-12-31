@@ -1,0 +1,59 @@
+{
+  // Shared by every fighter. Speeds are for a fighter with speed 100, in metres per second.
+  "walkSpeed": 4.2,
+  "dashSpeed": 10.5,
+  "runSpeed": 9.6,
+  "dashFrames": 12,
+  "groundAccel": 110,
+  "groundFriction": 55,
+
+  "airSpeed": 7.2,
+  "airAccel": 48,
+  "airFriction": 9,
+  "jumpCarry": 1.0,      // share of ground speed kept when you jump
+  "fastFall": 1.6,       // times the normal top fall speed
+  "doubleJump": 0.9,     // height, as a share of the full hop
+
+  // Frames
+  "jumpSquat": 2,
+  "shortHopWindow": 5,   // let go of jump within this many frames of take-off for a short hop
+  "landFrames": 3,
+  "bufferFrames": 6,
+  "coyoteFrames": 5,
+  "smashWindow": 4,      // direction pressed this recently + attack = smash
+  "lateDirection": 2,    // a direction pressed this soon after attack still counts
+
+  // Hits
+  "launchDecay": 0.94,
+  "hitstopBase": 2.6,
+  "hitstopPerDamage": 0.56,  // a fighter file may change this and hitstopMax under "timing"
+  "hitstopMin": 3,
+  "hitstopMax": 15,
+  "hitstunBase": 6,
+  "hitstunPerSpeed": 0.5,
+  "tumbleSpeed": 32,
+  "steerDegrees": 18,
+  "staleSteps": [0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01],
+  "effectImmunity": 120, // after a stun or trip ends, so neither can be looped
+
+  // Safe frames, for the dodges that arrive in M2. Each fighter file may change these.
+  "spotDodgeSafe": 14,
+  "rollSafe": 12,
+  "airDodgeSafe": 20,
+
+  // Landing after a launch
+  "techWindow": 11,
+  "techLockout": 40,
+  "techFrames": 20,
+  "techInvincible": 14,
+  "rollFrames": 26,
+  "rollDistance": 3.4,
+  "downMin": 16,
+  "downMax": 60,
+  "getupFrames": 20,
+  "getupInvincible": 14,
+
+  "respawnDelay": 55,
+  "respawnHover": 120,
+  "respawnInvincible": 90
+}

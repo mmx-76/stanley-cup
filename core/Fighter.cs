@@ -1,0 +1,686 @@
+using System.Numerics;
+
+namespace StanleyCup.Core;
+
+/// One frame of controls. X and Y run from -1 to 1; anything under 0.75 counts as a gentle push.
+public struct InputFrame
+{
+    public float X, Y;
+    public bool Jump, Attack, Special, Shield, Grab;
+}
+
+public enum State
+{
+    Idle, Walk, Dash, Run, Crouch, JumpSquat, Air, Landing, Attack,
+    Hitstun, Down, Getup, GetupRoll, Tech, TechRoll, Stunned, Tripped, Helpless, Dead, Respawn,
+}
+
+public sealed class Fighter(World world, int id, FighterDef def)
+{
+    public const float Dt = 1f / 60f;
+    const float Hard = 0.75f, Soft = 0.2f;
+
+    public readonly int Id = id;
+    public FighterDef Def = def;
+    readonly World W = world;
+    /// The shared rules, with this fighter's own timings on top.
+    readonly RulesDef R = world.Rules.With(def);
+    FeelDef Feel => W.Feel;
+
+    // Body
+    public Vector2 Pos, Vel, Launch;
+    public int Facing = 1;
+    public bool Grounded, FastFalling, Tumbling;
+    public State State = State.Idle;
+    public int Frame;            // frames spent in this state, 1 on its first frame
+    public int JumpsLeft = 1, Coyote;
+    public bool UsedRecovery;
+    public PlatformDef? OnPlatform;
+    int dropThrough;
+    int riseWindow;              // frames left in which letting go of jump gives a short hop
+    float takeoffY;
+    bool jumpReleased;
+
+    // Fighting
+    public float Damage;
+    public int Kos, Falls;
+    public int Hitstop, Hitstun, Invincible, EffectImmune, EffectLeft;
+    public MoveDef? Move;
+    public int MoveFrame, ChargeFrames;
+    public bool Charging;
+    public Vector2? TetherTo;
+    readonly Dictionary<int, HashSet<int>> hitBy = [];
+    bool staleCounted;
+    public float MoveStale = 1;  // fixed when the move starts, so its own first hit can't weaken its second
+    public readonly List<string> StaleQueue = [];
+    public int LastHitBy = -1;
+    Vector2 pendingLaunch;
+    bool launchPending;
+    public float LastLaunchSpeed;
+    int rollDir;
+
+    // Controls
+    public InputFrame In;
+    InputFrame prev;
+    int xAge = 999, yAge = 999;
+    int bufJump, bufAct;
+    bool bufSpecial;
+    float bufX, bufY;
+    bool bufFlick;
+    int techLeft, techLock;
+
+    public float SpeedMul => Def.Speed / 100f;
+    public float AirMax => R.AirSpeed * SpeedMul;
+    public bool OnGroundState => State is State.Idle or State.Walk or State.Dash or State.Run or State.Crouch;
+    public bool Actionable => OnGroundState || State == State.Air;
+    public bool Lying => State is State.Down or State.Tripped;
+
+    public void Set(State s) { State = s; Frame = 0; }
+
+    // ---------------------------------------------------------------- controls
+
+    void ReadInput(in InputFrame i)
+    {
+        prev = In;
+        In = i;
+        bool hardX = MathF.Abs(i.X) >= Hard, hardY = MathF.Abs(i.Y) >= Hard;
+        xAge = hardX && (MathF.Abs(prev.X) < Hard || MathF.Sign(prev.X) != MathF.Sign(i.X)) ? 0 : Math.Min(xAge + 1, 999);
+        yAge = hardY && (MathF.Abs(prev.Y) < Hard || MathF.Sign(prev.Y) != MathF.Sign(i.Y)) ? 0 : Math.Min(yAge + 1, 999);
+
+        if (bufJump > 0) bufJump--;
+        if (bufAct > 0) bufAct--;
+        if (techLeft > 0) techLeft--;
+        if (techLock > 0) techLock--;
+
+        if (i.Jump && !prev.Jump) { bufJump = R.BufferFrames + 1; jumpReleased = false; }
+        if (!i.Jump) jumpReleased = true;
+        bool atk = i.Attack && !prev.Attack, spc = i.Special && !prev.Special;
+        if (atk || spc)
+        {
+            bufAct = R.BufferFrames + 1;
+            bufSpecial = spc;
+            bufX = i.X; bufY = i.Y;
+            bufFlick = hardY ? yAge <= R.SmashWindow : hardX && xAge <= R.SmashWindow;
+        }
+        else if (bufAct > 0 && bufX == 0 && bufY == 0 && (xAge == 0 || yAge == 0) && bufAct >= R.BufferFrames + 1 - R.LateDirection)
+        {
+            bufX = i.X; bufY = i.Y; bufFlick = true;
+        }
+        if (i.Shield && !prev.Shield && techLock == 0) { techLeft = R.TechWindow; techLock = R.TechLockout; }
+    }
+
+    static string DirOf(float x, float y) =>
+        MathF.Abs(y) > Soft && MathF.Abs(y) >= MathF.Abs(x) ? (y > 0 ? "up" : "down") : MathF.Abs(x) > Soft ? "side" : "neutral";
+
+    string ResolveMove()
+    {
+        string dir = DirOf(bufX, bufY);
+        if (bufSpecial) return "special_" + dir;
+        if (!Grounded)
+            return dir switch
+            {
+                "side" => MathF.Sign(bufX) == Facing ? "air_forward" : "air_back",
+                _ => "air_" + dir,
+            };
+        if (dir == "neutral") return State == State.Run ? "dash_attack" : "jab1";
+        if (bufFlick) return "smash_" + dir;
+        if (dir == "side" && MathF.Abs(bufX) >= Hard && State == State.Run) return "dash_attack";
+        return "tilt_" + dir;
+    }
+
+    /// Starts a jump, attack or special if one was pressed in the last few frames.
+    bool TryAct()
+    {
+        if (bufJump > 0)
+        {
+            if (Grounded) { bufJump = 0; Set(State.JumpSquat); Frame = 1; return true; }
+            if (Coyote > 0) { bufJump = 0; Takeoff(); return true; }
+            if (JumpsLeft > 0) { bufJump = 0; DoubleJump(); return true; }
+        }
+        if (bufAct > 0)
+        {
+            string id = ResolveMove();
+            if (id == "special_up" && UsedRecovery) { bufAct = 0; return false; }
+            if (!Def.Moves.TryGetValue(id, out var m)) { bufAct = 0; return false; }
+            bool turn = MathF.Abs(bufX) > Soft && (Grounded || bufSpecial) && DirOf(bufX, bufY) != "down";
+            if (turn) Facing = MathF.Sign(bufX);
+            bufAct = 0;
+            StartMove(m);
+            return true;
+        }
+        return false;
+    }
+
+    public void StartMove(MoveDef m)
+    {
+        Move = m;
+        MoveFrame = 1;
+        ChargeFrames = 0;
+        Charging = false;
+        TetherTo = null;
+        hitBy.Clear();
+        staleCounted = false;
+        MoveStale = StaleFactor(m.Id);
+        Tumbling = false;
+        if (m.OncePerAir) UsedRecovery = true;
+        if (m.Invincible > 0) Invincible = Math.Max(Invincible, m.Invincible);
+        Set(State.Attack);
+        Frame = 1;
+        W.Emit(Ev.MoveStart, Pos, Id, 0, m.Id);
+    }
+
+    void EndMove()
+    {
+        bool helpless = Move!.Helpless && !Grounded;
+        Move = null;
+        Charging = false;
+        TetherTo = null;
+        Set(Grounded ? State.Idle : helpless ? State.Helpless : State.Air);
+    }
+
+    // ---------------------------------------------------------------- one frame
+
+    public void Step(in InputFrame input)
+    {
+        ReadInput(input);
+        if (State == State.Dead)
+        {
+            if (++Frame >= R.RespawnDelay) W.Respawn(this);
+            return;
+        }
+        if (Hitstop > 0)
+        {
+            if (--Hitstop == 0 && launchPending) ReleaseLaunch();
+            return;
+        }
+        if (Invincible > 0) Invincible--;
+        if (EffectImmune > 0) EffectImmune--;
+        if (dropThrough > 0) dropThrough--;
+        Frame++;
+
+        switch (State)
+        {
+            case State.Idle: case State.Walk: case State.Dash: case State.Run: case State.Crouch: GroundControl(); break;
+            case State.JumpSquat:
+                Friction(0.3f);
+                if (Frame > R.JumpSquat) { Takeoff(); if (bufAct > 0) TryAct(); }
+                break;
+            case State.Air:
+                ShortHopCheck();
+                if (!TryAct()) AirControl(1);
+                if (Coyote > 0) Coyote--;
+                break;
+            case State.Helpless: AirControl(0.8f); break;
+            case State.Landing:
+                Friction(1);
+                if (Frame > R.LandFrames && Frame > EffectLeft) { Set(State.Idle); GroundControl(); }
+                break;
+            case State.Attack: StepMove(); break;
+            case State.Hitstun:
+                if (Grounded) Friction(0.4f);
+                if (--Hitstun <= 0)
+                {
+                    Set(Grounded ? State.Idle : State.Air);
+                    if (Grounded) Tumbling = false;
+                }
+                break;
+            case State.Stunned: case State.Tripped:
+                Friction(1);
+                if (--EffectLeft <= 0) { EffectImmune = R.EffectImmunity; Set(Grounded ? State.Idle : State.Air); }
+                break;
+            case State.Down: StepDown(); break;
+            case State.Getup: Friction(1); if (Frame >= R.GetupFrames) Set(State.Idle); break;
+            case State.Tech: Friction(2); if (Frame >= R.TechFrames) Set(State.Idle); break;
+            case State.GetupRoll: case State.TechRoll:
+                Vel.X = Frame < R.RollFrames - 5 ? rollDir * R.RollDistance / ((R.RollFrames - 5) * Dt) : 0;
+                if (Frame >= R.RollFrames) { Vel.X = 0; Set(State.Idle); }
+                break;
+            case State.Respawn:
+                Vel = Vector2.Zero;
+                bool wants = Frame > 12 && (MathF.Abs(In.X) >= Hard || MathF.Abs(In.Y) >= Hard || bufJump > 0 || bufAct > 0);
+                if (wants || Frame >= R.RespawnHover) { Set(State.Air); Invincible = R.RespawnInvincible; }
+                return;
+        }
+        if (Hitstop == 0) Integrate();
+    }
+
+    void Friction(float k) => Vel.X = Geo.Toward(Vel.X, 0, R.GroundFriction * k * Dt);
+
+    void GroundControl()
+    {
+        if (TryAct()) return;
+        Tumbling = false;
+        float x = In.X;
+        int dir = MathF.Sign(x);
+
+        if (In.Y <= -Hard && MathF.Abs(x) < Hard)
+        {
+            if (State != State.Crouch) { Set(State.Crouch); Frame = 1; }
+            Friction(1);
+            if (OnPlatform != null && yAge == R.SmashWindow + 1)
+            {
+                dropThrough = 8; Grounded = false; OnPlatform = null; Coyote = 0;
+                Vel.Y = -2; Set(State.Air);
+            }
+            return;
+        }
+        if (MathF.Abs(x) < Soft)
+        {
+            if (State != State.Idle) Set(State.Idle);
+            Friction(1);
+            return;
+        }
+        if (MathF.Abs(x) < Hard)
+        {
+            Facing = dir;
+            if (State != State.Walk) { Set(State.Walk); Frame = 1; }
+            Vel.X = Geo.Toward(Vel.X, x / Hard * R.WalkSpeed * SpeedMul * 1.5f, R.GroundAccel * Dt);
+            return;
+        }
+        // A hard push starts a dash straight away, then settles into a run.
+        if (State is State.Idle or State.Walk or State.Crouch || dir != Facing)
+        {
+            bool turning = State is State.Run or State.Dash;
+            Facing = dir;
+            Set(State.Dash); Frame = 1;
+            Vel.X = dir * R.DashSpeed * SpeedMul * (turning && Vel.X * dir < 0 ? 0.35f : 1);
+            W.Emit(Ev.Dash, Pos, Id, dir);
+            return;
+        }
+        if (State == State.Dash)
+        {
+            Vel.X = Geo.Toward(Vel.X, dir * R.DashSpeed * SpeedMul, R.GroundAccel * Dt);
+            if (Frame > R.DashFrames) Set(State.Run);
+            return;
+        }
+        Vel.X = Geo.Toward(Vel.X, dir * R.RunSpeed * SpeedMul, R.GroundAccel * Dt);
+    }
+
+    float HopSpeed(float height) => MathF.Sqrt(2 * Feel.Gravity * height);
+
+    void Takeoff()
+    {
+        LeaveGround();
+        Coyote = 0;
+        Vel.Y = HopSpeed(Feel.FullHop);
+        takeoffY = Pos.Y;
+        riseWindow = R.ShortHopWindow;
+        float vx = Vel.X * R.JumpCarry;
+        if (MathF.Abs(In.X) > Soft) vx += In.X * AirMax * 0.35f;
+        float cap = MathF.Max(AirMax, MathF.Abs(Vel.X) * R.JumpCarry);
+        Vel.X = Math.Clamp(vx, -cap, cap);
+        Set(State.Air); Frame = 1;
+        W.Emit(Ev.Jump, Pos, Id);
+        ShortHopCheck();
+    }
+
+    void ShortHopCheck()
+    {
+        if (riseWindow <= 0) return;
+        riseWindow--;
+        if (!jumpReleased) return;
+        riseWindow = 0;
+        float left = takeoffY + Feel.ShortHop - Pos.Y;
+        Vel.Y = MathF.Min(Vel.Y, left > 0 ? HopSpeed(left) : 0);
+    }
+
+    void DoubleJump()
+    {
+        JumpsLeft--;
+        Vel.Y = HopSpeed(Feel.FullHop * R.DoubleJump);
+        if (MathF.Abs(In.X) > Soft) Vel.X = In.X * AirMax;
+        FastFalling = false;
+        Tumbling = false;
+        Launch *= 0.5f;
+        riseWindow = 0;
+        Set(State.Air); Frame = 1;
+        W.Emit(Ev.DoubleJump, Pos, Id);
+    }
+
+    void AirControl(float k)
+    {
+        float accel = R.AirAccel * SpeedMul * Feel.AirControl * k;
+        if (MathF.Abs(In.X) > Soft)
+        {
+            float target = In.X * AirMax;
+            bool over = MathF.Abs(Vel.X) > AirMax && MathF.Sign(Vel.X) == MathF.Sign(In.X);
+            Vel.X = Geo.Toward(Vel.X, target, (over ? R.AirFriction : accel) * Dt);
+        }
+        else Vel.X = Geo.Toward(Vel.X, 0, R.AirFriction * Dt);
+
+        // Down fast-falls from the top of the jump. Pressing it slightly early works too.
+        if (!FastFalling && In.Y <= -Hard && Vel.Y <= 0 && yAge <= 8) { FastFalling = true; Vel.Y = -Feel.FallSpeed * R.FastFall; W.Emit(Ev.FastFall, Pos, Id); }
+    }
+
+    void LeaveGround() { Grounded = false; OnPlatform = null; FastFalling = false; }
+
+    // ---------------------------------------------------------------- moves
+
+    void StepMove()
+    {
+        var m = Move!;
+        // A direction pressed just after the button still picks the directional move.
+        if (MoveFrame <= R.LateDirection && (xAge == 0 || yAge == 0) && (m.Id is "jab1" or "air_neutral" or "special_neutral"))
+        {
+            bufX = In.X; bufY = In.Y; bufFlick = true; bufSpecial = m.Id == "special_neutral";
+            string id = ResolveMove();
+            if (!(id == "special_up" && UsedRecovery) && Def.Moves.TryGetValue(id, out var better))
+            {
+                if (MathF.Abs(bufX) > Soft && (Grounded || bufSpecial) && DirOf(bufX, bufY) == "side") Facing = MathF.Sign(bufX);
+                StartMove(better);
+                return;
+            }
+        }
+
+        if (TetherTo is Vector2 anchor) { StepTether(anchor, m); return; }
+
+        if (m.Charge != null && MoveFrame == m.Charge.HoldFrame && In.Attack && ChargeFrames < m.Charge.MaxFrames)
+        {
+            Charging = true;
+            ChargeFrames++;
+            Friction(1);
+            if (ChargeFrames == m.Charge.MaxFrames) W.Emit(Ev.ChargeFull, Pos, Id);
+            return;
+        }
+        Charging = false;
+        MoveFrame++;
+
+        if (m.Next != null && MoveFrame >= m.NextFrom && bufAct > 0 && !bufSpecial && DirOf(bufX, bufY) == "neutral")
+        {
+            bufAct = 0;
+            StartMove(Def.Moves[m.Next]);
+            return;
+        }
+        if (MoveFrame > m.Total) { EndMove(); if (Actionable) { if (Grounded) GroundControl(); else if (!TryAct()) AirControl(1); } return; }
+
+        if (MoveFrame == m.Startup + 1)
+        {
+            W.Emit(Ev.Swing, Pos, Id, m.Hits.Count > 0 ? m.Hits[0].Damage : 0, m.Id);
+            if (m.Spawn != null) W.SpawnEntity(this, Def.Projectiles[m.Spawn]);
+            if (m.Tether != null && W.FindLedge(this, m.Tether.Range) is Vector2 a) { TetherTo = a; W.Emit(Ev.Tether, a, Id); return; }
+        }
+
+        bool moved = false;
+        foreach (var mo in m.Motion)
+        {
+            if (MoveFrame < mo.From || MoveFrame > mo.To) continue;
+            if (mo.Vx is float vx) { Vel.X = vx * Facing; moved = true; }
+            if (mo.Vy is float vy)
+            {
+                Vel.Y = vy;
+                if (vy > 0 && Grounded) LeaveGround();
+            }
+        }
+        if (Grounded) { if (!moved) Friction(1); }
+        else if (!moved) AirControl(m.Id.StartsWith("air_") ? 1 : 0.7f);
+    }
+
+    public bool VerticalHeld
+    {
+        get
+        {
+            if (State != State.Attack || Move == null) return false;
+            foreach (var mo in Move.Motion) if (mo.Vy != null && MoveFrame >= mo.From && MoveFrame <= mo.To) return true;
+            return false;
+        }
+    }
+
+    /// The rope pulls the fighter to the ledge, then hops them up onto the stage.
+    void StepTether(Vector2 ledge, MoveDef m)
+    {
+        var d = ledge - Pos;
+        float step = m.Tether!.PullSpeed * Dt;
+        Launch = Vector2.Zero;
+        LeaveGround();
+        if (d.Length() > step) { Vel = Vector2.Normalize(d) * m.Tether.PullSpeed; return; }
+        Pos = ledge;
+        int inward = ledge.X < W.Stage.Left + 1 ? 1 : -1;
+        Facing = inward;
+        Vel = new Vector2(inward * 5f, HopSpeed(m.Tether.HopHeight + (W.Stage.Top - ledge.Y)));
+        Move = null; TetherTo = null;
+        Set(State.Air);
+        W.Emit(Ev.Jump, Pos, Id);
+    }
+
+    public IEnumerable<(HitDef hit, Capsule shape)> ActiveHits()
+    {
+        if (State != State.Attack || Move == null || Hitstop > 0 || TetherTo != null || Charging) yield break;
+        int f = MoveFrame - Move.Startup - 1;
+        if (f < 0 || f >= Move.Active) yield break;
+        foreach (var h in Move.Hits)
+            if (f >= h.From && f <= h.To) yield return (h, Shape(h, Pos, Facing));
+    }
+
+    public static Capsule Shape(HitDef h, Vector2 pos, int facing) => new(
+        pos + new Vector2(h.X * facing, h.Y),
+        pos + new Vector2((h.X2 ?? h.X) * facing, h.Y2 ?? h.Y), h.R);
+
+    public bool AlreadyHit(int group, int target) => hitBy.TryGetValue(group, out var s) && s.Contains(target);
+    public void MarkHit(int group, int target) { if (!hitBy.TryGetValue(group, out var s)) hitBy[group] = s = []; s.Add(target); }
+
+    public Capsule Hurtbox()
+    {
+        float h = Def.Height, r = Def.Width;
+        if (Lying) return new(Pos + new Vector2(-0.6f, 0.3f), Pos + new Vector2(0.6f, 0.3f), 0.3f);
+        if (State == State.Crouch) h *= 0.65f;
+        if (State == State.Attack && Move!.Id is "dash_attack" or "tilt_down") h *= 0.7f;
+        return new(Pos + new Vector2(0, r), Pos + new Vector2(0, h - r), r);
+    }
+
+    // ---------------------------------------------------------------- being hit
+
+    public float StaleFactor(string move)
+    {
+        float k = 1;
+        for (int i = 0; i < StaleQueue.Count && i < R.StaleSteps.Length; i++) if (StaleQueue[i] == move) k -= R.StaleSteps[i];
+        return k;
+    }
+
+    public void CountStale(string move)
+    {
+        if (staleCounted) return;
+        staleCounted = true;
+        StaleQueue.Insert(0, move);
+        if (StaleQueue.Count > R.StaleSteps.Length) StaleQueue.RemoveAt(StaleQueue.Count - 1);
+    }
+
+    public int HitstopFor(float damage) => Math.Clamp((int)MathF.Round(R.HitstopBase + damage * R.HitstopPerDamage), R.HitstopMin, R.HitstopMax);
+
+    /// Launch speed = (base + growth x damage) / weight. Damage includes the hit that just landed.
+    public float LaunchSpeed(HitDef h, float mult) => (h.Base + h.Growth * Damage) / (Def.Weight / 100f) * mult * Feel.Knockback;
+
+    public void TakeHit(HitDef h, float damage, float knockMult, int dir, int attacker, int hitstop)
+    {
+        Damage = MathF.Min(999, Damage + damage);
+        LastHitBy = attacker;
+        Hitstop = hitstop;
+        Move = null; Charging = false; TetherTo = null;
+        UsedRecovery = false;
+        riseWindow = 0;
+        if (h.Effect != "")
+        {
+            if (EffectImmune > 0 || (h.Effect == "trip" && !Grounded))
+            {
+                Hitstun = 8;                 // too soon to be stunned again: just a flinch
+                Set(State.Hitstun);
+                return;
+            }
+            EffectLeft = h.EffectFrames;
+            Launch = Vector2.Zero;
+            Vel = Grounded ? Vector2.Zero : Vel * 0.3f;
+            Set(h.Effect == "trip" ? State.Tripped : State.Stunned);
+            W.Emit(h.Effect == "trip" ? Ev.Trip : Ev.Stun, Pos, Id);
+            return;
+        }
+        float speed = LaunchSpeed(h, knockMult);
+        LastLaunchSpeed = speed;
+        float a = h.Angle * MathF.PI / 180;
+        pendingLaunch = new Vector2(MathF.Cos(a) * dir, MathF.Sin(a)) * speed;
+        launchPending = true;
+        Hitstun = (int)MathF.Round((R.HitstunBase + speed * R.HitstunPerSpeed) * Feel.Hitstun);
+        Tumbling = speed >= R.TumbleSpeed;
+        Set(State.Hitstun);
+    }
+
+    void ReleaseLaunch()
+    {
+        launchPending = false;
+        var v = pendingLaunch;
+        float speed = v.Length();
+        if (speed < 0.01f) return;
+        // Launch steering: holding across the flight path bends it by up to SteerDegrees.
+        var hold = new Vector2(In.X, In.Y);
+        if (hold.Length() > 1) hold = Vector2.Normalize(hold);
+        var u = v / speed;
+        float across = u.X * hold.Y - u.Y * hold.X;
+        float t = across * R.SteerDegrees * MathF.PI / 180;
+        v = new Vector2(v.X * MathF.Cos(t) - v.Y * MathF.Sin(t), v.X * MathF.Sin(t) + v.Y * MathF.Cos(t));
+        if (Grounded && v.Y < 0) v.Y *= -0.8f;
+        Vel = Vector2.Zero;
+        Launch = v;
+        FastFalling = false;
+        if (Grounded && v.Y > 1.5f) LeaveGround();
+        W.Emit(Ev.Launched, Pos, Id, speed);
+    }
+
+    void StepDown()
+    {
+        Friction(1);
+        if (Frame < R.DownMin) return;
+        bool roll = MathF.Abs(In.X) >= Hard;
+        if (bufAct > 0 && !bufSpecial && Def.Moves.TryGetValue("getup_attack", out var g)) { bufAct = 0; StartMove(g); }
+        else if (roll) StartRoll(State.GetupRoll, MathF.Sign(In.X), R.GetupInvincible);
+        else if (bufJump > 0 || In.Y >= Hard || Frame >= R.DownMax) { bufJump = 0; Set(State.Getup); Invincible = R.GetupInvincible; }
+    }
+
+    void StartRoll(State s, int dir, int inv) { rollDir = dir; Set(s); Invincible = inv; }
+
+    // ---------------------------------------------------------------- moving through the stage
+
+    void Integrate()
+    {
+        var before = Pos;
+        float vy0 = Vel.Y;
+        if (Grounded) Vel.Y = 0;
+        else if (!VerticalHeld && TetherTo == null)
+        {
+            float top = FastFalling ? Feel.FallSpeed * R.FastFall : Feel.FallSpeed;
+            Vel.Y = MathF.Max(Vel.Y - Feel.Gravity * Dt, MathF.Min(-top, Vel.Y < -top ? Vel.Y + 60 * Dt : -top));
+        }
+        else vy0 = Vel.Y;
+        float vyAvg = Grounded ? 0 : (vy0 + Vel.Y) / 2;
+        Pos += new Vector2(Vel.X + Launch.X, vyAvg + Launch.Y) * Dt;
+        Launch *= R.LaunchDecay;
+        if (Launch.LengthSquared() < 0.25f) Launch = Vector2.Zero;
+
+        var s = W.Stage;
+        if (Grounded)
+        {
+            float l = OnPlatform?.Left ?? s.Left, r = OnPlatform?.Right ?? s.Right;
+            if (Pos.X >= l && Pos.X <= r) return;
+            bool holdEdge = State is State.Attack or State.Getup or State.GetupRoll or State.TechRoll or State.Tech or State.Down or State.Tripped or State.Stunned or State.Landing
+                || (State is State.Idle or State.Crouch);
+            if (holdEdge) { Pos.X = Math.Clamp(Pos.X, l, r); Vel.X = 0; Launch.X = 0; return; }
+            LeaveGround();
+            Coyote = R.CoyoteFrames;
+            if (State != State.Hitstun) Set(State.Air);
+            else Tumbling = true;
+            return;
+        }
+
+        float fall = vyAvg + Launch.Y;
+        if (TetherTo != null) return;
+        if (fall <= 0)
+        {
+            if (before.Y >= s.Top - 1e-3f && Pos.Y <= s.Top && Pos.X >= s.Left && Pos.X <= s.Right) { Land(s.Top, null); return; }
+            if (dropThrough == 0 && W.PlatformsOn)
+                foreach (var p in s.Platforms)
+                    if (before.Y >= p.Y - 1e-3f && Pos.Y <= p.Y && Pos.X >= p.Left && Pos.X <= p.Right) { Land(p.Y, p); return; }
+        }
+
+        // Sides and underside of the main stage
+        float depth = s.Top - Pos.Y, h = Def.Height;
+        float hw = MathF.Min(0.4f, depth * 0.6f);
+        if (depth > 0 && Pos.Y + h > s.Bottom && Pos.X + hw > s.Left && Pos.X - hw < s.Right)
+        {
+            if (before.Y + h <= s.Bottom + 1e-3f)
+            {
+                Pos.Y = s.Bottom - h;
+                Vel.Y = MathF.Min(0, Vel.Y);
+                if (Launch.Y > 0) { Launch.Y *= -0.5f; W.Emit(Ev.Bonk, Pos + new Vector2(0, h), Id, Launch.Length()); }
+                return;
+            }
+            bool left = before.X < (s.Left + s.Right) / 2;
+            Pos.X = left ? s.Left - hw : s.Right + hw;
+            int outward = left ? -1 : 1;
+            if (Vel.X * outward < 0 && Vel.Y <= 0) Vel.X = 0;   // while rising, keep pressing in so you clear the lip
+            if (Launch.X * outward < 0)
+            {
+                if (techLeft > 0 && Tumbling)
+                {
+                    techLeft = 0; Launch = Vector2.Zero; Hitstun = 0; Tumbling = false; Invincible = R.TechInvincible;
+                    Set(State.Air); W.Emit(Ev.Tech, Pos, Id);
+                }
+                else { Launch.X *= -0.6f; W.Emit(Ev.Bonk, Pos + new Vector2(0, h / 2), Id, Launch.Length()); }
+            }
+        }
+    }
+
+    void Land(float y, PlatformDef? platform)
+    {
+        float impact = -(Vel.Y + Launch.Y);
+        Pos.Y = y;
+        Grounded = true;
+        OnPlatform = platform;
+        Vel.Y = 0; Launch.Y = 0;
+        JumpsLeft = 1; UsedRecovery = false; FastFalling = false; riseWindow = 0; Coyote = 0;
+        W.Emit(Ev.Land, Pos, Id, impact);
+
+        if (Tumbling && (State is State.Hitstun or State.Air))
+        {
+            Tumbling = false;
+            Hitstun = 0;
+            Launch.X *= 0.4f;
+            if (techLeft > 0)
+            {
+                techLeft = 0; Launch = Vector2.Zero;
+                if (MathF.Abs(In.X) >= Hard) StartRoll(State.TechRoll, MathF.Sign(In.X), R.TechInvincible + 4);
+                else { Set(State.Tech); Invincible = R.TechInvincible; }
+                W.Emit(Ev.Tech, Pos, Id);
+            }
+            else { Set(State.Down); W.Emit(Ev.Bonk, Pos, Id, impact); }
+            return;
+        }
+        switch (State)
+        {
+            case State.Hitstun: case State.Stunned: break;
+            case State.Helpless: Lag(14); break;
+            case State.Attack:
+                var m = Move!;
+                bool aerial = m.Id.StartsWith("air_");
+                if (!aerial && !m.Helpless) break;           // other specials carry on after landing
+                bool struck = MoveFrame > m.Startup / 2 && MoveFrame < m.Total - 4;
+                Move = null; TetherTo = null;
+                Lag(m.Helpless || struck ? m.LandLag : R.LandFrames);
+                break;
+            default: Lag(R.LandFrames); break;
+        }
+    }
+
+    void Lag(int frames) { EffectLeft = frames; Set(State.Landing); }
+
+    // ---------------------------------------------------------------- practice helpers
+
+    public void Place(Vector2 p, int facing)
+    {
+        Pos = p; Vel = Launch = Vector2.Zero; Facing = facing;
+        Grounded = p.Y <= W.Stage.Top + 1e-3f && p.X >= W.Stage.Left && p.X <= W.Stage.Right;
+        if (Grounded) Pos.Y = W.Stage.Top;
+        OnPlatform = null; Move = null; Charging = false; TetherTo = null;
+        Hitstop = Hitstun = Invincible = EffectImmune = EffectLeft = 0;
+        launchPending = false; Tumbling = false; FastFalling = false;
+        JumpsLeft = 1; UsedRecovery = false; Coyote = 0; riseWindow = 0; dropThrough = 0;
+        bufJump = bufAct = 0; techLeft = techLock = 0;
+        Set(Grounded ? State.Idle : State.Air);
+    }
+}
