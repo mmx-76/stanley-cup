@@ -255,7 +255,7 @@ def luc():
 # ------------------------------------------------------------------ Arun: a long wool coat, a bulging backpack and an open laptop
 
 def arun():
-    B = Body(); U, F, T, S = 0.31, 0.29, 0.38, 0.40; flesh, wool, lapel, white, denim, green, teal, steel = "d6a075", "4b4b5b", "353542", "e6e4e0", "26365f", "2f8f66", "3fe0b4", "aeb6c0"; CH = 0.11
+    B = Body(); U, F, T, S = 0.31, 0.29, 0.38, 0.40; flesh, wool, lapel, white, denim, green, teal, steel = "a67240", "17171c", "0d0d11", "e6e4e0", "26365f", "2f8f66", "3fe0b4", "aeb6c0"; CH = 0.11
     front = lambda y: curve(y, (-0.12, 0.128), (0.05, 0.128), (0.24, 0.142), (0.36, 0.150), (0.46, 0.122), (0.54, 0.080), (0.60, 0.066)); rear = lambda y: curve(y, (-0.12, 0.135), (0.05, 0.122), (0.24, 0.140), (0.38, 0.158), (0.47, 0.130), (0.54, 0.088), (0.60, 0.070))
     wide = lambda y: curve(y, (-0.12, 0.176), (0.05, 0.172), (0.24, 0.198), (0.37, 0.224), (0.45, 0.212), (0.505, 0.150), (0.55, 0.092), (0.60, 0.070))
     def trunk(a, y, fat=0.0): c = np.cos(a); x, z = ring(np.where(c > 0, front(y), rear(y)) + fat, wide(y) + fat, a, 2.3); return x, y, z
@@ -265,21 +265,23 @@ def arun():
     # The coat hangs open. Everything below the waist is a piece of its own, so that it can swing
     gape = lambda y: curve(y, (-0.42, 0.74), (-0.10, 0.52), (0.10, 0.44), (0.26, 0.42), (0.40, 0.62), (0.52, 0.95))
     folds = [((0.10, 0.44, s * 0.20), (0.14, 0.22, s * 0.12), 0.017, 0.011) for s in (1, -1)] + [((-0.15, 0.42, s * 0.14), (-0.15, 0.16, s * 0.05), 0.018, 0.012) for s in (1, -1)] + [((0.02, 0.38, s * 0.24), (0.08, 0.12, s * 0.20), 0.018, 0.012) for s in (1, -1)] + [((-0.13, 0.12, s * 0.13), (-0.02, 0.03, s * 0.21), 0.014, 0.010) for s in (1, -1)]
-    def coat(u, v, y0=-0.02, y1=0.545, up=0.026): y = y0 + (y1 - y0) * v; g = gape(y); return trunk(g + u * (TURN - 2 * g), y, up)
+    def coat(u, v, y0=-0.02, y1=0.545, up=0.026): y = y0 + (y1 - y0) * v; g = gape(y); q = trunk(g + u * (TURN - 2 * g), y, up); return q[0], q[1] + 0.012 * bump(y, 0.47, 0.05), q[2] * (1 + 0.10 * bump(y, 0.46, 0.07))
     seams = [lambda p: np.where(p[:, 0] < 0, p[:, 2], 1), lambda p: np.where(p[:, 0] < 0.05, np.abs(p[:, 2]) - 0.150 - 0.18 * (p[:, 1] - 0.2), 1)]
-    B.add("chest", "flannel", line_paint(wool, "17171d", *seams), grid(coat, 150, 96, False, bend=lambda P, u, v: creases(P, folds, 9), thick=0.012), "s", wear=0.7)
+    B.add("chest", "flannel", line_paint(wool, "040406", *seams), grid(coat, 150, 96, False, bend=lambda P, u, v: creases(P, folds, 9), thick=0.012), "s", wear=0.7)
     low = 0.02      # where the swinging part hangs from, on the chest
     def skirt(u, v):
-        y = 0.035 - 0.425 * v; g = gape(y); a = g + u * (TURN - 2 * g); r = trunk(a, np.maximum(y, -0.10), 0.024 + 0.105 * v ** 1.15); k = 0.017 * v ** 0.8 * np.sin(u * 41 + 1.5 * np.sin(u * 9)); return r[0] + k * np.cos(a), y - low - 0.008 * np.sin(u * 17) * v, r[2] + k * np.sin(a)
-    slit = lambda p: np.where((p[:, 0] < 0) & (p[:, 1] < -0.10), np.abs(p[:, 2]) - 0.003, 1); B.add("tail", "flannel", line_paint(wool, "111116", slit, lambda p: p[:, 1] + 0.355), grid(skirt, 170, 74, False, thick=0.012), "s", wear=0.8)
+        y = 0.035 - 0.425 * v; g = gape(y); a = g + u * (TURN - 2 * g); r = trunk(a, np.maximum(y, -0.10), 0.024 + 0.140 * v ** 1.15); k = 0.017 * v ** 0.8 * np.sin(u * 41 + 1.5 * np.sin(u * 9)); return r[0] + k * np.cos(a), y - low - 0.008 * np.sin(u * 17) * v, r[2] + k * np.sin(a)
+    slit = lambda p: np.where((p[:, 0] < 0) & (p[:, 1] < -0.10), np.abs(p[:, 2]) - 0.003, 1); B.add("tail", "flannel", line_paint(wool, "040406", slit, lambda p: p[:, 1] + 0.355), grid(skirt, 170, 74, False, thick=0.012), "s", wear=0.8)
     for s in (1, -1):
         def lap(u, v, s=s): y = 0.235 + 0.295 * v; w = 0.50 * curve(v, (0, 0.04), (0.55, 0.92), (0.63, 1.10), (0.66, 0.66), (0.72, 0.98), (1, 0.75)); q = trunk(gape(y) - 0.03 + w * u, y, 0.040 + 0.010 * np.sin(PI * u * 0.8)); return q[0], q[1], q[2] * s
         B.add("chest", "flannel", lapel, grid(lap, 14, 70, False, thick=0.009), wear=0.9)
         def flap(u, v, s=s): y = 0.030 + 0.042 * v; q = trunk(1.02 + 0.50 * u, y, 0.041); return q[0], q[1] + 0.022 * u, q[2] * s
         B.add("chest", "flannel", lapel, grid(flap, 14, 6, False, thick=0.010), wear=0.9)
         for i in range(3): y = 0.205 - 0.080 * i; q = trunk(gape(y) + 0.10, y, 0.040); B.add("chest", "leather", "6b4a30", slab((0.005, 0.0125, 0.0125), (float(q[0]), y, float(q[2]) * s), s * 0.5, 0.75, 4), inked=False, wear=0.8)
-    def collar(u, v): a = 0.80 + u * (TURN - 1.60); lean = 0.5 - 0.5 * np.cos(a); return (0.100 + 0.026 * v) * np.cos(a) - 0.010, 0.512 + (0.030 + 0.048 * lean) * v, (0.108 + 0.032 * v) * np.sin(a)
+    def collar(u, v): a = 0.80 + u * (TURN - 1.60); lean = 0.5 - 0.5 * np.cos(a); return (0.100 + 0.026 * v) * np.cos(a) - 0.010, 0.512 + (0.040 + 0.075 * lean) * v, (0.108 + 0.050 * v) * np.sin(a)
     B.add("chest", "flannel", lapel, grid(collar, 80, 12, False, thick=0.012), wear=0.9)
+    # A short steel chain over the T-shirt
+    chain = [trunk(np.array(t), 0.455 + 0.070 * abs(t / 0.75) ** 1.6, 0.016) for t in np.linspace(-0.75, 0.75, 27)]; B.add("chest", "steel", "c9d2dc", pipe([tuple(float(w) for w in q) for q in chain], [0.0068 if i % 2 else 0.0040 for i in range(27)], 8), inked=False, wear=0.2)
     # Headphones round the neck
     band = lambda t: ((-0.128) * math.cos(t) + 0.005, 0.585 - 0.030 * (1 - math.cos(t)), 0.128 * math.sin(t)); B.add("chest", "nylon", "1d222b", pipe([band(t) for t in np.linspace(-1.95, 1.95, 25)], 0.0125, 10, 0.6), wear=1.0)
     for s in (1, -1):
@@ -304,7 +306,7 @@ def arun():
     pelvis(B, "twill", denim, "141d38", 0.94, 0.90)
     def arm(j, s):
         shape = arm_shape(U, F, s, 0.92); end = U + F - 0.030; creased = [((0.08, -0.02, 0.03 * s), (-0.03, -0.17, 0.09 * s), 0.015, 0.012), ((0.03, 0.02, 0.09 * s), (0.08, -0.18, 0.05 * s), 0.014, 0.011)] + [((-0.09, -U + d, 0.03 * s), (0.05, -U + d + 0.05, -0.06 * s), 0.012, 0.012) for d in (0.05, 0.0, -0.05)] + [((0.07, -U - 0.14, 0), (-0.06, -U - 0.20, 0.05 * s), 0.013, 0.010)]
-        cloth = line_paint(wool, "17171d", lambda p: np.where(p[:, 0] < 0, p[:, 2] + 0.02 * s, 1))
+        cloth = line_paint(wool, "040406", lambda p: np.where(p[:, 0] < 0, p[:, 2] + 0.02 * s, 1))
         B.add(j, "flannel", cloth, grid(lambda u, v: shape(u * TURN, 0.080 - (end + 0.080) * v, 0.022 + 0.014 * step(0.35, 1, v)), 90, 110, bend=lambda P, u, v: creases(P, creased, 5 + s) * step(0, 0.12, v), thick=0.010), "s", wear=0.7)
         B.add(j, "flannel", lapel, grid(lambda u, v: shape(u * TURN, -end + 0.040 - 0.046 * v, 0.042 + 0.004 * np.sin(PI * v)), 60, 8, thick=0.009), wear=0.9)
         for i in range(2): q = shape(np.array(PI * 0.80 * s), -end + 0.022, 0.050); q2 = -end + 0.028 - 0.022 * i; B.add(j, "leather", "6b4a30", slab((0.010, 0.0085, 0.010), (float(q[0]), q2, float(q[2])), 0, 0.8, 3), inked=False)
@@ -325,17 +327,17 @@ def arun():
     B.add("hand_l", "screen", code, grid(lambda u, v: tip(0.0125 + 0 * u, 0.025 + 0.250 * v, (u * 2 - 1) * 0.185), 170, 150, False, thick=0.002), inked=False, wear=0)
     w0, g0 = slab((0.003, 0.026, 0.026), (-0.012, 0.150, 0), soft=0.8, n=5); B.add("hand_l", "screen", teal, (np.stack(tip(w0[:, 0], w0[:, 1], w0[:, 2]), 1), g0), inked=False, wear=0)
 
-    p = dict(heads.PEOPLE["arun"], adult=0.6, skin="e2ae84", rosy="c67c5a", stubble="8c6246", lip="aa5d50", shadow=0.26, long=0.024, face=(0.052, 0.108, 0.125, 0.143, 0.150), square=2.4, jaw_y=0.012, eye=(0.158, 0.200, 0.070), eye_size=0.036, lid=0.24, lidcolour="c08a63", nose=dict(len=1.18, wide=1.06, down=0.004), mouth=dict(wide=0.066, curve=0.019, tilt=0.004, lips=1.0, y=0.040))
-    grown_head(B, p, "17100f", 0.0098, 0.242); old = heads.PEOPLE["arun"]["hair"]
-    B.add("head", "hair", None, heads.hair(dict(p, hair=dict(old, dark="191214", light="5e463e", cell=0.0042, smooth=1, faces=26000))), "", wear=0.8)
+    p = dict(heads.PEOPLE["arun"], adult=0.95, skin="b27c44", rosy="a0623a", stubble="6b432a", lip="8a4a3c", shadow=0.30, long=0.028, face=(0.056, 0.121, 0.127, 0.145, 0.148), square=2.75, jaw_y=0.010, chin=0.8, ridge=1, eye=(0.158, 0.200, 0.070), eye_size=0.036, lid=0.40, lidcolour="75522f", nose=dict(len=1.18, wide=1.06, down=0.004), mouth=dict(wide=0.066, curve=0.006, tilt=0.009, lips=1.0, y=0.040))
+    grown_head(B, p, "0c0808", 0.0108, 0.238, slant=0.016, nick=0.090); old = heads.PEOPLE["arun"]["hair"]
+    B.add("hair", "hair", None, heads.hair(dict(p, hair=dict(old, dark="0a0708", light="282022", cell=0.0036, smooth=1, faces=36000))), "", wear=0.8)
     hand = {"hand_" + k: (0, CH + 0.435 - U - F - 0.05, s * 0.355) for s, k in ((1, "r"), (-1, "l"))}
-    B.finish("arun", places(CH, (0.03, 0.68), (0.435, 0.255), U, F, 0.11, T, dict(tail=(0, CH + low, 0), bag=(-0.23, CH + 0.28, 0), **hand)))
+    B.finish("arun", places(CH, (0.03, 0.68), (0.435, 0.255), U, F, 0.11, T, dict(tail=(0, CH + low, 0), hair=(0.03, CH + 0.68, 0), bag=(-0.23, CH + 0.28, 0), **hand)))
 
 
 # ------------------------------------------------------------------ Ajay: Arun's brother, a fitted black T-shirt and a great deal of hair
 
 def ajay():
-    B = Body(); U, F, T, S = 0.32, 0.30, 0.39, 0.41; flesh, black, red, navy, gold = "d6a075", "24232b", "c9242c", "25335c", "c08a4a"; CH = 0.11
+    B = Body(); U, F, T, S = 0.32, 0.30, 0.39, 0.41; flesh, black, red, navy, gold = "a67240", "24232b", "c9242c", "25335c", "c08a4a"; CH = 0.11
     front = lambda y: curve(y, (-0.12, 0.128), (0.05, 0.124), (0.20, 0.138), (0.36, 0.172), (0.45, 0.146), (0.54, 0.092), (0.62, 0.068)); rear = lambda y: curve(y, (-0.12, 0.138), (0.05, 0.122), (0.24, 0.146), (0.40, 0.174), (0.49, 0.140), (0.56, 0.092), (0.62, 0.072))
     wide = lambda y: curve(y, (-0.12, 0.180), (0.05, 0.172), (0.20, 0.198), (0.37, 0.244), (0.46, 0.232), (0.515, 0.170), (0.56, 0.104), (0.62, 0.072))
     def trunk(a, y, fat=0.0):
@@ -377,7 +379,7 @@ def ajay():
         jeans(B, j, s, T, S, 0.97, navy, gold, 0.94, None, 0.008)
     B.both("leg", leg); B.both("shin", lambda j, s: trainer(B, j, s, S, "f3f1ec", "fbf9f4", toe="e4e0d8", tongue="c9242c", gum="b9b4aa", k=1.02))
 
-    p = dict(heads.PEOPLE["ajay"], adult=0.6, skin="e2ae84", rosy="c67c5a", stubble="8c6246", lip="aa5d50", shadow=0.28, long=0.018, face=(0.056, 0.114, 0.132, 0.148, 0.152), square=2.5, jaw_y=0.012, eye=(0.158, 0.200, 0.070), eye_size=0.036, lid=0.27, lidcolour="c08a63", nose=dict(len=1.10, wide=1.02, down=0.003), mouth=dict(wide=0.062, curve=0.021, tilt=0.010, lips=1.05, y=0.040))
+    p = dict(heads.PEOPLE["ajay"], adult=0.6, skin="b27c44", rosy="a0623a", stubble="6b432a", lip="8a4a3c", shadow=0.28, long=0.018, face=(0.056, 0.114, 0.132, 0.148, 0.152), square=2.5, jaw_y=0.012, eye=(0.158, 0.200, 0.070), eye_size=0.036, lid=0.27, lidcolour="75522f", nose=dict(len=1.10, wide=1.02, down=0.003), mouth=dict(wide=0.062, curve=0.021, tilt=0.010, lips=1.05, y=0.040))
     grown_head(B, p, "140d0c", 0.0108, 0.242); old = heads.PEOPLE["ajay"]["hair"]
     # The curls swing on their own over a close layer that stays put
     B.add("head", "hair", None, heads.hair(dict(p, hair=dict(old, close=0.018, coils=[], dark="0d0908", light="2a1b16"))), "", False, 0.3); B.add("hair", "hair", None, heads.hair(dict(p, hair=dict(old, dark="1c110e", light="5c3a2a", coils=[dict(c, n=int(c["n"] * 1.1), out=c["out"] * 1.35, fall=c["fall"] * 1.12, wide=c["wide"] * 1.12, r=c["r"] * 1.25) for c in old["coils"]]))), "", False, 0.25)

@@ -341,13 +341,15 @@ public static class Models
         var bag = r.Parts["bag"] = Group(r.Chest, -0.23f, 0.28f, 0); r.Springy(bag, 140, 8, (n, x, y, m) => { n.RotationDegrees = new(0, m.Move == "air_back" && m.Striking ? 40 : 0, x * 14 + y * 10); });
         // The coat below the waist streams out behind him and lifts when he falls
         var tail = r.Parts["tail"] = Group(r.Chest, 0, 0.02f, 0); r.Springy(tail, 90, 7, (n, x, y, _) => { n.RotationDegrees = new(0, 0, x * 20); n.Scale = new(1 + MathF.Max(0, y) * 0.22f, 1 - MathF.Max(0, y) * 0.18f, 1 + MathF.Max(0, y) * 0.22f); });
-        r.Painted("arun", 0.80f, 0.040f, 0.056f, new("9affe0")); return r;
+        // His hair moves a little on its own. It casts no shadow, or the strands would draw stripes across his face
+        var turn = Group(r.Head, 0, 0.22f, 0); r.Parts["hair"] = Group(turn, 0, -0.22f, 0); r.Springy(turn, 150, 9, (n, x, y, _) => n.RotationDegrees = new(0, 0, x * -6));
+        r.Painted("arun", 0.80f, 0.040f, 0.056f, new("9affe0")); foreach (var h in r.Parts["hair"].GetChildren().OfType<MeshInstance3D>()) h.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; return r;
     }
 
     static Rig Arun(int skin)
     {
         var r = new Rig(skin) { Look = Style.Console, Thigh = 0.38f, Shin = 0.40f, Upper = 0.31f, Fore = 0.29f, Size = 0.82f, Stars = 2.15f, Swoosh = new(0.2f, 1, 0.75f), Stretch = false };
-        var flesh = r.M("c48e62"); var hair = r.M("1d181c"); var hood = r.Cloth("26262e"); var tee = r.M("e8e8ee"); var jeans = r.M("1d2b52"); var shoe = r.M("2f7bea"); var sole = r.M("f4f4f6", 0.012f); var pack = r.Cloth("2f9e6e"); var packD = r.M("26313a"); var metal = r.M("c3cad4", 0.014f); var screen = r.M("49f0c2", 0); var key = r.M("30343d", 0); var blush = r.M("c0663f", 0);
+        var flesh = r.M("a9713f"); var hair = r.M("1d181c"); var hood = r.Cloth("26262e"); var tee = r.M("e8e8ee"); var jeans = r.M("1d2b52"); var shoe = r.M("2f7bea"); var sole = r.M("f4f4f6", 0.012f); var pack = r.Cloth("2f9e6e"); var packD = r.M("26313a"); var metal = r.M("c3cad4", 0.014f); var screen = r.M("49f0c2", 0); var key = r.M("30343d", 0); var blush = r.M("c0663f", 0);
         r.Joints(0.11f, 0.03f, 0.70f, 0.49f, 0.31f, 0.12f);
         Sculptor.Blob(r.Hips, jeans, 0.12f, 0.03f, Clay.Egg(-0.01f, 0.05f, 0, 0.18f, 0.14f, 0.21f), Clay.Egg(-0.04f, -0.03f, 0.09f, 0.15f, 0.14f, 0.13f), Clay.Egg(-0.04f, -0.03f, -0.09f, 0.15f, 0.14f, 0.13f));
         Tailor.Overcoat(r, hood, r.Cloth("1a1a20", 0.010f), tee, r.M("55555f", 0));
@@ -427,7 +429,7 @@ public static class Models
     {
         // Arun's brother, shiny as a shop-window toy. The hair is the star: it swings when he moves, and Strands grows out of it to fight
         var r = new Rig(skin) { Look = Style.Enamel, Thigh = 0.39f, Shin = 0.41f, Upper = 0.32f, Fore = 0.30f, Size = 0.84f, Stars = 2.35f, Swoosh = new(1, 0.45f, 0.55f), Stretch = false };
-        var flesh = r.M("c48e62"); ShaderMaterial tee = null!, jeans = null!; r.Softly(0.05f, () => { tee = r.M("0b0a0c"); jeans = r.M("18213f"); }); var red = r.Cloth("d8232f", 0.008f); var stitch = r.M("c08a4a", 0); var white = r.M("ffffff", 0); var shoe = r.M("f3f1ec"); var sole = r.M("c9c6bf", 0.012f);
+        var flesh = r.M("a9713f"); ShaderMaterial tee = null!, jeans = null!; r.Softly(0.05f, () => { tee = r.M("0b0a0c"); jeans = r.M("18213f"); }); var red = r.Cloth("d8232f", 0.008f); var stitch = r.M("c08a4a", 0); var white = r.M("ffffff", 0); var shoe = r.M("f3f1ec"); var sole = r.M("c9c6bf", 0.012f);
         r.Joints(0.11f, 0.03f, 0.72f, 0.50f, 0.305f, 0.12f);
         Sculptor.Blob(r.Hips, jeans, 0.12f, 0.03f, Clay.Egg(-0.01f, 0.05f, 0, 0.175f, 0.14f, 0.21f), Clay.Egg(-0.04f, -0.03f, 0.09f, 0.15f, 0.14f, 0.13f), Clay.Egg(-0.04f, -0.03f, -0.09f, 0.15f, 0.14f, 0.13f));
         // A fitted T-shirt with a red rim at the neck

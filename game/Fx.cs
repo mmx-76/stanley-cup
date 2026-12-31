@@ -184,6 +184,7 @@ public sealed partial class Fx : Node3D
             case "star": Add(p, new(R(-4, 4), R(1, 6), 0), Vector3.One * R(0.05f, 0.11f), R(12, 24), new(1, 0.9f, 0.35f)); break;
             case "fur": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.16f), 0.03f, 0.03f), R(14, 28), new(0.35f, 0.3f, 0.45f), 0, 0.88f, new(0, 0, R(0, 180))); break;
             case "leaf": Add(p, new(dir * R(-1, 6), R(0, 5), 0), new(R(0.10f, 0.18f), R(0.06f, 0.09f), 0.02f), R(22, 44), rng.Next(3) switch { 0 => new(0.92f, 0.36f, 0.12f), 1 => new(1, 0.66f, 0.16f), _ => new(0.75f, 0.22f, 0.12f) }, 0, 0.92f, new(0, 0, R(0, 180))); break;
+            case "crumb": Add(p, new(dir * R(-1, 5), R(2, 7), 0), Vector3.One * R(0.04f, 0.10f) * s, R(18, 34), new(rng.Next(4) switch { 0 => "4a2817", 1 => "f3d08a", _ => "c98a45" }), 0, 0.96f); break;
             case "bubble": Add(p, new(dir * R(-1, 4), R(1, 5), 0), Vector3.One * R(0.06f, 0.16f) * s, R(18, 36), rng.Next(3) switch { 0 => new(1, 1, 1, 0.85f), 1 => new(1, 0.72f, 0.86f, 0.8f), _ => new(0.70f, 0.88f, 1, 0.8f) }, 0.4f, 0.95f); break;
             case "strand": Add(p, new(R(-5, 5), R(0, 6), 0), new(R(0.10f, 0.22f), 0.016f, 0.016f), R(16, 32), new(0.10f, 0.07f, 0.06f), 0, 0.92f, new(0, 0, R(0, 180))); break;
             case "feather": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.15f), 0.04f, 0.02f), R(24, 44), new(1, 1, 1), 0, 0.92f, new(0, 0, R(0, 180))); break;

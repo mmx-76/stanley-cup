@@ -185,8 +185,14 @@ Choices made without asking, all easy to change.
 ## M15: Arun and Ajay in the new look
 - They came next as a pair because they are brothers. max had not yet said who should be next.
 - Arun's headphones, water bottle and wireless mouse, and Ajay's chain, belt and wrist beads, are additions. The coat, rucksack, laptop, pony badge, stitched jeans and curls are as before.
-- Their skin is painted a little lighter than in the old look, because the new lighting made their faces too dark to read.
+- Their skin is one dark ochre in both looks, as max asked. The first new-look version was too light. The lighting makes it look redder at the Village Fete and yellower on the other stages.
 - Ajay's curls cast no shadow, or his face would always be dark.
+
+## M15b: a harder Arun, and muffins for Ajay
+- "make arun look tuff as hell" was read as slang for really cool with a hard edge: a sharper jaw, a level stare under low lids, a nick in one eyebrow, a longer and choppier wolf cut, a properly black coat with squarer shoulders and a high collar, a steel chain, and a wider stance. His laptop, rucksack, jeans and trainers stay. The wolf cut and the stance are in both looks.
+- "Dash heavy" was read as the special you get while running, which is the side special. That was one of Ajay's two hair dryer moves. It is now Fresh Batch: he runs an oven forwards, then the door drops and the muffins fly out.
+- The other hair dryer, the up aerial, is now Muffin Top, a tray of muffins. His down smash (Baker's Dozen), down aerial (Bun Drop) and pummel (Eat Up) also use muffins. Their hit areas are the same as before.
+- Everything else he has is still hair: jabs, tilts, the other smashes and aerials, Curl Cream, the shampoo bottle, the Hairlicopter and the grab.
 
 ## M15: Marcus and Ethan, fighters 14 and 15
 - They fight in what they wear in the photos max sent. The photos are not in the repository or the game, and the pink and blue light in them was read as party lighting.

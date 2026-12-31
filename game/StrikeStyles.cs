@@ -114,8 +114,15 @@ public sealed partial class FighterView
     /// Ajay: curling locks that whip out and coil at the ends. Foam and conditioner for the slippery ones.
     void Curls(Mark m)
     {
-        bool foam = m.Is("dash_attack", "tilt_down", "air_up", "getup_attack");
-        if (foam) { Paint(Line(m, 0, 0.2f), t => m.R * 0.72f * Crescent(t), m.Grow, m.Gone, m.Seed, Liquid, 1); foreach (var (i, x, _, z, at, _) in Thrown(m, 15, 0.05f, m.Id == "air_up" ? -0.0008f : 0.0012f)) Bubble(at, (0.04f + 0.10f * z) * MathF.Min(1, m.T * 0.4f + 0.7f), Hue(1).Lerp(Hue(2), x) with { A = m.Left }); return; }
+        if (m.Is("air_up", "air_down", "smash_down", "special_side"))
+        {
+            // The muffin moves throw crumbs, not hair
+            if (m.Id != "special_side") Paint(Line(m, 0, 0.2f), t => m.R * 0.60f * Crescent(t), m.Grow, m.Gone, m.Seed, Liquid, 1);
+            foreach (var (i, x, _, z, at, _) in Thrown(m, 14, 0.05f, 0.0014f)) { float w = m.Age * (0.2f + z) + i; Bit(at, new(MathF.Cos(w), MathF.Sin(w), 0), 0.03f + 0.05f * z, 0.02f + 0.03f * z, new Color("8a5424").Lerp(new("f0c880"), x) with { A = m.Left }); }
+            return;
+        }
+        bool foam = m.Is("dash_attack", "tilt_down", "getup_attack");
+        if (foam) { Paint(Line(m, 0, 0.2f), t => m.R * 0.72f * Crescent(t), m.Grow, m.Gone, m.Seed, Liquid, 1); foreach (var (i, x, _, z, at, _) in Thrown(m, 15, 0.05f, 0.0012f)) Bubble(at, (0.04f + 0.10f * z) * MathF.Min(1, m.T * 0.4f + 0.7f), Hue(1).Lerp(Hue(2), x) with { A = m.Left }); return; }
         for (int i = 0; i < 6; i++)
         {
             float a = (i - 2.5f) / 2.9f, delay = 0.05f * (i % 3), grow = Math.Clamp(m.Grow * 1.15f - delay, 0.05f, 1), spring = 0.10f + 0.05f * (i % 2); var line = Line(m, a * 0.8f, 0.35f * (1 - MathF.Abs(a)), i * 0.35f); float coils = 11 + 3 * Rnd(i, m.N, 4);

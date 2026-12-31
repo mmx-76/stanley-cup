@@ -279,11 +279,11 @@ public sealed partial class SelfTest : Node
         var bits = what.Split(','); var id = bits[0]; var d = Game.Data.Fighters[id];
         foreach (var slot in bits.Skip(1))
         {
-            bool near = slot.EndsWith("!"), early = slot.EndsWith("~"); var m = d.Moves[slot.TrimEnd('!', '~')];
-            Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", -1.2f, near ? 1.4f : 6); Game.Practice.Mode = DummyMode.Stand; Game.Ui.Hide(); Game.Overlay.Hide(); Game.CloseUp = (new(0, 1.7f, 5.6f), new(0, 1.35f, 0)); yield return 20;
+            bool near = slot.EndsWith("!"), early = slot.EndsWith("~"), late = slot.EndsWith("+"); var m = d.Moves[slot.TrimEnd('!', '~', '+')];
+            Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", late ? -3.4f : -1.2f, near ? 1.4f : 6); Game.Practice.Mode = DummyMode.Stand; Game.Ui.Hide(); Game.Overlay.Hide(); Game.CloseUp = (new(0, 1.7f, 5.6f), new(0, 1.35f, 0)); yield return 20;
             var f = Game.World.Fighters[0]; if (m.Id.StartsWith("air")) { f.Place(new(-1.2f, 0.8f), 1); f.Grounded = false; f.Set(State.Air); f.Vel = new(0, 5); }
-            f.StartMove(m); int until = early ? m.Startup - 3 : m.Startup + (m.Spawn != null ? near ? 16 : 7 : Math.Min(3, m.Active)); for (int g = 0; g < 90 && f.MoveFrame < until && f.Move == m; g++) yield return 1;
-            Shot($"close_{id}_{slot.TrimEnd('!', '~')}{(near ? "_hit" : early ? "_early" : "")}"); yield return 3;
+            f.StartMove(m); int until = late ? m.Startup + m.Active - 2 : early ? m.Startup - 3 : m.Startup + (m.Spawn != null ? near ? 16 : 7 : Math.Min(3, m.Active)); for (int g = 0; g < 90 && f.MoveFrame < until && f.Move == m; g++) yield return 1;
+            Shot($"close_{id}_{slot.TrimEnd('!', '~', '+')}{(near ? "_hit" : early ? "_early" : late ? "_late" : "")}"); yield return 3;
         }
         Game.CloseUp = null;
     }

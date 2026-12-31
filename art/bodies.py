@@ -147,7 +147,7 @@ def line_paint(base, dark, *seams):
 
 # ------------------------------------------------------------------ a grown face: skull, painted skin, mouth, lids, brows
 
-def grown_head(B, p, brow, fat=0.0072, high=0.241, slant=0.0):
+def grown_head(B, p, brow, fat=0.0072, high=0.241, slant=0.0, nick=None):
     skull = heads.skull(p); f = heads.Face(skull); tone = heads.skin_colour(p)
     def face_paint(q):
         c = tone(q); b, y = abs(q.z), q.y; front = max(0, min(1, (q.x - 0.03) / 0.08)); m = heads.mix; g = heads.bump
@@ -160,7 +160,7 @@ def grown_head(B, p, brow, fat=0.0072, high=0.241, slant=0.0):
         parts = []
         for k in range(3):
             pts = [f.at((0.022 + 0.088 * t) * s, high + (k - 1) * 0.0050 * (1 - t) + 0.017 * math.sin(math.pi * min(1, t * 0.72 + 0.05)) - 0.004 + slant * t, 0.005) for t in [i / 9 for i in range(10)]]; parts.append(heads.tube(pts, [fat * (0.75 + 0.4 * math.sin(math.pi * min(1, i / 9 + 0.25))) * (1 - 0.7 * max(0, i / 9 - 0.6) / 0.4) for i in range(10)], n=6))
-        o = heads.weld(side, parts, 0.0028, 1, 0); heads.paint(o, lambda q: heads.linear(brow)); heads.pivot(o, f.at(0.066 * s, high - 0.001)); B.add("head", "hair", None, o, side, False, 0.2)
+        o = heads.weld(side, parts, 0.0028, 1, 0); heads.paint(o, lambda q: heads.linear(p["skin"] if nick and abs(q.z - nick) < 0.0042 + 0.2 * (q.y - high) else brow)); heads.pivot(o, f.at(0.066 * s, high - 0.001)); B.add("head", "hair", None, o, side, False, 0.2)
     return f
 
 

@@ -1,8 +1,8 @@
 {
   "name": "Marcus",
   "class": "All-rounder",
-  "weight": 95,
-  "speed": 99.2,
+  "weight": 94.5,
+  "speed": 99.1,
   "damage": 103.4,
   "fallSpeed": 98,
   "jump": 100,
@@ -42,7 +42,7 @@
       "name": "Dyno",
       "startup": 9,
       "active": 10,
-      "recovery": 18,
+      "recovery": 19,
       "motion": [{"from": 1, "to": 19, "vx": 9.4}],
       "hits": [{"x": 0.25, "y": 0.8, "x2": 1.0, "y2": 1.1, "r": 0.43, "damage": 8.3, "angle": 50, "base": 17, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.8, "r": 1.3, "fromAngle": 60, "toAngle": -20}]
@@ -51,7 +51,7 @@
       "name": "Bratwurst",
       "startup": 11,
       "active": 4,
-      "recovery": 16,
+      "recovery": 17,
       "hits": [{"x": 0.35, "y": 1.05, "x2": 1.6, "y2": 1.05, "r": 0.4, "damage": 9.4, "angle": 38, "base": 13, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 1.05, "r": 1.8, "fromAngle": 65, "toAngle": -35}]
     },
@@ -59,7 +59,7 @@
       "name": "Ice Axe",
       "startup": 11,
       "active": 4,
-      "recovery": 16,
+      "recovery": 17,
       "hits": [{"x": 0.65, "y": 0.95, "x2": 0.65, "y2": 1.95, "r": 0.45, "damage": 9.4, "angle": 90, "base": 16, "growth": 0.28}, {"x": -0.45, "y": 2.25, "x2": 0.6, "y2": 2.25, "r": 0.45, "damage": 9.4, "angle": 90, "base": 16, "growth": 0.28}],
       "swooshes": [{"x": 0, "y": 1.05, "r": 1.55, "fromAngle": -10, "toAngle": 150}]
     },
@@ -67,7 +67,7 @@
       "name": "Low Note",
       "startup": 11,
       "active": 4,
-      "recovery": 15,
+      "recovery": 16,
       "hits": [{"x": 0.35, "y": 0.22, "x2": 1.25, "y2": 0.22, "r": 0.33, "damage": 8.3, "angle": 40, "base": 8, "growth": 0, "effect": "trip", "effectFrames": 30}],
       "swooshes": [{"x": 0.1, "y": 0.4, "r": 1.4, "fromAngle": 25, "toAngle": -15}]
     },
@@ -75,27 +75,27 @@
       "name": "Big Solo",
       "startup": 21,
       "active": 4,
-      "recovery": 32,
+      "recovery": 33,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
-      "hits": [{"x": 0.6, "y": 1.15, "x2": 2.05, "y2": 1.15, "r": 0.55, "damage": 18.3, "angle": 38, "base": 9, "growth": 0.441}],
+      "hits": [{"x": 0.6, "y": 1.15, "x2": 2.05, "y2": 1.15, "r": 0.55, "damage": 18.3, "angle": 38, "base": 9, "growth": 0.445}],
       "swooshes": [{"x": 0.3, "y": 1.15, "r": 2.0, "fromAngle": 45, "toAngle": -45}]
     },
     "smash_up": {
       "name": "Cuckoo Clock",
       "startup": 21,
       "active": 4,
-      "recovery": 31,
+      "recovery": 32,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
-      "hits": [{"x": 0.1, "y": 2.15, "x2": 0.2, "y2": 3.2, "r": 0.5, "damage": 17.6, "angle": 88, "base": 9, "growth": 0.401}],
+      "hits": [{"x": 0.1, "y": 2.15, "x2": 0.2, "y2": 3.2, "r": 0.5, "damage": 17.6, "angle": 88, "base": 9, "growth": 0.405}],
       "swooshes": [{"x": 0.1, "y": 1.6, "r": 2.0, "fromAngle": 40, "toAngle": 140}]
     },
     "smash_down": {
       "name": "Schuhplattler",
       "startup": 21,
       "active": 4,
-      "recovery": 31,
+      "recovery": 32,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
-      "hits": [{"x": 0.35, "y": 0.32, "x2": 1.25, "y2": 0.32, "r": 0.43, "damage": 21, "angle": 35, "base": 8.8, "growth": 0.415, "away": true}, {"x": -0.35, "y": 0.32, "x2": -1.25, "y2": 0.32, "r": 0.43, "damage": 21, "angle": 35, "base": 8.8, "growth": 0.415, "away": true}],
+      "hits": [{"x": 0.35, "y": 0.32, "x2": 1.25, "y2": 0.32, "r": 0.43, "damage": 21.8, "angle": 35, "base": 8.8, "growth": 0.419, "away": true}, {"x": -0.35, "y": 0.32, "x2": -1.25, "y2": 0.32, "r": 0.43, "damage": 21.8, "angle": 35, "base": 8.8, "growth": 0.419, "away": true}],
       "swooshes": [{"x": 0, "y": 0.4, "r": 1.6, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 1.6, "fromAngle": 130, "toAngle": 185}]
     },
     "air_neutral": {
@@ -104,23 +104,23 @@
       "active": 12,
       "recovery": 14,
       "landLag": 7,
-      "hits": [{"x": -0.68, "y": 0.95, "x2": 0.68, "y2": 0.95, "r": 0.55, "damage": 6.3, "angle": 45, "base": 13, "growth": 0.312, "away": true}],
+      "hits": [{"x": -0.68, "y": 0.95, "x2": 0.68, "y2": 0.95, "r": 0.55, "damage": 6.1, "angle": 45, "base": 13, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 0.95, "r": 1.2, "fromAngle": 170, "toAngle": -150}]
     },
     "air_forward": {
       "name": "Giant Pretzel",
       "startup": 9,
       "active": 4,
-      "recovery": 17,
+      "recovery": 18,
       "landLag": 9,
-      "hits": [{"x": 0.5, "y": 1.45, "x2": 1.15, "y2": 0.85, "r": 0.46, "damage": 7.4, "angle": 45, "base": 13, "growth": 0.364}],
+      "hits": [{"x": 0.5, "y": 1.45, "x2": 1.15, "y2": 0.85, "r": 0.46, "damage": 7.1, "angle": 45, "base": 13, "growth": 0.364}],
       "swooshes": [{"x": 0.1, "y": 1.05, "r": 1.45, "fromAngle": 100, "toAngle": -45}]
     },
     "air_back": {
       "name": "Behind the Beat",
       "startup": 9,
       "active": 4,
-      "recovery": 17,
+      "recovery": 18,
       "landLag": 9,
       "hits": [{"x": -0.42, "y": 1.05, "x2": -1.28, "y2": 1.05, "r": 0.41, "damage": 8.7, "angle": 142, "base": 13, "growth": 0.403}],
       "swooshes": [{"x": -0.1, "y": 1.05, "r": 1.5, "fromAngle": 200, "toAngle": 165}]
@@ -129,7 +129,7 @@
       "name": "High Note",
       "startup": 9,
       "active": 4,
-      "recovery": 15,
+      "recovery": 16,
       "landLag": 9,
       "hits": [{"x": -0.6, "y": 2.35, "x2": 0.7, "y2": 2.35, "r": 0.48, "damage": 6.7, "angle": 80, "base": 16, "growth": 0.27}],
       "swooshes": [{"x": 0, "y": 1.05, "r": 1.75, "fromAngle": 15, "toAngle": 160}]
@@ -183,7 +183,7 @@
       "recovery": 20,
       "holdX": 0.3,
       "holdY": 1.7,
-      "hits": [{"damage": 8.6, "angle": 88, "base": 19, "growth": 0.192}]
+      "hits": [{"damage": 8.5, "angle": 88, "base": 19, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Chalk Dust",
@@ -192,7 +192,7 @@
       "recovery": 20,
       "holdX": 0.94,
       "holdY": 0.05,
-      "hits": [{"damage": 6.5, "angle": 70, "base": 19, "growth": 0.112}]
+      "hits": [{"damage": 6.4, "angle": 70, "base": 19, "growth": 0.112}]
     },
     "special_neutral": {
       "name": "Blue Notes",
@@ -205,15 +205,15 @@
       "name": "Oompah March",
       "startup": 13,
       "active": 26,
-      "recovery": 21,
+      "recovery": 22,
       "motion": [{"from": 8, "to": 38, "vx": 4.6}],
-      "hits": [{"x": 0.5, "y": 1.05, "x2": 1.35, "y2": 1.05, "r": 0.48, "damage": 2, "angle": 55, "base": 7, "growth": 0, "group": 0, "from": 0, "to": 4}, {"x": 0.5, "y": 1.05, "x2": 1.35, "y2": 1.05, "r": 0.48, "damage": 2, "angle": 55, "base": 7, "growth": 0, "group": 1, "from": 10, "to": 14}, {"x": 0.5, "y": 1.05, "x2": 1.45, "y2": 1.05, "r": 0.56, "damage": 4.8, "angle": 40, "base": 19, "growth": 0.18, "group": 2, "from": 20, "to": 25}]
+      "hits": [{"x": 0.5, "y": 1.05, "x2": 1.35, "y2": 1.05, "r": 0.48, "damage": 2.1, "angle": 55, "base": 7, "growth": 0, "group": 0, "from": 0, "to": 4}, {"x": 0.5, "y": 1.05, "x2": 1.35, "y2": 1.05, "r": 0.48, "damage": 2.1, "angle": 55, "base": 7, "growth": 0, "group": 1, "from": 10, "to": 14}, {"x": 0.5, "y": 1.05, "x2": 1.45, "y2": 1.05, "r": 0.56, "damage": 5, "angle": 40, "base": 19, "growth": 0.18, "group": 2, "from": 20, "to": 25}]
     },
     "special_up": {
       "name": "Top Rope",
       "startup": 7,
       "active": 14,
-      "recovery": 15,
+      "recovery": 16,
       "landLag": 14,
       "helpless": true,
       "oncePerAir": true,
@@ -227,7 +227,7 @@
       "active": 18,
       "recovery": 24,
       "guard": {"from": 8, "to": 25, "x": 0.6, "y": 0.5, "x2": 0.7, "y2": 1.8, "r": 0.65, "reflect": true},
-      "hits": [{"x": 0.43, "y": 0.75, "x2": 0.95, "y2": 1.0, "r": 0.42, "damage": 5.3, "angle": 60, "base": 17, "growth": 0.12}]
+      "hits": [{"x": 0.43, "y": 0.75, "x2": 0.95, "y2": 1.0, "r": 0.42, "damage": 5.5, "angle": 60, "base": 17, "growth": 0.12}]
     },
     "ledge_attack": {
       "name": "Mantle",
@@ -260,7 +260,7 @@
       "wavePeriod": 36,
       "life": 66,
       "vanishOnHit": true,
-      "hit": {"x": 0, "y": 0, "r": 0.3, "damage": 6.6, "angle": 48, "base": 16, "growth": 0.2}
+      "hit": {"x": 0, "y": 0, "r": 0.3, "damage": 6.8, "angle": 48, "base": 16, "growth": 0.2}
     }
   }
 }

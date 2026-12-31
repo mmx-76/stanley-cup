@@ -80,8 +80,11 @@ public static class Props
             case "scissors_down": { var g = Group(n, 0, 0.35f, 0); g.RotationDegrees = new(0, 0, -90); Scissors(g, 0.80f); break; }
             case "scissors_wide": { var g = Group(n, 0, 0, 0); g.RotationDegrees = new(0, 0, 90); Scissors(g, 0.95f); break; }
             case "comb": { var whole = n; n = Group(whole); Sculptor.Blob(n, M("ff5b8a"), 0.03f, 0.022f, Clay.Block(0, 0.16f, 0, 0.62f, 0.075f, 0.05f, 0.05f)); for (int i = 0; i < 13; i++) Sculptor.Pipe(n, M("ff5b8a", 0.012f), [new(-0.54f + i * 0.09f, 0.12f, 0), new(-0.54f + i * 0.09f, -0.10f, 0), new(-0.54f + i * 0.09f, -0.30f, 0)], t => 0.024f * Sculptor.Ends(t, 0, 0.25f), rings: 8); n.RotateZ(-0.7f); n = whole; break; }
-            case "dryer": Dryer(n); break;
-            case "dryer_up": { var g = Group(n, -0.1f, -0.05f, 0); g.RotationDegrees = new(0, 0, 90); g.Scale = Vector3.One * 0.8f; Dryer(g); break; }
+            case "muffin": Muffin(n, 0.62f); break;
+            case "muffin_big": { var g = Group(n, 0, 0.12f, 0); Muffin(g, 1.55f); break; }
+            case "muffins_wide": Muffin(Group(n, 0.92f, 0, 0), 1.45f); Muffin(Group(n, -0.92f, 0, 0), 1.45f, true); break;
+            case "muffin_tray": { Box(n, M("6b7480"), 0, -0.24f, 0, 1.55f, 0.06f, 0.55f); foreach (int s in new[] { -1, 1 }) Box(n, M("6b7480"), 0, -0.20f, 0.27f * s, 1.55f, 0.11f, 0.035f); for (int i = 0; i < 3; i++) Muffin(Group(n, (i - 1) * 0.50f, 0.02f, 0), 0.92f, i == 1); break; }
+            case "oven": Oven(n); break;
             case "slick": Ball(n, M("ffd0e6"), 0, 0, 0, 0.72f, 0.05f, 0.36f); Ball(n, M("ffe6f2"), -0.25f, 0.02f, 0.10f, 0.36f, 0.05f, 0.24f); for (int i = 0; i < 9; i++) Ball(n, Glass("ffffff", 0.75f), MathF.Sin(i * 2.4f) * 0.55f, 0.07f + 0.03f * (i % 3), MathF.Cos(i * 2.4f) * 0.25f, 0.06f + 0.02f * (i % 3), 0.06f + 0.02f * (i % 3), 0.06f); break;
             case "curl_cream":
                 // A swirled dollop with a curl on top
@@ -387,13 +390,33 @@ public static class Props
         foreach (int s in new[] { -1, 1 }) Tri(c, M("ffffff", 0), new(-0.045f, -0.032f, 0.080f * s), new(0.045f, -0.032f, 0.080f * s), new(0, 0.034f, 0.080f * s), 0.006f); Ball(c, M("8b95a3", 0), 0.02f, 0.127f, 0, 0.026f, 0.006f, 0.016f);
     }
 
-    /// A hair dryer blowing along +X. It sits well behind the hit, and the gust fills the space between.
-    static void Dryer(Node3D n)
+    /// A muffin with a pleated paper case and a cracked, domed top. The case is about 0.26 tall at size 1.
+    static void Muffin(Node3D n, float size, bool berry = false)
     {
-        var shell = M("ff4f74"); var dark = M("2a2530"); var trim = M("ffd9e2");
-        var d = Group(n, -1.35f, 0, 0); Sculptor.Blob(d, shell, 0.10f, 0.024f, Clay.Egg(-0.06f, 0, 0, 0.25f, 0.21f, 0.21f), Clay.Roll(new(0.05f, 0, 0), new(0.36f, 0, 0), 0.155f, 0.115f), Clay.Roll(new(-0.05f, -0.12f, 0), new(-0.12f, -0.46f, 0), 0.085f, 0.070f));
-        Cone(d, dark, 0.44f, 0, 0, 0.13f, 0.15f, 0.12f, 0, 0, -90); Ring(d, trim, -0.24f, 0, 0, 0.13f, 0.03f, 0, 0, 90); Box(d, dark, 0.02f, -0.24f, 0, 0.03f, 0.10f, 0.05f, 0, 0, -10);
-        for (int i = 0; i < 5; i++) { float x = -0.72f + i * 0.34f, r = 0.12f + i * 0.055f; Sculptor.Pipe(n, Glass(i % 2 == 0 ? "ffffff" : "ffe0d0", 0.62f - i * 0.07f), Enumerable.Range(0, 11).Select(k => { float a = k * 0.55f + i; return new Vector3(x + k * 0.030f, MathF.Cos(a) * r, MathF.Sin(a) * r); }).ToArray(), t => 0.040f * Sculptor.Ends(t, 0.3f, 0.3f), rings: 30); }
+        var g = Group(n); g.Scale = Vector3.One * size; var paper = M(berry ? "8fb7e8" : "ff8fb8"); var cake = M("c98a45"); var bit = M(berry ? "3b3f8f" : "3d2114", 0.008f);
+        Cone(g, paper, 0, -0.10f, 0, 0.165f, 0.235f, 0.25f); for (int i = 0; i < 18; i++) { float a = i * MathF.Tau / 18; Sculptor.Pipe(g, paper, [new(MathF.Cos(a) * 0.166f, -0.222f, MathF.Sin(a) * 0.166f), new(MathF.Cos(a) * 0.238f, 0.022f, MathF.Sin(a) * 0.238f)], _ => 0.017f, rings: 3); }
+        Sculptor.Blob(g, cake, 0.07f, 0.024f, Clay.Egg(0, 0.07f, 0, 0.285f, 0.125f, 0.285f), Clay.Egg(0.03f, 0.17f, 0.02f, 0.195f, 0.120f, 0.195f), Clay.Egg(-0.10f, 0.14f, 0.09f, 0.115f, 0.085f, 0.115f));
+        for (int i = 0; i < 13; i++) { float a = i * 2.4f, r = 0.045f + 0.017f * i, y = 0.07f + 0.125f * MathF.Sqrt(1 - r * r / 0.0812f); if (r < 0.19f) y = MathF.Max(y, 0.17f + 0.12f * MathF.Sqrt(1 - r * r / 0.038f)); Ball(g, bit, 0.02f + MathF.Cos(a) * r, y, 0.01f + MathF.Sin(a) * r, 0.032f, 0.028f, 0.032f); }
+    }
+
+    /// A small steel oven on castors, pushed along +X from the handle at the back. The door is at the front and drops open at the end of the run.
+    static void Oven(Node3D n)
+    {
+        var steel = M("c9d0d8"); var dark = M("23252d", 0.012f); var red = M("d8383f"); var chrome = M("e9eef3", 0.010f); var hot = M("ffb347", 0); var glow = M("ffe29a", 0);
+        Sculptor.Blob(n, red, 0.05f, 0.032f, Clay.Block(0, 0.58f, 0, 0.36f, 0.40f, 0.33f, 0.05f)); Box(n, steel, 0, 1.00f, 0, 0.78f, 0.07f, 0.72f); Box(n, dark, 0, 0.165f, 0, 0.70f, 0.05f, 0.62f);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Box(n, chrome, 0.02f, 0.52f, 0.335f * s, 0.54f, 0.44f, 0.022f); Box(n, dark, 0.02f, 0.52f, 0.343f * s, 0.46f, 0.36f, 0.020f); Box(n, hot, 0.02f, 0.52f, 0.352f * s, 0.41f, 0.31f, 0.012f); Box(n, glow, 0.02f, 0.43f, 0.356f * s, 0.37f, 0.08f, 0.012f);
+            foreach (float y in new[] { 0.46f, 0.60f }) { Box(n, dark, 0.02f, y, 0.362f * s, 0.41f, 0.014f, 0.010f); for (int i = 0; i < 3; i++) { Ball(n, M("a8662c", 0), 0.02f + (i - 1) * 0.13f, y + 0.055f, 0.362f * s, 0.052f, 0.035f, 0.012f); Box(n, M("ff8fb8", 0), 0.02f + (i - 1) * 0.13f, y + 0.026f, 0.364f * s, 0.066f, 0.036f, 0.012f); } }
+            for (int i = 0; i < 4; i++) { Cone(n, dark, -0.21f + i * 0.14f, 0.86f, 0.345f * s, 0.040f, 0.034f, 0.045f, 90 * s); Box(n, chrome, -0.21f + i * 0.14f, 0.875f, 0.372f * s, 0.010f, 0.030f, 0.008f); }
+            foreach (float x in new[] { 0.27f, -0.27f }) { var w = Group(n, x, 0.085f, 0.27f * s); w.Name = "wheel" + (x > 0 ? "f" : "b") + (s > 0 ? "r" : "l"); Tyre(w, 0.085f, 0.06f); }
+            Sculptor.Pipe(n, chrome, [new(-0.34f, 0.92f, 0.24f * s), new(-0.50f, 0.95f, 0.24f * s), new(-0.52f, 0.95f, 0)], _ => 0.026f);
+        }
+        // The mouth of the oven, hidden until the door drops
+        Box(n, dark, 0.362f, 0.52f, 0, 0.02f, 0.50f, 0.54f); Box(n, hot, 0.372f, 0.52f, 0, 0.012f, 0.42f, 0.46f);
+        var door = Group(n, 0.385f, 0.26f, 0); door.Name = "door"; Box(door, red, 0.02f, 0.26f, 0, 0.045f, 0.52f, 0.56f); Box(door, hot, 0.046f, 0.24f, 0, 0.010f, 0.26f, 0.38f); Sculptor.Pipe(door, chrome, [new(0.05f, 0.44f, -0.20f), new(0.10f, 0.45f, -0.18f), new(0.10f, 0.45f, 0.18f), new(0.05f, 0.44f, 0.20f)], _ => 0.018f);
+        for (int i = 0; i < 3; i++) Muffin(Group(n, (i - 1) * 0.24f, 1.13f, i == 1 ? 0.10f : -0.04f), 0.50f, i == 1);
+        var batch = Group(n); batch.Name = "batch"; for (int i = 0; i < 8; i++) Muffin(Group(batch), 0.62f + 0.10f * (i % 3), i % 3 == 1);
     }
 
     /// Luc's rocket sled with Amelia at the reins: long dark hair, plain cap, rocket goggles, blue T-shirt, striped shorts, walking boots and a big red rucksack.

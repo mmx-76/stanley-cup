@@ -419,7 +419,14 @@ public sealed partial class FighterView : Node3D
             case "cuckoo": prop.Position = new(0.15f * F.Facing, 2.18f, 0.15f); prop.Scale = Vector3.One; if (prop.GetNodeOrNull<Node3D>("bird") is { } bird) bird.Scale = new(1, f < 0 ? 0.15f : f <= m.Active ? 1 : MathF.Max(0.15f, grow), 1); break;
             case "crash_mat": prop.Position = new(0.72f * F.Facing, 0, 0.05f); prop.Scale = new Vector3(1, f < 0 ? 0.35f + 0.2f * (f + 3) : f > m.Active ? MathF.Max(0.1f, grow) : 1, 1); break;
             case "crampons": prop.Scale = Vector3.One; prop.Position = new(0.03f * F.Facing, 0.02f, 0.05f); break;
-            case "dryer": prop.Position = new(2.15f * F.Facing, 1.32f, 0.3f); break;
+            case "muffin": prop.Position = new(0.80f * F.Facing, 1.22f, 0.35f); break;
+            case "muffins_wide": prop.Position = new(0, 0.42f, 0.25f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); break;
+            case "oven":
+                // He runs behind it, then stops, the door drops and the batch flies out over the last part of the hit
+                prop.Position = new(1.02f * F.Facing, 0.01f + 0.012f * MathF.Sin(time * 70), 0.05f); prop.Scale = Vector3.One * (f < 0 ? 0.6f + (f + 3) * 0.14f : f > m.Active ? MathF.Max(0.05f, grow) : 1); foreach (var w in prop.FindChildren("wheel*", "Node3D", true, false)) ((Node3D)w).RotationDegrees = new(0, 0, f < 20 ? -time * 1500 : 0);
+                float open = Math.Clamp((f - 18) / 3f, 0, 1); if (prop.GetNodeOrNull<Node3D>("door") is { } door) door.RotationDegrees = new(0, 0, -96 * open);
+                if (prop.GetNodeOrNull<Node3D>("batch") is { } batch) { batch.Visible = f >= 19; float u = Math.Clamp((f - 18) / 8f, 0, 1); for (int i = 0; i < batch.GetChildCount(); i++) { var b = (Node3D)batch.GetChild(i); float far = 0.45f + 0.16f * i; b.Position = new(0.35f + far * MathF.Sqrt(u), 0.50f + (0.10f + 0.13f * (i * 3 % 8)) * MathF.Sin(u * 2.0f), (i % 3 - 1) * 0.22f * u); b.RotationDegrees = new(0, 0, -(200 + 60 * i) * u); } }
+                break;
         }
         if (look.Prop is "slick" or "beer_puddle" or "oil_slick") prop.Position = new(to.X, 0.05f, 0.1f);
         prop.RotationDegrees = new(0, dir > 0 ? 0 : 180, round ? 0 : m.Id is "smash_up" or "tilt_up" && look.Prop is "flame" ? 90 : 0);

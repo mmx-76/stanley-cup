@@ -1,9 +1,9 @@
 {
   "name": "Freddy",
   "class": "Ranged",
-  "weight": 95.5,
-  "speed": 89.9,
-  "damage": 91.8,
+  "weight": 94.6,
+  "speed": 89.1,
+  "damage": 91.3,
   "fallSpeed": 98,
   "jump": 112,
   "height": 2.15,
@@ -52,7 +52,7 @@
       "startup": 10,
       "active": 4,
       "recovery": 18,
-      "hits": [{"x": 0.336, "y": 1.193, "x2": 1.501, "y2": 1.193, "r": 0.403, "damage": 8.8, "angle": 38, "base": 13.0, "growth": 0.39}],
+      "hits": [{"x": 0.336, "y": 1.193, "x2": 1.501, "y2": 1.193, "r": 0.403, "damage": 8.7, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 1.18, "r": 1.7, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
@@ -80,7 +80,7 @@
       "active": 6,
       "recovery": 31,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.312, "knockback": 1.15},
-      "hits": [{"x": 0.428, "y": 1.07, "x2": 1.498, "y2": 1.07, "r": 0.535, "damage": 12.8, "angle": 40, "base": 8.8, "growth": 0.57}],
+      "hits": [{"x": 0.428, "y": 1.07, "x2": 1.498, "y2": 1.07, "r": 0.535, "damage": 12.8, "angle": 40, "base": 8.8, "growth": 0.579}],
       "motion": [{"from": 17, "to": 22, "vx": 4}],
       "swooshes": [{"x": 0.1, "y": 1.07, "r": 1.9, "fromAngle": 75, "toAngle": -50}]
     },
@@ -91,9 +91,9 @@
       "recovery": 31,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
-        {"x": 0.589, "y": 0.963, "x2": 0.642, "y2": 2.108, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.444},
-        {"x": -0.482, "y": 2.279, "x2": 0.535, "y2": 2.279, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.444},
-        {"x": 0, "y": 2.225, "x2": 0, "y2": 3.541, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.444}
+        {"x": 0.589, "y": 0.963, "x2": 0.642, "y2": 2.108, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.451},
+        {"x": -0.482, "y": 2.279, "x2": 0.535, "y2": 2.279, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.451},
+        {"x": 0, "y": 2.225, "x2": 0, "y2": 3.541, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.451}
       ],
       "swooshes": [{"x": 0, "y": 1.07, "r": 2.8, "fromAngle": -10, "toAngle": 150}]
     },
@@ -104,8 +104,8 @@
       "recovery": 33,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
-        {"x": 0.321, "y": 0.299, "x2": 1.498, "y2": 0.299, "r": 0.428, "damage": 19.2, "angle": 35, "base": 8.8, "growth": 0.511, "away": true},
-        {"x": -0.321, "y": 0.299, "x2": -1.498, "y2": 0.299, "r": 0.428, "damage": 19.2, "angle": 35, "base": 8.8, "growth": 0.511, "away": true}
+        {"x": 0.321, "y": 0.299, "x2": 1.498, "y2": 0.299, "r": 0.428, "damage": 19.1, "angle": 35, "base": 8.8, "growth": 0.518, "away": true},
+        {"x": -0.321, "y": 0.299, "x2": -1.498, "y2": 0.299, "r": 0.428, "damage": 19.1, "angle": 35, "base": 8.8, "growth": 0.518, "away": true}
       ],
       "swooshes": [{"x": 0, "y": 0.4, "r": 1.8, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 1.8, "fromAngle": 130, "toAngle": 185}]
     },
@@ -123,7 +123,7 @@
       "startup": 11,
       "active": 4,
       "recovery": 19,
-      "hits": [{"x": 0.448, "y": 1.674, "x2": 1.254, "y2": 0.957, "r": 0.448, "damage": 11.7, "angle": 325, "base": 13.0, "growth": 0.338}],
+      "hits": [{"x": 0.448, "y": 1.674, "x2": 1.254, "y2": 0.957, "r": 0.448, "damage": 11.8, "angle": 325, "base": 13.0, "growth": 0.338}],
       "swooshes": [{"x": 0.1, "y": 1.18, "r": 1.5, "fromAngle": 100, "toAngle": -45}],
       "landLag": 9
     },
@@ -225,7 +225,7 @@
       "active": 18,
       "recovery": 23,
       "guard": {"from": 7, "to": 24, "x": 0.5, "y": 0.5, "x2": 0.7, "y2": 1.8, "r": 0.7, "reflect": true},
-      "hits": [{"x": 0.428, "y": 0.567, "x2": 1.016, "y2": 0.674, "r": 0.374, "damage": 5, "angle": 70, "base": 17.0, "growth": 0.1}]
+      "hits": [{"x": 0.428, "y": 0.567, "x2": 1.016, "y2": 0.674, "r": 0.374, "damage": 4.9, "angle": 70, "base": 17.0, "growth": 0.1}]
     },
     "ledge_attack": {
       "name": "Pancake Save",
@@ -257,7 +257,7 @@
       "wavePeriod": 34,
       "life": 80,
       "vanishOnHit": true,
-      "hit": {"x": 0.0, "y": 0.0, "r": 0.42, "damage": 5.1, "angle": 40, "base": 17.0, "growth": 0.17}
+      "hit": {"x": 0.0, "y": 0.0, "r": 0.42, "damage": 5, "angle": 40, "base": 17.0, "growth": 0.17}
     },
     "spike_ball": {
       "model": "spike_ball",

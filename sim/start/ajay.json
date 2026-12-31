@@ -212,7 +212,7 @@
       "swooshes": [{"x": 0, "y": 0.9, "r": 2.7, "fromAngle": -10, "toAngle": 150}]
     },
     "smash_down": {
-      "name": "Short Back and Sides",
+      "name": "Baker's Dozen",
       "startup": 21,
       "active": 4,
       "recovery": 34,
@@ -251,7 +251,7 @@
       "landLag": 9
     },
     "air_up": {
-      "name": "Hot Air",
+      "name": "Muffin Top",
       "startup": 9,
       "active": 4,
       "recovery": 17,
@@ -260,7 +260,7 @@
       "landLag": 9
     },
     "air_down": { "through": true,
-      "name": "Split the Difference",
+      "name": "Bun Drop",
       "startup": 12,
       "active": 5,
       "recovery": 23,
@@ -275,7 +275,7 @@
       "recovery": 28,
       "hits": [{"x": 0.4, "y": 0.9, "x2": 0.68, "y2": 0.9, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Tangle", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 1}]},
+    "pummel": {"name": "Eat Up", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 1}]},
     "throw_forward": {
       "name": "Next, Please",
       "startup": 7,
@@ -314,81 +314,14 @@
     },
     "special_neutral": {"name": "Curl Cream", "startup": 16, "active": 1, "recovery": 22, "spawn": "curl_cream"},
     "special_side": {
-      "name": "Blow Dry",
-      "startup": 15,
+      "name": "Fresh Batch",
+      "startup": 17,
       "active": 26,
-      "recovery": 26,
+      "recovery": 19,
+      "motion": [{"from": 18, "to": 37, "vx": 8.6}],
       "hits": [
-        {
-          "from": 0,
-          "to": 4,
-          "x": 0.642,
-          "y": 1.375,
-          "x2": 3.189,
-          "y2": 1.375,
-          "r": 0.449,
-          "damage": 0.9,
-          "angle": 60,
-          "base": 5,
-          "growth": 0,
-          "group": 0
-        },
-        {
-          "from": 5,
-          "to": 9,
-          "x": 0.642,
-          "y": 1.375,
-          "x2": 3.189,
-          "y2": 1.375,
-          "r": 0.449,
-          "damage": 0.9,
-          "angle": 60,
-          "base": 5,
-          "growth": 0,
-          "group": 1
-        },
-        {
-          "from": 10,
-          "to": 15,
-          "x": 0.642,
-          "y": 1.375,
-          "x2": 3.189,
-          "y2": 1.375,
-          "r": 0.449,
-          "damage": 0.9,
-          "angle": 60,
-          "base": 5,
-          "growth": 0,
-          "group": 2
-        },
-        {
-          "from": 16,
-          "to": 20,
-          "x": 0.642,
-          "y": 1.375,
-          "x2": 3.189,
-          "y2": 1.375,
-          "r": 0.449,
-          "damage": 0.9,
-          "angle": 60,
-          "base": 5,
-          "growth": 0,
-          "group": 3
-        },
-        {
-          "from": 21,
-          "to": 25,
-          "x": 0.642,
-          "y": 1.375,
-          "x2": 3.189,
-          "y2": 1.375,
-          "r": 0.449,
-          "damage": 3.4,
-          "angle": 25,
-          "base": 19.0,
-          "growth": 0.12,
-          "group": 4
-        }
+        {"from": 0, "to": 19, "x": 0.7, "y": 0.6, "x2": 1.2, "y2": 0.6, "r": 0.5, "damage": 8, "angle": 55, "base": 18.0, "growth": 0.28, "group": 0},
+        {"from": 20, "to": 25, "x": 0.9, "y": 0.75, "x2": 2.2, "y2": 1.15, "r": 0.5, "damage": 7, "angle": 45, "base": 18.0, "growth": 0.26, "group": 1}
       ]
     },
     "special_up": {

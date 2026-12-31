@@ -88,6 +88,8 @@ public sealed partial class Sfx
             ["mist"] = (0.7f, Both(Air(27, t => 0.12f, t => 1.3f * Bump(t, 0.7f)), Glide(t => 380 - 260 * t, t => 0.13f * Bump(t, 0.7f)))),
             ["snip"] = (0.42f, Both(Air(31, t => 0.95f, t => 0.55f * (MathF.Exp(-t * 60) + (t > 0.09f ? MathF.Exp(-(t - 0.09f) * 60) : 0) + (t > 0.18f ? 1.3f * MathF.Exp(-(t - 0.18f) * 45) : 0)), 1), Clang(2900, 22, 0.10f))),
             ["dryer"] = (0.8f, Both(Air(32, t => 0.55f, t => 0.55f * MathF.Min(1, t * 9) * Bump(t, 0.8f), 1), Glide(t => 190 + 170 * MathF.Min(1, t * 5), t => 0.13f * Bump(t, 0.8f)))),
+            ["oven"] = (1.1f, Both(Both(Air(34, t => 0.30f, t => 0.7f * Bump(t, 0.8f) * (0.4f + 0.6f * MathF.Abs(MathF.Sin(t * 58)))), Glide(t => 96 + 14 * MathF.Sin(t * 73), t => 0.35f * Bump(t, 0.8f))), () => { var ding = Clang(2350, 7, 0.4f)(); return t => t > 0.62f ? ding(t - 0.62f) : 0; })),
+            ["muffin"] = (0.3f, Both(Glide(t => 130 + 210 * MathF.Exp(-t * 34), t => 0.8f * MathF.Exp(-t * 17)), Air(35, t => 0.22f, t => 1.0f * MathF.Exp(-t * 26)))),
             ["rotor"] = (0.8f, Air(33, t => 0.30f, t => 1.5f * Bump(t, 0.8f) * (0.35f + 0.65f * MathF.Abs(MathF.Sin(t * 42))))),
             ["sob"] = (1.15f, Glide(t => (470 - 60 * t) * (1 - 0.55f * (t % 0.37f)) + 16 * MathF.Sin(t * 62), t => 0.20f * Bump(t % 0.37f, 0.33f) * (1 - 0.6f * t), 0.45f)),
             ["china"] = (0.45f, Clang(1180, 12, 0.2f)),

@@ -30,9 +30,15 @@ Heavy. A red Italian sports car and aeroplanes.
 
 Cal's side special is now **Rally Run**: he drives a cream 1970s Celica-style coupe through people, sticking out of the sunroof.
 
-## 4. The new look (5 minutes)
+## 4. Arun and Ajay (4 minutes)
 
-- **Arun**, rebuilt: a long wool coat that swings behind him, a stuffed green rucksack with leads hanging out, headphones, blue trainers, and a laptop with code on its screen.
+- **Arun** has a longer, choppy wolf cut, a harder stare, a wider stance and darker skin. In the new look he also has a sharper jaw, a black coat with squarer shoulders and a chain.
+- **Ajay's side special** is now **Fresh Batch**: he wheels an oven through people, then the door drops and muffins fly out. Try it from a run, and try hitting with only the muffins at the end.
+- More muffins: up attack in the air (a tray), down attack in the air (one giant muffin), down smash (one each side), and attack while holding someone.
+
+## 5. The new look (5 minutes)
+
+- **Arun**, rebuilt: a long black coat that swings behind him, a stuffed green rucksack with leads hanging out, headphones, blue trainers, and a laptop with code on its screen.
 - **Ajay**, rebuilt: a fitted black T-shirt with the red pony badge, jeans with gold stitching, white trainers, and big curls that swing a beat behind his head.
 
 Seven fighters now have it (Perfect Tom, Cal, Luc, Arun, Ajay, Marcus, Ethan) and two stages (Village Fete, Night Dockyard).
@@ -40,7 +46,8 @@ Seven fighters now have it (Perfect Tom, Cal, Luc, Arun, Ajay, Marcus, Ethan) an
 ## What I need from you
 
 - Do Marcus and Ethan look like themselves? Any move you would swap, or a word for their tags? They have made-up ones for now.
-- Do Arun and Ajay look like themselves? Is Ajay's hair big enough?
+- Is Arun tuff enough? Is the skin colour right for him and Ajay?
+- Did you mean the side special by "dash heavy"? The oven can move to the dash attack instead.
 - Which fighters and stage next in the new look?
 
 Smashes and specials still have their old effects. The other eight fighters and Snowy Mountain still have the old look.
