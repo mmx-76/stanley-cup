@@ -112,3 +112,17 @@ Choices made without asking, all easy to change.
 - Pops: one for each fighter and three in all. Raising a shield gives a small burst with no word; blocking a hit gives the word. Hits of 12% or more also pop.
 - Leaving a battle saves nothing. Results still lead back to Champion Selection.
 - Most words in `data/bios.json` are max's own. Glug, Freddy and Kettle have drafts, and James's first word was hard to hear, so it is "Daywalker" for now.
+
+## M10: the fourth round of changes
+- Bonk's main look is now the "Tung Tung Tung Sahur" model by Eks.Art, at max's request, with our birch stump as the alternate. His name and moves stay ours. The model's licence (CC BY 4.0) covers the model and asks for credit, which is on the Credits page and in the README. It does not cover the character itself, so take the model out before any public release.
+- Ajay uses Kettle's place in the roster and starts from Kettle's numbers. Old saves that name Kettle now mean Ajay.
+- "One of Luc's moves" for Amelia was read as the Rocket Sled. She rides it and Luc stays behind.
+- Luc's trainers have three slanting stripes of our own, not a brand's.
+- Photos of friends are not in the project or the game.
+- A knockout is "sure" when the fighter would cross the edge while still helpless, whichever way they steer. In 420 computer matches it was called for 63% of knockouts. All came true except one, where another hit landed first. The other knockouts happen without the moment.
+- The moment is only for fights with two fighters left, so four-player matches are never slowed. A match with no lives never turns red.
+- The code for this from the other chat could not be found on this PC or on GitHub, so it was written again.
+- Bonk's side smash reaches 2.5 m. His other moves reach close to Cal's. He was paid back with more damage and about 14% less recovery time, before rebalancing.
+- `sim/start` had out-of-date moves for Bonk, Mr. Pog, Perfect Tom, Foxy and Luc. All five were replaced with their real ones.
+- The Griddy went to Luc and the Dougie to Freddy. Both are built from the steps of the real dances. The other dances are our own.
+- The music has been measured but nobody has listened to it.

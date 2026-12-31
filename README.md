@@ -24,3 +24,7 @@ powershell -ExecutionPolicy Bypass -File scripts\selftest.ps1
 `tune.ps1` rebalances everyone from `sim\start` (about 25 minutes), and `balance.ps1` writes `docs\BALANCE.md`. Saved players, their records and the tournament are in the `saves` folder next to the .exe.
 
 While playing, edit a file in the build's `data` folder and press F6 to reload it.
+
+## Credits
+
+Bonk's main look uses "Tung Tung Tung Sahur" (https://skfb.ly/pvzUO) by Eks.Art, licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/). It was cut into parts, recoloured by vertex and given a new bat grip for this game.

@@ -176,7 +176,7 @@
       "swooshes": [{"x": 0, "y": 1.07, "r": 1.6, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
-    "air_down": {
+    "air_down": { "through": true,
       "name": "Ski-tip Stomp",
       "startup": 11,
       "active": 5,

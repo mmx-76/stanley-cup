@@ -24,6 +24,17 @@ static class Feedback
             check(f.FastFalling && f.Vel.Y < -f.TopFall, "you can still fast-fall below the stage");
         }
 
+        // Down airs go through floating platforms, and still strike when the ground comes up first
+        foreach (var (id, _) in data.Fighters)
+        {
+            var w = Make(id); w.PlatformsOn = true; var f = w.Fighters[0]; w.Fighters[1].Place(new(-7.5f, 0), 1); f.Place(new(4, 3.6f), 1); f.Vel.Y = -6;
+            Go(w, 1, new() { Attack = true, Y = -1 }); check(f.Move?.Id == "air_down", id + ": starts a down air above a platform"); bool stopped = false; int left = f.Move!.Startup + f.Move.Active - 1;
+            for (int i = 0; i < left; i++) { Go(w, 1); stopped |= f.OnPlatform != null; } check(!stopped, id + ": a down air goes through the platform");
+            w = Make(id); f = w.Fighters[0]; w.Fighters[1].Place(new(0.45f, 0), -1); int start = f.Def.Moves["air_down"].Startup; f.Place(new(0, start * 0.09f), 1); f.Vel.Y = -6;
+            Go(w, 1, new() { Attack = true, Y = -1 }); bool landed = false, hit = false; for (int i = 0; i < 80; i++) { Go(w, 1); landed |= f.Grounded && f.State == State.Attack; hit |= w.Events.Any(e => e.Type == Ev.Hit && e.Other == f.Id); }
+            check(hit, id + ": a down air that reaches the ground still hits"); check(f.Actionable && f.Grounded, id + ": and then it is over");
+        }
+
         // The stag
         {
             var w = Make("perfect_tom"); var f = w.Fighters[0]; w.Fighters[1].Place(new(-7.5f, 0), 1); f.Place(new(-5, 0), 1);

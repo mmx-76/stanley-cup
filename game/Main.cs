@@ -10,6 +10,8 @@ public enum Mode { Menu, Fight, Practice }
 public sealed class Slot
 {
     public bool On, Ready;
+    public bool Loose;           // set up with the mouse or Enter, so the first person to press something takes it
+    public bool Used;            // has pressed something on Champion Selection
     public int Device = -1;      // which controls a person is using, or -1
     public int Cpu;              // 0 for a person, 1 to 9 for a computer player
     public string Fighter = "perfect_tom";
@@ -93,6 +95,7 @@ public sealed partial class Main : Node3D
         // The self-test never touches real saves
         SaveDir = t >= 0 ? Path.Combine(t + 1 < args.Length ? args[t + 1] : home, "saves_" + (t + 2 < args.Length ? args[t + 2] == "reopen" ? "night" : args[t + 2] : "all")) : Path.Combine(home, "saves");
         Engine.MaxFps = 60;
+        if (t >= 0) GetWindow().SetFlag(Window.Flags.NoFocus, true);      // a self-test never takes the keyboard from whoever is using the PC
         Input.UseAccumulatedInput = false;
 
         Cam = new Camera3D { Fov = 36, Position = new(0, 2.6f, 20), Current = true }; AddChild(Cam);
@@ -325,9 +328,12 @@ public sealed partial class Main : Node3D
     /// The self-test pretends to pull a cable out.
     public void FakePad(int device, bool connected) { if (connected) Controls.Fake.Add(device); else Controls.Fake.Remove(device); PadChanged(device, connected); }
 
+    public bool Stranger(InputEvent e) => test != null && !e.HasMeta(SelfTest.Mark);
+
     public override void _Input(InputEvent e)
     {
         if (Keys == null) return;
+        if (Stranger(e)) { GetViewport().SetInputAsHandled(); return; }
         if (Screens.Capture(e)) { GetViewport().SetInputAsHandled(); return; }
         if (Mode == Mode.Practice && Screens.Page == Page.None && e is InputEventJoypadButton { Pressed: true } jb)
         {
@@ -366,6 +372,8 @@ public sealed partial class Main : Node3D
         if (World == null) return;
         lastCam = camPos;
         var nav = Keys.TakeNav();
+        if (Slots[0].Loose && Mode != Mode.Menu && nav.FirstOrDefault(n => n.Device >= 0) is { } first && nav.Any(n => n.Device >= 0) && !Playing.Skip(1).Any(s => s.On && s.Cpu == 0 && s.Device == first.Device))
+        { Slots[0].Loose = false; if (Slots[0].Device != first.Device) { Slots[0].Device = first.Device; GiveControls(Playing); } }
         if (Ui.Blocking) { if (nav.Any(n => n.Device < 0 && n.Kind == Nav.Back)) Ui.ToggleKeyTester(); }
         else if (Screens.Page != Page.None) foreach (var n in nav) Screens.Press(n);
         else if (nav.Any(n => n.Device < 0 && n.Kind == Nav.Back || n.Device >= 2 && n.Kind == Nav.Start)) Screens.Go(Page.Pause);

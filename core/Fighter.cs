@@ -392,9 +392,18 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
 
     // ---------------------------------------------------------------- moves
 
+    bool Plunging => State == State.Attack && Move is { Through: true } m && MoveFrame <= m.Startup + m.Active;
+
     void StepMove()
     {
         var m = Move!;
+        if (m.Through && Grounded)
+        {
+            Vel.X = 0;
+            if (MoveFrame >= m.Startup + m.Active) { Move = null; Lag(m.LandLag); return; }
+            MoveFrame++; if (MoveFrame == m.Startup + 1) W.Emit(Ev.Swing, Pos, Id, m.Hits.Count > 0 ? m.Hits[0].Damage : 0, m.Id);
+            return;
+        }
         // A direction pressed just after the button still picks the directional move.
         if (MoveFrame <= R.LateDirection && (xAge == 0 || yAge == 0) && (m.Id is "jab1" or "air_neutral" or "special_neutral"))
         {
@@ -645,7 +654,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         if (fall <= 0)
         {
             if (before.Y >= s.Top - 1e-3f && Pos.Y <= s.Top && Pos.X >= s.Left && Pos.X <= s.Right) { Land(s.Top, null); return; }
-            if (dropThrough == 0)
+            if (dropThrough == 0 && !Plunging)
                 foreach (var p in W.Platforms)
                     if (W.Solid(p) && before.Y >= p.Y - p.Move.Y - 1e-3f && Pos.Y <= p.Y && Pos.X >= p.Left && Pos.X <= p.Right) { Land(p.Y, p); return; }
         }
@@ -711,6 +720,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
             case State.Attack:
                 var m = Move!;
                 bool aerial = m.Id.StartsWith("air_");
+                if (Plunging && MoveFrame > m.Startup / 2) { Vel = Vector2.Zero; break; }     // StepMove ends it after the strike
                 if (m.OnLand != null && MoveFrame > m.Startup) { StartMove(Def.Moves[m.OnLand]); MoveFrame = 0; break; }
                 if (!aerial && !m.Helpless) break;           // other specials carry on after landing
                 bool struck = MoveFrame > m.Startup / 2 && MoveFrame < m.Total - 4;

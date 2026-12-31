@@ -145,7 +145,7 @@
       "swooshes": [{"x": 0, "y": 1.26, "r": 1.5, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
-    "air_down": {
+    "air_down": { "through": true,
       "name": "Seat Drop",
       "startup": 13,
       "active": 5,

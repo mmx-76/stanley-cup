@@ -19,9 +19,12 @@ public sealed partial class SelfTest : Node
     void Say(string s) { log.AppendLine(s); GD.Print(s); }
     void Check(bool ok, string s) { if (!ok) fails++; Say((ok ? "ok    " : "FAIL  ") + s); }
 
-    static void Send(Key k, bool down) => Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = k, Keycode = k, Pressed = down });
-    static void Pad(int d, JoyButton b, bool down) => Input.ParseInputEvent(new InputEventJoypadButton { Device = d, ButtonIndex = b, Pressed = down });
-    static void Stick(int d, float x, float y) { Input.ParseInputEvent(new InputEventJoypadMotion { Device = d, Axis = JoyAxis.LeftX, AxisValue = x }); Input.ParseInputEvent(new InputEventJoypadMotion { Device = d, Axis = JoyAxis.LeftY, AxisValue = -y }); }
+    /// The game ignores every other key, button and mouse while a self-test runs, so somebody using the PC can't upset it.
+    static void Feed(InputEvent e) { e.SetMeta(Mark, true); Input.ParseInputEvent(e); }
+    public static readonly StringName Mark = "selftest";
+    static void Send(Key k, bool down) => Feed(new InputEventKey { PhysicalKeycode = k, Keycode = k, Pressed = down });
+    static void Pad(int d, JoyButton b, bool down) => Feed(new InputEventJoypadButton { Device = d, ButtonIndex = b, Pressed = down });
+    static void Stick(int d, float x, float y) { Feed(new InputEventJoypadMotion { Device = d, Axis = JoyAxis.LeftX, AxisValue = x }); Feed(new InputEventJoypadMotion { Device = d, Axis = JoyAxis.LeftY, AxisValue = -y }); }
     static readonly Key[] All = [Key.A, Key.D, Key.W, Key.S, Key.F, Key.G, Key.H, Key.R, Key.T, Key.Shift, Key.Left, Key.Right, Key.Up, Key.Down, Key.K, Key.L, Key.Semicolon, Key.I, Key.O];
     static void Release() { foreach (var k in All) Send(k, false); }
 
@@ -70,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => Moments(), "shield" => ShieldLook(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => Moments(), "shield" => ShieldLook(), "join" => Joining(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -294,6 +297,24 @@ public sealed partial class SelfTest : Node
         Game.CloseUp = null;
     }
 
+    /// Fight chosen with the mouse or Enter, then played with controllers only.
+    IEnumerable<int> Joining()
+    {
+        yield return 20; for (int i = 0; i < 3; i++) Controls.Fake.Add(i);
+        foreach (var x in Tap(Key.Enter)) yield return x; Check(Game.Screens.Page == Page.Select, "Enter opens Champion Selection"); yield return 5;
+        foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Game.Slots[0].On && Game.Slots[0].Device == 2 && !Game.Slots[1].On, "the first controller becomes player 1");
+        foreach (var x in TapPad(1, JoyButton.A)) yield return x; foreach (var x in TapPad(2, JoyButton.A)) yield return x;
+        Check(Game.Slots.Take(3).Select(s => s.Device).SequenceEqual([2, 3, 4]) && !Game.Slots[3].On, "the next two are players 2 and 3");
+        var was = Enumerable.Range(0, 3).Select(i => Game.Screens.CellNow(i)).ToArray();
+        for (int i = 0; i < 3; i++) { Stick(i, 1, 0); yield return 3; Stick(i, 0, 0); yield return 3; }
+        Check(Enumerable.Range(0, 3).All(i => Game.Screens.CellNow(i) != was[i]), "all three markers move"); yield return 40; Shot("join"); yield return 5;
+        Game.ToMenu(); foreach (var s in Game.Slots) { s.On = s.Ready = false; s.Device = -1; } yield return 10;
+        foreach (var x in Tap(Key.Enter)) yield return x; int cell = Game.Screens.CellNow(0); Stick(0, 1, 0); yield return 3; Stick(0, 0, 0); yield return 3;
+        Check(Game.Slots[0].Device == 2 && Game.Screens.CellNow(0) != cell, "moving the stick is enough to take player 1's place");
+        foreach (var x in TapPad(0, JoyButton.B)) yield return x; Check(Game.Screens.Page == Page.Main, "and B goes back");
+        foreach (var x in Tap(Key.G)) yield return x; foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Game.Slots[0].Device == 0 && Game.Slots[1].Device == 2, "a keyboard that chose Fight itself keeps its place");
+    }
+
     /// The shield on all three stages, at rest, moving, just hit and nearly used up.
     IEnumerable<int> ShieldLook()
     {
@@ -387,7 +408,7 @@ public sealed partial class SelfTest : Node
 
     IEnumerable<int> Write(string s)
     {
-        foreach (char c in s) { var k = (Key)char.ToUpper(c); foreach (bool d in new[] { true, false }) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = k, Keycode = k, Unicode = d ? c : 0, Pressed = d }); yield return 1; } }
+        foreach (char c in s) { var k = (Key)char.ToUpper(c); foreach (bool d in new[] { true, false }) { Feed(new InputEventKey { PhysicalKeycode = k, Keycode = k, Unicode = d ? c : 0, Pressed = d }); yield return 1; } }
         foreach (var x in Tap(Key.Enter)) yield return x;
     }
 

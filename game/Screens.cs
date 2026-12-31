@@ -120,7 +120,7 @@ public sealed partial class Screens : Control
 
     public override void _Input(InputEvent e)
     {
-        if (Page == Page.None || Game.Ui.Blocking) return;
+        if (Page == Page.None || Game.Ui.Blocking || Game.Stranger(e)) return;
         if (e is InputEventMouseMotion m)
         {
             // The window opening or a picture changing under a resting mouse is not somebody moving it
@@ -154,7 +154,7 @@ public sealed partial class Screens : Control
     void FirstDevice()
     {
         if (Game.Slots.Any(s => s.On)) return;
-        Game.Slots[0].On = true; Game.Slots[0].Device = Math.Max(0, who); Game.Slots[0].Cpu = 0;
+        Game.Slots[0].On = true; Game.Slots[0].Device = Math.Max(0, who); Game.Slots[0].Cpu = 0; Game.Slots[0].Loose = who < 0;
     }
 
     static string OnOff(bool b) => b ? "On" : "Off";

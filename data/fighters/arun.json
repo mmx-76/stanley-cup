@@ -145,7 +145,7 @@
       "swooshes": [{"x": 0, "y": 0.96, "r": 1.7, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
-    "air_down": {
+    "air_down": { "through": true,
       "name": "Laptop Stomp",
       "startup": 11,
       "active": 5,

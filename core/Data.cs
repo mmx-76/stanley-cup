@@ -101,6 +101,8 @@ public sealed class MoveDef
     public int Active { get; set; }
     public int Recovery { get; set; }
     public int LandLag { get; set; } = 8;
+    /// Until its last active frame, falls through floating platforms, and keeps striking after reaching the ground.
+    public bool Through { get; set; }
     /// Pressing attack again from this frame starts the next move of a jab combo.
     public string? Next { get; set; }
     public int NextFrom { get; set; }

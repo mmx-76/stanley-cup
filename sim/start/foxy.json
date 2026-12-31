@@ -259,7 +259,7 @@
       "swooshes": [{"x": 0, "y": 0.88, "r": 1.2, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
-    "air_down": {
+    "air_down": { "through": true,
       "name": "Nose Dive",
       "startup": 10,
       "active": 14,

@@ -13,13 +13,14 @@ public sealed partial class Screens
 
     Slot[] Slots => Game.Slots;
     int SlotOf(int device) => Array.FindIndex(Slots, s => s.On && s.Cpu == 0 && s.Device == device);
+    public int CellNow(int slot) => MarkOf(slot).Cell;
     static int CellOf(string f) => Array.IndexOf(Main.Roster, f);
     Marker MarkOf(int slot) { int d = Slots[slot].Device; if (!marks.TryGetValue(d, out var m)) marks[d] = m = new Marker { Cell = CellOf(Slots[slot].Fighter), Target = slot, Panel = slot }; return m; }
-    static void Clear(Slot s) { s.On = s.Ready = false; s.Cpu = 0; s.Device = -1; s.Name = ""; s.Who = null; s.Alt = false; }
+    static void Clear(Slot s) { s.On = s.Ready = s.Loose = s.Used = false; s.Cpu = 0; s.Device = -1; s.Name = ""; s.Who = null; s.Alt = false; }
 
     void OpenSelect()
     {
-        marks.Clear();
+        marks.Clear(); foreach (var s in Slots) s.Used = false;
         foreach (var s in Slots) if (s.On && s.Cpu == 0) s.Ready = false;
         for (int i = 0; i < 4; i++) if (Slots[i].On && Slots[i].Cpu == 0) MarkOf(i);
         ResetShow();
@@ -67,11 +68,19 @@ public sealed partial class Screens
             return;
         }
         int me = SlotOf(e.Device);
+        // Whoever opened this with the mouse or Enter hasn't said how they play. The first person to press anything takes that place
+        int loose = InTournament ? -1 : Array.FindIndex(Slots, s => s.On && s.Loose && s.Cpu == 0);
+        if (loose >= 0 && e.Kind != Nav.Back && (me < 0 || me == loose))
+        {
+            var s = Slots[loose]; s.Loose = false; bool taken = me < 0;
+            if (taken) { marks.Remove(s.Device, out var had); s.Device = e.Device; if (had != null) marks[e.Device] = had; s.Used = true; if (e.Kind is Nav.Ok or Nav.Start) { Game.Sfx.Play("back", -8, 0); return; } me = loose; }
+        }
+        if (me >= 0) Slots[me].Used = true;
         if (me < 0)
         {
             if (e.Kind is Nav.Ok or Nav.Start) Join(e.Device);
             else if (e.Kind == Nav.Back && InTournament) Back();
-            else if (e.Kind == Nav.Back && !Slots.Any(s => s.On && s.Cpu == 0)) Back();
+            else if (e.Kind == Nav.Back && !Slots.Any(s => s.On && s.Cpu == 0 && !s.Loose)) Back();
             return;
         }
         var m = MarkOf(me); var own = Slots[me];
@@ -110,7 +119,7 @@ public sealed partial class Screens
                     case Nav.Back: own.Ready = false; m.Zone = Zone.Grid; m.Cell = CellOf(own.Fighter); break;
                     case Nav.Level: if (Slots[m.Panel] is { On: true, Cpu: > 0 } c) c.Cpu = InTournament ? c.Cpu : c.Cpu = c.Cpu % 9 + 1; else if (m.Panel == me) NextName(own); break;
                     case Nav.Team: if (Slots[m.Panel].On && (Slots[m.Panel].Cpu > 0 || m.Panel == me)) NextTeam(Slots[m.Panel]); break;
-                    case Nav.Remove: if (!InTournament && Slots[m.Panel] is { On: true, Cpu: > 0 } r) Clear(r); else if (m.Panel == me) OtherLook(me); break;
+                    case Nav.Remove: if (!InTournament && m.Panel != me && Slots[m.Panel] is { On: true } r && (r.Cpu > 0 || !r.Used && !r.Ready)) { marks.Remove(r.Device); Clear(r); } else if (m.Panel == me) OtherLook(me); break;
                 }
                 break;
         }

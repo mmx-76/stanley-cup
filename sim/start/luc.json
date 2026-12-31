@@ -161,7 +161,7 @@
       "swooshes": [{"x": 0, "y": 1.02, "r": 1.4, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
-    "air_down": {
+    "air_down": { "through": true,
       "name": "Re-entry",
       "startup": 11,
       "active": 14,

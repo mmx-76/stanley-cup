@@ -145,7 +145,7 @@
       "swooshes": [{"x": 0, "y": 1.18, "r": 1.5, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
-    "air_down": {
+    "air_down": { "through": true,
       "name": "Straight Down",
       "startup": 12,
       "active": 5,

@@ -259,7 +259,7 @@
       "swooshes": [{"x": 0, "y": 0.996, "r": 1.7, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
-    "air_down": {
+    "air_down": { "through": true,
       "name": "Split the Difference",
       "startup": 12,
       "active": 5,

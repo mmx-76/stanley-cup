@@ -97,7 +97,7 @@
       "hits": [ { "x": -0.7, "y": 2.15, "x2": 0.75, "y2": 2.15, "r": 0.45, "damage": 9.6, "angle": 82, "base": 14, "growth": 0.33 } ],
       "swooshes": [ { "x": 0.0, "y": 1.1, "r": 1.6, "fromAngle": 15, "toAngle": 160 } ]
     },
-    "air_down": {
+    "air_down": { "through": true,
       "name": "Knife plunge", "startup": 8, "active": 14, "recovery": 21, "landLag": 15,
       "motion": [ { "from": 1, "to": 8, "vy": 2.5 }, { "from": 9, "to": 22, "vy": -15 } ],
       "hits": [
