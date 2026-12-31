@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -360,6 +360,25 @@ public sealed partial class SelfTest : Node
         Check(Game.Slots[0].Device == 2 && Game.Screens.CellNow(0) != cell, "moving the stick is enough to take player 1's place");
         foreach (var x in TapPad(0, JoyButton.B)) yield return x; Check(Game.Screens.Page == Page.Main, "and B goes back");
         foreach (var x in Tap(Key.G)) yield return x; foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Game.Slots[0].Device == 0 && Game.Slots[1].Device == 2, "a keyboard that chose Fight itself keeps its place");
+    }
+
+    /// A wireless controller that goes silent with the stick held must let go and pause, one that is only held steady must not, and one that comes back under another number still works.
+    IEnumerable<int> Dropout()
+    {
+        Yard("foxy", "luc", 0, 1.2f); Controls.Fake.Add(0); Game.Playing[0].Device = 2; yield return 20; var f = Game.Views[0].F; var k = Game.Keys;
+        // As a real one does: tiny changes all the time while it is held, first one way, then the other
+        for (int s = 0; s < 6; s++) for (int i = 0; i < 100; i++) { Stick(0, (s % 2 == 0 ? 0.9f : -0.9f) + i % 5 * 0.004f, 0.01f * (i % 3)); yield return 1; }
+        Check(k.SilentAfter(0) == 12, $"learnt: silent after {k.SilentAfter(0)} frames"); Check(Game.Screens.Page == Page.None, "ordinary play never pauses");
+        Stick(0, 0, 0); f.Place(new(0, 0), 1); yield return 30; for (int i = 0; i < 20; i++) { Stick(0, 0.9f + i % 5 * 0.004f, 0); yield return 1; } Pad(0, JoyButton.A, true); yield return 2; float x = f.Pos.X; int t = 0; while (Game.Screens.Page == Page.None && t < 200) { t++; yield return 1; }
+        Check(t < 20 && Game.Screens.Page == Page.Pause && Game.Screens.LostPad == 2, $"silent in the middle of a run: paused after {t} frames, {MathF.Abs(f.Pos.X - x):0.0} m further"); Check(k.Read(2).Equals(default(InputFrame)), "nothing is held any more"); yield return 5; Shot("dropout"); yield return 3;
+        Stick(0, 0.5f, 0.1f); yield return 2; Stick(0, 0, 0); Pad(0, JoyButton.A, false); yield return 3; Check(Game.Screens.LostPad == -2, "it answers again"); foreach (var y in TapPad(0, JoyButton.Start)) yield return y; yield return 5; Check(Game.Screens.Page == Page.None, "Start carries on");
+        x = f.Pos.X; for (int i = 0; i < 20; i++) { Stick(0, -0.9f + i % 5 * 0.004f, 0); yield return 1; } Check(f.Pos.X < x - 0.3f, "and it works again"); Stick(0, 0, 0); yield return 10;
+        // One that reports nothing while it is held still never trips it
+        Game.FakePad(0, false); Game.Screens.Go(Page.None); Game.FakePad(0, true); yield return 5; f.Place(new(0, 0), 1);
+        for (int s = 0; s < 12; s++) { Stick(0, s % 2 == 0 ? 1 : -1, 0); yield return 55; } Check(Game.Screens.Page == Page.None && k.SilentAfter(0) is 0 or > 200, $"a controller that is steady by nature is left alone ({k.SilentAfter(0)})"); Stick(0, 0, 0); yield return 5;
+        // Lost and back as another number
+        Game.FakePad(0, false); yield return 5; Check(Game.Screens.Page == Page.Pause && Game.Screens.LostPad == 2, "a lost connection pauses"); Controls.Fake.Add(1); foreach (var y in TapPad(1, JoyButton.A)) yield return y; Check(Game.Playing[0].Device == 3 && Game.Screens.Page == Page.Pause, "back under another number, it takes its place again");
+        foreach (var y in TapPad(1, JoyButton.Start)) yield return y; yield return 5; x = f.Pos.X; Stick(1, 1, 0); yield return 25; Check(Game.Screens.Page == Page.None && f.Pos.X > x + 0.3f, "and moves its fighter"); Stick(1, 0, 0); yield return 5;
     }
 
     IEnumerable<int> ClickOn(Rect2 r)

@@ -317,7 +317,7 @@ public sealed partial class Screens : Control
             case Page.Options: Heading("Options"); DrawItems(); break;
             case Page.Pause:
                 Heading("Paused"); DrawItems();
-                if (LostPad >= 2) { Plate(new(350, 150, 900, 74), new("a83232")); Text(Bold, new(0, 197), $"{Controls.DeviceName(LostPad)} was unplugged. Plug it back in.", 28, Colors.White, HorizontalAlignment.Center, 1600); }
+                if (LostPad >= 2) { Plate(new(350, 150, 900, 74), new("a83232")); Text(Bold, new(0, 197), $"{Controls.DeviceName(LostPad)} lost its connection. Reconnect it, or press A on it.", 28, Colors.White, HorizontalAlignment.Center, 1600); }
                 if (LostPad == -2) { Plate(new(350, 150, 900, 74), new("2f8f4e")); Text(Bold, new(0, 197), "Controller is back. Press Start to resume.", 28, Colors.White, HorizontalAlignment.Center, 1600); }
                 break;
             case Page.Select: DrawSelect(); break;

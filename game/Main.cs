@@ -358,11 +358,27 @@ public sealed partial class Main : Node3D
 
     // ---------------------------------------------------------------- input
 
+    /// What the controllers did, for finding out why one dropped out: saves/controllers.txt
+    void PadLog(string s) { try { Directory.CreateDirectory(SaveDir); var f = Path.Combine(SaveDir, "controllers.txt"); if (File.Exists(f) && new FileInfo(f).Length > 200_000) File.Delete(f); File.AppendAllText(f, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}  {s}\n"); } catch (IOException) { } }
+
+    /// A controller stopped answering in the middle of a push. Everything it held was let go already, so a fight only has to wait for it.
+    void PadSilent(int joy, bool gone)
+    {
+        PadLog($"controller {joy + 1} {(gone ? $"fell silent while pushed, noticed after {Keys.SilentAfter(joy)} frames" : "answers again")}");
+        if (gone) LosePad(joy); else Screens.PadChanged(joy + 2, true);
+    }
+    void LosePad(int joy)
+    {
+        if (Mode == Mode.Menu || Screens.Page != Page.None || !Playing.Any(s => s.Cpu == 0 && s.Device == joy + 2)) return;
+        Screens.Go(Page.Pause); Screens.LostPad = joy + 2;
+    }
+
     void PadChanged(long device, bool connected)
     {
+        PadLog($"controller {device + 1} {(connected ? "connected: " + Input.GetJoyName((int)device) : "disconnected")}");
         if (!connected) Keys.Unplugged((int)device);
         Screens.PadChanged((int)device + 2, connected);
-        if (!connected && Mode != Mode.Menu && Screens.Page == Page.None && Playing.Any(s => s.Cpu == 0 && s.Device == device + 2)) { Screens.Go(Page.Pause); Screens.LostPad = (int)device + 2; }
+        if (!connected) LosePad((int)device);
     }
 
     /// The self-test pretends to pull a cable out.
@@ -411,8 +427,12 @@ public sealed partial class Main : Node3D
     {
         if (World == null) return;
         lastCam = camPos;
+        Keys.Silent ??= PadSilent; Keys.Sync = test == null || test.Part == "dropout"; Keys.Watch();
         var nav = Keys.TakeNav();
         FollowKeyboard();
+        // A controller that comes back can be given another number. Whoever presses something on a controller nobody is using takes the lost one's place
+        if (Screens.Page == Page.Pause && Screens.LostPad >= 2 && nav.FirstOrDefault(n => n.Device >= 2 && !Playing.Any(s => s.Cpu == 0 && s.Device == n.Device)) is { Device: >= 2 } back && Playing.FirstOrDefault(s => s.Cpu == 0 && s.Device == Screens.LostPad) is { } owner)
+        { owner.Device = back.Device; GiveControls(Playing); Screens.PadChanged(Screens.LostPad, true); PadLog($"controller {back.Device - 1} took over the lost place"); nav.Clear(); }
         if (Slots[0].Loose && Mode != Mode.Menu && nav.FirstOrDefault(n => n.Device >= 0) is { } first && nav.Any(n => n.Device >= 0) && !Playing.Skip(1).Any(s => s.On && s.Cpu == 0 && s.Device == first.Device))
         { Slots[0].Loose = false; if (Slots[0].Device != first.Device) { Slots[0].Device = first.Device; GiveControls(Playing); } }
         if (Ui.Blocking) { if (nav.Any(n => n.Device < 0 && n.Kind == Nav.Back)) Ui.ToggleKeyTester(); }

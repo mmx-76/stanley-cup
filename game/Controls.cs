@@ -25,6 +25,8 @@ public sealed class Controls
         public bool TapL, TapR;
         public Vector2 LastNav;
         public int Repeat;
+        // For noticing a wireless controller that has gone silent
+        public int Quiet, Longest, Pushed; public bool Frozen; public readonly Queue<int> Usual = [];
     }
 
     /// Bindings by section, then action. Keyboard entries are key names, controller entries are button names.
@@ -183,7 +185,7 @@ public sealed class Controls
     public void OnPad(InputEvent e)
     {
         int d = e.Device; if (d < 0 || d > 3) return;
-        var p = pads[d];
+        var p = pads[d]; Heard(d, p);
         if (e is InputEventJoypadButton b)
         {
             if (b.Pressed) { p.Held.Add(b.ButtonIndex); p.Tapped.Add(b.ButtonIndex); } else p.Held.Remove(b.ButtonIndex);
@@ -203,7 +205,44 @@ public sealed class Controls
         }
     }
 
-    public void Unplugged(int joy) { if (joy is >= 0 and < 4) { pads[joy].Held.Clear(); pads[joy].Tapped.Clear(); Array.Clear(pads[joy].Axis); } }
+    static void LetGo(Pad p) { p.Held.Clear(); p.Tapped.Clear(); p.TapL = p.TapR = false; Array.Clear(p.Axis); }
+    public void Unplugged(int joy) { if (joy is < 0 or > 3) return; var p = pads[joy]; LetGo(p); p.Frozen = false; p.Quiet = p.Longest = p.Pushed = 0; p.Usual.Clear(); }
+
+    // A wireless controller that drops out goes on "holding" its last input until Windows notices, which can take seconds. A stick in somebody's hand is never perfectly still,
+    // so silence in the middle of a push means the link is gone. How still is normal differs between controllers, so each one's own habits are learnt first.
+    const int Windows = 5, Window = 60, AtLeast = 12, Times = 6;
+    /// A controller fell silent while pushed (true), or answered again (false).
+    public Action<int, bool>? Silent;
+    /// Take what is really held from the engine too, in case a release was missed. Off in self-tests, where somebody else may be using the PC.
+    public bool Sync = true;
+    /// How many frames of silence give this controller away, or 0 while it is still being learnt.
+    public int SilentAfter(int joy) => pads[joy].Usual.Count < Windows ? 0 : Math.Max(AtLeast, Times * pads[joy].Usual.Max());
+    static bool IsPushed(Pad p) => new Vector2(p.Axis[0], p.Axis[1]).Length() > 0.5f;
+
+    void Heard(int d, Pad p)
+    {
+        p.Quiet = 0; if (!p.Frozen) return;
+        p.Frozen = false; if (Sync) for (int a = 0; a < 6; a++) p.Axis[a] = Input.GetJoyAxis(d, (JoyAxis)a);
+        Silent?.Invoke(d, false);
+    }
+
+    /// Once every frame.
+    public void Watch()
+    {
+        for (int d = 0; d < 4; d++)
+        {
+            var p = pads[d]; p.Quiet++; if (p.Frozen) continue;
+            if (Sync)
+            {
+                p.Held.RemoveWhere(b => !Input.IsJoyButtonPressed(d, b)); for (int a = 0; a < 6; a++) p.Axis[a] = Input.GetJoyAxis(d, (JoyAxis)a);
+            }
+            if (!IsPushed(p)) continue;
+            int limit = SilentAfter(d);
+            if (limit > 0 && p.Quiet > limit) { LetGo(p); p.Frozen = true; p.Longest = p.Pushed = 0; Silent?.Invoke(d, true); continue; }
+            p.Longest = Math.Max(p.Longest, p.Quiet);
+            if (++p.Pushed >= Window) { p.Usual.Enqueue(p.Longest); if (p.Usual.Count > Windows) p.Usual.Dequeue(); p.Longest = p.Pushed = 0; }
+        }
+    }
     public void Clear() { held.Clear(); tapped.Clear(); nav.Clear(); for (int i = 0; i < 4; i++) { pads[i].Held.Clear(); pads[i].Tapped.Clear(); } }
     public bool Down(Key k) => held.Contains(k) || tapped.Contains(k);
 
