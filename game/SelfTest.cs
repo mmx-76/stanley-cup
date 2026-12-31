@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -381,6 +381,22 @@ public sealed partial class SelfTest : Node
         Game.World.Fighters[1].Place(new(Game.World.Stage.BlastRight - 0.4f, 2), 1); Game.World.Fighters[1].Vel = new(30, 0);
         for (int g = 0; g < 300 && Game.Screens.Page != Page.Learned; g++) yield return 1; Check(Game.Screens.Page == Page.Learned, "knocking the bot off finishes it"); yield return 30; Shot("lesson_9_done"); yield return 4;
         foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Game.Screens.Page == Page.Learn && Game.Lesson == null, "and offers another fighter"); yield return 3;
+    }
+
+    /// Light attacks light up, a tilt comes off the right stick, and a fast fall comes from a press on the way up.
+    IEnumerable<int> Flashes()
+    {
+        Controls.Fake.Add(0); int n = 0;
+        foreach (var (who, id) in new[] { ("perfect_tom", "jab1"), ("cal", "tilt_side"), ("foxy", "air_neutral"), ("bonk", "tilt_up"), ("ajay", "air_forward"), ("luc", "tilt_down"), ("gog", "dash_attack"), ("james", "air_back") })
+        {
+            Yard(who, "perfect_tom", 0, 5); yield return 15; var f = Game.World.Fighters[0]; if (id.StartsWith("air_")) f.Place(new(0, 2), 1); var m = f.Def.Moves[id]; f.StartMove(m); int at = m.Startup + 2 + m.Hits.Min(h => h.From); while (f.MoveFrame < at && f.State == State.Attack) yield return 1; Shot($"flash_{++n}"); yield return 2;
+        }
+        foreach (bool tilts in new[] { false, true })
+        {
+            Yard("cal", "perfect_tom", 0, 5); Game.Slots[0].Device = 2; Game.Prefs.StickTilts = tilts; Game.GiveControls([Game.Slots[0]]); yield return 15; Feed(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.RightX, AxisValue = 1 }); yield return 3; Check(Game.World.Fighters[0].Move?.Id == (tilts ? "tilt_side" : "smash_side"), $"right stick set to {(tilts ? "tilts" : "smashes")}: {Game.World.Fighters[0].Move?.Id}"); Feed(new InputEventJoypadMotion { Device = 0, Axis = JoyAxis.RightX, AxisValue = 0 }); yield return 60;
+        }
+        Game.Prefs.StickTilts = false; Game.GiveControls([Game.Slots[0]]); Yard("cal", "perfect_tom", 0, 5); yield return 10; Send(Key.F, true); yield return 12; foreach (var x in Tap(Key.S)) yield return x; Send(Key.F, false); int g = 0; while (!Game.World.Fighters[0].FastFalling && g++ < 30) yield return 1; Check(g < 14, $"a tap of down on the way up falls fast after {g} frames");
+        Game.ToMenu(); Game.Screens.Go(Page.Options); yield return 10; Shot("flash_9_options"); yield return 3;
     }
 
     /// Bonk's timed charge, let go in each colour.

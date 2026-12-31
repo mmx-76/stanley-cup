@@ -258,7 +258,7 @@ public sealed partial class Main : Node3D
         }
     }
 
-    void GiveControls(IEnumerable<Slot> slots)
+    public void GiveControls(IEnumerable<Slot> slots)
     {
         for (int d = 0; d < Controls.Devices; d++) Keys.SetOwn(d, null);
         var people = slots.Where(s => s.Cpu == 0 && s.Device >= 0).ToList();

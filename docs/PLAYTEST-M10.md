@@ -34,5 +34,11 @@ Copy the `saves` folder from M9 into this one to keep players and records. Anyth
 - Everyone votes for a stage, then one vote is drawn. Is 15 seconds right?
 - Down airs now drop through floating platforms.
 
-## 7. Credits
+## 7. How it feels (10 minutes)
+- **Fast falls:** press down at any moment in the air. On the way up it ends the jump early, then you drop. Does it ever fail to happen?
+- **Tilts:** hold Shift (left side) or / (right side) with a direction and attack, or push the stick gently. In Options, **Right stick** changes it from smashes to tilts. A saved player can have their own choice, under Players.
+- **Light attacks** light up in white exactly where they hit, once for every hit. It can be turned off in Options.
+- Light attacks reach 12% further and everything else 7%. Do hits now connect when they look like they should?
+
+## 8. Credits
 - On the main menu.
