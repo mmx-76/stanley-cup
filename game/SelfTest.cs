@@ -70,7 +70,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "shield" => ShieldLook(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => Moments(), "shield" => ShieldLook(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -259,6 +259,23 @@ public sealed partial class SelfTest : Node
             sheet.SavePng(Path.Combine(OutDir, $"{(yell ? "yell" : face ? "face" : "look")}_{id}.png")); shots++;
         }
         Game.CloseUp = null;
+    }
+
+    /// The knockout moment: a life in blue, the match in red, and only a glint with four in the fight.
+    IEnumerable<int> Moments()
+    {
+        foreach (var (stage, people, lives, what) in new[] { ("village_fete", 2, 3, "blue"), ("night_dockyard", 2, 1, "red"), ("snowy_mountain", 4, 3, "four") })
+        {
+            for (int i = 0; i < 4; i++) Game.Slots[i] = i < people ? new() { On = true, Fighter = new[] { "bonk", "luc", "ajay", "foxy" }[i], Device = i, Cpu = i > 1 ? 1 : 0, Ready = true } : new();
+            Game.StartMatch(stage); yield return 230; int big = Game.MomentsBig, small = Game.MomentsSmall;
+            var a = Game.World.Fighters[0]; var b = Game.World.Fighters[1]; b.Lives = lives; a.Place(new(1.5f, Game.World.Stage.Top), 1); b.Place(new(2.9f, Game.World.Stage.Top), -1); b.Damage = 190; yield return 2;
+            Send(Key.D, true); yield return 1; Send(Key.G, true); yield return 3; Send(Key.G, false); Send(Key.D, false);
+            int wait = 0; while (Game.MomentsBig == big && Game.MomentsSmall == small && wait++ < 150) yield return 1;
+            Check(people == 2 ? Game.MomentsBig == big + 1 : Game.MomentsSmall == small + 1 && Game.MomentsBig == big, $"{what}: the hit is seen to be a knockout"); if (people == 2) Check(Game.MomentRed == (lives == 1), what + ": the right colour");
+            int step = Game.World.Tick; yield return 3; Shot($"moment_{what}_1"); yield return 9; Shot($"moment_{what}_2"); yield return 10; Shot($"moment_{what}_3"); yield return 8;
+            int ran = Game.World.Tick - step; Check(people == 2 ? ran is > 4 and < 14 : ran > 25, $"{what}: {ran} steps in 30 ticks"); yield return 8; Shot($"moment_{what}_4");
+            int t = 0; while (b.Falls == 0 && t++ < 200) yield return 1; Check(b.Falls == 1, what + ": and out they go"); yield return 30; Check(Game.Moment == 0, what + ": it is over"); Shot($"moment_{what}_5"); yield return 10; Game.ToMenu(); yield return 20;
+        }
     }
 
     /// Every winning dance, eight pictures each.

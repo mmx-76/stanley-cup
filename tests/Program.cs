@@ -542,6 +542,7 @@ Extras.Run(data, Check);
 Nights.Run(data, Check);
 Feedback.Run(data, Check, Head);
 Training.Run(data, Check);
+Doom.Run(data, Check);
 
 Console.WriteLine($"\n{passed} checks passed, {failures.Count} failed.");
 foreach (var f in failures) Console.WriteLine("  FAIL  " + f);
