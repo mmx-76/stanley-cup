@@ -38,6 +38,7 @@ public sealed partial class Screens
             case Page.Bracket:
                 if (e.Kind is Nav.Ok or Nav.Start) { Ok(); PlayNext(); } else if (e.Kind == Nav.Back) { Game.ToMenu(); }
                 return true;
+            case Page.Credits: if (e.Kind is Nav.Back or Nav.Ok or Nav.Start) Back(); return true;
             case Page.Trophy: if (clock - opened > 60 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); Game.ToMenu(); } return true;
         }
         return false;
@@ -53,7 +54,25 @@ public sealed partial class Screens
             case Page.Cup: Heading("Tournament night"); DrawItems(); DrawSignUp(); break;
             case Page.Bracket: DrawBracket(); break;
             case Page.Trophy: DrawTrophy(); break;
+            case Page.Credits: DrawCredits(); break;
         }
+    }
+
+    const string ModelPage = "https://skfb.ly/pvzUO", Licence = "http://creativecommons.org/licenses/by/4.0/";
+    void DrawCredits()
+    {
+        Heading("Credits"); var r = new Rect2(200, 140, 1200, 560); Plate(r, Card);
+        if (Pics.Face("bonk", 0) is { } face) DrawTextureRect(face, new(230, 180, 330, 330), false);
+        Text(Bold, new(590, 210), "Bonk's main look", 36, Gold);
+        Text(Body, new(590, 256), "\"Tung Tung Tung Sahur\" by Eks.Art", 27, Colors.White);
+        Text(Body, new(590, 296), "Licensed under Creative Commons Attribution 4.0", 22, Colors.White);
+        Text(Body, new(590, 334), "Changed for this game: cut into limbs so it can move, straightened,", 20, Faint); Text(Body, new(590, 362), "made wider, and its colours painted onto the model.", 20, Faint);
+        Button(new(590, 392, 370, 50), "Model:  skfb.ly/pvzUO", () => OS.ShellOpen(ModelPage), null, 19); Button(new(980, 392, 390, 50), "Licence:  CC BY 4.0", () => OS.ShellOpen(Licence), null, 19);
+        Text(Body, new(590, 474), ModelPage, 17, Faint); Text(Body, new(590, 500), Licence, 17, Faint);
+        Text(Bold, new(240, 570), "James", 30, Gold); Text(Body, new(400, 570), "Drawn by hand for Stanley Cup", 22, Colors.White);
+        Text(Bold, new(240, 615), "Made with", 30, Gold); Text(Body, new(400, 615), "Godot Engine and Blender", 22, Colors.White);
+        Text(Bold, new(240, 660), "Starring", 30, Gold); Text(Body, new(400, 660), "The friends", 22, Colors.White);
+        Foot("Special or B to go back");
     }
 
     // ---------------------------------------------------------------- saved players

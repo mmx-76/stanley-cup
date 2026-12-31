@@ -16,7 +16,7 @@
   "air_up": "raise2",
   "air_down": "stomp",
   "special_neutral": "cast",
-  "special_side": "ride",
+  "special_side": { "use": "cast", "strike": { "ch": [-16, 0, 20], "aR": [92, 0], "fR": [0], "aL": [-30, -30], "fL": [60], "face": "shout" } },
   "special_up": "lift_off",
   "special_down": "place",
   "grab": "reach1",

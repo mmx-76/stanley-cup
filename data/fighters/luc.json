@@ -219,14 +219,7 @@
       "hits": [{"damage": 5.4, "angle": 75, "base": 19.0, "growth": 0.112}]
     },
     "special_neutral": {"name": "Bottle Rocket", "startup": 15, "active": 1, "recovery": 19, "spawn": "bottle_rocket"},
-    "special_side": {
-      "name": "Rocket Sled",
-      "startup": 16,
-      "active": 11,
-      "recovery": 26,
-      "motion": [{"from": 17, "to": 27, "vx": 13}, {"from": 28, "to": 31, "vx": 4}],
-      "hits": [{"x": 0.1, "y": 0.65, "x2": 0.55, "y2": 0.83, "r": 0.5, "damage": 5, "angle": 40, "base": 18.0, "growth": 0.18}]
-    },
+    "special_side": {"name": "Rocket Sled", "startup": 14, "active": 1, "recovery": 28, "spawn": "rocket_sled"},
     "special_up": {
       "name": "Blast-off",
       "startup": 12,
@@ -267,6 +260,14 @@
     }
   },
   "projectiles": {
+    "rocket_sled": {
+      "model": "rocket_sled",
+      "x": 0.7,
+      "y": 0,
+      "speed": 11,
+      "life": 18,
+      "hit": {"x": 0.0, "y": 0.5, "x2": 0.6, "y2": 0.75, "r": 0.45, "damage": 6.4, "angle": 45, "base": 18.0, "growth": 0.22}
+    },
     "bottle_rocket": {
       "model": "bottle_rocket",
       "x": 0.8,

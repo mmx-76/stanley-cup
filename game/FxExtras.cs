@@ -42,7 +42,7 @@ public sealed partial class Fx
                 // Once let go, it blows up into a copy of whoever let it go
                 n.QueueFree(); n = new Node3D(); AddChild(n); drops[i] = n;
                 var s = i.Owner < Game.Playing.Length ? Game.Playing[i.Owner] : Game.Slots[0];
-                int skin = Game.Playing.Take(i.Owner).Count(x => x.Fighter == s.Fighter);
+                int skin = i.Owner < Game.Playing.Length ? Main.SkinOf(Game.Playing, i.Owner) : 0;
                 var rig = Models.Build(s.Fighter, skin); rig.Turn.Name = "decoy"; n.AddChild(rig.Turn);
                 var pose = Game.Book(s.Fighter)["guard"].Copy(); rig.Show(pose, true); rig.Turn.RotationDegrees = new(0, w.Fighters[i.Owner].Facing > 0 ? -28 : -152, 0); rig.Turn.Scale = Vector3.One * rig.Size;
                 Mats.Cone(n, Mats.Make(new("ffffff"), 0), new(0, -0.5f, 0), 0.012f, 0.012f, 1);

@@ -70,7 +70,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "shield" => ShieldLook(), "dance" => Dances(), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "shield" => ShieldLook(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -119,7 +119,7 @@ public sealed partial class SelfTest : Node
             for (int i = 1; i < 4; i++) if (Game.World.Fighters[i].State != State.Out) { var f = Game.World.Fighters[i]; f.Place(new(Game.World.Stage.BlastRight - 0.4f, 2), 1); f.Vel = new(30, 0); }
             for (int g = 0; g < 400 && (Game.World.Fighters.Skip(1).Any(f => f.State is State.Dead or State.Respawn) || g < 20); g++) yield return 1;
         }
-        for (int g = 0; g < 700 && Game.Screens.Page != Page.Results; g++) { if (g == 40) Shot("match_6_finished"); yield return 1; }
+        for (int g = 0; g < 700 && !AtResults(); g++) { if (g == 40) Shot("match_6_finished"); yield return 1; }
         Check(Game.Screens.Page == Page.Results && Game.Match!.Tallies[0].Place == 1, "the last player standing wins and the results appear"); yield return 60; Shot("results"); yield return 5;
         foreach (var x in Tap(Key.G)) yield return x;
         Check(Game.Screens.Page == Page.Select, "the results lead back to Champion Selection"); yield return 5;
@@ -229,6 +229,21 @@ public sealed partial class SelfTest : Node
         }
     }
 
+    /// Big pictures of a few moves. close:ajay,jab1,smash_side
+    IEnumerable<int> CloseMoves(string what)
+    {
+        var bits = what.Split(','); var id = bits[0]; var d = Game.Data.Fighters[id];
+        foreach (var slot in bits.Skip(1))
+        {
+            bool near = slot.EndsWith("!"); var m = d.Moves[slot.TrimEnd('!')];
+            Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", -1.2f, near ? 1.4f : 6); Game.Practice.Mode = DummyMode.Stand; Game.Ui.Hide(); Game.Overlay.Hide(); Game.CloseUp = (new(0, 1.7f, 5.6f), new(0, 1.35f, 0)); yield return 20;
+            var f = Game.World.Fighters[0]; if (m.Id.StartsWith("air")) { f.Place(new(-1.2f, 0.8f), 1); f.Grounded = false; f.Set(State.Air); f.Vel = new(0, 5); }
+            f.StartMove(m); int until = m.Startup + (m.Spawn != null ? near ? 16 : 7 : Math.Min(3, m.Active)); for (int g = 0; g < 90 && f.MoveFrame < until && f.Move == m; g++) yield return 1;
+            Shot($"close_{id}_{slot.TrimEnd('!')}{(near ? "_hit" : "")}"); yield return 3;
+        }
+        Game.CloseUp = null;
+    }
+
     /// Large pictures of a model from the front, the side and behind. look:luc,cal for some of them.
     IEnumerable<int> Look(string who, bool face = false, bool yell = false)
     {
@@ -287,6 +302,47 @@ public sealed partial class SelfTest : Node
     }
     int clockShots;
 
+    /// Presses past the finish screen, as somebody in a hurry would.
+    int waited;
+    bool AtResults() { if (Game.Screens.Page == Page.Finish) { if (++waited > 45) Game.Screens.Press(new(0, Nav.Ok)); } else waited = 0; return Game.Screens.Page == Page.Results; }
+
+    /// Real fights between computer players, hurried along, and then the whole finish screen: 2, 3 and 4 players, and teams.
+    IEnumerable<int> Finishes()
+    {
+        (string[] who, bool teams, string stage)[] fights = [(["ajay", "luc"], false, "village_fete"), (["bonk", "glug", "mr_pog"], false, "snowy_mountain"), (["james", "gog", "foxy", "cal"], false, "night_dockyard"), (["perfect_tom", "arun", "freddy", "ajay"], true, "village_fete")];
+        int n = 0;
+        foreach (var (who, teams, stage) in fights)
+        {
+            n++; Game.Prefs.Lives = 2; Game.Prefs.Teams = teams;
+            for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = i < who.Length; s.Alt = false; s.Device = -1; s.Cpu = 6 + i % 3; if (i < who.Length) s.Fighter = who[i]; s.Team = i % 2; }
+            Game.StartMatch(stage); for (int g = 0; g < 4000 && Game.Match!.Phase != Phase.Over; g++) { Game.Hurry(40); yield return 1; }
+            Check(Game.Match!.Phase == Phase.Over, $"fight {n} ends after {Game.Match.World.Tick} steps"); var watch = System.Diagnostics.Stopwatch.StartNew(); double worst = 0, opening = 0; bool drew = false; int clips = 0; bool was = false;
+            for (int g = 0; g < 300 && Game.Screens.Page != Page.Finish; g++) yield return 1; Check(Game.Screens.Page == Page.Finish, "the finish screen opens"); int shots = 0; watch.Restart();
+            for (int t = 0; t < 2800 && Game.Screens.Page == Page.Finish; t++)
+            {
+                if (t == 1) opening = watch.Elapsed.TotalMilliseconds; if (t > 3 && !drew) worst = Math.Max(worst, watch.Elapsed.TotalMilliseconds); drew = false; watch.Restart(); if (Game.ClipPlaying && !was) clips++; was = Game.ClipPlaying;
+                if (t is 8 or 30 or 80 or 150 or 210 or 300 or 380 or 470 or 520 or 640) { Shot($"finish_{n}_{shots++}"); drew = true; }
+                yield return 1; if (drew) { yield return 1; }
+            }
+            Check(Game.ClipCount > 0 && Game.ClipsHonest, $"{Game.ClipCount} knockouts replay exactly as they happened"); Check(clips >= Game.ClipCount, $"all of them were shown ({clips})"); Check(Game.Screens.Page == Page.Results, "the results follow by themselves"); GD.Print($"      opening {opening:0} ms, then the longest frame {worst:0} ms");
+            yield return 40; if (n == 1) { Shot("finish_results"); yield return 3; } Game.ToMenu(); yield return 5;
+        }
+    }
+
+    /// Both of Bonk's looks: chosen from the grid and from the panel, carried into a fight, and named on the Credits page.
+    IEnumerable<int> BonkLooks()
+    {
+        Check(Game.Screens.At == "Fight", "the main menu is open"); Shot("bonk_1_menu"); yield return 3;
+        Game.Screens.Go(Page.Credits, true); yield return 60; Shot("bonk_2_credits"); yield return 3; foreach (var x in Tap(Key.H)) yield return x; Check(Game.Screens.Page == Page.Main, "Back leaves the credits");
+        foreach (var x in Tap(Key.G)) yield return x; yield return 10; var s = Game.Slots[0];
+        s.Fighter = "bonk"; s.Ready = true; yield return 60; Shot("bonk_3_main_look"); yield return 3; Check(!s.Alt && Main.SkinOf(Game.Slots, 0) == 0, "Bonk starts in his main look");
+        Game.Screens.Press(new(0, Nav.Down)); Game.Screens.Press(new(0, Nav.Remove)); yield return 60; Shot("bonk_4_other_look"); yield return 3;
+        if (!s.Alt) { Game.Screens.Press(new(0, Nav.Remove)); yield return 3; }
+        Check(s.Alt && Main.SkinOf(Game.Slots, 0) == Models.Other, "the shield button switches to the stump");
+        Game.Slots[1].On = Game.Slots[1].Ready = true; Game.Slots[1].Cpu = 3; Game.Slots[1].Fighter = "bonk"; Game.StartMatch("village_fete"); yield return 240; Shot("bonk_5_both"); yield return 3;
+        Check(Game.Views[0].R.Look == Game.Views[1].R.Look, "both looks fight");
+    }
+
     /// Every frame of every one of Gog's ground moves: do the skis stay above the floor?
     IEnumerable<int> Skis()
     {
@@ -302,7 +358,7 @@ public sealed partial class SelfTest : Node
     {
         foreach (var st in Main.StageIds.Take(3))
         {
-            var pick = Main.Roster.OrderBy(x => x.GetHashCode() ^ st.Length).ToArray(); string[] four = st == "snowy_mountain" ? ["gog", "cal", "james", "foxy"] : st == "village_fete" ? ["luc", "glug", "mr_pog", "freddy"] : ["bonk", "arun", "kettle", "perfect_tom"];
+            var pick = Main.Roster.OrderBy(x => x.GetHashCode() ^ st.Length).ToArray(); string[] four = st == "snowy_mountain" ? ["gog", "cal", "james", "foxy"] : st == "village_fete" ? ["luc", "glug", "mr_pog", "freddy"] : ["bonk", "arun", "ajay", "perfect_tom"];
             for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 7; s.Fighter = four[i]; }
             for (int i = 2; i < 4; i++) Game.Slots[i].On = false;
             Game.StartMatch(st); Check(Game.World.Stage == Game.Data.Stages[st], st + ": two fighters get the normal stage"); yield return 300; Shot($"stage_{st}_two"); yield return 4; for (int i = 2; i < 4; i++) Game.Slots[i].On = true;
@@ -331,7 +387,7 @@ public sealed partial class SelfTest : Node
         if (Game.Mode != Mode.Fight) { Check(false, "the tournament match starts"); yield break; }
         for (int g = 0; g < 500 && Game.Match!.Phase == Phase.Countdown; g++) yield return 1;
         var f = Game.World.Fighters[loser]; f.Place(new(Game.World.Stage.BlastRight - 0.4f, 2), 1); f.Vel = new(30, 0);
-        for (int g = 0; g < 700 && Game.Screens.Page != Page.Results; g++) yield return 1;
+        for (int g = 0; g < 700 && !AtResults(); g++) yield return 1;
         yield return 45; if (shotResult) { Shot("night_5_result"); yield return 3; shotResult = false; }
         foreach (var x in Tap(Key.G)) yield return x; yield return 3;
     }
@@ -390,7 +446,7 @@ public sealed partial class SelfTest : Node
         IEnumerable<int> Quick(int loser)
         {
             Pair(); Game.StartMatch("village_fete"); Game.Match!.Frame = 175; yield return 8; var f = Game.World.Fighters[loser]; f.Place(new(Game.World.Stage.BlastRight - 0.4f, 2), 1); f.Vel = new(30, 0);
-            for (int g = 0; g < 700 && Game.Screens.Page != Page.Results; g++) yield return 1;
+            for (int g = 0; g < 700 && !AtResults(); g++) yield return 1;
         }
     }
 

@@ -235,6 +235,7 @@ public sealed partial class Screens
                 Button(new(at0 + new Vector2(2, 160), new(94, 32)), "Remove", () => { foreach (var m in marks.Values) if (m.Target == k) { m.Target = SlotOf(marks.First(x => x.Value == m).Key); m.Zone = Zone.Panels; } Clear(s); }, null, 16);
             }
         }
+        if (Models.HasOther(id)) { Button(new(r.End.X - 154, r.Position.Y + 76, 146, 34), s.Alt ? "Look: stump" : "Look: main", () => OtherLook(k), mine.Darkened(0.35f), 16); if (s.Cpu == 0 || !s.Ready) Text(Body, new(r.End.X - 154, r.Position.Y + 128), "Shield: other look", 14, Colors.White, HorizontalAlignment.Center, 146, 5); }
         if (TeamsOn) Button(new(at0 + new Vector2(2, 198), new(94, 34)), Overlay.TeamNames[s.Team], () => NextTeam(s), mine.Darkened(0.35f), 17);
         if (on.Count > 0 && s.Cpu > 0) Text(Body, new(r.Position.X + 10, r.End.Y - 166), "Jump: level   Grab: team   Shield: remove", 14, Colors.White, HorizontalAlignment.Center, r.Size.X - 20, 5);
     }

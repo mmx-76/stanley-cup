@@ -44,6 +44,13 @@ public sealed partial class FighterView : Node3D
         pos = lastPos = f.Pos;
     }
 
+    /// The same body for the same fighter in another telling of the fight.
+    public void Follow(Fighter f)
+    {
+        F = f; Won = Lost = false; won = blend = djump = 0; cur = last = blendFrom = book["guard"]; yaw = lastYaw = f.Facing > 0 ? -28 : -152; lastFacing = f.Facing; lastState = f.State; pos = lastPos = f.Pos; velWas = f.Vel;
+        tumbleSpin = lastTumble = flash = leanX = leanV = rise = riseV = 0; squash = lastSquash = 1;
+    }
+
     void BuildExtras()
     {
         sparkle = new Node3D { Position = new(0.30f, 0.07f, 0.05f), Visible = false }; R.Head.AddChild(sparkle);
@@ -364,7 +371,9 @@ public sealed partial class FighterView : Node3D
             float open = F.State == State.Helpless ? 1 : Math.Clamp((F.MoveFrame - 3) / 7f, 0.15f, 1), flap = MathF.Sin(time * 17) * 0.05f; prop!.Visible = true;
             prop.Position = new(0.05f * F.Facing, F.Def.Height + 0.86f, 0); prop.Scale = new(0.3f + 0.7f * open, open * (1 + flap), 1); prop.RotationDegrees = new(0, F.Facing * 8, F.Vel.X * -1.5f); return;
         }
+        if (strands != null) strands.Visible = false;
         if (F.State != State.Attack || F.Move is not { } m || !looks.TryGetValue(m.Id, out var look) || look.Prop == "") return;
+        if (look.Prop.StartsWith("hair_")) { DrawHair(m, look.Prop[5..], time); return; }
         int f = F.MoveFrame - m.Startup;
         if (f < -3 || f > m.Active + 3) return;
         if (!props.TryGetValue(look.Prop, out prop)) { props[look.Prop] = prop = Props.Build(look.Prop, R.Swoosh); if (prop != null) AddChild(prop); }
@@ -377,11 +386,36 @@ public sealed partial class FighterView : Node3D
         float grow = f < 0 ? 0.3f + (f + 3) * 0.2f : f > m.Active ? 1 - (f - m.Active) * 0.28f : 1;
         prop.Visible = true; prop.Position = to; prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * (round ? 1 : size);
         float dir = m.Id is "air_back" or "throw_back" ? -F.Facing : F.Facing;
+        foreach (int s in Two) if (prop.FindChild(s > 0 ? "blade_a" : "blade_b", true, false) is Node3D blade) blade.RotationDegrees = new(0, 0, s * (look.Prop == "scissors_wide" ? Math.Clamp(8 + (f + 3) * 17, 8, 80) : 5 + 24 * MathF.Abs(MathF.Cos(f * 1.05f))));
+        switch (look.Prop)
+        {
+            // Things he holds are placed by hand, so that they start where his hands are
+            case "scissors": prop.Position += new Vector3(0.32f * F.Facing, 0, 0); break;
+            case "scissors_up": prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.Position = new(0.28f * F.Facing, 3.05f, 0.3f); break;
+            case "scissors_wide": prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.Position = new(0, 1.12f, 0.4f); break;
+            case "dryer": prop.Position = new(2.15f * F.Facing, 1.32f, 0.3f); break;
+        }
+        if (look.Prop is "slick") prop.Position = new(to.X, 0.05f, 0.1f);
         prop.RotationDegrees = new(0, dir > 0 ? 0 : 180, round ? 0 : m.Id is "smash_up" or "tilt_up" && look.Prop is "flame" ? 90 : 0);
         if (round) prop.RotationDegrees = new(8, time * 900, 0);
         if (look.Prop is "wrecking_ball" or "pint" or "pillow" or "bone") prop.RotationDegrees += new Vector3(0, 0, f < 0 ? 40 : -10 * Math.Min(f, 4));
     }
 
+    Strands? strands;
+
+    /// Hair that comes out of the fighter's own head, reaches the place the move hits, and goes back in.
+    void DrawHair(MoveDef m, string kind, float time)
+    {
+        if (strands == null) AddChild(strands = new Strands(R));
+        int f = F.MoveFrame, start = Math.Max(1, m.Startup), end = m.Startup + m.Active; float lead = MathF.Min(9, start * 0.8f), back = MathF.Min(14, m.Recovery * 0.7f);
+        float grow = f <= start ? (f - (start - lead)) / lead : f <= end ? 1 : 1 - (f - end) / back;
+        var h = m.Hits.FirstOrDefault(x => f - start <= x.To) ?? m.Hits.LastOrDefault(); bool thrown = m.Id.StartsWith("throw_") || m.Id == "pummel"; Vector3 to = new(0.9f * F.Facing, F.Def.Height * 0.6f, 0.1f);
+        if (m.Id == "pummel") to = new(0.75f * F.Facing, 1.1f, 0.1f); else if (thrown) to = new((m.HoldX ?? 0.9f) * F.Facing, m.HoldY + 0.7f ?? 1.2f, 0.1f);
+        else if (h != null) to = m.Id == "tilt_up" ? new(0.25f * F.Facing, F.Def.Height + 0.42f, 0.1f) : new(((h.X2 ?? h.X) + h.R * 0.55f * MathF.Sign(h.X2 ?? h.X)) * F.Facing, (h.Y2 ?? h.Y) + (m.Id.StartsWith("jab") ? 0.12f : 0), 0.1f);
+        strands.Reach(kind, to, Math.Clamp(grow, 0, 1), time, F.Def.Height);
+    }
+
+    static readonly int[] Two = [-1, 1];
     public Look? LookNow => F.State == State.Attack && F.Move != null && looks.TryGetValue(F.Move.Id, out var l) ? l : null;
 
     void DrawRope()

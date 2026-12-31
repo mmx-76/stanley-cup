@@ -179,6 +179,8 @@ public sealed partial class Fx : Node3D
             case "star": Add(p, new(R(-4, 4), R(1, 6), 0), Vector3.One * R(0.05f, 0.11f), R(12, 24), new(1, 0.9f, 0.35f)); break;
             case "fur": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.16f), 0.03f, 0.03f), R(14, 28), new(0.35f, 0.3f, 0.45f), 0, 0.88f, new(0, 0, R(0, 180))); break;
             case "leaf": Add(p, new(dir * R(-1, 6), R(0, 5), 0), new(R(0.10f, 0.18f), R(0.06f, 0.09f), 0.02f), R(22, 44), rng.Next(3) switch { 0 => new(0.92f, 0.36f, 0.12f), 1 => new(1, 0.66f, 0.16f), _ => new(0.75f, 0.22f, 0.12f) }, 0, 0.92f, new(0, 0, R(0, 180))); break;
+            case "bubble": Add(p, new(dir * R(-1, 4), R(1, 5), 0), Vector3.One * R(0.06f, 0.16f) * s, R(18, 36), rng.Next(3) switch { 0 => new(1, 1, 1, 0.85f), 1 => new(1, 0.72f, 0.86f, 0.8f), _ => new(0.70f, 0.88f, 1, 0.8f) }, 0.4f, 0.95f); break;
+            case "strand": Add(p, new(R(-5, 5), R(0, 6), 0), new(R(0.10f, 0.22f), 0.016f, 0.016f), R(16, 32), new(0.10f, 0.07f, 0.06f), 0, 0.92f, new(0, 0, R(0, 180))); break;
             case "feather": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.15f), 0.04f, 0.02f), R(24, 44), new(1, 1, 1), 0, 0.92f, new(0, 0, R(0, 180))); break;
             case "sleep": if (rng.Next(4) == 0) Add(p + new Vector3(0, 0.4f, 0), new(R(0, 1), 2, 0), Vector3.One * R(0.08f, 0.13f), 34, new(0.8f, 0.8f, 1, 0.8f), 0.8f, 0.97f); break;
         }
@@ -208,8 +210,9 @@ public sealed partial class Fx : Node3D
                     n.Position += new Vector3(0, MathF.Abs(MathF.Sin(t * 0.42f)) * 0.16f, 0); break;
                 case "volleyball": case "spike_ball": case "tennis_ball": case "hairball": n.RotationDegrees = new(0, 0, -t * 14 * e.Facing); break;
                 case "top_hat": n.RotationDegrees = new(12, t * 26, 0); break;
-                case "saucer": n.RotationDegrees = new(8, t * 22, 0); break;
-                case "sugar_lump": n.RotationDegrees = new(0, 20, e.Grounded ? 0 : -t * 12 * e.Facing); break;
+                case "curl_cream": { float b = MathF.Sin(t * 0.55f) * 0.12f; n.Scale *= new Vector3(1 + b, 1 - b, 1); n.RotationDegrees = new(0, t * 9, -t * 6 * e.Facing); break; }
+                case "shampoo": n.RotationDegrees = new(0, -25, e.Grounded ? 4 * MathF.Sin(t * 0.25f) : -t * 12 * e.Facing); break;
+                case "rocket_sled": RideSled(n, e, t); break;
                 case "bat":
                     n.RotationDegrees = new(0, e.Facing > 0 ? -20 : 200, 0); float w1 = MathF.Sin(t * 0.7f) * 46;
                     n.GetNode<Node3D>("wingL").RotationDegrees = new(w1, 0, 0); n.GetNode<Node3D>("wingR").RotationDegrees = new(-w1, 0, 0); break;
@@ -220,6 +223,15 @@ public sealed partial class Fx : Node3D
             }
             if (id == "bottle_rocket" && e.Hitstop == 0) Puff("fire", n.Position + new Vector3(-0.4f * e.Facing, 0, 0), e.Facing, Colors.White, 0);
         }
+    }
+
+    /// Amelia on Luc's sled: she leans into the ride, her hair streams out behind, and a hit gets a double thumbs-up.
+    void RideSled(Node3D n, Entity e, float t)
+    {
+        n.RotationDegrees = new(0, e.Facing > 0 ? -22 : 202, MathF.Sin(t * 0.9f) * 2.5f); n.Position += new Vector3(0, 0.05f * MathF.Abs(MathF.Sin(t * 0.7f)), 0);
+        bool cheer = e.Hit.Count > 0; foreach (int s in new[] { 0, 1 }) { n.GetNode<Node3D>("rider/hold" + s).Visible = !cheer; n.GetNode<Node3D>("rider/thumb" + s).Visible = cheer; }
+        n.GetNode<Node3D>("rider").RotationDegrees = new(0, 0, cheer ? 10 + 4 * MathF.Sin(t * 1.2f) : -14); n.GetNode<Node3D>("flame").Scale = Vector3.One * (0.8f + 0.35f * MathF.Abs(MathF.Sin(t * 2.3f)));
+        if (e.Hitstop == 0) for (int i = 0; i < 2; i++) Puff("fire", n.Position + new Vector3(-1.05f * e.Facing, 0.32f, 0), -e.Facing, Colors.White, 0.35f);
     }
 
     public List<Color> Colours = [];     // each fighter's own effect colour

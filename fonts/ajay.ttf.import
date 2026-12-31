@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bpenq124716a3"
-path="res://.godot/imported/kettle.ttf-549bae4b37028b70741da7c7aef7210a.fontdata"
+uid="uid://dseli54w3e6mm"
+path="res://.godot/imported/ajay.ttf-b34a7237dceb86ebff00bda4c923397e.fontdata"
 
 [deps]
 
-source_file="res://fonts/kettle.ttf"
-dest_files=["res://.godot/imported/kettle.ttf-549bae4b37028b70741da7c7aef7210a.fontdata"]
+source_file="res://fonts/ajay.ttf"
+dest_files=["res://.godot/imported/ajay.ttf-b34a7237dceb86ebff00bda4c923397e.fontdata"]
 
 [params]
 

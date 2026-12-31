@@ -12,5 +12,5 @@
   "luc": { "kind": "human", "pitch": 144, "vowel": [500, 1350], "moves": { "special_neutral": "rocket", "special_side": "rocket", "special_up": "blastoff", "special_down": "fire", "smash_side": "fire", "smash_up": "blastoff", "smash_down": "fire" } },
   "freddy": { "kind": "human", "pitch": 134, "vowel": [680, 1080], "moves": { "special_neutral": "ball", "special_side": "ball_hard", "special_up": "whoosh", "special_down": "ball", "smash_side": "ball_hard" } },
   "james": { "kind": "human", "pitch": 112, "vowel": [450, 1020], "moves": { "special_neutral": "whoosh", "special_side": "bats", "special_up": "mist", "special_down": "mist", "smash_side": "cloth", "smash_up": "bats", "smash_down": "creak" } },
-  "kettle": { "kind": "steam", "pitch": 640, "vowel": [900, 2200], "moves": { "special_neutral": "china", "special_side": "steam", "special_up": "whistle", "special_down": "china", "smash_side": "steam", "smash_up": "whistle", "smash_down": "splat" } }
+  "ajay": { "kind": "human", "pitch": 146, "vowel": [600, 1180], "moves": { "special_neutral": "splat_shot", "special_side": "dryer", "special_up": "rotor", "special_down": "splat", "smash_side": "snip", "smash_up": "snip", "smash_down": "snip", "air_down": "snip", "ledge_attack": "snip", "air_up": "dryer", "dash_attack": "slide_down" } }
 }

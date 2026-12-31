@@ -15,7 +15,7 @@ public sealed partial class Screens
     int SlotOf(int device) => Array.FindIndex(Slots, s => s.On && s.Cpu == 0 && s.Device == device);
     static int CellOf(string f) => Array.IndexOf(Main.Roster, f);
     Marker MarkOf(int slot) { int d = Slots[slot].Device; if (!marks.TryGetValue(d, out var m)) marks[d] = m = new Marker { Cell = CellOf(Slots[slot].Fighter), Target = slot, Panel = slot }; return m; }
-    static void Clear(Slot s) { s.On = s.Ready = false; s.Cpu = 0; s.Device = -1; s.Name = ""; s.Who = null; }
+    static void Clear(Slot s) { s.On = s.Ready = false; s.Cpu = 0; s.Device = -1; s.Name = ""; s.Who = null; s.Alt = false; }
 
     void OpenSelect()
     {
@@ -45,7 +45,8 @@ public sealed partial class Screens
         var m = marks.Values.FirstOrDefault(x => x.Target == slot && x.Zone == Zone.Grid) ?? (s.Cpu == 0 ? MarkOf(slot) : null);
         return m != null && m.Target == slot ? Main.Roster[m.Cell] : s.Fighter;
     }
-    int SkinOf(int slot) => Enumerable.Range(0, slot).Count(i => Slots[i].On && Shown(i) == Shown(slot));
+    int SkinOf(int slot) => Enumerable.Range(0, slot).Count(i => Slots[i].On && Shown(i) == Shown(slot)) + (Slots[slot].Alt && Models.HasOther(Shown(slot)) ? Models.Other : 0);
+    void OtherLook(int slot) { if (!Models.HasOther(Shown(slot))) return; Slots[slot].Alt = !Slots[slot].Alt; Ok(); turnAt[slot] = clock; }
 
     int Join(int device)
     {
@@ -91,6 +92,7 @@ public sealed partial class Screens
                     case Nav.Down: if (m.Cell >= Cols) { if (m.Target == me) { m.Zone = Zone.Panels; m.Panel = me; } } else m.Cell += Cols; break;
                     case Nav.Level: m.Cell = Random.Shared.Next(12); break;
                     case Nav.Team: if (m.Target == me) NextName(own); break;
+                    case Nav.Remove: OtherLook(m.Target); break;
                     case Nav.Ok: Choose(m, me); break;
                     case Nav.Back:
                         if (m.Target != me) { if (!Slots[m.Target].Ready) Clear(Slots[m.Target]); m.Target = me; m.Zone = Zone.Panels; m.Cell = CellOf(own.Fighter); }
@@ -108,7 +110,7 @@ public sealed partial class Screens
                     case Nav.Back: own.Ready = false; m.Zone = Zone.Grid; m.Cell = CellOf(own.Fighter); break;
                     case Nav.Level: if (Slots[m.Panel] is { On: true, Cpu: > 0 } c) c.Cpu = InTournament ? c.Cpu : c.Cpu = c.Cpu % 9 + 1; else if (m.Panel == me) NextName(own); break;
                     case Nav.Team: if (Slots[m.Panel].On && (Slots[m.Panel].Cpu > 0 || m.Panel == me)) NextTeam(Slots[m.Panel]); break;
-                    case Nav.Remove: if (!InTournament && Slots[m.Panel] is { On: true, Cpu: > 0 } r) Clear(r); break;
+                    case Nav.Remove: if (!InTournament && Slots[m.Panel] is { On: true, Cpu: > 0 } r) Clear(r); else if (m.Panel == me) OtherLook(me); break;
                 }
                 break;
         }

@@ -16,6 +16,7 @@ public sealed class Slot
     public int Team;
     public string Name = "";     // shown in the match, or empty for "Player 1" and so on
     public string? Who;          // the saved player using this place
+    public bool Alt;             // wearing the fighter's other look, for those who have one
 }
 
 public sealed class Settings
@@ -38,7 +39,7 @@ public sealed class Settings
 /// Runs the game: menus on top of a background fight, matches, and the practice yard.
 public sealed partial class Main : Node3D
 {
-    public static readonly string[] Roster = ["cal", "mr_pog", "bonk", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "kettle"];
+    public static readonly string[] Roster = ["cal", "mr_pog", "bonk", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "ajay"];
     public static readonly string[] StageIds = ["snowy_mountain", "village_fete", "night_dockyard", "practice_yard"];
 
     public World World = null!;
@@ -209,8 +210,10 @@ public sealed partial class Main : Node3D
         while (Match!.Phase == Phase.Countdown) Match.Step(default);
     }
 
+    int seed;
     void Begin(Slot[] slots, MatchRules rules, string stageId, int seed)
     {
+        this.seed = seed; ForgetTape();
         Playing = slots;
         Match = new Match(Data, rules, stageId, "balanced", slots.Select((s, i) => new Entrant { Fighter = s.Fighter, Name = NameOf(s, i), Team = s.Team, Cpu = s.Cpu }).ToArray(), seed);
         World = Match.World; World.Feel = Feel;
@@ -218,6 +221,9 @@ public sealed partial class Main : Node3D
     }
 
     public string NameOf(Slot s, int i) => s.Cpu > 0 ? $"CPU {s.Cpu}" : s.Name != "" ? s.Name : $"Player {Array.IndexOf(Slots, s) switch { -1 => i, var k => k } + 1}";
+
+    /// Which colours somebody wears, so that two of the same fighter differ, and which look.
+    public static int SkinOf(Slot[] slots, int i) => slots.Take(i).Count(s => s.Fighter == slots[i].Fighter) + (slots[i].Alt && Models.HasOther(slots[i].Fighter) ? Models.Other : 0);
 
     /// Everybody's colour: their saved one, unless somebody else has it already.
     public Color[] SideColours(Slot[] slots)
@@ -246,13 +252,13 @@ public sealed partial class Main : Node3D
         for (int i = 0; i < 4; i++) Overlay.Side[i] = teams && i < slots.Length ? Overlay.Palette[slots[i].Team] : SideColours(slots)[i];
         for (int i = 0; i < slots.Length; i++)
         {
-            int skin = slots.Take(i).Count(s => s.Fighter == slots[i].Fighter);
+            int skin = SkinOf(slots, i);
             var v = new FighterView(); AddChild(v);
             v.Setup(World.Fighters[i], slots[i].Fighter, books[slots[i].Fighter], dances[slots[i].Fighter], Looks.GetValueOrDefault(slots[i].Fighter) ?? [], skin, Overlay.Side[i]);
             Views.Add(v);
         }
         fx.Colours = Views.Select(v => v.R.Swoosh).ToList();
-        Overlay.NewFight(slots.Select(s => (s.Fighter, slots.TakeWhile(x => x != s).Count(x => x.Fighter == s.Fighter))).ToArray());
+        Overlay.NewFight(slots.Select((s, i) => (s.Fighter, SkinOf(slots, i))).ToArray());
         for (int i = 0; i < 200; i++) MoveCamera();
         lastCam = camPos;
     }
@@ -381,7 +387,9 @@ public sealed partial class Main : Node3D
         if (Match != null)
         {
             var was = Match.Phase;
+            if (Mode == Mode.Fight) KeepInputs(was);
             Match.Step(inputs.AsSpan(0, Playing.Length));
+            if (Mode == Mode.Fight && was != Phase.Countdown) KeepKos();
             if (Match.Phase == Phase.Over && was != Phase.Over)
             {
                 endHold = 60;
@@ -396,10 +404,18 @@ public sealed partial class Main : Node3D
             World.Step(inputs.AsSpan(0, 2));
             Practice.AfterStep(World, World.Fighters[1]);
         }
-        foreach (var v in Views) v.Tick(World.Events);
-        fx.OnEvents(World); fx.Puffs(World, Views);
+        ShowStep();
         if (Mode != Mode.Menu) Sfx.OnEvents(World);
         Overlay.Tick(World);
+        // The finish screen follows soon after the last knockout; behind the menu the next fight simply begins
+        if (Match is { Phase: Phase.Over } && Mode == Mode.Fight ? Match.Frame > 90 : Match is { Done: true }) { if (Mode == Mode.Menu) Demo(); else Screens.Finished(Match!); }
+    }
+
+    /// What one step of the fight does to the picture.
+    void ShowStep()
+    {
+        foreach (var v in Views) v.Tick(World.Events);
+        fx.OnEvents(World); fx.Puffs(World, Views);
         foreach (var e in World.Events)
         {
             if (e.Type == Ev.Hit) shake = MathF.Max(shake, e.Value * 0.011f);
@@ -408,10 +424,6 @@ public sealed partial class Main : Node3D
             if (e.Type == Ev.Ko) { shake = 0.85f; koFrames = 30; koAt = new(e.Pos.X, e.Pos.Y, 0); }
         }
         if (World.Hazards && (World.HazardWarning > 0 || World.HazardOn) && World.Stage.Hazard?.Kind == "avalanche") shake = MathF.Max(shake, 0.09f);
-        if (Match is { Done: true })
-        {
-            if (Mode == Mode.Menu) Demo(); else Screens.Finished(Match);
-        }
     }
 
     void MoveCamera()
@@ -461,7 +473,7 @@ public sealed partial class Main : Node3D
         float room = Ui.PanelOpen ? c.Z * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)) * 0.42f : 0;
         Cam.HOffset = Mathf.Lerp(Cam.HOffset, room, Math.Clamp((float)delta * 9, 0, 1));
         Overlay.QueueRedraw(); Screens.QueueRedraw();
-        Music.Want(Screens.Tune ?? (Mode == Mode.Menu ? "menu" : Screens.Page == Page.Results || Mode == Mode.Fight && Match is { Phase: Phase.Over, Frame: > 20 } ? "results" : Mode == Mode.Fight && Prefs.FightTheme ? "theme" : StageId));
+        Music.Want(Screens.Tune ?? (Mode == Mode.Menu ? "menu" : Screens.Page is Page.Results or Page.Finish || Mode == Mode.Fight && Match is { Phase: Phase.Over, Frame: > 20 } ? "results" : Mode == Mode.Fight && Prefs.FightTheme ? "theme" : StageId));
         Music.Duck = Mathf.Lerp(Music.Duck, Screens.Page == Page.Pause ? 0.35f : koFrames > 0 ? 0.6f : 1, 0.1f); Music.Tick((float)delta);
     }
 }

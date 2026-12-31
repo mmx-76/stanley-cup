@@ -3,7 +3,7 @@ using StanleyCup.Core;
 
 namespace StanleyCup;
 
-public enum Page { None, Main, Select, Rules, Stage, Results, Pause, Controls, Options, Moves, Players, Player, Name, Cup, Bracket, Trophy }
+public enum Page { None, Main, Select, Rules, Stage, Results, Pause, Controls, Options, Moves, Players, Player, Name, Cup, Bracket, Trophy, Credits, Finish }
 
 /// Every menu. Drawn by hand so that keyboards, controllers and the mouse can all use the same screens.
 public sealed partial class Screens : Control
@@ -13,7 +13,7 @@ public sealed partial class Screens : Control
     public Page Page { get; private set; }
     public int LostPad = -1;
     public bool Demo => Page is not (Page.Select or Page.Stage or Page.Results or Page.Moves) && Game.Mode == Mode.Menu;
-    public bool HideHud => Page is Page.Results or Page.Controls or Page.Moves;
+    public bool HideHud => Page is Page.Results or Page.Controls or Page.Moves or Page.Finish;
 
     static readonly Color Dark = new(0.08f, 0.05f, 0.1f), Card = new(0.13f, 0.10f, 0.19f, 0.94f), Gold = new("ffd86b"), Faint = new(1, 1, 1, 0.72f);
     static Font Bold => Overlay.Bold;
@@ -40,6 +40,7 @@ public sealed partial class Screens : Control
     public void Go(Page p, bool remember = false)
     {
         if (remember) back.Push(Page); else if (p is Page.None or Page.Main) back.Clear();
+        if (Page == Page.Finish && p != Page.Finish) CloseFinish();
         Page = p; index = 0; hot.Clear(); listening = false; opened = clock; note = "";
         if (p != Page.Pause) LostPad = -1;
         Game.Keys?.Clear();
@@ -73,7 +74,7 @@ public sealed partial class Screens : Control
     {
         clock++;
         if (noteLeft > 0 && --noteLeft == 0) sure = "";
-        TickExtra();
+        TickExtra(); if (Page == Page.Finish) TickFinish();
         if (Sided && items.Count > Fits) top = Math.Clamp(top, Math.Max(0, index - Fits + 1), Math.Min(index, items.Count - Fits)); else top = 0;
         if (Page == Page.Select) for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; if (!s.On) continue; stands[i].Put(Game, Shown(i), SkinOf(i)); stands[i].Pose = s.Ready ? "win" : "guard"; }
         if (Page == Page.Select) TickShow();
@@ -89,6 +90,7 @@ public sealed partial class Screens : Control
             case Page.Select: PressSelect(e); return;
             case Page.Stage: PressStage(e); return;
             case Page.Results: if (clock - opened > 40 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); AfterResults(); } return;
+            case Page.Finish: if (clock - finishAt > 30 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); EndFinish(); } return;
             case Page.Controls: PressControls(e); return;
             case Page.Moves:
                 if (e.Kind == Nav.Left) moveFighter = (moveFighter + 11) % 12; else if (e.Kind == Nav.Right) moveFighter = (moveFighter + 1) % 12; else if (e.Kind is Nav.Back or Nav.Ok or Nav.Start) Back();
@@ -141,6 +143,7 @@ public sealed partial class Screens : Control
         new("Move lists", null, () => Go(Page.Moves, true), null, "Every move of every fighter"),
         new("Controls", null, () => Go(Page.Controls, true), null, "See and change every key and button"),
         new("Options", null, () => Go(Page.Options, true), null, "Sound, screen and feel"),
+        new("Credits", null, () => Go(Page.Credits, true), null, "Who made what"),
         new("Quit", null, () => Game.GetTree().Quit(), null),
     ];
 
@@ -229,7 +232,7 @@ public sealed partial class Screens : Control
     Rect2 ItemRect(int i)
     {
         if (Sided) return new(50, 150 + (i - top) * 63, 730, 55);
-        float h = Page == Page.Main ? 62 : 60, y0 = Page == Page.Main ? 300 : 450 - items.Count * h / 2 + 30;
+        float h = Page == Page.Main ? 58 : 60, y0 = Page == Page.Main ? 300 : 450 - items.Count * h / 2 + 30;
         return Page == Page.Main ? new(120, y0 + i * h, 430, h - 8) : new(430, y0 + i * h, 740, h - 8);
     }
 
@@ -285,7 +288,7 @@ public sealed partial class Screens : Control
     public override void _Draw()
     {
         if (Page == Page.None) return;
-        hot.Clear();
+        hot.Clear(); if (Page == Page.Finish) { DrawFinish(); DrawSetTransform(Vector2.Zero, 0, Vector2.One); return; }
         float shade = Page switch { Page.Main => 0.18f, Page.Results => 0.62f, Page.Pause => 0.5f, _ => 0.78f };
         DrawRect(new(Vector2.Zero, Size), new(0.09f, 0.07f, 0.2f, shade));
         DrawSetTransform(Shift, 0, Vector2.One * Fit);
@@ -357,8 +360,12 @@ public sealed partial class Screens : Control
     Match? over;
     public void Finished(Match m)
     {
-        over = m; Record(m); Go(Page.Results);
-        for (int i = 0; i < m.Entrants.Length; i++) { stands[i].Put(Game, m.Entrants[i].Fighter, m.Entrants.Take(i).Count(e => e.Fighter == m.Entrants[i].Fighter)); stands[i].Pose = m.Tallies[i].Place == 1 ? "dance" : "clap"; }
+        Record(m); Go(Page.Finish); OpenFinish(m);
+    }
+
+    void ShowResults(Match m)
+    {
+        for (int i = 0; i < m.Entrants.Length; i++) { stands[i].Put(Game, m.Entrants[i].Fighter, Main.SkinOf(Game.Playing, i)); stands[i].Pose = m.Tallies[i].Place == 1 ? "dance" : "clap"; }
         Game.Sfx.Play("dazzle", -2, 0);
     }
 

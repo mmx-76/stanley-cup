@@ -16,7 +16,7 @@ public static class SafeFile
     }
 
     // Bonk took over from an earlier fighter, so old saves that name that one now mean Bonk
-    static T? Try<T>(string path) { try { return JsonSerializer.Deserialize<T>(File.ReadAllText(path).Replace("\"gantry\"", "\"bonk\"").Replace("\"gantry/", "\"bonk/"), GameData.Json); } catch (Exception e) when (e is JsonException or IOException or InvalidDataException or NotSupportedException or UnauthorizedAccessException) { return default; } }
+    static T? Try<T>(string path) { try { return JsonSerializer.Deserialize<T>(File.ReadAllText(path).Replace("\"gantry\"", "\"bonk\"").Replace("\"gantry/", "\"bonk/").Replace("\"kettle\"", "\"ajay\"").Replace("\"kettle/", "\"ajay/"), GameData.Json); } catch (Exception e) when (e is JsonException or IOException or InvalidDataException or NotSupportedException or UnauthorizedAccessException) { return default; } }
 
     /// The file, or its backup if the file is damaged or missing. A damaged file is kept aside, never thrown away.
     public static T Load<T>(string path, out string note) where T : new()

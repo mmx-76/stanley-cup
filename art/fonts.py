@@ -256,6 +256,11 @@ def streaks(g):
     if g.w < 0.3 or not g.ch.isalnum(): return
     for i, (y, l) in enumerate(((0.70, 0.30), (0.50, 0.42), (0.28, 0.26))): g.cut(g.segment((-0.2, y), (l * (0.9 + 0.2 * (g.seed % 3)), y), 0.021, 0.001))
 
+def combed(g):
+    """Fine wavy lines through every stroke, like freshly combed hair."""
+    if not g.ch.isalnum(): return
+    for k in range(-3, 9): g.cut(0.5 + np.where(g.d < 0.40, (abs(g.X + 0.35 * g.Y - 0.115 * k - 0.030 * np.sin(g.Y * 15 + k)) - 0.0085) / g.pw, 9))
+
 def snowcap(g):
     """A gap that parts the snow on top from the rest, in a ragged line."""
     if not g.ch.isalnum(): return
@@ -296,8 +301,8 @@ FONTS = {
     "freddy": dict(name="Stanley Freddy", wide=0.60, stem=0.250, bar=0.215, corner="cut", radius=0.17, space=0.055, effects=[serifs(0.060, 0.135), inline(0.055)], small=1),
     # Wanted, dead or alive
     "james": dict(name="Stanley James", wide=0.56, stem=0.205, bar=0.115, corner="round", radius=0.26, space=0.075, effects=[serifs(0.085, 0.125), spurs(0.060), torn(0.045)], facet=0.8, small=0.82),
-    # Rounded like a spout, with a knob on every end
-    "kettle": dict(name="Stanley Kettle", wide=0.66, stem=0.125, bar=0.125, corner="round", caps="round", space=0.095, effects=[balls(0.108)], warp=[rough(0.012, 2.0)], small=0.80),
+    # Combed: thick wavy locks with the parting lines showing
+    "ajay": dict(name="Stanley Ajay", wide=0.60, stem=0.275, bar=0.225, corner="round", caps="round", space=0.045, warp=[rough(0.030, 2.6), lean(0.12)], effects=[combed], small=1),
 }
 FONTS["cal"]["effects"] = []
 

@@ -52,7 +52,7 @@ void fragment() {
 	} else if (style == 8) { float strand = noise(p * vec3(120.0, 26.0, 120.0)); bump = strand; amount = 0.004; c *= 0.55 + 0.45 * strand; }
 	else if (style == 4) {
 		float scratch = smoothstep(0.80, 0.90, noise(p * vec3(6.0, 70.0, 22.0))) * metal, dirt = smoothstep(0.52, 0.80, noise(p * 5.0) * 0.6 + noise(p * 19.0) * 0.4) * metal; c = mix(c, vec3(0.62, 0.64, 0.66), scratch * 0.45); c = mix(c, vec3(0.13, 0.08, 0.05), dirt * 0.55 * pattern);
-		METALLIC = 0.45 * metal * (1.0 - dirt); EMISSION = c * 0.0; ROUGHNESS = mix(0.10, 0.36, metal) + 0.4 * dirt; SPECULAR = 0.6; bump = noise(p * 14.0); amount = 0.003 * metal;
+		METALLIC = 0.45 * metal * (1.0 - dirt); EMISSION = c * 0.0; ROUGHNESS = mix(mix(0.62, 0.10, pattern), 0.36, metal) + 0.4 * dirt; SPECULAR = mix(0.25, 0.6, max(pattern, metal)); bump = noise(p * 14.0); amount = 0.003 * metal;
 	} else if (style == 5) { float a = noise(p * 11.0), weave = sin(p.x * 420.0 + p.z * 420.0) * sin(p.y * 420.0); bump = a; amount = 0.012 * pattern; c *= 0.95 + 0.07 * a + 0.03 * weave * pattern; ROUGHNESS = mix(0.8, 0.42, pattern); SPECULAR = 0.35; }
 	else if (style == 3) { NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(mn, 0.0)).xyz); c = floor(sqrt(max(c, vec3(0.0))) * 9.0 + bayer(floor(FRAGCOORD.xy / 2.0)) * 0.9) / 9.0; c *= c; }
 	else if (grain > 0.0) {

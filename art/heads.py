@@ -192,6 +192,17 @@ def hair(p, centre=V((-0.025, 0.25, 0)), r=V((0.212, 0.212, 0.190))):
                 if l < deep: q = centre + (q - centre) * (deep / l)
                 elif not lock.get("free") and l > deep: q = centre + (q - centre) * ((deep + (l - deep) * 0.5) / l)
             parts.append(tube(pts, [size * (0.75 + 0.5 * math.sin(math.pi * min(1, i / steps * 1.3))) * (1 if i < steps * 0.55 else max(0.10, 1 - (i / steps - 0.55) / 0.47)) for i in range(steps)], lock.get("flat", 0.6), out))
+    if "coils" in h:
+        # Ringlets: each springs out of the scalp, turns over and hangs, winding round its own middle line. They stay separate, not melted together
+        for c in h["coils"]:
+            for i in range(c["n"]):
+                a = math.radians(c["a"][0] + (c["a"][1] - c["a"][0]) * ((i * 0.618034) % 1)) * (1 if i % 2 else -1); up = c["y"][0] + (c["y"][1] - c["y"][0]) * ((i * 0.754878 + 0.3) % 1); s = math.sqrt(max(0, 1 - ((up - centre.y) / r.y) ** 2))
+                q = centre + V((math.cos(a) * r.x * s, up - centre.y, math.sin(a) * r.z * s)); n = out(q); far, fall = c["out"] * rng.uniform(0.8, 1.2), c["fall"] * rng.uniform(0.75, 1.25); flat = V((n.x, 0, n.z)); flat = flat.normalized() if flat.length > 0.05 else V((1, 0, 0)); ph = rng.uniform(0, 6.28); steps = 34; pts = []
+                line = lambda t: q + n * far * math.sin(t * 1.9) + flat * far * 0.45 * t + V((0, -1, 0)) * fall * t * t
+                for k in range(steps):
+                    t = k / (steps - 1); p0 = line(t); d = (line(t + 0.02) - line(t - 0.02)).normalized(); side = d.cross(V((0.3, 0.1, 1))).normalized(); w = d.cross(side); g = ph + t * c["turns"] * math.tau; e = c["wide"] * (0.35 + 0.65 * min(1, t * 3)) * (1 - 0.25 * t); pts.append(p0 + side * math.cos(g) * e + w * math.sin(g) * e)
+                parts.append(tube(pts, [c["r"] * (1 - 0.45 * max(0, k / steps - 0.7) / 0.3) for k in range(steps)], n=7))
+        o = new_mesh("hair", *join(parts)); dark, light = linear(h["dark"]), linear(h["light"]); return paint(o, lambda q: mix(dark, light, max(0, min(1, (level(q) - 1.10) / 0.5 + 0.35 * noise.noise(q * 30)))))
     o = weld("hair", parts, 0.0055, 2, 0); thin(o, h.get("faces", 15000)); dark, light = linear(h["dark"]), linear(h["light"])
     # Lighter where a lock sticks out, darker in the gaps and at the roots
     return paint(o, lambda q: mix(dark, light, max(0, min(1, (level(q) - 1.03) / 0.16 + 0.35 * noise.noise(V((q.x * 40, q.y * 14, q.z * 40)))))))
@@ -430,8 +441,10 @@ PEOPLE = {
     "freddy": dict(iris="6a5136",
         skin="f2be9c", rosy="ea9582", stubble="d5a88c", lip="d98481", shadow=0.08, wide=0.94, long=0.01, face=(0.044, 0.098, 0.126, 0.154, 0.158), square=2.1, jaw_y=0.042, ears=1.35, eye=(0.146, 0.200, 0.071), eye_size=0.044, lid=0.34, nose=dict(len=0.95, wide=0.95),
         brow=dict(colour="3c281c", y=0.253, arch=0.006, thick=0.0115), mouth=dict(wide=0.067, curve=0.016, teeth=0.018, lips=0.9, y=0.047), studs=[(0.106, 0.258), (0.118, 0.249), (-0.012, 0.103, 0.186), (-0.012, 0.103, -0.186)],
-        hair=dict(dark="4d3322", light="9c7049", seed=21, line=[(0, 0.335), (40, 0.325), (62, 0.27), (74, 0.19), (100, 0.20), (125, 0.11), (180, 0.03)], locks=[
-            dict(n=80, a=(0, 68), y=(0.40, 0.456), r=0.0145, len=0.195, lift=0.024, flow=fringe(0.0, 1.15), messy=0.12), dict(n=54, a=(60, 180), y=(0.34, 0.455), r=0.016, len=0.18, lift=0.022, flow=lambda q, s, t: (0.15, -0.8, 0.5 * math.copysign(1, s.z)), messy=0.15), dict(n=50, a=(80, 180), y=(0.15, 0.34), r=0.012, len=0.11, lift=0.008, flow=sides, messy=0.1)])),
+        hair=dict(dark="4d3322", light="9c7049", seed=21, close=0.017, line=[(0, 0.332), (40, 0.322), (62, 0.27), (74, 0.19), (100, 0.20), (125, 0.11), (180, 0.03)], faces=22000, locks=[
+            # Short and even all over: every tuft is the same small size and lies the way the hair grows from the crown
+            dict(n=230, a=(0, 180), y=(0.33, 0.458), r=0.0085, len=0.075, lift=0.012, flat=0.7, flow=lambda q, s, t: (s.x + 0.06, -0.25 - 0.5 * (1 - crown(q)), s.z), messy=0.30), dict(n=60, a=(0, 180), y=(0.435, 0.460), r=0.0085, len=0.080, lift=0.012, flow=lambda q, s, t: (s.x + 0.05, -0.1, s.z), messy=0.35),
+            dict(n=46, a=(0, 62), y=(0.335, 0.365), r=0.0075, len=0.045, lift=0.012, flow=lambda q, s, t: (0.35, -0.55, 0.3 * s.z / 0.1), messy=0.25), dict(n=110, a=(66, 180), y=(0.10, 0.34), r=0.0075, len=0.055, lift=0.007, flow=sides, messy=0.18)])),
     "arun": dict(iris="4a2d1b",
         skin="c48e62", rosy="b87050", stubble="8c5d3f", lip="a55a52", shadow=0.12, wide=0.99, long=0.024, face=(0.054, 0.108, 0.126, 0.142, 0.15), square=2.25, jaw_y=0.026, ears=0.9, eye=(0.146, 0.200, 0.075), eye_size=0.045, lid=0.30, nose=dict(len=1.12, wide=1.22, down=0.003),
         brow=dict(colour="1c1412", y=0.253, arch=0.009, thick=0.0120), mouth=dict(wide=0.078, curve=0.021, teeth=0.025, lips=1.05, y=0.046),
@@ -442,6 +455,19 @@ PEOPLE = {
         brow=dict(colour="7c5a3e", y=0.262, arch=0.011, thick=0.0085), mouth=dict(wide=0.067, curve=0.019, teeth=0.019, lips=0.9, y=0.046), glasses=dict(at=(0.232, 0.203, 0.074), r=0.058, colour="cfd6da"),
         hair=dict(dark="4b3222", light="a07650", seed=41, line=[(0, 0.345), (35, 0.33), (60, 0.27), (74, 0.19), (100, 0.20), (125, 0.10), (180, 0.02)], faces=19000, locks=[
             dict(n=70, a=(0, 75), y=(0.40, 0.456), r=0.0165, len=0.25, lift=0.044, flow=fringe(0.0, 0.8), messy=0.22, wave=1.25, turns=17), dict(n=80, a=(60, 180), y=(0.30, 0.455), r=0.0165, len=0.20, lift=0.040, flow=lambda q, s, t: (0.08, -0.8, 0.6 * math.copysign(1, s.z)), messy=0.25, wave=1.2, turns=17), dict(n=46, a=(82, 180), y=(0.13, 0.32), r=0.013, len=0.12, lift=0.014, flow=sides, messy=0.2, wave=0.8, turns=12)])),
+    # Arun's brother: the same skin, a rounder face, and a great deal of curly hair
+    "ajay": dict(iris="3f2616",
+        skin="c48e62", rosy="b87050", stubble="8c5d3f", lip="a55a52", shadow=0.16, wide=1.0, long=0.014, face=(0.056, 0.112, 0.132, 0.148, 0.152), square=2.2, jaw_y=0.030, ears=0.9, eye=(0.146, 0.200, 0.075), eye_size=0.046, lid=0.30, nose=dict(len=1.05, wide=1.18, down=0.002),
+        brow=dict(colour="17100e", y=0.254, arch=0.011, thick=0.0130), mouth=dict(wide=0.072, curve=0.018, teeth=0.020, lips=1.1, y=0.046),
+        hair=dict(dark="0a0707", light="2e1c17", seed=52, close=0.030, line=[(0, 0.350), (30, 0.335), (55, 0.28), (72, 0.20), (100, 0.19), (125, 0.10), (180, 0.03)], locks=[], coils=[
+            dict(n=120, a=(0, 180), y=(0.38, 0.462), out=0.115, fall=0.15, turns=3.6, wide=0.021, r=0.0115), dict(n=70, a=(60, 180), y=(0.24, 0.39), out=0.085, fall=0.15, turns=3.4, wide=0.020, r=0.0115), dict(n=46, a=(88, 180), y=(0.10, 0.25), out=0.060, fall=0.11, turns=2.8, wide=0.018, r=0.011),
+            dict(n=26, a=(0, 62), y=(0.35, 0.39), out=0.060, fall=0.085, turns=2.8, wide=0.018, r=0.0105), dict(n=26, a=(0, 180), y=(0.445, 0.4635), out=0.135, fall=0.09, turns=3.4, wide=0.021, r=0.0115)])),
+    # Rides Luc's sled: long straight hair under a plain cap
+    "amelia": dict(iris="5b4630",
+        skin="f3c5a6", rosy="ee9a8b", stubble="f3c5a6", lip="d9777a", shadow=0.0, wide=0.94, long=0.004, face=(0.040, 0.092, 0.122, 0.146, 0.150), square=2.0, jaw_y=0.040, ears=0.8, eye=(0.146, 0.200, 0.072), eye_size=0.047, lid=0.22, nose=dict(len=0.88, wide=0.86),
+        brow=dict(colour="3a261b", y=0.256, arch=0.012, thick=0.0068), mouth=dict(wide=0.070, curve=0.024, teeth=0.024, lips=1.0, y=0.046),
+        hair=dict(dark="2a1a12", light="6a442c", seed=61, line=[(0, 0.36), (30, 0.345), (55, 0.29), (72, 0.20), (100, 0.19), (125, 0.09), (180, 0.0)], faces=20000, locks=[
+            dict(n=60, a=(8, 60), y=(0.40, 0.455), r=0.014, len=0.34, lift=0.024, flow=curtain(), messy=0.03), dict(n=80, a=(70, 125), y=(0.28, 0.42), r=0.015, len=0.42, lift=0.022, free=True, flow=lambda q, s, t: (-0.10, -1, 0.12 * math.copysign(1, s.z)), messy=0.04), dict(n=90, a=(115, 180), y=(0.26, 0.44), r=0.016, len=0.50, lift=0.022, free=True, flow=lambda q, s, t: (-0.12, -1, 0.05 * s.z), messy=0.04)])),
 }
 
 if __name__ == "__main__":

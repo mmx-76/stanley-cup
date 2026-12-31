@@ -103,12 +103,12 @@ public sealed partial class Rig
     }
 
     /// Both legs, with shoes. The cloth ends at the given place (2 is the ankle) and skin shows below it.
-    public void LegPair(Material top, Material shin, Material foot, float r1, float r2, float footLen, float footH = 0.085f, float footW = 0.115f, float brawn = 0.3f, float ends = 1.92f, float loose = 0.014f, float folds = 0.010f, Material? sole = null, float boot = 0)
+    public void LegPair(Material top, Material shin, Material? foot, float r1, float r2, float footLen, float footH = 0.085f, float footW = 0.115f, float brawn = 0.3f, float ends = 1.92f, float loose = 0.014f, float folds = 0.010f, Material? sole = null, float boot = 0)
     {
         for (int o = 4; o <= 6; o += 2)
         {
             if (ends < 1.85f) Limb(o, r1, r2, brawn, new Sleeve(MathF.Max(0.2f, ends - 0.3f), 1.95f, shin), new Sleeve(0, ends, top, loose, folds)); else Limb(o, r1, r2, brawn, new Sleeve(0, ends, top, loose, folds));
-            Shoe(J[o + 1], foot, sole, footLen, footH, footW, MathF.Max(0.05f, r2 * 0.86f), boot);
+            if (foot != null) Shoe(J[o + 1], foot, sole, footLen, footH, footW, MathF.Max(0.05f, r2 * 0.86f), boot);
         }
     }
 
@@ -131,7 +131,7 @@ public sealed partial class Rig
     /// A head made in Blender (art/heads.py), in named pieces so that it can still blink, frown and shout.
     public void Sculpt(string id, float mouthY, float mouthW)
     {
-        float was = pattern; pattern = Look == Style.Knitted ? 0 : Look == Style.Lifelike ? 0.15f : Look is Style.Comic or Style.Anime or Style.Oils or Style.Console ? 0.2f : 1;
+        float was = pattern; pattern = Look == Style.Knitted ? 0 : Look == Style.Lifelike ? 0.15f : Look == Style.Enamel ? 0.45f : Look is Style.Comic or Style.Anime or Style.Oils or Style.Console ? 0.2f : 1;
         var line = M("ffffff", 0.013f); var plain = M("ffffff", 0); Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * 1.2f;
         if (!Heads.TryGetValue(id, out var packed)) Heads[id] = packed = GD.Load<PackedScene>($"res://models/{id}.glb"); var scene = packed.Instantiate();
         foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
@@ -140,6 +140,7 @@ public sealed partial class Rig
             var to = name.StartsWith("mouth") ? MouthShut : name.StartsWith("lids") ? Eyes : name.StartsWith("shut") ? Shut : Head;
             piece.GetParent().RemoveChild(piece); piece.Owner = null; to.AddChild(piece); piece.MaterialOverride = big ? line : plain;
             piece.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; if (name.StartsWith("hat")) Hat = piece;
+            if (Look == Style.Enamel && name.StartsWith("hair")) { var h = StanleyCup.Mats.Styled(Look, Colors.White, 0.010f, null, 0, 0); h.SetShaderParameter("rim", 0.12f); h.SetShaderParameter("gloss", 0.06f); Mats.Add(h); piece.MaterialOverride = h; }
             if (name.StartsWith("brow_r")) Brows[0] = piece; else if (name.StartsWith("brow_l")) Brows[1] = piece;
         }
         scene.Free(); if (mouthW > 0) Lips(id, Head, mouthY, mouthW); pattern = was;

@@ -36,8 +36,8 @@ static class Feedback
         foreach (bool air in new[] { false, true })
         {
             var w = Make("luc"); var f = w.Fighters[0]; w.Fighters[1].Place(new(-7.5f, 0), 1); f.Place(new(-5, air ? 7 : 0), 1); float from = f.Pos.X;
-            Go(w, 1, new() { Special = true, X = 1 }); int t = 1; while (f.State == State.Attack && t++ < 200) Go(w, 1);
-            check(f.Pos.X - from is > 2 and < 4, $"the rocket sled carries Luc {f.Pos.X - from:0.0} m {(air ? "in the air" : "on the ground")}");
+            Go(w, 1, new() { Special = true, X = 1 }); float far = -99, low = 99; for (int i = 0; i < 90; i++) { Go(w, 1); foreach (var e in w.Entities) { far = MathF.Max(far, e.Pos.X); low = MathF.Min(low, e.Pos.Y); } }
+            check(far - from is > 2 and < 4.2f, $"Amelia rides the sled {far - from:0.0} m {(air ? "in the air" : "on the ground")}"); check(w.Entities.Count == 0, "and then she's gone"); if (!air) check(low >= -0.01f, "the sled stays above the ground");
         }
 
         // Freddy's serve bends towards whoever is in front of it
