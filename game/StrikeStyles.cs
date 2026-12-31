@@ -217,8 +217,8 @@ public sealed partial class FighterView
     {
         if (m.Jab || m.Is("dash_attack", "tilt_side", "tilt_up", "air_neutral", "air_down", "ledge_attack", "getup_attack"))
         {
-            float full = m.Is("tilt_side", "tilt_up") ? 0.42f : 0.80f;      // thinner where there is something in his hand to see
-            Paint(Line(m, 0, 0.26f), t => m.R * full * Crescent(t), m.Grow, m.Gone, m.Seed, Powder, 1); Paint(t => Line(m, 0, 0.26f)(t) + new Vector3(0, 0, 0.02f), t => m.R * 0.20f * Crescent(t), m.Grow, m.Gone, m.Seed + 0.3f, Bristle, 0);
+            float full = m.Is("tilt_side", "tilt_up") ? 0.20f : 0.80f;      // thinner where there is something in his hand to see
+            Paint(Line(m, 0, 0.26f), t => m.R * full * Crescent(t), m.Grow, m.Gone, m.Seed, Powder, 1); Paint(t => Line(m, 0, 0.26f)(t) + new Vector3(0, 0, 0.02f), t => m.R * full * 0.25f * Crescent(t), m.Grow, m.Gone, m.Seed + 0.3f, Bristle, 0);
             if (m.Is("tilt_up", "air_down", "ledge_attack")) Glint(m.Q - m.D * m.R * 0.2f, m.Age, 0.45f); return;
         }
         for (int i = 0; i < 5; i++) { float a = (i - 2) * 0.36f; int k = i; var line = Line(m, a, 0.22f, i * 0.1f); Paint(t => line(t) + m.Up * m.R * 0.13f * MathF.Sin(t * 9 - m.T * 0.7f + k * 0.2f), t => m.R * 0.085f * MathF.Sqrt(Crescent(t)), Math.Clamp(m.Grow * 1.15f - 0.04f * i, 0.05f, 1), m.Gone, m.Seed + i * 0.1f, Liquid, 0); }
@@ -239,7 +239,7 @@ public sealed partial class FighterView
             foreach (float a in new[] { -0.55f, 0.55f }) Paint(Line(m, a, 0.20f, a * 0.3f), t => m.R * 0.20f * MathF.Sqrt(Crescent(t)), m.Grow, m.Gone, m.Seed + a, Powder, 1); Paint(Line(m, 0, 0.22f), t => m.R * 0.42f * Crescent(t), m.Grow, m.Gone, m.Seed, Bristle, 0); Paint(t => Line(m, 0, 0.22f)(t) + new Vector3(0, 0, 0.02f), t => m.R * 0.12f * Crescent(t), m.Grow, m.Gone, m.Seed + 0.2f, Bristle, 1); return;
         }
         if (m.Jab) { var end = m.Q - m.D * m.R * 0.6f; float pop = 1 - MathF.Exp(-(m.Age + 0.6f) * 0.5f); for (int i = 0; i < 3; i++) Ring(end - m.D * (0.22f - 0.16f * i), m.R * (0.45f + 0.22f * i) * pop, 0.05f * m.Left + 0.012f, (i == 1 ? Hue(1) : Hue(0)) with { A = m.Left }, 0.55f, -1.2f, 1.2f); }
-        Paint(Line(m, 0, 0.24f), t => m.R * (m.Is("tilt_side", "tilt_up", "tilt_down") ? 0.40f : 0.72f) * Crescent(t), m.Grow, m.Gone, m.Seed, m.Id == "air_back" ? Fire : Liquid, 0); foreach (float a in new[] { -0.16f, 0.16f }) { float q = a; Paint(t => Line(m, q, 0.24f)(t) + new Vector3(0, 0, 0.02f), t => m.R * 0.075f * Crescent(t), m.Grow, m.Gone, m.Seed + 0.3f, Bristle, 1); }
+        Paint(Line(m, 0, 0.24f), t => m.R * (m.Is("tilt_side", "tilt_up", "tilt_down") ? 0.24f : 0.72f) * Crescent(t), m.Grow, m.Gone, m.Seed, m.Id == "air_back" ? Fire : Liquid, 0); if (!m.Is("tilt_side", "tilt_up", "tilt_down")) foreach (float a in new[] { -0.16f, 0.16f }) { float q = a; Paint(t => Line(m, q, 0.24f)(t) + new Vector3(0, 0, 0.02f), t => m.R * 0.075f * Crescent(t), m.Grow, m.Gone, m.Seed + 0.3f, Bristle, 1); }
         if (!m.Jab) Sparks(m, 10, new(1, 0.6f, 0.2f));
     }
 
