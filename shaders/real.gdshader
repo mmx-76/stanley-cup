@@ -21,7 +21,7 @@ uniform vec4 mud_colour : source_color = vec4(0.16, 0.11, 0.07, 1.0);
 uniform bool in_place = false;    // measured in the world, so pieces of scenery side by side don't all look the same
 uniform bool by_uv = false;       // measured along the surface, for tiles on a slope and folded cloth
 uniform float flash = 0.0; uniform vec3 flash_tint = vec3(1.0);
-uniform float rim = 0.0;
+uniform float rim = 0.0; uniform float glow = 0.0;     // gives off its own light, for screens
 uniform vec4 edge : source_color = vec4(0.0);    // a hard light from behind that lifts a fighter off the background
 uniform vec4 edge_cool : source_color = vec4(0.55, 0.74, 1.0, 0.0);    // a weaker cool one from the other side
 uniform float hue = 0.0;          // turns the colour, for a second player with the same fighter
@@ -57,6 +57,6 @@ void fragment() {
 	if (mud > 0.0) { float m = smoothstep(mud, 0.0, up + (t.b - 0.5) * mud * 1.4); c = mix(c, mud_colour.rgb * (0.6 + 0.8 * t.b), m * 0.75); rough = mix(rough, 0.95, m); }
 	ALBEDO = mix(c, flash_tint, flash); ROUGHNESS = rough; METALLIC = metal; SPECULAR = 0.45; AO = mix(1.0, clamp(t.b * 2.2, 0.35, 1.0), clamp(contrast, 0.0, 1.0)); AO_LIGHT_AFFECT = 0.25;
 	SSS_STRENGTH = under; BACKLIGHT = c * through;
-	EMISSION = flash_tint * flash * 0.6 + c * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * rim;
+	EMISSION = flash_tint * flash * 0.6 + own * glow + c * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * rim;
 	if (edge.a > 0.0) { vec3 back = normalize(vec3(-0.55, 0.62, -0.35)); float e = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0); EMISSION += edge.rgb * edge.a * smoothstep(0.52, 0.72, e) * smoothstep(0.15, 0.55, dot(NORMAL, back)) * (0.35 + c); EMISSION += edge_cool.rgb * edge_cool.a * smoothstep(0.50, 0.70, e) * smoothstep(0.10, 0.50, dot(NORMAL, normalize(vec3(0.80, 0.40, -0.35)))) * (0.35 + c); }
 }

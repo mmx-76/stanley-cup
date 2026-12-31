@@ -8,7 +8,7 @@ public sealed partial class Rig
     static readonly Dictionary<string, (string tex, float size, float dents, float contrast, float shine, float metal)> Surfaces = new()
     {
         ["skin"] = ("skin", 3.0f, 0.10f, 0.35f, 0.02f, 0), ["cotton"] = ("cotton", 5, 0.35f, 0.40f, 0, 0), ["flannel"] = ("cotton", 4, 0.45f, 0.45f, -0.05f, 0), ["waxed"] = ("waxed", 2.4f, 0.45f, 0.75f, 0.10f, 0), ["twill"] = ("twill", 4.5f, 0.45f, 0.55f, 0, 0),
-        ["leather"] = ("leather", 3.4f, 0.40f, 0.65f, 0.14f, 0), ["steel"] = ("steel", 2.5f, 0.10f, 0.5f, 0.02f, 0.85f), ["wood"] = ("wood", 3, 0.5f, 0.8f, 0.25f, 0), ["hair"] = ("hair", 2.2f, 0.25f, 0.45f, 0.05f, 0), ["eye"] = ("skin", 2, 0, 0, 0.35f, 0), ["glass"] = ("skin", 2, 0, 0.1f, 0.42f, 0), ["nylon"] = ("waxed", 3.2f, 0.18f, 0.25f, 0.06f, 0),
+        ["leather"] = ("leather", 3.4f, 0.40f, 0.65f, 0.14f, 0), ["steel"] = ("steel", 2.5f, 0.10f, 0.5f, 0.02f, 0.85f), ["wood"] = ("wood", 3, 0.5f, 0.8f, 0.25f, 0), ["hair"] = ("hair", 2.2f, 0.25f, 0.45f, 0.05f, 0), ["eye"] = ("skin", 2, 0, 0, 0.35f, 0), ["glass"] = ("skin", 2, 0, 0.1f, 0.42f, 0), ["nylon"] = ("waxed", 3.2f, 0.18f, 0.25f, 0.06f, 0), ["screen"] = ("skin", 2, 0, 0, 0.2f, 0),
     };
 
     /// Joints of its own that a fighter's model hangs pieces on, such as a belly that wobbles.
@@ -21,7 +21,7 @@ public sealed partial class Rig
         ShaderMaterial Mat(string surface, string flag, bool line, bool limb)
         {
             string key = $"{surface}{flag.Contains('s')}{flag.Contains('c')}{line}{flag.Contains('p') && limb}{flag.Contains('p')}"; if (kept.TryGetValue(key, out var m)) return m; var s = Surfaces[surface];
-            m = Real.Make(s.tex, Colors.White, s.size, s.dents, new(0.5f, 0.48f, 0.52f), s.contrast, s.shine, s.metal).With("edge", edge with { A = surface == "eye" ? 0 : 2.2f }).With("edge_cool", new Color(0.55f, 0.74f, 1, surface == "eye" ? 0 : 1.5f)); if (surface == "skin") m.With("under", 0.35f); if (flag.Contains('p')) m.With("flannel", new Vector2(limb ? 5 : 11, 9.5f)); if (flag.Contains('c')) m.Check("6d7fa8", 15, 0.55f); if (flag.Contains('s') && Skin > 0) m.With("hue", Skin * 1.7f);
+            m = Real.Make(s.tex, Colors.White, s.size, s.dents, new Color(0.5f, 0.48f, 0.52f), s.contrast, s.shine, s.metal).With("edge", edge with { A = surface == "eye" ? 0 : 2.2f }).With("edge_cool", new Color(0.55f, 0.74f, 1, surface == "eye" ? 0 : 1.5f)); if (surface == "skin") m.With("under", 0.35f); if (surface == "screen") m.With("glow", 1.3f); if (flag.Contains('p')) m.With("flannel", new Vector2(limb ? 5 : 11, 9.5f)); if (flag.Contains('c')) m.Check("6d7fa8", 15, 0.55f); if (flag.Contains('s') && Skin > 0) m.With("hue", Skin * 1.7f);
             if (line) m.NextPass = StanleyCup.Mats.Ink(0.0042f, new("1a0f12")); Mats.Add(m); return kept[key] = m;
         }
         foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())

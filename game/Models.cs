@@ -9,7 +9,7 @@ public static class Models
     public static Rig Build(string id, int skin) => id switch
     {
         "cal" => StageView.Studio ? CalReal(skin) : Cal(skin), "foxy" => Foxy(skin), "freddy" => Freddy(skin), "mr_pog" => Pog(skin), "bonk" => skin >= Other ? Bonk(skin - Other) : Eksart(skin), "glug" => Glug(skin),
-        "gog" => Gog(skin), "arun" => Arun(skin), "luc" => StageView.Studio ? LucReal(skin) : Luc(skin), "james" => James(skin), "ajay" => Ajay(skin), "zogggy" => Zogggy(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
+        "gog" => Gog(skin), "arun" => StageView.Studio ? ArunReal(skin) : Arun(skin), "luc" => StageView.Studio ? LucReal(skin) : Luc(skin), "james" => James(skin), "ajay" => StageView.Studio ? AjayReal(skin) : Ajay(skin), "zogggy" => Zogggy(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
     };
 
     static readonly int[] Both = [-1, 1];
@@ -331,6 +331,16 @@ public static class Models
 
     // ---------------------------------------------------------------- Arun
 
+    static Rig ArunReal(int skin)
+    {
+        var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.38f, Shin = 0.40f, Upper = 0.31f, Fore = 0.29f, Size = 0.91f, Stars = 2.15f, Swoosh = new(0.2f, 1, 0.75f), Stretch = false };
+        r.Joints(0.11f, 0.03f, 0.68f, 0.435f, 0.255f, 0.11f);
+        var bag = r.Parts["bag"] = Group(r.Chest, -0.23f, 0.28f, 0); r.Springy(bag, 140, 8, (n, x, y, m) => { n.RotationDegrees = new(0, m.Move == "air_back" && m.Striking ? 40 : 0, x * 14 + y * 10); });
+        // The coat below the waist streams out behind him and lifts when he falls
+        var tail = r.Parts["tail"] = Group(r.Chest, 0, 0.02f, 0); r.Springy(tail, 90, 7, (n, x, y, _) => { n.RotationDegrees = new(0, 0, x * 20); n.Scale = new(1 + MathF.Max(0, y) * 0.22f, 1 - MathF.Max(0, y) * 0.18f, 1 + MathF.Max(0, y) * 0.22f); });
+        r.Painted("arun", 0.80f, 0.040f, 0.056f, new("9affe0")); return r;
+    }
+
     static Rig Arun(int skin)
     {
         var r = new Rig(skin) { Look = Style.Console, Thigh = 0.38f, Shin = 0.40f, Upper = 0.31f, Fore = 0.29f, Size = 0.82f, Stars = 2.15f, Swoosh = new(0.2f, 1, 0.75f), Stretch = false };
@@ -399,6 +409,16 @@ public static class Models
     }
 
     // ---------------------------------------------------------------- Ajay
+
+    static Rig AjayReal(int skin)
+    {
+        var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.39f, Shin = 0.41f, Upper = 0.32f, Fore = 0.30f, Size = 0.92f, Stars = 2.35f, Swoosh = new(1, 0.45f, 0.55f), Stretch = false };
+        r.Joints(0.11f, 0.03f, 0.70f, 0.428f, 0.262f, 0.115f);
+        // The curls turn about the middle of the head, a beat behind it
+        var turn = Group(r.Head, 0, 0.22f, 0); r.Parts["hair"] = Group(turn, 0, -0.22f, 0); r.Springy(turn, 120, 7, (n, x, y, _) => { n.RotationDegrees = new(0, 0, x * -9); n.Scale = new(1, 1 + y * 0.10f, 1); });
+        r.Painted("ajay", 0.80f, 0.040f, 0.052f, new("ff9a7a")); foreach (var h in r.Parts["hair"].GetChildren().OfType<MeshInstance3D>()) { h.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; ((ShaderMaterial)h.MaterialOverride).With("edge", new Color(1, 0.55f, 0.4f, 0.7f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.35f)); }      // or his face would always be dark
+        return r;
+    }
 
     static Rig Ajay(int skin)
     {

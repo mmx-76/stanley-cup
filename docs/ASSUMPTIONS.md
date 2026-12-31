@@ -181,3 +181,9 @@ Choices made without asking, all easy to change.
 - The home screen keeps the old dockyard behind it, because max likes that screen as it is.
 - The names on the containers are made up.
 - Cal's belly swells a little more in the new look, because it rests smaller, so it still reaches as far as his hits.
+
+## M15: Arun and Ajay in the new look
+- They came next as a pair because they are brothers. max had not yet said who should be next.
+- Arun's headphones, water bottle and wireless mouse, and Ajay's chain, belt and wrist beads, are additions. The coat, rucksack, laptop, pony badge, stitched jeans and curls are as before.
+- Their skin is painted a little lighter than in the old look, because the new lighting made their faces too dark to read.
+- Ajay's curls cast no shadow, or his face would always be dark.
