@@ -1,9 +1,9 @@
 {
   "name": "Luc",
   "class": "Nimble",
-  "weight": 89.7,
-  "speed": 125.2,
-  "damage": 77,
+  "weight": 89,
+  "speed": 128.2,
+  "damage": 77.7,
   "fallSpeed": 90,
   "jump": 110,
   "height": 1.85,
@@ -80,7 +80,7 @@
       "active": 4,
       "recovery": 22,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
-      "hits": [{"x": 0.428, "y": 0.93, "x2": 1.819, "y2": 0.93, "r": 0.535, "damage": 18.4, "angle": 40, "base": 8.8, "growth": 0.45}],
+      "hits": [{"x": 0.428, "y": 0.93, "x2": 1.819, "y2": 0.93, "r": 0.535, "damage": 19.1, "angle": 40, "base": 8.8, "growth": 0.446}],
       "motion": [{"from": 14, "to": 19, "vx": 4}],
       "swooshes": [{"x": 0.1, "y": 0.93, "r": 2.2, "fromAngle": 75, "toAngle": -50}]
     },
@@ -91,9 +91,9 @@
       "recovery": 22,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.312, "knockback": 1.15},
       "hits": [
-        {"x": 0.589, "y": 0.823, "x2": 0.642, "y2": 1.818, "r": 0.535, "damage": 14.4, "angle": 90, "base": 8.8, "growth": 0.351},
-        {"x": -0.482, "y": 1.968, "x2": 0.535, "y2": 1.968, "r": 0.535, "damage": 14.4, "angle": 90, "base": 8.8, "growth": 0.351},
-        {"x": 0, "y": 1.915, "x2": 0, "y2": 3.381, "r": 0.535, "damage": 14.4, "angle": 90, "base": 8.8, "growth": 0.351}
+        {"x": 0.589, "y": 0.823, "x2": 0.642, "y2": 1.818, "r": 0.535, "damage": 14.3, "angle": 90, "base": 8.8, "growth": 0.348},
+        {"x": -0.482, "y": 1.968, "x2": 0.535, "y2": 1.968, "r": 0.535, "damage": 14.3, "angle": 90, "base": 8.8, "growth": 0.348},
+        {"x": 0, "y": 1.915, "x2": 0, "y2": 3.381, "r": 0.535, "damage": 14.3, "angle": 90, "base": 8.8, "growth": 0.348}
       ],
       "swooshes": [{"x": 0, "y": 0.93, "r": 2.8, "fromAngle": -10, "toAngle": 150}]
     },
@@ -104,8 +104,8 @@
       "recovery": 23,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [
-        {"x": 0.321, "y": 0.31, "x2": 1.819, "y2": 0.31, "r": 0.428, "damage": 15.4, "angle": 35, "base": 8.8, "growth": 0.403, "away": true},
-        {"x": -0.321, "y": 0.31, "x2": -1.819, "y2": 0.31, "r": 0.428, "damage": 15.4, "angle": 35, "base": 8.8, "growth": 0.403, "away": true}
+        {"x": 0.321, "y": 0.31, "x2": 1.819, "y2": 0.31, "r": 0.428, "damage": 15.1, "angle": 35, "base": 8.8, "growth": 0.399, "away": true},
+        {"x": -0.321, "y": 0.31, "x2": -1.819, "y2": 0.31, "r": 0.428, "damage": 15.1, "angle": 35, "base": 8.8, "growth": 0.399, "away": true}
       ],
       "swooshes": [{"x": 0, "y": 0.4, "r": 2.1, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 2.1, "fromAngle": 130, "toAngle": 185}]
     },
@@ -189,7 +189,7 @@
       "recovery": 18,
       "holdX": 1.31,
       "holdY": 0.5,
-      "hits": [{"damage": 5, "angle": 40, "base": 19.0, "growth": 0.208}]
+      "hits": [{"damage": 5.1, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Slingshot",
@@ -198,7 +198,7 @@
       "recovery": 20,
       "holdX": -1.31,
       "holdY": 0.6,
-      "hits": [{"damage": 6.6, "angle": 140, "base": 18.0, "growth": 0.267}]
+      "hits": [{"damage": 6.7, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Three, Two, One",
@@ -207,7 +207,7 @@
       "recovery": 20,
       "holdX": 0.2,
       "holdY": 1.76,
-      "hits": [{"damage": 6.6, "angle": 88, "base": 19.0, "growth": 0.224}]
+      "hits": [{"damage": 6.7, "angle": 88, "base": 19.0, "growth": 0.224}]
     },
     "throw_down": {
       "name": "Hard Landing",
@@ -216,7 +216,7 @@
       "recovery": 20,
       "holdX": 0.91,
       "holdY": 0.05,
-      "hits": [{"damage": 5, "angle": 75, "base": 19.0, "growth": 0.112}]
+      "hits": [{"damage": 5.1, "angle": 75, "base": 19.0, "growth": 0.112}]
     },
     "special_neutral": {"name": "Bottle Rocket", "startup": 15, "active": 1, "recovery": 16, "spawn": "bottle_rocket"},
     "special_side": {"name": "Rocket Sled", "startup": 14, "active": 1, "recovery": 24, "spawn": "rocket_sled"},
@@ -230,7 +230,7 @@
       "oncePerAir": true,
       "motion": [{"from": 1, "to": 12, "vx": 0, "vy": 0}],
       "aim": {"from": 13, "to": 30, "speed": 13.2, "tilt": 50},
-      "hits": [{"x": 0, "y": 0.93, "x2": 0.268, "y2": 1.968, "r": 0.535, "damage": 5.4, "angle": 80, "base": 18.0, "growth": 0.22}]
+      "hits": [{"x": 0, "y": 0.93, "x2": 0.268, "y2": 1.968, "r": 0.535, "damage": 5.5, "angle": 80, "base": 18.0, "growth": 0.22}]
     },
     "special_down": {
       "name": "Static Fire Test",
@@ -238,7 +238,7 @@
       "active": 12,
       "recovery": 14,
       "motion": [{"from": 12, "to": 15, "vy": 9}],
-      "hits": [{"x": -0.856, "y": -0.065, "x2": 0.856, "y2": -0.065, "r": 0.642, "damage": 5, "angle": 60, "base": 18.0, "growth": 0.26, "away": true}]
+      "hits": [{"x": -0.856, "y": -0.065, "x2": 0.856, "y2": -0.065, "r": 0.642, "damage": 5.1, "angle": 60, "base": 18.0, "growth": 0.26, "away": true}]
     },
     "ledge_attack": {
       "name": "Gantry Swing",
@@ -276,7 +276,7 @@
       "curve": 6,
       "life": 60,
       "vanishOnHit": true,
-      "hit": {"x": 0.0, "y": 0.0, "r": 0.3, "damage": 5.9, "angle": 55, "base": 17.0, "growth": 0.22}
+      "hit": {"x": 0.0, "y": 0.0, "r": 0.3, "damage": 5.7, "angle": 55, "base": 17.0, "growth": 0.22}
     }
   }
 }

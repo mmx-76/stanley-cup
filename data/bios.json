@@ -11,5 +11,6 @@
   "luc":         { "tags": ["Combustible", "Mechanical", "Fast ASF"], "pro": "Superb in the air", "con": "Weakest hits" },
   "freddy":      { "tags": ["Lanky", "Net-worthy", "Spike-happy"], "pro": "Jumps high, hits from afar", "con": "Needs good timing" },
   "james":       { "tags": ["Daywalker", "Hate This Guy", "Bats"], "pro": "Teleports out of trouble", "con": "Struggles when cornered" },
-  "ajay":        { "tags": ["Voluminous", "Conditioned", "Fitted ASF"], "pro": "Hair hits from a distance", "con": "Slow to escape" }
+  "ajay":        { "tags": ["Voluminous", "Conditioned", "Fitted ASF"], "pro": "Hair hits from a distance", "con": "Slow to escape" },
+  "zogggy":      { "tags": ["Pocket-sized", "Loaded", "Dead Shot"], "pro": "Hard to hit, hits from afar", "con": "Tiny reach up close" }
 }

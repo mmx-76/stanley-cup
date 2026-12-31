@@ -12,5 +12,6 @@
   "luc":         { "fill": "ff5a3c", "edge": "3a0606", "back": "7a1d1d", "size": 1.00 },
   "freddy":      { "fill": "ffffff", "edge": "10254e", "back": "2456b0", "size": 1.05 },
   "james":       { "fill": "f0c890", "edge": "2e1608", "back": "7a4526", "size": 1.05 },
-  "ajay":        { "fill": "ff5b6b", "edge": "14080c", "back": "241a2c", "size": 1.05 }
+  "ajay":        { "fill": "ff5b6b", "edge": "14080c", "back": "241a2c", "size": 1.05 },
+  "zogggy":      { "fill": "ffd23f", "edge": "1a1d44", "back": "3a49a8", "size": 1.00 }
 }

@@ -8,7 +8,7 @@ namespace StanleyCup;
 public sealed partial class Screens
 {
     const float Slant = 0.12f, PanelTop = 468, PanelHigh = 374;
-    readonly float[] share = [1, 1, 1, 1], swell = new float[12]; readonly int[] joinAt = new int[4], pickAt = new int[4], turnAt = new int[4]; readonly bool[] wasOn = new bool[4], wasSet = new bool[4]; readonly string[] wasShown = ["", "", "", ""];
+    readonly float[] share = [1, 1, 1, 1], swell = new float[Main.Roster.Length]; readonly int[] joinAt = new int[4], pickAt = new int[4], turnAt = new int[4]; readonly bool[] wasOn = new bool[4], wasSet = new bool[4]; readonly string[] wasShown = ["", "", "", ""];
     int allAt = -999; bool wasAll;
     sealed class Shard { public Vector2 P, V; public Color C; public float Size, Turn, Spin; public int Age, Life; }
     readonly List<Shard> shards = [];
@@ -19,7 +19,7 @@ public sealed partial class Screens
     /// Controllers that are plugged in but not playing yet.
     List<int> Waiting => InTournament ? [] : Enumerable.Range(2, 4).Where(d => Controls.Connected(d) && SlotOf(d) < 0).ToList();
 
-    static Rect2 CellRect(int i) => new(148 + i % Cols * 219, 146 + i / Cols * 156, 209, 146);
+    static Rect2 CellRect(int i) => new((i < Cols ? 134 : 228) + (i < Cols ? i : i - Cols) * 188, 146 + i / Cols * 156, 180, 146);
     Rect2 PanelRect(int i)
     {
         float gap = 16, room = 1500 - gap * (Places - 1), all = 0, x = 50; for (int k = 0; k < Places; k++) all += share[k];
@@ -45,7 +45,7 @@ public sealed partial class Screens
             if (clock - pickAt[i] == 16) { var r = PanelRect(i); Burst(new(r.GetCenter().X, r.End.Y - 50), Lettering.Fill(id), 22, 13); }
         }
         bool all = AllReady && pickAt.Max() < clock - 48; if (all && !wasAll) { allAt = clock; Game.Sfx.Play("hit_heavy", -7, 0); } wasAll = all;
-        for (int i = 0; i < 12; i++) { bool on = Over(CellRect(i)) || marks.Values.Any(m => m.Zone == Zone.Grid && m.Cell == i); swell[i] += ((on ? 1 : 0) - swell[i]) * 0.28f; }
+        for (int i = 0; i < Main.Roster.Length; i++) { bool on = Over(CellRect(i)) || marks.Values.Any(m => m.Zone == Zone.Grid && m.Cell == i); swell[i] += ((on ? 1 : 0) - swell[i]) * 0.28f; }
         for (int i = shards.Count - 1; i >= 0; i--) { var s = shards[i]; if (++s.Age > s.Life) { shards.RemoveAt(i); continue; } s.P += s.V; s.V = s.V * 0.93f + new Vector2(0, 0.32f); s.Turn += s.Spin; }
     }
 
@@ -119,9 +119,9 @@ public sealed partial class Screens
         Text(Bold, new(340, 109), rules, Lettering.Fit(Bold, rules, 21, 900), Colors.White, HorizontalAlignment.Center, 920, 5);
         hot.Add((bar, () => { Go(Page.Rules); back.Push(Page.Select); }));
 
-        foreach (int i in Enumerable.Range(0, 12).OrderBy(i => swell[i])) DrawCell(i);
+        foreach (int i in Enumerable.Range(0, Main.Roster.Length).OrderBy(i => swell[i])) DrawCell(i);
         // Everyone's marker: a coloured frame with a tab, stacked so shared cells stay readable
-        var seen = new int[12]; var tabs = new List<Action>();
+        var seen = new int[Main.Roster.Length]; var tabs = new List<Action>();
         foreach (var m in marks.Values)
         {
             if (m.Zone != Zone.Grid) continue;

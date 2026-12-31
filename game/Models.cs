@@ -3,13 +3,13 @@ using static StanleyCup.Rig;
 
 namespace StanleyCup;
 
-/// The twelve fighters, built from simple shapes on the shared rig.
+/// The thirteen fighters, built from simple shapes on the shared rig.
 public static class Models
 {
     public static Rig Build(string id, int skin) => id switch
     {
         "cal" => Cal(skin), "foxy" => Foxy(skin), "freddy" => Freddy(skin), "mr_pog" => Pog(skin), "bonk" => skin >= Other ? Bonk(skin - Other) : Eksart(skin), "glug" => Glug(skin),
-        "gog" => Gog(skin), "arun" => Arun(skin), "luc" => Luc(skin), "james" => James(skin), "ajay" => Ajay(skin), _ => Tom(skin),
+        "gog" => Gog(skin), "arun" => Arun(skin), "luc" => Luc(skin), "james" => James(skin), "ajay" => Ajay(skin), "zogggy" => Zogggy(skin), _ => Tom(skin),
     };
 
     static readonly int[] Both = [-1, 1];
@@ -397,6 +397,39 @@ public static class Models
         for (int o = 0; o <= 2; o += 2) { r.Limb(o, 0.080f, 0.064f, 0.35f, new(0.3f, 2.06f, flesh), new(0, 0.66f, tee, 0.012f, 0.005f), new(0.60f, 0.70f, red, 0.017f)); r.Fist(r.J[o + 1], flesh, 0.110f, o == 0 ? -1 : 1, -r.Fore - 0.05f); }
         r.LegPair(jeans, jeans, shoe, 0.094f, 0.074f, 0.155f, 0.088f, 0.106f, 0.25f, 1.92f, 0.008f, 0.008f, sole);
         foreach (int o in new[] { 4, 6 }) r.Bends(Sculptor.Pipe(r.J[o], stitch, Enumerable.Range(0, 9).Select(i => new Vector3(-0.012f, -0.06f - i * 0.082f, (o == 4 ? 1 : -1) * Mathf.Lerp(0.118f, 0.084f, i / 8f))).ToArray(), _ => 0.004f), o);
+        return r;
+    }
+
+    // ---------------------------------------------------------------- Zogggy
+
+    static Rig Zogggy(int skin)
+    {
+        // The smallest fighter: a T-shirt several sizes too big, joggers bunched at the ankles, and a rifle nearly as long as she is tall
+        var r = new Rig(skin) { Look = Style.Sticker, Thigh = 0.24f, Shin = 0.25f, Upper = 0.25f, Fore = 0.23f, Size = 0.86f, Stars = 1.95f, Swoosh = new(1, 0.80f, 0.25f), Stretch = false };
+        var flesh = r.M("f6cbb0"); var tee = r.Cloth("262a58"); var white = r.M("ffffff", 0); var jogger = r.M("9d989a"); var cuff = r.M("7f7a80", 0.012f); var shoe = r.M("4a78c8"); var sole = r.M("f4f4f6", 0.012f);
+        r.Joints(0.09f, 0.02f, 0.56f, 0.40f, 0.235f, 0.105f);
+        Sculptor.Blob(r.Hips, jogger, 0.10f, 0.026f, Clay.Egg(-0.01f, 0.04f, 0, 0.165f, 0.13f, 0.195f), Clay.Egg(0, -0.05f, 0.09f, 0.13f, 0.12f, 0.11f), Clay.Egg(0, -0.05f, -0.09f, 0.13f, 0.12f, 0.11f));
+        var body = new Tailor.Trunk([(0, 0.232f), (0.25f, 0.212f), (0.65f, 0.178f), (0.88f, 0.135f), (1, 0.086f)], [(0, 0.285f), (0.25f, 0.262f), (0.70f, 0.248f), (0.88f, 0.200f), (1, 0.096f)], -0.22f, 0.74f, 0.012f);
+        Tailor.Wear(r, tee, body, 0.004f, folds: 0.010f); Tube(r.Chest, flesh, 0.02f, 0.52f, 0, 0.074f, 0.22f);
+        Tailor.Surface(r.Chest, tee, (a, v) => body.At(a, 0.965f + 0.045f * v, 0.014f), 0, 1, rows: 3);
+        // A plain white shape on the front
+        Sculptor.Pipe(r.Chest, white, Enumerable.Range(0, 33).Select(i => { float a = i * MathF.Tau / 32, c = MathF.Cos(a), s = MathF.Sin(a); float q = MathF.Pow(MathF.Pow(MathF.Abs(c), 4) + MathF.Pow(MathF.Abs(s), 4), -0.25f); return body.At(-c * q * 0.40f, 0.56f + s * q * 0.135f, 0.010f); }).ToArray(), _ => 0.021f, rings: 72);
+        r.Sculpt("zogggy", 0.045f, 0.085f);
+        for (int o = 0; o <= 2; o += 2) { r.Limb(o, 0.066f, 0.052f, 0.15f, new(0.4f, 2.06f, flesh), new(0, 1.02f, tee, 0.034f, 0.010f)); r.Fist(r.J[o + 1], flesh, 0.098f, o == 0 ? -1 : 1, -r.Fore - 0.05f); }
+        r.LegPair(jogger, cuff, shoe, 0.092f, 0.076f, 0.150f, 0.088f, 0.104f, 0.12f, 1.82f, 0.016f, 0.012f, sole);
+        // The rifle rides on her back until it is needed
+        var sling = Group(r.Chest, -0.245f, 0.26f, 0); sling.RotationDegrees = new(38, 0, 90); var gun = Props.Build("rifle", Colors.White)!; gun.Scale = Vector3.One * 0.74f; gun.Position = new(-0.20f, 0, 0); sling.AddChild(gun);
+        Sculptor.Pipe(r.Chest, r.M("6b4a2c", 0.010f), [new(-0.20f, 0.44f, 0.17f), new(0.02f, 0.475f, 0.150f), new(0.165f, 0.34f, 0.08f), new(0.205f, 0.12f, -0.08f), new(0.14f, 0.0f, -0.24f), new(-0.16f, -0.02f, -0.20f)], _ => 0.018f);
+        // She stands on her ammunition box to win
+        r.Perch = Group(r.Turn); r.Perch.Visible = false; var tan = r.M("b58a5c"); Box(r.Perch, tan, 0, 0.13f, 0, 0.62f, 0.26f, 0.80f); Box(r.Perch, r.M("a07848"), 0, 0.285f, 0, 0.66f, 0.05f, 0.84f); Box(r.Perch, r.M("7c5a34", 0.008f), 0.325f, 0.24f, 0, 0.03f, 0.09f, 0.16f);
+        // Cheeks that fill up with beer, and skis for being towed on
+        var puffed = Group(r.Head); foreach (int s in Both) Ball(puffed, flesh, 0.120f, 0.075f, 0.082f * s, 0.062f, 0.058f, 0.060f); puffed.Visible = false;
+        var skis = new List<Node3D>(); foreach (int o in new[] { 5, 7 }) { var k = Group(r.J[o], 0.10f, -r.Shin - 0.115f, 0); Sculptor.Pipe(k, r.M("ff8a2a"), [new(-0.46f, 0, 0), new(0.30f, 0, 0), new(0.52f, 0.05f, 0), new(0.62f, 0.17f, 0)], t => 0.060f * Sculptor.Ends(t, 0.05f, 0.1f)).Scale = new(1, 0.42f, 1); k.Visible = false; skis.Add(k); }
+        r.Extras.Add(m =>
+        {
+            bool fight = m.State == StanleyCup.Core.State.Attack; sling.Visible = !(fight && Props.Rifled.Contains(m.Move)); foreach (var k in skis) k.Visible = fight && m.Move == "dash_attack";
+            puffed.Visible = fight && m.Move == "special_side" && m.Winding; if (puffed.Visible) puffed.Scale = Vector3.One * (1.08f + 0.06f * MathF.Sin(m.Time * 40));
+        });
         return r;
     }
 }

@@ -92,6 +92,31 @@ public static class Props
                 Box(n, M("ffffff", 0), 0, 0.02f, 0.112f, 0.24f, 0.22f, 0.012f); Sculptor.Pipe(n, M("231714", 0), Enumerable.Range(0, 16).Select(i => { float a = i * 0.7f, r = 0.075f - i * 0.0042f; return new Vector3(MathF.Cos(a) * r, 0.02f + MathF.Sin(a) * r, 0.122f); }).ToArray(), _ => 0.012f, rings: 50);
                 foreach (var (x, y, r) in new[] { (0.24f, 0.30f, 0.06f), (-0.22f, 0.20f, 0.045f), (0.16f, 0.46f, 0.04f) }) Ball(n, Glass("ffffff", 0.6f), x, y, 0.05f, r, r, r); break;
             case "rocket_sled": RocketSled(n); break;
+            // ------------------------------------------------ Zogggy: a toy-like rifle, and cans of beer
+            case "rifle": Rifle(n); break;
+            case "rifle_back": { var g = Group(n, 0.60f, 0, 0); g.RotationDegrees = new(0, 180, 0); Rifle(g); break; }
+            case "can": { var g = Group(n, 0.04f, 0, 0); g.RotationDegrees = new(0, 0, 90); Can(g, 1); break; }
+            case "can_sip": { var g = Group(n, 0.10f, 0.02f, 0); g.RotationDegrees = new(0, 0, 215); Can(g, 1); break; }
+            case "can_big": { var g = Group(n, 0.16f, 0, 0); g.RotationDegrees = new(0, 0, 90); Can(g, 2.1f); break; }
+            case "can_flat": { var g = Group(n, 0.05f, 0, 0); g.RotationDegrees = new(0, 0, 90); g.Scale = new(1.25f, 0.35f, 1.25f); Can(g, 1); break; }
+            case "beer_can": Can(Group(n, 0, 0.02f, 0), 1.35f); break;
+            case "cans_wide": foreach (int s in new[] { -1, 1 }) { var g = Group(n, 0.95f * s - 0.6f, -0.05f, 0); g.RotationDegrees = new(0, 0, -34 * s); Can(g, 1.5f); } break;
+            case "rifle_shot": Cone(n, M("ffcf4a"), 0.10f, 0, 0, 0.075f, 0.012f, 0.24f, 0, 0, -90); Tube(n, M("d98e1f"), -0.08f, 0, 0, 0.075f, 0.20f, 0, 0, 90); Cone(n, Glass("fff2b0", 0.7f), -0.62f, 0, 0, 0.055f, 0.005f, 0.9f, 0, 0, 90); break;
+            case "muzzle": case "muzzle_big": for (int i = 0; i < 7; i++) { float a = (i - 3) * 26; float l = 0.62f - MathF.Abs(i - 3) * 0.10f; var g = Group(n); g.RotationDegrees = new(0, 0, a); Cone(g, M(i % 2 == 0 ? "ff8a1e" : "ffd23f", 0), l / 2, 0, 0, 0.10f, 0.004f, l, 0, 0, -90); } Ball(n, M("fffbe0", 0), 0.03f, 0, 0.05f, 0.11f, 0.09f, 0.08f); break;
+            case "beer_spray":
+                // Beer from her mouth: a fan of wobbling streams that breaks up into drops and froth
+                var rng = new Random(4); float U(float lo, float hi) => lo + (hi - lo) * rng.NextSingle();
+                for (int i = 0; i < 9; i++)
+                {
+                    float a = (i - 4) * 0.052f, l = 1.75f + 0.45f * MathF.Cos(i * 2.3f), w = U(0, 6); var path = Enumerable.Range(0, 7).Select(k => { float t = k / 6f; return new Vector3(t * l, MathF.Sin(a) * t * l + 0.03f * MathF.Sin(w + t * 8) * t, 0.03f * (i % 3)); }).ToArray();
+                    Sculptor.Pipe(n, M(i % 3 == 0 ? "ffe08a" : i % 3 == 1 ? "ffbf35" : "f5a623", 0), path, t => 0.022f + 0.055f * MathF.Sin(MathF.PI * MathF.Pow(t, 0.8f)));
+                }
+                for (int i = 0; i < 34; i++) { float t = U(0.35f, 1.08f), y = U(-1, 1) * 0.24f * t, r = U(0.022f, 0.075f) * (0.5f + 0.6f * t); Ball(n, M(i % 3 == 0 ? "ffc542" : "fffaf0", 0.007f), t * 2.2f, y * 1.9f, U(0.02f, 0.18f), r * 1.25f, r, r); }
+                break;
+            case "burp": foreach (var (x, y, s) in new[] { (-0.28f, 0f, 0.22f), (0.02f, 0.12f, 0.32f), (0.32f, 0.02f, 0.22f), (0.05f, -0.16f, 0.2f) }) Ball(n, Glass("d9f0a0", 0.85f), x, y, 0, s, s * 0.85f, s * 0.7f); break;
+            case "fizz": Cone(n, Glass("ffd05a", 0.75f), 0, -0.45f, 0, 0.09f, 0.26f, 0.9f); for (int i = 0; i < 12; i++) { float a = i * 2.4f, d = 0.10f + 0.20f * (i % 4) / 3f, r = 0.09f + 0.05f * (i % 3); Ball(n, M("fffaf0", 0.012f), MathF.Cos(a) * d, 0.02f + 0.16f * MathF.Sin(i * 1.7f), MathF.Sin(a) * d, r, r, r); } break;
+            case "beer_puddle": Ball(n, M("f0b030"), 0, 0, 0, 0.74f, 0.05f, 0.36f); for (int i = 0; i < 14; i++) { float a = i * 2.4f, r = 0.05f + 0.03f * (i % 3); Ball(n, M("fffaf0", 0.01f), MathF.Cos(a) * 0.58f, 0.05f, MathF.Sin(a) * 0.28f, r, r * 0.8f, r); } break;
+            case "tow_rope": Sculptor.Pipe(n, M("d43a3a"), [new(0, 0, -0.16f), new(0, 0, 0.16f)], _ => 0.028f); foreach (int s in new[] { -1, 1 }) Sculptor.Pipe(n, M("f4efe2", 0.010f), [new(0, 0, 0.15f * s), new(0.35f, 0.02f, 0.02f * s), new(1.5f, 0.05f, 0)], _ => 0.014f); Cone(n, Glass("ffffff", 0.0f), 0, 0, 0, 0.01f, 0.01f, 0.01f); break;
             case "root": Sculptor.Pipe(n, M("6b4a34"), [new(-2.2f, -0.5f, 0), new(-1.6f, -0.1f, 0.08f), new(-1.0f, -0.35f, -0.05f), new(-0.4f, 0.0f, 0.06f), new(0.1f, -0.1f, 0), new(0.35f, 0.25f, 0), new(0.2f, 0.45f, 0)], t => 0.17f - 0.12f * t); foreach (var (x, y) in new[] { (-1.6f, 0.05f), (-0.4f, 0.12f) }) Sculptor.Pipe(n, M("6b4a34"), [new(x, y - 0.1f, 0), new(x + 0.1f, y + 0.12f, 0.05f), new(x + 0.28f, y + 0.18f, 0.08f)], t => 0.05f - 0.035f * t); break;
             case "roots": foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 3; i++) { float x = s * (0.1f + i * 0.45f); Sculptor.Pipe(n, M("6b4a34"), [new(x, -0.5f, 0), new(x + s * 0.12f, 0.15f, 0.05f), new(x + s * 0.34f, 0.42f - i * 0.05f, 0)], t => 0.12f - 0.09f * t); } break;
             case "vine": Sculptor.Pipe(n, M("6f8f3a"), Enumerable.Range(0, 14).Select(i => new Vector3(MathF.Sin(i * 1.1f) * 0.12f, i * 0.16f - 0.3f, MathF.Cos(i * 1.1f) * 0.12f)).ToArray(), _ => 0.045f, rings: 60); for (int i = 0; i < 7; i++) Ball(n, M(i % 2 == 0 ? "ef6a22" : "ffb03a", 0.01f), 0.17f * (i % 2 == 0 ? 1 : -1), i * 0.28f - 0.1f, 0.05f, 0.13f, 0.07f, 0.03f, 0, 0, i % 2 == 0 ? 30 : -30); break;
@@ -230,6 +255,26 @@ public static class Props
             Sculptor.Pipe(half, steel, [new(0, 0, 0), new(-0.25f, -0.06f * s, 0), new(-0.42f, -0.15f * s, 0)], _ => 0.045f); Ring(half, grip, -0.60f, -0.22f * s, 0, 0.17f, 0.045f, 90);
         }
         Ball(all, pin, 0, 0, 0.05f, 0.05f, 0.05f, 0.04f);
+    }
+
+    /// Moves for which Zogggy takes the rifle off her back.
+    public static readonly HashSet<string> Rifled = ["jab1", "jab2", "jab3", "tilt_side", "smash_side", "smash_up", "air_neutral", "air_back", "air_down", "throw_forward", "special_neutral", "special_up", "ledge_attack"];
+
+    /// A chunky toy of a hunting rifle, held by the grip and pointing along +X.
+    static void Rifle(Node3D n)
+    {
+        var wood = M("a5642f"); var steel = M("4a5364"); var shine = M("b9c6d6", 0); var cap = M("ff7a2a");
+        Sculptor.Blob(n, wood, 0.05f, 0.018f, Clay.Roll(new(-0.40f, -0.10f, 0), new(-0.10f, 0.01f, 0), 0.085f, 0.055f), Clay.Roll(new(-0.10f, 0.01f, 0), new(0.48f, 0.035f, 0), 0.058f, 0.044f), Clay.Egg(-0.42f, -0.12f, 0, 0.05f, 0.11f, 0.05f)).Scale = new(1, 1, 0.8f);
+        Sculptor.Pipe(n, steel, [new(-0.06f, 0.075f, 0), new(0.45f, 0.078f, 0), new(0.98f, 0.078f, 0)], _ => 0.030f); Cone(n, cap, 1.00f, 0.078f, 0, 0.045f, 0.045f, 0.08f, 0, 0, -90);
+        Sculptor.Pipe(n, steel, [new(-0.06f, 0.155f, 0), new(0.28f, 0.155f, 0)], t => t < 0.2f || t > 0.8f ? 0.040f : 0.028f); Ball(n, shine, 0.30f, 0.155f, 0, 0.012f, 0.030f, 0.030f); foreach (float x in new[] { 0.02f, 0.20f }) Box(n, steel, x, 0.115f, 0, 0.03f, 0.06f, 0.03f);
+        Sculptor.Pipe(n, steel, [new(-0.02f, 0.07f, 0.02f), new(-0.03f, 0.05f, 0.08f), new(-0.04f, 0.02f, 0.10f)], _ => 0.012f); Ball(n, steel, -0.04f, 0.01f, 0.10f, 0.022f, 0.022f, 0.022f); Ring(n, steel, 0.0f, -0.055f, 0, 0.045f, 0.010f, 90);
+    }
+
+    /// A gold can of beer standing up, with a made-up label: a white mountain on a red band.
+    static void Can(Node3D n, float size)
+    {
+        var c = Group(n); c.Scale = Vector3.One * size; Cone(c, M("f2b632"), 0, 0, 0, 0.078f, 0.078f, 0.20f); Cone(c, M("d6dde6"), 0, 0.112f, 0, 0.078f, 0.062f, 0.026f); Cone(c, M("d6dde6"), 0, -0.112f, 0, 0.062f, 0.078f, 0.026f); Cone(c, M("d03a2c", 0), 0, 0, 0, 0.0795f, 0.0795f, 0.085f);
+        foreach (int s in new[] { -1, 1 }) Tri(c, M("ffffff", 0), new(-0.045f, -0.032f, 0.080f * s), new(0.045f, -0.032f, 0.080f * s), new(0, 0.034f, 0.080f * s), 0.006f); Ball(c, M("8b95a3", 0), 0.02f, 0.127f, 0, 0.026f, 0.006f, 0.016f);
     }
 
     /// A hair dryer blowing along +X. It sits well behind the hit, and the gust fills the space between.

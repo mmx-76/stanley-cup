@@ -140,7 +140,7 @@ public sealed partial class FinishShow : SubViewport
             float t = (time * 0.42f + a.Seed) % 1; bool howl = t > 0.55f; p = a.Book[howl ? "wail" : "cry"].Copy(); float sob = MathF.Sin(time * (howl ? 27 : 15) + a.Seed);
             p.A[8].X += (howl ? 1.6f : 4) * sob; p.A[9].X += (howl ? 2 : -3) * sob; if (!howl) { p.A[1].X += 7 * MathF.Sin(time * 11); p.A[3].X -= 7 * MathF.Sin(time * 11); } a.Cur = Pose.Lerp(a.Cur, p, 0.14f);
         }
-        r.Show(a.Cur, true); r.Turn.RotationDegrees = new(0, turn, 0); r.Tip(a.Cur.Flip, a.High / 2 / r.Size); r.Turn.Position = a.At;
+        r.Show(a.Cur, true); r.Climb(a.Won); r.Turn.RotationDegrees = new(0, turn, 0); r.Tip(a.Cur.Flip, a.High / 2 / r.Size); r.Turn.Position = a.At;
         foreach (var x in r.Extras) x(new(time, dt, default, true, false, false, "", State.Idle));
         if (a.Won) return;
         // The tears start at the outside of each eye

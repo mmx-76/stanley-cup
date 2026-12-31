@@ -43,7 +43,7 @@ public sealed class Settings
 /// Runs the game: menus on top of a background fight, matches, and the practice yard.
 public sealed partial class Main : Node3D
 {
-    public static readonly string[] Roster = ["cal", "mr_pog", "bonk", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "ajay"];
+    public static readonly string[] Roster = ["cal", "mr_pog", "bonk", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "ajay", "zogggy"];
     public static readonly string[] StageIds = ["snowy_mountain", "village_fete", "night_dockyard", "practice_yard"];
 
     public World World = null!;
@@ -96,7 +96,7 @@ public sealed partial class Main : Node3D
         var args = OS.GetCmdlineUserArgs();
         int t = Array.IndexOf(args, "--selftest");
         // The self-test never touches real saves
-        SaveDir = t >= 0 ? Path.Combine(t + 1 < args.Length ? args[t + 1] : home, "saves_" + (t + 2 < args.Length ? args[t + 2] == "reopen" ? "night" : args[t + 2] : "all")) : Path.Combine(home, "saves");
+        SaveDir = t >= 0 ? Path.Combine(t + 1 < args.Length ? args[t + 1] : home, "saves_" + (t + 2 < args.Length ? args[t + 2] == "reopen" ? "night" : args[t + 2].Split(':')[0] : "all")) : Path.Combine(home, "saves");
         Engine.MaxFps = 60;
         if (t >= 0) GetWindow().SetFlag(Window.Flags.NoFocus, true);      // a self-test never takes the keyboard from whoever is using the PC
         Input.UseAccumulatedInput = false;

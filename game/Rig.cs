@@ -18,6 +18,8 @@ public sealed partial class Rig
     public Node3D[] Brows = [];
     static readonly Dictionary<string, PackedScene> Heads = [];     // kept, so nothing is read from disk in a match
     public readonly List<Node3D> Skis = [];
+    public Node3D? Perch; public const float PerchHeight = 0.30f;      // something to stand on after a win
+    public void Climb(bool won) { if (Perch == null) return; Perch.Visible = won; if (won) Body.Position += new Vector3(0, PerchHeight, 0); }
     public Node3D? Hat;                  // from the Blender model, if it wears one
     public bool Yell, Blink, Worn;             // eyes shut for a moment; looking worried at high damage
     public float BrowRest = -6;
@@ -131,7 +133,7 @@ public sealed partial class Rig
     /// A head made in Blender (art/heads.py), in named pieces so that it can still blink, frown and shout.
     public void Sculpt(string id, float mouthY, float mouthW)
     {
-        float was = pattern; pattern = Look == Style.Knitted ? 0 : Look == Style.Lifelike ? 0.15f : Look == Style.Enamel ? 0.45f : Look is Style.Comic or Style.Anime or Style.Oils or Style.Console ? 0.2f : 1;
+        float was = pattern; pattern = Look == Style.Knitted ? 0 : Look == Style.Lifelike ? 0.15f : Look == Style.Enamel ? 0.45f : Look is Style.Comic or Style.Anime or Style.Oils or Style.Console or Style.Sticker ? 0.2f : 1;
         var line = M("ffffff", 0.013f); var plain = M("ffffff", 0); Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * 1.2f;
         if (!Heads.TryGetValue(id, out var packed)) Heads[id] = packed = GD.Load<PackedScene>($"res://models/{id}.glb"); var scene = packed.Instantiate();
         foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())

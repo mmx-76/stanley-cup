@@ -208,7 +208,7 @@ public sealed partial class World
         float mult = f.StaleFactor(p.Id);
         for (int i = 0; i < p.Count; i++)
         {
-            float a = (i - (p.Count - 1) / 2f) * p.Fan * MathF.PI / 180;
+            float a = ((i - (p.Count - 1) / 2f) * p.Fan + Math.Clamp(f.In.Y, -1, 1) * p.Aim) * MathF.PI / 180;
             var v = new Vector2(p.Speed * MathF.Cos(a), p.Vy + p.Speed * MathF.Sin(a));
             Entities.Add(new Entity(p, f.Id, pos, f.Facing, mult) { Vel = new(v.X * f.Facing, v.Y), Uid = ++nextUid });
         }

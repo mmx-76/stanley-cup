@@ -10,7 +10,7 @@ uniform float grain = 0.05;  // how mottled and bumpy the surface is
 uniform float fine = 7.0;    // size of the grain, in bumps per metre
 uniform float gloss = 0.22;
 uniform float rim = 1.0;     // how much edge light it catches; scenery gets next to none, or flat ground would shine
-uniform int style = 0;       // 0 plain, 1 comic, 2 anime, 3 old console, 4 metal and enamel, 5 lifelike, 6 knitted, 7 pen and ink, 8 fur, 9 watercolour, 10 oils, 11 clay
+uniform int style = 0;       // 0 plain, 1 comic, 2 anime, 3 old console, 4 metal and enamel, 5 lifelike, 6 knitted, 7 pen and ink, 8 fur, 9 watercolour, 10 oils, 11 clay, 12 sticker
 uniform float pattern = 1.0; // how strongly the style's own texture shows
 uniform float metal = 0.0;
 varying vec3 p; varying vec3 mn; varying float lift;
@@ -54,6 +54,7 @@ void fragment() {
 		float scratch = smoothstep(0.80, 0.90, noise(p * vec3(6.0, 70.0, 22.0))) * metal, dirt = smoothstep(0.52, 0.80, noise(p * 5.0) * 0.6 + noise(p * 19.0) * 0.4) * metal; c = mix(c, vec3(0.62, 0.64, 0.66), scratch * 0.45); c = mix(c, vec3(0.13, 0.08, 0.05), dirt * 0.55 * pattern);
 		METALLIC = 0.45 * metal * (1.0 - dirt); EMISSION = c * 0.0; ROUGHNESS = mix(mix(0.62, 0.10, pattern), 0.36, metal) + 0.4 * dirt; SPECULAR = mix(0.25, 0.6, max(pattern, metal)); bump = noise(p * 14.0); amount = 0.003 * metal;
 	} else if (style == 5) { float a = noise(p * 11.0), weave = sin(p.x * 420.0 + p.z * 420.0) * sin(p.y * 420.0); bump = a; amount = 0.012 * pattern; c *= 0.95 + 0.07 * a + 0.03 * weave * pattern; ROUGHNESS = mix(0.8, 0.42, pattern); SPECULAR = 0.35; }
+	else if (style == 12) { float speck = noise(vec3(FRAGCOORD.xy * 0.35, 0.0)); float g = dot(c, vec3(0.3, 0.59, 0.11)); c = max(mix(vec3(g), c, 1.06), vec3(0.0)) * (0.97 + 0.05 * speck); }
 	else if (style == 3) { NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(mn, 0.0)).xyz); c = floor(sqrt(max(c, vec3(0.0))) * 9.0 + bayer(floor(FRAGCOORD.xy / 2.0)) * 0.9) / 9.0; c *= c; }
 	else if (grain > 0.0) {
 		bump = noise(p * fine) * 0.55 + noise(p * fine * 2.7 + 5.0) * 0.30 + noise(p * fine * 0.31 + 9.0) * 0.15;
@@ -88,6 +89,7 @@ void light() {
 	else if (style == 6 || style == 8) { s = smoothstep(-0.35, 1.0, d); shine = 0.02; glint = style == 6 ? 0.22 : 0.9; }
 	else if (style == 4) { s = max(d, 0.0); shine = 1.3; tight = 160.0; glint = 0.9; }
 	else if (style == 5) { s = smoothstep(-0.10, 1.0, d); shine = 0.40 * pattern + 0.04; tight = 34.0; }
+	else if (style == 12) { s = 0.46 + 0.42 * smoothstep(0.20, 0.24, d + (1.0 - pattern) * 0.2); shine = 0.0; glint = 0.0; s += 0.12 * smoothstep(0.90, 0.92, d); }     // flat print, one soft step of shade and a gloss patch
 	else if (style == 11) { s = smoothstep(-0.18, 0.95, d); shine = 0.30; tight = 22.0; }
 	else s = mix(smoothstep(-0.12, 0.95, d), smoothstep(0.08, 0.24, d) * 0.85, 0.38);
 	DIFFUSE_LIGHT += s * ATTENUATION * LIGHT_COLOR / PI;

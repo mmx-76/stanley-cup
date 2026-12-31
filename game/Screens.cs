@@ -98,7 +98,7 @@ public sealed partial class Screens : Control
             case Page.Finish: if (clock - finishAt > 30 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); EndFinish(); } return;
             case Page.Controls: PressControls(e); return;
             case Page.Moves:
-                if (e.Kind == Nav.Left) moveFighter = (moveFighter + 11) % 12; else if (e.Kind == Nav.Right) moveFighter = (moveFighter + 1) % 12; else if (e.Kind is Nav.Back or Nav.Ok or Nav.Start) Back();
+                if (e.Kind == Nav.Left) moveFighter = (moveFighter + Main.Roster.Length - 1) % Main.Roster.Length; else if (e.Kind == Nav.Right) moveFighter = (moveFighter + 1) % Main.Roster.Length; else if (e.Kind is Nav.Back or Nav.Ok or Nav.Start) Back();
                 return;
         }
         if (PressExtra(e)) return;
@@ -223,7 +223,7 @@ public sealed partial class Screens : Control
         return l;
     }
 
-    static void Turn(Slot s, int d) => s.Fighter = Main.Roster[(Array.IndexOf(Main.Roster, s.Fighter) + d + 12) % 12];
+    static void Turn(Slot s, int d) => s.Fighter = Main.Roster[(Array.IndexOf(Main.Roster, s.Fighter) + d + Main.Roster.Length) % Main.Roster.Length];
 
     void LeaveMatch()
     {
@@ -388,7 +388,7 @@ public sealed partial class Screens : Control
         string id = Main.Roster[moveFighter]; var f = Game.Data.Fighters[id];
         Lettering.Name(this, id, f.Name, new(380, 78), 66, HorizontalAlignment.Center, 840); Heading("", $"{f.Class}     weight {f.Weight:0}     speed {f.Speed:0}     damage {f.Damage:0}");
         if (Pics.Face(id, 0) is { } face) DrawTextureRect(face, new(110, 6, 130, 130), false);
-        Button(new(300, 34, 60, 56), "<", () => moveFighter = (moveFighter + 11) % 12); Button(new(1240, 34, 60, 56), ">", () => moveFighter = (moveFighter + 1) % 12);
+        Button(new(300, 34, 60, 56), "<", () => moveFighter = (moveFighter + Main.Roster.Length - 1) % Main.Roster.Length); Button(new(1240, 34, 60, 56), ">", () => moveFighter = (moveFighter + 1) % Main.Roster.Length);
         for (int i = 0; i < MoveKeys.Length; i++)
         {
             var (mid, how) = MoveKeys[i]; var m = f.Moves[mid]; int col = i < 13 ? 0 : 1; float x = 70 + col * 740, y = 158 + (col == 0 ? i : i - 13) * 53;

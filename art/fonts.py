@@ -261,6 +261,14 @@ def combed(g):
     if not g.ch.isalnum(): return
     for k in range(-3, 9): g.cut(0.5 + np.where(g.d < 0.40, (abs(g.X + 0.35 * g.Y - 0.115 * k - 0.030 * np.sin(g.Y * 15 + k)) - 0.0085) / g.pw, 9))
 
+def shot(g):
+    """Two clean bullet holes in each letter, with a short crack or two."""
+    if not g.ch.isalnum(): return
+    rng = np.random.default_rng(g.seed + 5); on = np.argwhere(g.d < 0.16)
+    for k in range(2):
+        if not len(on): return
+        j, i = on[rng.integers(len(on))]; x, y = g.X[j, i], g.Y[j, i]; g.cut(0.5 + (np.hypot(g.X - x, g.Y - y) - 0.042) / g.pw)
+
 def snowcap(g):
     """A gap that parts the snow on top from the rest, in a ragged line."""
     if not g.ch.isalnum(): return
@@ -303,6 +311,8 @@ FONTS = {
     "james": dict(name="Stanley James", wide=0.56, stem=0.205, bar=0.115, corner="round", radius=0.26, space=0.075, effects=[serifs(0.085, 0.125), spurs(0.060), torn(0.045)], facet=0.8, small=0.82),
     # Combed: thick wavy locks with the parting lines showing
     "ajay": dict(name="Stanley Ajay", wide=0.60, stem=0.275, bar=0.225, corner="round", caps="round", space=0.045, warp=[rough(0.030, 2.6), lean(0.12)], effects=[combed], small=1),
+    # Short, wide and wobbly, shot full of holes
+    "zogggy": dict(name="Stanley Zogggy", wide=0.74, stem=0.285, bar=0.235, corner="round", radius=0.10, space=0.045, warp=[tilt(0.10), belly(0.08)], effects=[shot], small=1),
 }
 FONTS["cal"]["effects"] = []
 

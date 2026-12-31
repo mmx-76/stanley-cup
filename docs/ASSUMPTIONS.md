@@ -91,7 +91,7 @@ Choices made without asking, all easy to change.
 
 ## M8: the second round of changes
 - "George" was read as Gog, "Aaron" as Arun and "Luke" as Luc.
-- The lettering and all 12 name styles are drawn for this game by `art/fonts.py`. A new fighter needs its own name style too, listed in `data/names.json`.
+- The lettering and all 13 name styles are drawn for this game by `art/fonts.py`. A new fighter needs its own name style too, listed in `data/names.json`.
 - "Larger stages" was read as larger versions of the same three. They are used when three or four are fighting; two still get the normal size. The practice yard has one size.
 - "Easier to hit" was read as easier for Freddy to land. The balls start closer to him, are bigger, and bend up or down a little towards the nearest opponent ahead (`seek`). They do slightly less damage in return, and all fighters were rebalanced afterwards.
 - Art styles were chosen for each fighter without asking. James keeps his drawn design and head; only pen shading was added to his body.
@@ -139,3 +139,14 @@ Choices made without asking, all easy to change.
 - `sim/start` had out-of-date moves for Bonk, Mr. Pog, Perfect Tom, Foxy and Luc. All five were replaced with their real ones.
 - The Griddy went to Luc and the Dougie to Freddy. Both are built from the steps of the real dances. The other dances are our own.
 - The music has been measured but nobody has listened to it.
+
+## M11: Zogggy
+- Ajay already has Kettle's place, so Zogggy is a 13th fighter and nobody leaves. She starts from the numbers Kettle had in M9, and shares no moves with Ajay.
+- She is drawn 1.49 m tall and her hit area is 1.62 m, a little above her head as asked. It is still the smallest in the game.
+- Her look is a glossy sticker with a white edge. It comes from photos max sent, which are not in the repository or the game.
+- The rifle is a cartoon toy with an orange tip that fires a cork-like slug. The beer can has a made-up label.
+- Spit Take: the swig fits inside the move's 15-frame wind-up, so the drinking costs no extra time.
+- Long Shot can be aimed up or down by 28 degrees. No other projectile in the game does that.
+- Skiing is only in her dash attack, where a tow rope pulls her along, because Gog's moves are all skis and poles. Cal drinks from a glass and hits with it; she spits, shakes and stamps cans.
+- She stands on an ammunition box when she wins, because she is too short to be seen otherwise.
+- Champion Selection has seven fighters in the top row and six below.

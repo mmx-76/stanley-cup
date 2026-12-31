@@ -184,6 +184,8 @@ public sealed class ProjectileDef
     /// How many appear at once, and the angle between them.
     public int Count { get; set; } = 1;
     public float Fan { get; set; }
+    /// Holding up or down while it is fired tilts it by as much as this many degrees.
+    public float Aim { get; set; }
     /// Makes the floor slippery instead of hitting.
     public bool Slip { get; set; }
     public int Life { get; set; } = 60;

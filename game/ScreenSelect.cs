@@ -9,7 +9,11 @@ public sealed partial class Screens
     enum Zone { Rules, Grid, Panels }
     sealed class Marker { public Zone Zone = Zone.Grid; public int Cell = 5, Panel, Target; }
     readonly Dictionary<int, Marker> marks = [];
-    const int Cols = 6;
+    const int Cols = 7;     // 7 over 6, with the lower row centred
+    static int RowStart(int c) => c < Cols ? 0 : Cols; static int RowLength(int c) => c < Cols ? Cols : Main.Roster.Length - Cols;
+    static int Slide(int c, int d) => RowStart(c) + (c - RowStart(c) + d + RowLength(c)) % RowLength(c);
+    /// To the other row, to whichever picture is nearest.
+    static int Hop(int c) => c < Cols ? Math.Min(c, RowLength(Cols) - 1) + Cols : c - Cols;
 
     Slot[] Slots => Game.Slots;
     int SlotOf(int device) => Array.FindIndex(Slots, s => s.On && s.Cpu == 0 && s.Device == device);
@@ -99,11 +103,11 @@ public sealed partial class Screens
             case Zone.Grid:
                 switch (e.Kind)
                 {
-                    case Nav.Left: m.Cell = m.Cell % Cols == 0 ? m.Cell + Cols - 1 : m.Cell - 1; break;
-                    case Nav.Right: m.Cell = m.Cell % Cols == Cols - 1 ? m.Cell - Cols + 1 : m.Cell + 1; break;
-                    case Nav.Up: if (m.Cell < Cols) m.Zone = Zone.Rules; else m.Cell -= Cols; break;
-                    case Nav.Down: if (m.Cell >= Cols) { if (m.Target == me) { m.Zone = Zone.Panels; m.Panel = me; } } else m.Cell += Cols; break;
-                    case Nav.Level: m.Cell = Random.Shared.Next(12); break;
+                    case Nav.Left: m.Cell = Slide(m.Cell, -1); break;
+                    case Nav.Right: m.Cell = Slide(m.Cell, 1); break;
+                    case Nav.Up: if (m.Cell < Cols) m.Zone = Zone.Rules; else m.Cell = Hop(m.Cell); break;
+                    case Nav.Down: if (m.Cell >= Cols) { if (m.Target == me) { m.Zone = Zone.Panels; m.Panel = me; } } else m.Cell = Hop(m.Cell); break;
+                    case Nav.Level: m.Cell = Random.Shared.Next(Main.Roster.Length); break;
                     case Nav.Team: if (m.Target == me) NextName(own); break;
                     case Nav.Remove: OtherLook(m.Target); break;
                     case Nav.Ok: Choose(m, me); break;

@@ -3,7 +3,7 @@ using StanleyCup.Core;
 
 namespace StanleyCup;
 
-public sealed class Look { public string Prop { get; set; } = ""; public string Puff { get; set; } = ""; }
+public sealed class Look { public string Prop { get; set; } = ""; public string Held { get; set; } = "";     /* in the right hand for the whole move, pointing along the arm */ public string Puff { get; set; } = ""; }
 
 /// Poses one fighter's model from the fight state, and draws what goes with it: swooshes, props, shields, stars.
 public sealed partial class FighterView : Node3D
@@ -281,7 +281,7 @@ public sealed partial class FighterView : Node3D
         var p = k >= 1 ? cur : Pose.Lerp(last, cur, k);
         float sq = Mathf.Lerp(lastSquash, squash, k);
 
-        R.Show(p, F.Grounded || F.State is State.LedgeClimb);
+        R.Show(p, F.Grounded || F.State is State.LedgeClimb); R.Climb(Won);
         float roll = F.Tumbling ? Mathf.Lerp(lastTumble, tumbleSpin, k) : 0;
         // Lean about the feet's height, somersault about the middle
         float mid = F.Def.Height / 2 / R.Size;
@@ -319,7 +319,7 @@ public sealed partial class FighterView : Node3D
 
         DrawRope();
         DrawSwoosh(k);
-        DrawProp(striking, time);
+        DrawHeld(); DrawProp(striking, time);
 
         bool dodge = F.Dodging && F.Untouchable;
         bool hot = flash > 0.3f; float light = hot ? 0.72f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : dodge ? 0.45f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
@@ -397,14 +397,33 @@ public sealed partial class FighterView : Node3D
                 if (f < 0) { prop.Visible = false; break; } prop.Position = new(0.02f * F.Facing, 0, 0.12f); prop.Scale = new Vector3(1, Math.Clamp((f + 4) / 5f, 0.1f, 1), 1) * MathF.Max(0.05f, f > m.Active ? grow : 1);
                 if (prop.FindChild("trail", true, false) is Node3D trail) { trail.Visible = f >= 1 && f <= m.Active && !F.Grounded; trail.Scale = new(1, Math.Clamp(f / 5f, 0.1f, 1) * (0.9f + 0.1f * MathF.Sin(f * 2.1f)), 1); }
                 break;
+            case "beer_spray":
+                prop.Position = new(0.34f * F.Facing, F.Def.Height * 0.62f, 0.25f); float reach = Math.Clamp((f + 2) / 5f, 0.05f, 1) * (f > m.Active ? grow : 1); prop.Scale = new(MathF.Max(0.05f, reach), (0.9f + 0.12f * MathF.Sin(f * 2.3f)) * MathF.Max(0.1f, reach), 1); prop.Visible = f >= 0; break;
+            case "muzzle": case "muzzle_big": prop.Visible = f >= 0 && f <= 7; prop.Scale = Vector3.One;
+                if (held != null) { var tip = GlobalTransform.AffineInverse() * held.GlobalTransform; var way = tip.Basis.X.Normalized(); prop.Position = tip * new Vector3(1.06f, 0.078f, 0); float blast = (look.Prop == "muzzle_big" ? 1.9f : 1.0f) * MathF.Max(0.1f, 1 - f * 0.11f); prop.Basis = new Basis(new Quaternion(Vector3.Right, new Vector3(way.X, way.Y, 0).Normalized())).Scaled(Vector3.One * blast); return; }
+                break;
+            case "fizz": prop.Position = new(0.04f * F.Facing, to.Y, 0.15f); break;
+            case "tow_rope": prop.Visible = f >= -3; prop.Position = new(0.52f * F.Facing, 0.62f, 0.12f); prop.Scale = Vector3.One; break;
             case "dryer": prop.Position = new(2.15f * F.Facing, 1.32f, 0.3f); break;
         }
-        if (look.Prop is "slick") prop.Position = new(to.X, 0.05f, 0.1f);
+        if (look.Prop is "slick" or "beer_puddle") prop.Position = new(to.X, 0.05f, 0.1f);
         prop.RotationDegrees = new(0, dir > 0 ? 0 : 180, round ? 0 : m.Id is "smash_up" or "tilt_up" && look.Prop is "flame" ? 90 : 0);
         if (round) prop.RotationDegrees = new(8, time * 900, 0);
         if (look.Prop == "knife_body") prop.RotationDegrees = Vector3.Zero;
         if (look.Prop is "wrecking_ball" or "pint" or "pillow" or "bone") prop.RotationDegrees += new Vector3(0, 0, f < 0 ? 40 : -10 * Math.Min(f, 4));
     }
+
+    /// Something kept in the right hand from the first frame of a move to the last. "a/b" swaps a for b when the move strikes.
+    void DrawHeld()
+    {
+        if (held != null) held.Visible = false; held = null;
+        if (F.State != State.Attack || F.Move is not { } m || !looks.TryGetValue(m.Id, out var look) || look.Held == "") return;
+        var ways = look.Held.Split('/'); string id = ways[F.MoveFrame < m.Startup ? 0 : ^1]; if (id == "") return;
+        if (!helds.TryGetValue(id, out held)) { helds[id] = held = Props.Build(id, R.Swoosh); if (held != null) { R.J[10].AddChild(held); held.RotationDegrees = new(0, 0, -90); } }
+        if (held == null) return; held.Visible = true;
+        float tilt = m.Spawn != null && F.Def.Projectiles.TryGetValue(m.Spawn, out var shot) && F.MoveFrame <= m.Startup + 6 ? Math.Clamp(F.In.Y, -1, 1) * shot.Aim : 0; held.RotationDegrees = new(0, 0, -90 + tilt);
+    }
+    Node3D? held; readonly Dictionary<string, Node3D?> helds = [];
 
     Strands? strands;
 

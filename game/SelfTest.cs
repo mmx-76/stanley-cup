@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -264,11 +264,11 @@ public sealed partial class SelfTest : Node
         var bits = what.Split(','); var id = bits[0]; var d = Game.Data.Fighters[id];
         foreach (var slot in bits.Skip(1))
         {
-            bool near = slot.EndsWith("!"); var m = d.Moves[slot.TrimEnd('!')];
+            bool near = slot.EndsWith("!"), early = slot.EndsWith("~"); var m = d.Moves[slot.TrimEnd('!', '~')];
             Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", -1.2f, near ? 1.4f : 6); Game.Practice.Mode = DummyMode.Stand; Game.Ui.Hide(); Game.Overlay.Hide(); Game.CloseUp = (new(0, 1.7f, 5.6f), new(0, 1.35f, 0)); yield return 20;
             var f = Game.World.Fighters[0]; if (m.Id.StartsWith("air")) { f.Place(new(-1.2f, 0.8f), 1); f.Grounded = false; f.Set(State.Air); f.Vel = new(0, 5); }
-            f.StartMove(m); int until = m.Startup + (m.Spawn != null ? near ? 16 : 7 : Math.Min(3, m.Active)); for (int g = 0; g < 90 && f.MoveFrame < until && f.Move == m; g++) yield return 1;
-            Shot($"close_{id}_{slot.TrimEnd('!')}{(near ? "_hit" : "")}"); yield return 3;
+            f.StartMove(m); int until = early ? m.Startup - 3 : m.Startup + (m.Spawn != null ? near ? 16 : 7 : Math.Min(3, m.Active)); for (int g = 0; g < 90 && f.MoveFrame < until && f.Move == m; g++) yield return 1;
+            Shot($"close_{id}_{slot.TrimEnd('!', '~')}{(near ? "_hit" : early ? "_early" : "")}"); yield return 3;
         }
         Game.CloseUp = null;
     }
@@ -291,9 +291,10 @@ public sealed partial class SelfTest : Node
     }
 
     /// Every winning dance, eight pictures each.
-    IEnumerable<int> Dances()
+    IEnumerable<int> Dances(string which)
     {
-        foreach (var id in Main.Roster)
+        // "dance" is everyone, "dance0" to "dance3" a quarter of them each, "dance:zogggy" one of them
+        foreach (var id in which == "" ? Main.Roster : which[0] == ':' ? which[1..].Split(',') : Main.Roster.Where((_, i) => i % 4 == int.Parse(which)))
         {
             Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, 7); Game.Ui.Hide(); Game.Overlay.Hide(); yield return 20; Game.Views[0].Won = true; Game.CloseUp = (new(0, 1.5f, 5.2f), new(0, 1.15f, 0)); yield return 240;
             var cells = new List<Image>(); int gap = 34; for (int i = 0; i < 8; i++)

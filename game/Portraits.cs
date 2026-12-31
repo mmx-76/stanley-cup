@@ -38,7 +38,7 @@ public sealed partial class Stand : SubViewport
     /// The whole fighter at 1, closing in on the face towards 0.
     void Frame(float k)
     {
-        float d = MathF.Max(tall, 2.0f) * 2.75f, y = Id == "glug" ? tall * 0.5f : tall * 0.78f; var near = new Vector3(0.35f, y + 0.1f, 3.0f);
+        float d = MathF.Max(tall, 2.0f) * 2.75f, y = Id == "glug" ? tall * 0.5f : Id == "zogggy" ? tall * 0.66f : tall * 0.78f; var near = new Vector3(0.35f, y + 0.1f, 3.0f);
         cam.LookAtFromPosition(near.Lerp(new(0, tall * 0.62f, d), k), new Vector3(0, y, 0).Lerp(new(0, tall * 0.5f, 0), k));
     }
 
@@ -62,7 +62,7 @@ public sealed partial class Stand : SubViewport
     /// A close view of the head and shoulders.
     public void Face(Main game)
     {
-        float h = game.Data.Fighters[Id].Height, y = Id == "glug" ? h * 0.5f : Id == "bonk" ? h * 0.60f : h * 0.80f, d = Id == "glug" ? 4.2f : Id == "bonk" ? 5.0f : 3.1f;
+        float h = game.Data.Fighters[Id].Height, y = Id == "glug" ? h * 0.5f : Id == "bonk" ? h * 0.60f : Id == "zogggy" ? h * 0.68f : h * 0.80f, d = Id == "glug" ? 4.2f : Id == "bonk" ? 5.0f : 3.1f;
         // Bonk holds the bat low, so it does not hide his face
         if (Id == "bonk") { lift = game.Book(Id)["guard"].Copy(); lift.A[0] = new(0, 30, 0); lift.A[1] = new(10, 0, 0); }
         cam.Fov = 20; cam.LookAtFromPosition(new(0, y + 0.15f, d), new(0.02f, y, 0));

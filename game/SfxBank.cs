@@ -51,6 +51,12 @@ public sealed partial class Sfx
             ["splat"] = (0.45f, Both(Air(13, t => 0.35f * MathF.Exp(-t * 8) + 0.03f, t => 2 * MathF.Exp(-t * 12)), Glide(t => 260 - 330 * t, t => 0.4f * MathF.Exp(-t * 12)))),
             ["spray"] = (0.7f, Air(14, t => 0.55f, t => 0.75f * Bump(t, 0.7f), 1)),
             ["roller"] = (0.6f, Air(15, t => 0.1f, t => 2 * Bump(t, 0.6f) * (0.6f + 0.4f * MathF.Sin(t * 55)))),
+            // Zogggy: a pop-gun of a rifle, and everything you can do with a can
+            ["rifle"] = (0.7f, Both(Air(71, t => 0.75f * MathF.Exp(-t * 9) + 0.06f, t => 1.5f * MathF.Exp(-t * 13) + 0.35f * MathF.Exp(-t * 5)), Glide(t => 190 * MathF.Exp(-t * 16) + 48, t => 0.75f * MathF.Exp(-t * 11)))),
+            ["pop"] = (0.25f, Both(Glide(t => 260 + 1500 * t, t => 0.55f * MathF.Exp(-t * 26)), Air(72, t => 0.6f, t => 0.5f * MathF.Exp(-t * 60)))),
+            ["can"] = (0.45f, Both(Air(73, t => 0.85f, t => 0.8f * MathF.Exp(-t * 34) + 0.24f * Bump(t - 0.05f, 0.35f)), Glide(t => 1450 - 900 * t, t => 0.22f * MathF.Exp(-t * 26)))),
+            ["beer_spit"] = (0.95f, Both(Glide(t => t < 0.24f ? 190 + 150 * MathF.Abs(MathF.Sin(t * 26)) : 0, t => t < 0.24f ? 0.35f * MathF.Abs(MathF.Sin(t * 26)) : 0), Air(74, t => 0.7f, t => t < 0.25f ? 0 : 0.75f * MathF.Exp(-(t - 0.25f) * 3.2f) * (0.7f + 0.3f * MathF.Sin(t * 210))))),
+            ["burp"] = (0.6f, () => { float p = 0, lp = 0; var n = Hiss(75); return t => { p += (88 + 34 * MathF.Sin(t * 9) + 16 * MathF.Sin(t * 61)) / Rate; float saw = 1 - 2 * (p - MathF.Floor(p)); lp += 0.13f * (saw + 0.3f * n() - lp); return lp * 1.1f * Bump(t, 0.6f); }; }),
             ["clang"] = (0.8f, Clang(311, 5)),
             ["ski"] = (0.5f, Air(16, t => 0.25f + 0.5f * t, t => 1.15f * Bump(t, 0.5f), 0.9f)),
             ["blade"] = (0.35f, Both(Air(17, t => 0.5f, t => 0.7f * Bump(t, 0.16f), 1), () => t => (Sin(3150 * t) + 0.6f * Sin(4730 * t)) * 0.09f * MathF.Exp(-t * 10))),

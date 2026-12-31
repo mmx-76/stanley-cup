@@ -168,6 +168,7 @@ public sealed partial class Fx : Node3D
             case "steam": Add(p, new(dir * R(0, 3), R(1, 4), 0), Vector3.One * R(0.12f, 0.26f) * s, R(16, 30), new(1, 1, 1, 0.8f), 1.1f); break;
             case "mist": Add(p, new(R(-1, 1), R(0, 2), 0), Vector3.One * R(0.16f, 0.3f) * s, R(18, 34), new(0.62f, 0.5f, 0.85f, 0.75f), 0.9f); break;
             case "foam": Add(p, new(dir * R(0, 5), R(2, 7), 0), Vector3.One * R(0.05f, 0.13f) * s, R(14, 26), rng.Next(3) == 0 ? new(1, 0.75f, 0.25f) : new(1, 0.98f, 0.88f), 0, 0.9f); break;
+            case "beer": Add(p, new(dir * R(1, 7), R(-1, 5), 0), Vector3.One * R(0.05f, 0.13f) * s, R(12, 26), rng.Next(3) == 0 ? new(1, 0.98f, 0.9f) : new(1, 0.76f, 0.22f), 0, 0.92f); break;
             case "tea": Add(p, new(dir * R(0, 5), R(0, 5), 0), Vector3.One * R(0.05f, 0.12f) * s, R(12, 24), new(0.76f, 0.45f, 0.18f)); break;
             case "water": Add(p, new(R(-8, 8), R(-1, 8), 0), Vector3.One * R(0.04f, 0.09f), R(12, 22), new(0.55f, 0.85f, 1)); break;
             case "paint": Add(p, new(dir * R(0, 7), R(-1, 7), 0), Vector3.One * R(0.06f, 0.16f) * s, R(14, 28), rng.Next(4) == 0 ? new(1, 1, 1) : own); break;
@@ -222,7 +223,8 @@ public sealed partial class Fx : Node3D
                     n.GetNode<Node3D>("wingL").RotationDegrees = new(w1, 0, 0); n.GetNode<Node3D>("wingR").RotationDegrees = new(-w1, 0, 0); break;
                 case "drone": n.RotationDegrees = new(0, e.Facing > 0 ? -20 : 200, -10); break;
                 case "puddle": case "snare": break;
-                case "paintball": case "bottle_rocket": n.RotationDegrees = new(0, e.Vel.X >= 0 ? 0 : 180, Mathf.RadToDeg(MathF.Atan2(e.Vel.Y, MathF.Abs(e.Vel.X) + 0.01f))); break;
+                case "beer_can": n.RotationDegrees = new(0, -20, e.Armed ? 7 * MathF.Sin(t * 1.3f) : 26 * MathF.Sin(t * 1.9f)); break;
+                case "rifle_shot": case "paintball": case "bottle_rocket": n.RotationDegrees = new(0, e.Vel.X >= 0 ? 0 : 180, Mathf.RadToDeg(MathF.Atan2(e.Vel.Y, MathF.Abs(e.Vel.X) + 0.01f))); break;
                 default: n.RotationDegrees = new(0, e.Facing > 0 ? -12 : 12, MathF.Sin(t * 0.2f) * 6); break;
             }
             if (id == "bottle_rocket" && e.Hitstop == 0) Puff("fire", n.Position + new Vector3(-0.4f * e.Facing, 0, 0), e.Facing, Colors.White, 0);

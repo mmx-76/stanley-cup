@@ -205,7 +205,7 @@ def hair(p, centre=V((-0.025, 0.25, 0)), r=V((0.212, 0.212, 0.190))):
         o = new_mesh("hair", *join(parts)); dark, light = linear(h["dark"]), linear(h["light"]); return paint(o, lambda q: mix(dark, light, max(0, min(1, (level(q) - 1.10) / 0.5 + 0.35 * noise.noise(q * 30)))))
     o = weld("hair", parts, 0.0055, 2, 0); thin(o, h.get("faces", 15000)); dark, light = linear(h["dark"]), linear(h["light"])
     # Lighter where a lock sticks out, darker in the gaps and at the roots
-    return paint(o, lambda q: mix(dark, light, max(0, min(1, (level(q) - 1.03) / 0.16 + 0.35 * noise.noise(V((q.x * 40, q.y * 14, q.z * 40)))))))
+    return paint(o, lambda q: mix(dark, light, max(0, min(1, (level(q) - 1.03) / 0.16 + 0.35 * noise.noise(V((q.x * 40, q.y * 14, q.z * 40))) - h.get("roots", 0) * max(0, min(1, (q.y - 0.30) / 0.12))))))
 
 
 def mouth(p, f):
@@ -468,6 +468,12 @@ PEOPLE = {
         brow=dict(colour="3a261b", y=0.256, arch=0.012, thick=0.0068), mouth=dict(wide=0.070, curve=0.024, teeth=0.024, lips=1.0, y=0.046),
         hair=dict(dark="2a1a12", light="6a442c", seed=61, line=[(0, 0.36), (30, 0.345), (55, 0.29), (72, 0.20), (100, 0.19), (125, 0.09), (180, 0.0)], faces=20000, locks=[
             dict(n=60, a=(8, 60), y=(0.40, 0.455), r=0.014, len=0.34, lift=0.024, flow=curtain(), messy=0.03), dict(n=80, a=(70, 125), y=(0.28, 0.42), r=0.015, len=0.42, lift=0.022, free=True, flow=lambda q, s, t: (-0.10, -1, 0.12 * math.copysign(1, s.z)), messy=0.04), dict(n=90, a=(115, 180), y=(0.26, 0.44), r=0.016, len=0.50, lift=0.022, free=True, flow=lambda q, s, t: (-0.12, -1, 0.05 * s.z), messy=0.04)])),
+    # Short, blonde and up to something: straight hair to the shoulders from a middle parting, darker at the roots
+    "zogggy": dict(iris="6f8ea6",
+        skin="f6cbb0", rosy="ee8a80", stubble="f6cbb0", lip="d8717a", shadow=0.0, wide=1.0, long=-0.004, face=(0.044, 0.100, 0.130, 0.150, 0.152), square=2.0, jaw_y=0.036, ears=0.8, eye=(0.146, 0.198, 0.075), eye_size=0.047, lid=0.19, nose=dict(len=0.86, wide=0.95),
+        brow=dict(colour="86705a", y=0.264, arch=0.016, thick=0.0072), mouth=dict(wide=0.074, curve=0.028, teeth=0.028, lips=1.0, y=0.044), studs=[(0.012, 0.128, 0.166), (0.012, 0.128, -0.166)],
+        hair=dict(dark="7f6d55", light="ecd29a", roots=0.55, seed=77, line=[(0, 0.36), (30, 0.345), (55, 0.29), (72, 0.20), (100, 0.19), (125, 0.09), (180, 0.0)], faces=20000, locks=[
+            dict(n=64, a=(6, 60), y=(0.40, 0.455), r=0.0145, len=0.36, lift=0.026, flow=curtain(), messy=0.04), dict(n=84, a=(70, 125), y=(0.28, 0.42), r=0.0155, len=0.36, lift=0.024, free=True, flow=lambda q, s, t: (-0.06, -1, 0.16 * math.copysign(1, s.z)), messy=0.05), dict(n=90, a=(115, 180), y=(0.26, 0.44), r=0.016, len=0.38, lift=0.024, free=True, flow=lambda q, s, t: (-0.12, -1, 0.06 * s.z), messy=0.05)])),
 }
 
 if __name__ == "__main__":

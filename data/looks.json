@@ -197,5 +197,32 @@
   "perfect_tom": {
     "special_neutral": {"puff": "star"},
     "air_down": {"prop": "knife_body", "puff": "slice"}
+  },
+  "zogggy": {
+    "jab1": {"held": "rifle"},
+    "jab2": {"held": "rifle"},
+    "jab3": {"held": "rifle", "prop": "muzzle", "puff": "spark"},
+    "dash_attack": {"prop": "tow_rope", "puff": "snow"},
+    "tilt_side": {"held": "rifle_back"},
+    "tilt_up": {"prop": "burp", "puff": "beer"},
+    "tilt_down": {"held": "can", "prop": "beer_puddle", "puff": "foam"},
+    "smash_side": {"held": "rifle", "prop": "muzzle_big", "puff": "spark"},
+    "smash_up": {"held": "rifle", "prop": "muzzle_big", "puff": "spark"},
+    "smash_down": {"prop": "cans_wide", "puff": "foam"},
+    "air_neutral": {"held": "rifle"},
+    "air_forward": {"held": "can_big", "puff": "foam"},
+    "air_back": {"held": "rifle_back"},
+    "air_up": {"held": "can", "prop": "fizz", "puff": "foam"},
+    "air_down": {"held": "rifle", "prop": "muzzle", "puff": "spark"},
+    "special_neutral": {"held": "rifle"},
+    "special_side": {"held": "can_sip/can", "prop": "beer_spray", "puff": "beer"},
+    "special_up": {"held": "rifle", "prop": "muzzle_big", "puff": "spark"},
+    "special_down": {"held": "can/"},
+    "pummel": {"held": "can/can_flat", "puff": "foam"},
+    "throw_forward": {"held": "rifle", "puff": "spark"},
+    "throw_up": {"held": "can", "puff": "foam"},
+    "throw_down": {"held": "can", "puff": "beer"},
+    "ledge_attack": {"held": "rifle", "prop": "muzzle"},
+    "getup_attack": {"prop": "cans_wide", "puff": "foam"}
   }
 }
