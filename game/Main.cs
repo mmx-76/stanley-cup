@@ -251,7 +251,7 @@ public sealed partial class Main : Node3D
         if (stage == null || stage.Id != stageId || stage.Def != World.Stage) { stage?.QueueFree(); AddChild(stage = new StageView()); stage.Build(stageId, World.Stage); stage.Quality(Prefs.FullLighting); }
         StageId = stageId;
         foreach (var v in Views) v.QueueFree();
-        Views.Clear(); fx.Clear(); koFrames = endHold = 0; ClearMoment();
+        Views.Clear(); fx.Clear(); koFrames = endHold = 0;
         for (int i = 0; i < 4; i++) Overlay.Side[i] = teams && i < slots.Length ? Overlay.Palette[slots[i].Team] : SideColours(slots)[i];
         for (int i = 0; i < slots.Length; i++)
         {
@@ -381,12 +381,9 @@ public sealed partial class Main : Node3D
         bool run = Mode == Mode.Menu ? Screens.Demo : Screens.Page == Page.None && !Ui.Blocking && (!Paused || stepOnce);
         if (run && SlowBy > 1 && ++slowCount % SlowBy != 0 && !stepOnce) run = false;
         if (endHold > 0 && --endHold % 3 != 0) run = false;      // slow motion on the last KO
-        if (run && SkipForMoment()) run = false;
-        sinceStep = run ? 0 : sinceStep + 1;
         stepOnce = false;
         if (run) StepFight();
         Keys.EndFrame();
-        if (Screens.Page is Page.None or Page.Finish) fx.TickStorm();
         MoveCamera();
         Ui.Tick(); Screens.Tick(); Overlay.Clock++;
         test?.Tick();
@@ -400,7 +397,7 @@ public sealed partial class Main : Node3D
             var was = Match.Phase;
             if (Mode == Mode.Fight) KeepInputs(was);
             Match.Step(inputs.AsSpan(0, Playing.Length));
-            if (Mode == Mode.Fight && was != Phase.Countdown) { KeepKos(); WatchKos(); }
+            if (Mode == Mode.Fight && was != Phase.Countdown) KeepKos();
             if (Match.Phase == Phase.Over && was != Phase.Over)
             {
                 endHold = 60;
@@ -463,7 +460,6 @@ public sealed partial class Main : Node3D
             koFrames--;
             if (koFrames > 8 && World.Fighters.Count(f => f.State != State.Out) <= 2) { want = new Vector3(Mathf.Lerp(want.X, koAt.X, 0.5f), Mathf.Lerp(want.Y, koAt.Y, 0.35f), want.Z * 0.72f); speed = 0.2f; }
         }
-        if (Screens.Page == Page.None && Mode == Mode.Fight) TickMoment(ref want, ref speed);
         camPos = camPos.Lerp(want, speed);
         shake *= 0.86f;
     }
@@ -473,16 +469,13 @@ public sealed partial class Main : Node3D
         if (World == null || Views.Count == 0) return;
         time += (float)delta;
         float k = Prefs.SmoothMotion && !Paused && SlowBy == 1 && Screens.Page == Page.None ? (float)Engine.GetPhysicsInterpolationFraction() : 1;
-        // While the fight runs slowly, spread each step over the ticks until the next one
-        int gap = endHold > 0 ? 3 : moment > 0 && MomentSlows ? MomentGap : 1; float slowK = gap > 1 && Screens.Page == Page.None && !Paused ? MathF.Min(1, (sinceStep + (float)Engine.GetPhysicsInterpolationFraction()) / gap) : k;
-        foreach (var v in Views) v.Draw(slowK, time);
+        foreach (var v in Views) v.Draw(k, time);
         stage?.Follow(World, k); stage?.Focus(Cam.Position.Z);
-        fx.DrawEntities(World, slowK, time);
+        fx.DrawEntities(World, k, time);
         var c = lastCam.Lerp(camPos, k);
         var jolt = shake > 0.01f && Mode != Mode.Menu ? new Vector3(MathF.Sin(time * 91) * shake, MathF.Cos(time * 113) * shake, 0) : default;
         Cam.Position = c + jolt + new Vector3(0, 0.5f, 0);
         Cam.LookAt(new Vector3(c.X, c.Y, 0) + jolt * 0.7f, Vector3.Up);
-        float lean = Mathf.Lerp(lastTilt, tilt, k); if (MathF.Abs(lean) > 0.0005f && Mode == Mode.Fight && Screens.Page != Page.Finish) Cam.RotateObjectLocal(Vector3.Back, lean);
         if (CloseUp is var (from, to)) { Cam.Position = from; Cam.LookAt(to, Vector3.Up); }
         // Leave room for the feel panel, so it never covers the fight
         float room = Ui.PanelOpen ? c.Z * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)) * 0.42f : 0;

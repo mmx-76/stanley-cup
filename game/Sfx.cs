@@ -35,18 +35,6 @@ public sealed partial class Sfx : Node
                 return MathF.Tanh((lp * 2.4f * MathF.Exp(-t * 2.4f) + MathF.Sin(ph * MathF.Tau) * 1.3f * MathF.Exp(-t * 2) + MathF.Sin(ph2 * MathF.Tau) * 0.28f * MathF.Exp(-t * 3)) * 1.7f) * 0.95f;
             };
         });
-        // A crack of lightning with a roll of thunder after it. The winning one is lower and longer
-        foreach (var (id, low, roll) in new[] { ("thunder", 1f, 1.5f), ("thunder_win", 0.72f, 2.3f) })
-            bank[id] = Make(roll, () =>
-            {
-                float lp = 0, rum = 0, ph = 0;
-                return t =>
-                {
-                    float x = Noise(); lp += (0.12f + 0.6f * MathF.Exp(-t * 26)) * low * (x - lp); rum += 0.018f * low * (x - rum); ph += low * (58 + 90 * MathF.Exp(-t * 9)) / Rate;
-                    float crack = lp * 1.5f * MathF.Exp(-t * 11), roar = rum * 7 * MathF.Min(1, t * 9) * MathF.Exp(-t * 2.1f / roll) * (0.75f + 0.25f * MathF.Sin(t * 23) * MathF.Sin(t * 9.1f));
-                    return MathF.Tanh(crack + roar + MathF.Sin(ph * MathF.Tau) * 0.8f * MathF.Exp(-t * 5)) * 0.85f * MathF.Min(1, (roll - t) * 8);
-                };
-            });
         bank["jump"] = Tone(0.13f, t => 260 + 1500 * t, 0.28f, 14);
         bank["djump"] = Tone(0.16f, t => 420 + 2300 * t, 0.28f, 12);
         bank["land"] = Make(0.09f, () => { float lp = 0; return t => { lp += 0.09f * (Noise() - lp); return lp * 1.6f * MathF.Exp(-t * 40); }; });
