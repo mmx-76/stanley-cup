@@ -108,7 +108,7 @@ public sealed partial class Overlay : Control
                 Text(Bold, new(x + 132 + ww, y + 62), $".{(int)(f.Damage * 10 + 0.01f) % 10}%", 24, c);
             }
             else Text(Bold, new(x + 128, y + 60), "OUT", 44, new("b9b3c4"), HorizontalAlignment.Left, -1, 10);
-            string name = Game.Mode == Mode.Practice ? (i == 0 ? "You" : "Dummy") : Game.NameOf(Game.Playing[i], i);
+            string name = Game.Mode == Mode.Practice ? (i == 0 ? "You" : Game.Lesson != null ? "" : "Dummy") : Game.NameOf(Game.Playing[i], i);
             Text(Body, new(x + 128, y + 88), name, Lettering.Fit(Body, name, 17, 74), Colors.White, HorizontalAlignment.Left, -1, 5); Lettering.Name(this, who[i].id, f.Def.Name, new(x + 206, y + 89), 20, HorizontalAlignment.Right, pw - 216);
             if (m != null && !m.Rules.Timed)
                 for (int k = 0; k < Math.Max(0, f.Lives); k++) { var at = new Vector2(x + pw - 16 - k * 21, y + 18); DrawCircle(at, 9, new(0.08f, 0.05f, 0.1f)); DrawCircle(at, 6.5f, Side[i]); }
@@ -146,7 +146,8 @@ public sealed partial class Overlay : Control
             DrawCircle(at, 32, new(0.08f, 0.05f, 0.1f)); DrawCircle(at, 27, lit ? new("ff5a2a") : new("6b2a22"));
             DrawColoredPolygon([at + new Vector2(16 * d, 0), at + new Vector2(-9 * d, 14), at + new Vector2(-9 * d, -14)], Colors.White);
         }
-        if (Game.Mode == Mode.Practice && Game.Practice.Combo is var cb)
+        if (Game.Lesson is { } lesson && Game.Screens.Page == Page.None) DrawLesson(lesson, w.Fighters[0], w.Fighters[1]);
+        if (Game.Mode == Mode.Practice && Game.Lesson == null && Game.Practice.Combo is var cb)
         {
             if (cb.Showing)
             {
@@ -163,6 +164,41 @@ public sealed partial class Overlay : Control
             Text(Bold, new(0, Size.Y * 0.38f), bigText, (int)(118 * pop), new(1, 0.93f, 0.4f, a), HorizontalAlignment.Center, Size.X, 28);
             if (small != "") Text(Body, new(0, Size.Y * 0.38f + 54), small, 30, new(1, 1, 1, a), HorizontalAlignment.Center, Size.X, 10);
         }
+    }
+
+    Vector2 cardAt; Lesson? cardFor;
+
+    /// The tutorial's prompt: a small card that stays beside the fighter, on the side away from the bot.
+    void DrawLesson(Lesson l, Fighter f, Fighter bot)
+    {
+        var s = l.Now; bool good = l.Praise > 0; int dev = Math.Max(0, Game.Slots[0].Device); bool pad = dev >= 2;
+        var keys = s.Keys.ToList(); if (pad && keys.Remove("gentle")) keys.RemoveAt(0);      // a controller has no gentle key: the stick does it
+        string note = good ? l.Finale ? "Off it goes!" : "Nice!" : l.Instead != "" ? $"That was {l.Instead}. Try again" : s.Note;
+        float Wide(string k) => k is "+" or ">" ? 30 : k is "forward" or "back" or "up" or "down" ? 50 : MathF.Max(50, Bold.GetStringSize(Game.Keys.Cap(dev, k), HorizontalAlignment.Left, -1, 22).X + 26);
+        float row = keys.Sum(Wide), w = MathF.Max(MathF.Max(row, 190), MathF.Max(Bold.GetStringSize(s.Title, HorizontalAlignment.Left, -1, 26).X, Body.GetStringSize(note, HorizontalAlignment.Left, -1, 18).X)) + 36, h = keys.Count > 0 ? 150 : 98;
+        var body = P(f.Pos + new System.Numerics.Vector2(0, f.Def.Height * 0.75f)); float side = bot.Pos.X >= f.Pos.X ? -1 : 1, away = 92 + w / 2;
+        if (body.X + side * away - w / 2 < 16 || body.X + side * away + w / 2 > Size.X - 16) side = -side;
+        var want = new Vector2(Math.Clamp(body.X + side * away, w / 2 + 16, Size.X - w / 2 - 16), Math.Clamp(body.Y - 30, h / 2 + 60, Size.Y - 200 - h / 2));
+        cardAt = cardFor == l ? cardAt.Lerp(want, 0.14f) : want; cardFor = l;
+        var r = new Rect2(cardAt - new Vector2(w, h) / 2, new(w, h)); var box = Panel(good ? new("37d64a") : new("ffd86b")); DrawStyleBox(box, r);
+        Text(Body, r.Position + new Vector2(0, 24), l.Finale ? "Last one" : $"{l.At + 1} of {l.Steps.Count}", 15, new(1, 1, 1, 0.75f), HorizontalAlignment.Center, w, 4);
+        Text(Bold, r.Position + new Vector2(0, 54), s.Title, 26, good ? new("8ff09a") : new("ffd86b"), HorizontalAlignment.Center, w, 7);
+        float x = r.GetCenter().X - row / 2, y = r.Position.Y + 68;
+        foreach (string k in keys)
+        {
+            float kw = Wide(k); var c = new Rect2(x + 3, y, kw - 6, 42); x += kw;
+            if (k == "+") { Text(Bold, c.Position + new Vector2(0, 30), "+", 24, Colors.White, HorizontalAlignment.Center, c.Size.X, 5); continue; }
+            if (k == ">") { var m = c.GetCenter(); DrawColoredPolygon([m + new Vector2(-6, -8), m + new Vector2(8, 0), m + new Vector2(-6, 8)], Colors.White); continue; }
+            int d = k switch { "forward" => f.Facing > 0 ? 0 : 2, "back" => f.Facing > 0 ? 2 : 0, "up" => 1, "down" => 3, _ => -1 };
+            string cap = d < 0 ? Game.Keys.Cap(dev, k) : pad ? "" : Game.Keys.Cap(dev, d switch { 0 => "right", 1 => "up", 2 => "left", _ => "down" });
+            bool arrow = d >= 0 && (pad || cap is "Left" or "Right" or "Up" or "Down");
+            if (pad && d >= 0) { DrawCircle(c.GetCenter(), 21, Colors.White); DrawCircle(c.GetCenter(), 18, new("3b3352")); }
+            else { DrawRect(c, Colors.White); DrawRect(c.Grow(-3), new("3b3352")); }
+            if (arrow) { float a = d * -MathF.PI / 2; var m = c.GetCenter(); DrawColoredPolygon([m + new Vector2(12, 0).Rotated(a), m + new Vector2(-8, 10).Rotated(a), m + new Vector2(-8, -10).Rotated(a)], new("ffd86b")); }
+            else Text(Bold, c.Position + new Vector2(0, 29), cap, 22, Colors.White, HorizontalAlignment.Center, c.Size.X, 5);
+        }
+        if (pad && s.Id == "tilt_side" && !good && l.Instead == "") note = "Push the stick gently";
+        Text(Body, new(r.Position.X, r.End.Y - 16), note, 18, good ? new("8ff09a") : l.Instead != "" ? new("ffb08a") : Colors.White, HorizontalAlignment.Center, w, 5);
     }
 
     /// Two halves slam together, with the score so far.

@@ -54,6 +54,37 @@ static class Feedback
             float green = Far(42), soon = Far(5), late = Far(60); check(green > soon * 1.3f && green > late * 1.3f && green < 2.7f, $"and reaches furthest: {green:0.0} m, against {soon:0.0} and {late:0.0}");
         }
 
+        // The tutorial can be finished with every fighter, by pressing what it asks for
+        foreach (var (id, def) in data.Fighters)
+        {
+            var l = new Lesson(def); var w = new World(data.Rules, data.Feels["balanced"], data.Stages["practice_yard"], def, new FighterDef { Name = "Bot", Weight = 95, Height = data.Fighters["bonk"].Height, Width = data.Fighters["bonk"].Width, Moves = data.Fighters["bonk"].Moves });
+            check(l.Steps.Count == 29, $"{id}: 3 basics, 25 moves and the bot ({l.Steps.Count})"); int at = -1, t = 0, longest = 0; string slow = "";
+            for (int n = 0; n < 60 * 240 && !l.Done; n++)
+            {
+                if (l.At != at) { if (t > longest) { longest = t; slow = at < 0 ? "" : l.Steps[at].Id; } at = l.At; t = 0; }
+                t++; var me = w.Fighters[0]; var bot = w.Fighters[1]; int c = t % 90; float face = me.Facing, to = MathF.Sign(bot.Pos.X - me.Pos.X); InputFrame i = default; string s = l.Now.Id;
+                if (l.Praise == 0 && t > 12) i = s switch
+                {
+                    "run" => new() { X = 1 }, "jump" => new() { Jump = c % 30 < 4 }, "shield" => new() { Shield = true },
+                    "jab1" => new() { Attack = t % 6 < 3 }, "dash_attack" => new() { X = c < 22 ? to : 0, Attack = c is > 16 and < 20 }, "tilt_side" => new() { X = c < 20 ? face * 0.5f : 0, Attack = c is > 10 and < 14 },
+                    "tilt_up" or "tilt_down" => new() { Y = c < 20 ? s == "tilt_up" ? 1 : -1 : 0, Attack = c is > 10 and < 14 }, "smash_side" => new() { X = c < 4 ? face : 0, Attack = c < 4 },
+                    "smash_up" or "smash_down" => new() { Y = c < 4 ? s == "smash_up" ? 1 : -1 : 0, Attack = c < 4 },
+                    _ when s.StartsWith("air_") => new() { Jump = c < 12, Attack = c is > 16 and < 20, X = c is > 16 and < 20 ? s == "air_forward" ? face : s == "air_back" ? -face : 0 : 0, Y = c is > 16 and < 20 ? s == "air_up" ? 1 : s == "air_down" ? -1 : 0 : 0 },
+                    "special_neutral" => new() { Special = c < 55 }, "special_side" => new() { Special = c < 4, X = c < 4 ? face : 0 }, "special_up" or "special_down" => new() { Special = c < 4, Y = c < 4 ? s == "special_up" ? 1 : -1 : 0 },
+                    _ when s is "grab" or "pummel" || s.StartsWith("throw_") => me.State == State.Holding ? new() { Attack = s == "pummel" && c % 20 < 3, X = s == "throw_forward" ? face : s == "throw_back" ? -face : 0, Y = s == "throw_up" ? 1 : s == "throw_down" ? -1 : 0 }
+                        : new() { Grab = c is > 20 and < 24, X = c < 12 && MathF.Abs(bot.Pos.X - me.Pos.X) > 1.0f ? to * 0.5f : 0 },
+                    "ledge_attack" => new() { Attack = me.State == State.Ledge && me.Frame % 30 > 20 }, "getup_attack" => new() { Attack = me.State == State.Down && me.Frame % 30 > 20 },
+                    _ => MathF.Abs(bot.Pos.X - me.Pos.X) > 1.1f ? new() { X = to * 0.5f } : new() { X = c % 60 < 4 ? to : 0, Attack = c % 60 < 4 },
+                };
+                float still = bot.Pos.X; w.Step([i, l.Bot(bot)]); l.Step(w);
+            }
+            check(l.Done, $"{id}: the tutorial ends (stopped at {l.Now.Id})"); check(longest < 60 * 15, $"{id}: no prompt takes long ({slow}, {longest} frames)");
+        }
+        {
+            var def = data.Fighters["cal"]; var l = new Lesson(def); var w = new World(data.Rules, data.Feels["balanced"], data.Stages["practice_yard"], def, def);
+            for (int n = 0; n < 900; n++) { w.Step([new() { Attack = n % 40 < 3 }, l.Bot(w.Fighters[1])]); l.Step(w); } check(l.At == 0, "the wrong move never moves it on");
+        }
+
         // The stag
         {
             var w = Make("perfect_tom"); var f = w.Fighters[0]; w.Fighters[1].Place(new(-7.5f, 0), 1); f.Place(new(-5, 0), 1);

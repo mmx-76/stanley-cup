@@ -129,6 +129,7 @@ Choices made without asking, all easy to change.
 - The keyboard starts on the WASD side for player 1. Four presses in a row on the other side, with none on their own, move a lone keyboard player over, in the menus and in a match. With two people on the keyboard nobody is ever moved.
 - A player 1 who started with the mouse has no controls of their own until they press something, so the first keyboard side or controller used becomes theirs.
 - Stage voting: 15 seconds, one vote each, and computer players don't vote. One vote is drawn, so two votes for a stage double its chance. When time runs out, whatever somebody had moved to counts. With one person there is no draw. Tournament matches still pick their stage at random.
+- The tutorial asks for running, a double jump and a shield, then all 25 moves, then the bot. A move counts once it comes out, whether or not it hits; grabs, pummels and throws need the bot in hand. There is no skip, as asked. The bot is the wooden stump at an ordinary weight and starts the last part at 50% so it goes quickly.
 - Down airs go through floating platforms for all 12 fighters, and stop on solid ground.
 - Perfect Tom's down air changed only in looks: he turns to the camera with his arms out as the guard of a knife, and the blade covers the area that hits.
 - `sim/start` had out-of-date moves for Bonk, Mr. Pog, Perfect Tom, Foxy and Luc. All five were replaced with their real ones.

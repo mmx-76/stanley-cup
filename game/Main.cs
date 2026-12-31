@@ -201,7 +201,7 @@ public sealed partial class Main : Node3D
     /// Main menu, with four computer players fighting behind it.
     public void ToMenu()
     {
-        Mode = Mode.Menu; Paused = false; SlowBy = 1; ShowBoxes = false;
+        Mode = Mode.Menu; Lesson = null; Paused = false; SlowBy = 1; ShowBoxes = false;
         Demo();
         Screens.Go(Page.Main);
         Ui.Refresh();
@@ -244,7 +244,7 @@ public sealed partial class Main : Node3D
     /// One person on the keyboard who keeps using the other side is moved to that side. With two people on it, nobody is ever moved.
     void FollowKeyboard()
     {
-        if (Ui.Blocking || Mode == Mode.Menu && Screens.Page is not (Page.Select or Page.Stage) || Mode != Mode.Menu && Screens.Page != Page.None || Mode == Mode.Practice && Practice.Mode == DummyMode.Player2) return;
+        if (Ui.Blocking || Mode == Mode.Menu && Screens.Page is not (Page.Select or Page.Stage) || Mode != Mode.Menu && Screens.Page != Page.None || Mode == Mode.Practice && Lesson == null && Practice.Mode == DummyMode.Player2) return;
         for (int side = 0; side < 2; side++)
         {
             if (Keys.SideRun(side) < SideSwitch) continue;
@@ -300,14 +300,31 @@ public sealed partial class Main : Node3D
     /// The practice yard: slot 1 against a dummy that uses slot 2's fighter.
     public void StartPractice()
     {
-        Mode = Mode.Practice; Paused = false; Match = null;
+        Mode = Mode.Practice; Lesson = null; Paused = false; Match = null;
         if (Slots[0].Device < 0) Slots[0].Device = 0;
         GiveControls([Slots[0]]); NewWorld(); Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
     }
 
+    /// The tutorial, or null.
+    public Lesson? Lesson { get; private set; }
+
+    /// Player 1 alone with a training bot, going through every move their fighter has.
+    public void StartLesson()
+    {
+        Mode = Mode.Practice; Paused = false; SlowBy = 1; ShowBoxes = false; Match = null;
+        if (Slots[0].Device < 0) Slots[0].Device = 0;
+        var body = Data.Fighters["bonk"]; var me = Data.Fighters[Slots[0].Fighter]; Lesson = new Lesson(me);
+        // The bot is the wooden stump, at an ordinary weight
+        var bot = new FighterDef { Name = "Training bot", Weight = 95, Height = body.Height, Width = body.Width, Moves = body.Moves, Projectiles = body.Projectiles };
+        World = new World(Data.Rules, Feel, Data.Stages["practice_yard"], me, bot);
+        Playing = [Slots[0], new Slot { On = true, Cpu = 1, Fighter = "bonk", Alt = true, Name = "Training bot" }]; Practice.Combo.Clear();
+        World.Fighters[0].Place(new(-2, 0), 1); World.Fighters[1].Place(new(1, 0), -1);
+        GiveControls([Slots[0]]); ShowWorld("practice_yard", Playing, false); Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
+    }
+
     public void NewWorld()
     {
-        if (Mode != Mode.Practice) return;
+        if (Mode != Mode.Practice || Lesson != null) return;
         bool plats = World?.PlatformsOn ?? false;
         World = new World(Data.Rules, Feel, Data.Stages["practice_yard"], Data.Fighters[Slots[0].Fighter], Data.Fighters[Slots[1].Fighter]) { PlatformsOn = plats };
         Playing = [Slots[0], Slots[1]]; Practice.Combo.Clear();
@@ -365,7 +382,7 @@ public sealed partial class Main : Node3D
         var key = k.PhysicalKeycode != Key.None ? k.PhysicalKeycode : k.Keycode;
         if (key == Key.F11) ToggleFullScreen();
         if (key == Key.F4) Ui.ToggleKeyTester();
-        if (Mode != Mode.Practice || Screens.Page != Page.None) return;
+        if (Mode != Mode.Practice || Lesson != null || Screens.Page != Page.None) return;
         switch (key)
         {
             case Key.F1: Screens.Go(Page.Moves); break;
@@ -425,6 +442,12 @@ public sealed partial class Main : Node3D
                 for (int i = 0; i < Views.Count; i++) { Views[i].Won = Match.Tallies[i].Place == 1; Views[i].Lost = !Views[i].Won; }
             }
             if (Mode == Mode.Fight) Overlay.Phase(was, Match);
+        }
+        else if (Lesson != null)
+        {
+            int praise = Lesson.Praise; inputs[1] = Lesson.Bot(World.Fighters[1]); World.Step(inputs.AsSpan(0, 2)); Lesson.Step(World);
+            if (Lesson.Praise > praise) Sfx.Play(Lesson.Finale ? "dazzle" : "ready", -5, 0);
+            if (Lesson.Done) { Screens.Go(Page.Learned); return; }
         }
         else
         {

@@ -133,6 +133,14 @@ public sealed class Controls
     }
 
     public string Show(int section, string action) => string.Join(" / ", Edit[Sections[section]][action].Select(Nice));
+    /// The first key or button for an action on somebody's own controls.
+    public string Cap(int device, string action)
+    {
+        var o = own[device] ?? shared;
+        if (device < 2) return Nice(o.Keys[device][action].ToString());
+        if (o.Buttons.TryGetValue(action, out var b) && b.Count > 0) return Nice(b[0].ToString());
+        return o.Triggers.TryGetValue(action, out var t) ? t.l ? "LT" : "RT" : "";
+    }
     public static string Nice(string n) => n switch { "Semicolon" => ";", "Slash" => "/", "Comma" => ",", "Period" => ".", "Apostrophe" => "'", "LeftTrigger" => "LT", "RightTrigger" => "RT", "LeftShoulder" => "LB", "RightShoulder" => "RB", _ => n };
     public static string DeviceName(int d) => d switch { 0 => "Keyboard left", 1 => "Keyboard right", _ => $"Controller {d - 1}" };
     public static bool Connected(int d) => d < 2 || Input.GetConnectedJoypads().Contains(d - 2) || Fake.Contains(d - 2);

@@ -24,11 +24,15 @@ Copy the `saves` folder from M9 into this one to keep players and records. Anyth
 - Pausing plays a sleepy version, and the fight tune then carries on from where it was. The end of a match has its own tune.
 - Volumes and notes are in `data\music.json`. `soft` goes from 0 (bright) to 1 (mellow).
 
-## 5. Getting into a match (5 minutes)
+## 5. Tutorial (5 minutes)
+- On the main menu. Pick a fighter, and a small card beside them asks for one move at a time. It only moves on once that move has come out.
+- At the end, knock the training bot off the stage. Is anything hard to work out from the card?
+
+## 6. Getting into a match (5 minutes)
 - Plug in both controllers. Whoever moves or presses first takes player 1. LB or RB on an empty place removes it.
 - Play on WASD, then press the arrow side four times. Your controls should follow you, with a note at the bottom.
 - Everyone votes for a stage, then one vote is drawn. Is 15 seconds right?
 - Down airs now drop through floating platforms.
 
-## 6. Credits
+## 7. Credits
 - On the main menu.

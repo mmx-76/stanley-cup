@@ -132,7 +132,7 @@ public sealed partial class Ui : Control
     public void Refresh()
     {
         quiet = true;
-        bool yard = Game.Mode == Mode.Practice && Game.Screens.Page == Page.None; panel.Visible = yard && wantPanel; held.Visible = yard; fps.Visible = yard;
+        bool yard = Game.Mode == Mode.Practice && Game.Lesson == null && Game.Screens.Page == Page.None; panel.Visible = yard && wantPanel; held.Visible = yard; fps.Visible = yard;
         foreach (var c in presetBox.GetChildren()) { presetBox.RemoveChild(c); c.QueueFree(); }
         HBoxContainer? row = null; int i = 0;
         foreach (var (id, f) in Game.Data.Feels.OrderBy(x => x.Key.StartsWith("custom/") ? 9 : x.Key == "floaty" ? 0 : x.Key == "balanced" ? 1 : 2).ThenBy(x => x.Key))
@@ -164,7 +164,7 @@ public sealed partial class Ui : Control
         if (toastLeft > 0 && --toastLeft == 0) toast.Text = "";
         fps.Text = $"{Engine.GetFramesPerSecond():0} FPS" + (Game.Paused ? "   PAUSED (F12 steps one frame)" : "") + (Game.SlowBy > 1 ? $"   1/{Game.SlowBy} speed" : "");
         if (tester.Visible) tester.QueueRedraw();
-        if (held.Visible != (Game.Mode == Mode.Practice && Game.Screens.Page == Page.None)) Refresh();
+        if (held.Visible != (Game.Mode == Mode.Practice && Game.Lesson == null && Game.Screens.Page == Page.None)) Refresh();
         string want = Game.ShowBoxes ? "Hitboxes: on" : "Hitboxes: off"; if (boxes.Text != want) boxes.Text = want;
     }
 }

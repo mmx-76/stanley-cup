@@ -3,7 +3,7 @@ using StanleyCup.Core;
 
 namespace StanleyCup;
 
-public enum Page { None, Main, Select, Rules, Stage, Results, Pause, Controls, Options, Moves, Players, Player, Name, Cup, Bracket, Trophy, Credits, Finish }
+public enum Page { None, Main, Select, Rules, Stage, Results, Pause, Controls, Options, Moves, Players, Player, Name, Cup, Bracket, Trophy, Credits, Finish, Learn, Learned }
 
 /// Every menu. Drawn by hand so that keyboards, controllers and the mouse can all use the same screens.
 public sealed partial class Screens : Control
@@ -13,7 +13,7 @@ public sealed partial class Screens : Control
     public Page Page { get; private set; }
     public int LostPad = -1;
     public bool Demo => Page is not (Page.Select or Page.Stage or Page.Results or Page.Moves) && Game.Mode == Mode.Menu;
-    public bool HideHud => Page is Page.Results or Page.Controls or Page.Moves or Page.Finish;
+    public bool HideHud => Page is Page.Results or Page.Controls or Page.Moves or Page.Finish or Page.Learned;
 
     static readonly Color Dark = new(0.08f, 0.05f, 0.1f), Card = new(0.13f, 0.10f, 0.19f, 0.94f), Gold = new("ffd86b"), Faint = new(1, 1, 1, 0.72f);
     static Font Bold => Overlay.Bold;
@@ -44,7 +44,7 @@ public sealed partial class Screens : Control
         Page = p; index = 0; hot.Clear(); listening = false; opened = clock; note = "";
         if (p != Page.Pause) LostPad = -1;
         Game.Keys?.Clear();
-        items = p switch { Page.Main => MainItems(), Page.Rules => RuleItems(), Page.Pause => PauseItems(), Page.Options => OptionItems(), _ => [] };
+        items = p switch { Page.Main => MainItems(), Page.Rules => RuleItems(), Page.Pause => PauseItems(), Page.Options => OptionItems(), Page.Learned => LearnedItems(), _ => [] };
         OpenExtra(p); if (p != Page.Controls && Game.Keys != null) Game.Keys.Own = null;
         bool live = p is Page.Select or Page.Results;
         foreach (var s in stands) s.RenderTargetUpdateMode = live ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
@@ -93,6 +93,7 @@ public sealed partial class Screens : Control
         {
             case Page.Select: PressSelect(e); return;
             case Page.Stage: PressVote(e); return;
+            case Page.Learn: PressLearn(e); return;
             case Page.Results: if (clock - opened > 40 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); AfterResults(); } return;
             case Page.Finish: if (clock - finishAt > 30 && e.Kind is Nav.Ok or Nav.Start or Nav.Back) { Ok(); EndFinish(); } return;
             case Page.Controls: PressControls(e); return;
@@ -143,6 +144,7 @@ public sealed partial class Screens : Control
     [
         new("Fight", null, () => { back.Clear(); FirstDevice(); Go(Page.Select); }, null, "2 to 4 players, any mix of people and computer players"),
         .. ExtraMain(),
+        new("Tutorial", null, () => { FirstDevice(); learnPick = Array.IndexOf(Main.Roster, Game.Slots[0].Fighter); Go(Page.Learn, true); }, null, "Learn every move of one fighter, one at a time"),
         new("Training", null, () => { FirstDevice(); Game.StartPractice(); }, null, "Try moves on a dummy, count combos, and tune how the game feels"),
         new("Move lists", null, () => Go(Page.Moves, true), null, "Every move of every fighter"),
         new("Controls", null, () => Go(Page.Controls, true), null, "See and change every key and button"),
@@ -201,7 +203,8 @@ public sealed partial class Screens : Control
     List<Item> PauseItems()
     {
         List<Item> l = [new("Resume", null, () => Go(Page.None), null)];
-        if (Game.Mode == Mode.Practice)
+        if (Game.Lesson != null) l.Add(new("Start again", null, () => Game.StartLesson(), null));
+        else if (Game.Mode == Mode.Practice)
         {
             l.Add(new("Your fighter", () => Game.Data.Fighters[Game.Slots[0].Fighter].Name, null, d => { Turn(Game.Slots[0], d); Game.NewWorld(); }));
             l.Add(new("Dummy", () => Game.Data.Fighters[Game.Slots[1].Fighter].Name, null, d => { Turn(Game.Slots[1], d); Game.NewWorld(); }));
@@ -214,7 +217,7 @@ public sealed partial class Screens : Control
         else l.Add(new("Leave battle", null, LeaveMatch, null, InTournament ? "Back to the bracket. This match can be played later" : "Back to the main menu. This battle won't count"));
         l.Add(new("Move lists", null, () => Go(Page.Moves, true), null));
         l.Add(new("Controls", null, () => Go(Page.Controls, true), null));
-        if (Game.Mode == Mode.Practice) l.Add(new("Leave training", null, LeaveMatch, null));
+        if (Game.Mode == Mode.Practice) l.Add(new(Game.Lesson != null ? "Leave tutorial" : "Leave training", null, LeaveMatch, null));
         return l;
     }
 
@@ -236,7 +239,7 @@ public sealed partial class Screens : Control
     Rect2 ItemRect(int i)
     {
         if (Sided) return new(50, 150 + (i - top) * 63, 730, 55);
-        float h = Page == Page.Main ? 58 : 60, y0 = Page == Page.Main ? 300 : 450 - items.Count * h / 2 + 30;
+        float h = Page == Page.Main ? 55 : 60, y0 = Page == Page.Main ? 300 : 450 - items.Count * h / 2 + 30;
         return Page == Page.Main ? new(120, y0 + i * h, 430, h - 8) : new(430, y0 + i * h, 740, h - 8);
     }
 
@@ -311,12 +314,14 @@ public sealed partial class Screens : Control
                 break;
             case Page.Select: DrawSelect(); break;
             case Page.Stage: DrawVote(); break;
+            case Page.Learn: DrawLearn(); break;
+            case Page.Learned: Heading("Tutorial complete!", $"That was every move {Game.Data.Fighters[Slots[0].Fighter].Name} has."); DrawItems(); break;
             case Page.Results: DrawResults(); break;
             case Page.Controls: DrawControls(); break;
             case Page.Moves: DrawMoves(); break;
             default: DrawExtra(); break;
         }
-        if (Page is not (Page.Main or Page.Pause or Page.Results or Page.Trophy)) Button(ExitAt, "Exit", Back, new("a8431c"), 22);
+        if (Page is not (Page.Main or Page.Pause or Page.Results or Page.Trophy or Page.Learned)) Button(ExitAt, "Exit", Back, new("a8431c"), 22);
         if (noteLeft > 0) { float ny = Page == Page.Bracket ? 112 : 770; Plate(new(400, ny, 800, 54), new("a83232")); Text(Bold, new(0, ny + 35), note, 22, Colors.White, HorizontalAlignment.Center, 1600); }
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }

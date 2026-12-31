@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -363,6 +363,24 @@ public sealed partial class SelfTest : Node
             int n = 0; foreach (int at in new[] { 5, 10, 14, 19 }) { while (f.MoveFrame < at && f.State == State.Attack) yield return 1; Shot($"knife_{(face > 0 ? "r" : "l")}_{++n}"); yield return 1; }
             yield return 60; Check(face < 0 || Game.World.Fighters[1].Damage > 0, "it hits somebody underneath");
         }
+    }
+
+    /// The tutorial from the main menu to the end: pictures of the prompts on the keyboard and on a controller.
+    IEnumerable<int> Lessons()
+    {
+        Controls.Fake.Add(0); Shot("lesson_0_menu"); yield return 3; foreach (var x in Tap(Key.S)) yield return x; foreach (var x in Tap(Key.S)) yield return x; foreach (var x in Tap(Key.S)) yield return x; foreach (var x in Tap(Key.G)) yield return x;
+        Check(Game.Screens.Page == Page.Learn, "the main menu opens the tutorial"); while (Game.Screens.LearnPick != 0) foreach (var x in Tap(Key.D)) yield return x; yield return 20; Shot("lesson_1_pick"); yield return 4; foreach (var x in Tap(Key.G)) yield return x;
+        Check(Game.Lesson != null && Game.Slots[0].Fighter == Main.Roster[0] && Game.Slots[0].Device == 0, "it starts with that fighter, on that keyboard side"); yield return 40;
+        Check(Game.Lesson!.At == 0, "it waits"); Shot("lesson_2_run"); yield return 3; Send(Key.D, true); for (int g = 0; g < 60 && Game.Lesson.Praise == 0; g++) yield return 1; Send(Key.D, false); Check(Game.Lesson.Praise > 0, "running moves it on"); Shot("lesson_3_nice"); yield return 80;
+        Check(Game.Lesson.At == 1, "the next prompt comes"); foreach (var x in Tap(Key.G)) yield return x; yield return 8; Shot("lesson_4_wrong"); yield return 3; Check(Game.Lesson.At == 1 && Game.Lesson.Instead != "", "the wrong move says so and stays"); yield return 40;
+        foreach (int to in new[] { 4, 5, 8, 11, 13, 21, 26, 27, 28 })
+        {
+            if (to == 11) Game.Slots[0].Device = 2;
+            Game.World.Fighters[0].Place(new(0, 0), 1); Game.World.Fighters[0].Set(State.Idle); Game.Lesson.Jump(to); yield return 45; Shot($"lesson_p{to}"); yield return 3; Check(Game.Lesson.At == to, Game.Lesson.Now.Title);
+        }
+        Game.World.Fighters[1].Place(new(Game.World.Stage.BlastRight - 0.4f, 2), 1); Game.World.Fighters[1].Vel = new(30, 0);
+        for (int g = 0; g < 300 && Game.Screens.Page != Page.Learned; g++) yield return 1; Check(Game.Screens.Page == Page.Learned, "knocking the bot off finishes it"); yield return 30; Shot("lesson_9_done"); yield return 4;
+        foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Game.Screens.Page == Page.Learn && Game.Lesson == null, "and offers another fighter"); yield return 3;
     }
 
     /// Bonk's timed charge, let go in each colour.
