@@ -272,7 +272,7 @@ public sealed partial class Main : Node3D
 
     void ShowWorld(string stageId, Slot[] slots, bool teams)
     {
-        if (stage == null || stage.Id != stageId || stage.Def != World.Stage) { stage?.QueueFree(); AddChild(stage = new StageView()); stage.Build(stageId, World.Stage); stage.Quality(Prefs.FullLighting); }
+        if (stage == null || stage.Id != stageId || stage.Def != World.Stage || stage.Home != (Mode == Mode.Menu)) { stage?.QueueFree(); AddChild(stage = new StageView { Home = Mode == Mode.Menu }); stage.Build(stageId, World.Stage); stage.Quality(Prefs.FullLighting); }
         StageId = stageId;
         foreach (var v in Views) v.QueueFree();
         Views.Clear(); fx.Clear(); Finisher.Stop(); koFrames = endHold = 0;

@@ -174,3 +174,10 @@ Choices made without asking, all easy to change.
 - `data/emotes.json` says which fighter does what.
 - A player's own music lives in the Windows Music folder, so every build finds it and none of it reaches the repository.
 - In Champion Selection, clicking a fighter with the mouse makes that place the clicker's. If only controllers have joined, the click joins as somebody new.
+
+## M14: Cal, Luc and the Night Dockyard in the new look
+- Cal and Luc came next because one is the biggest build and the other the most layered outfit, so they test the method. James waits: he must stay as max drew him.
+- Cal's waistcoat, bar towel, keys and watch, and Luc's harness, are additions. Their colours, belly, tankard, jacket, rocket, moustache and striped trainers are as before.
+- The home screen keeps the old dockyard behind it, because max likes that screen as it is.
+- The names on the containers are made up.
+- Cal's belly swells a little more in the new look, because it rests smaller, so it still reaches as far as his hits.

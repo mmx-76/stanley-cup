@@ -829,10 +829,13 @@ public sealed partial class SelfTest : Node
     /// The rebuilt look with four players, which must hold 60 like everything else.
     IEnumerable<int> Fps()
     {
-        StageView.Studio = true; string[] who = ["perfect_tom", "luc", "glug", "arun"];
+        StageView.Studio = true; string[] who = ["perfect_tom", "luc", "cal", "arun"];
         for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 9; s.Fighter = who[i]; }
-        Game.StartMatch("village_fete"); yield return 200; frames.Clear(); yield return 600; Report("rebuilt fete, four players, locked to 60", true); Shot("fps_four");
-        Game.ToggleSmooth(); yield return 20; frames.Clear(); yield return 240; Report("rebuilt fete, smooth motion", false); Game.ToggleSmooth(); yield return 5;
+        foreach (string st in new[] { "village_fete", "night_dockyard" })
+        {
+            Game.StartMatch(st); yield return 200; frames.Clear(); yield return 600; Report($"rebuilt {st}, four players, locked to 60", true); Shot($"fps_{st}");
+            Game.ToggleSmooth(); yield return 20; frames.Clear(); yield return 240; Report($"rebuilt {st}, smooth motion", false); Game.ToggleSmooth(); yield return 5;
+        }
     }
 
     void Report(string what, bool must)

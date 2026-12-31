@@ -19,6 +19,8 @@ public sealed partial class StageView : Node3D
     /// Stages that have been rebuilt with real surfaces use them. Off shows the older look, for comparing.
     public static bool Studio = OS.GetCmdlineUserArgs().Contains("--new-look");
     public StageDef Def = null!;
+    /// Behind the home screen, which keeps the dockyard it has always had.
+    public bool Home;
     float wide = 1;      // how much wider this is than the two-player stage
     Godot.Environment air = null!; readonly CameraAttributesPractical lens = new() { DofBlurFarEnabled = true, DofBlurFarTransition = 38, DofBlurAmount = 0.045f };
 
@@ -29,7 +31,7 @@ public sealed partial class StageView : Node3D
         {
             case "snowy_mountain": Mountain(s); break;
             case "village_fete": if (Studio) FeteNew(s); else Fete(s); break;
-            case "night_dockyard": Dockyard(s); break;
+            case "night_dockyard": if (Studio && !Home) DockNew(s); else Dockyard(s); break;
             default: Yard(s); break;
         }
         for (int i = 0; i < s.Platforms.Count; i++) { var n = new Node3D(); AddChild(n); platforms.Add((n, i)); PlatformModel(n, s.Platforms[i], i); }
@@ -63,7 +65,7 @@ public sealed partial class StageView : Node3D
     public void Focus(float camera) => lens.DofBlurFarDistance = camera + 13;
 
     readonly List<Light3D> lamps = [];
-    void Lamp(Vector3 at, string c, float power, float reach) { var l = new OmniLight3D { Position = at, LightColor = new(c), LightEnergy = power, OmniRange = reach, OmniAttenuation = 1.3f }; AddChild(l); lamps.Add(l); }
+    void Lamp(Vector3 at, string c, float power, float reach, float glint = 0.5f) { var l = new OmniLight3D { Position = at, LightColor = new(c), LightEnergy = power, OmniRange = reach, OmniAttenuation = 1.3f, LightSpecular = glint }; AddChild(l); lamps.Add(l); }
 
     static void NoShadow(Node n) { if (n is GeometryInstance3D g) g.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; foreach (var c in n.GetChildren()) NoShadow(c); }
 
@@ -74,6 +76,7 @@ public sealed partial class StageView : Node3D
         float w = p.Right - p.Left;
         if (studio && p.Model == "table") { FeteTable(Group(n, 0, 0, -0.95f), w, index); return; }
         if (studio && p.Model == "marquee") { FeteTent(Group(n, 0, 0, -1.05f), w); return; }
+        if (studio && p.Model == "container") { DockContainer(n, w, index); return; }
         // Set back so that nobody disappears behind a tablecloth or a container when they walk underneath
         n = Group(n, 0, 0, p.Model switch { "table" => -0.95f, "container" => -0.85f, "marquee" => -1.05f, "balloon" => -0.5f, "ledge" => -0.9f, _ => 0 });
         switch (p.Model)

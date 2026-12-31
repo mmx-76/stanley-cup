@@ -72,8 +72,7 @@ public sealed partial class Fx
             if (h.Kind == "cheese") { var c = Props.Build("cheese", Colors.White)!; c.Name = "wheel"; c.Scale = new(h.R / 1.6f, h.R / 1.6f, 1); hazard.AddChild(c); }
             else if (h.Kind == "hook")
             {
-                var c = Props.Build("hook", Colors.White)!; c.Name = "hook"; c.Scale = Vector3.One * 3; hazard.AddChild(c);
-                Mats.Cone(hazard, Mats.Make(new("39434f"), 0.01f), new(0, World.HookRope / 2 + 0.6f, 0), 0.05f, 0.05f, World.HookRope);
+                if (StageView.Studio) StageView.CraneHook(hazard); else { var c = Props.Build("hook", Colors.White)!; c.Name = "hook"; c.Scale = Vector3.One * 3; hazard.AddChild(c); Mats.Cone(hazard, Mats.Make(new("39434f"), 0.01f), new(0, World.HookRope / 2 + 0.6f, 0), 0.05f, 0.05f, World.HookRope); }
                 lamp = new OmniLight3D { LightColor = new("ff4a2a"), OmniRange = 7, LightEnergy = 0, Position = new(0, 0.9f, 1) }; hazard.AddChild(lamp);
                 Mats.Ball(hazard, Mats.Flat(new("ff5a2a")), new(0, 0.85f, 0), new(0.22f, 0.22f, 0.22f)).Name = "bulb";
             }
