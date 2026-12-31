@@ -69,6 +69,7 @@ public sealed partial class Main : Node3D
 
     StageView? stage;
     Fx fx = null!;
+    public Finisher Finisher = null!;
     public Ui Ui = null!;
     public Overlay Overlay = null!;
     public Screens Screens = null!;
@@ -77,7 +78,7 @@ public sealed partial class Main : Node3D
     readonly InputFrame[] inputs = new InputFrame[4];
     int slowCount;
     bool stepOnce;
-    float shake, time;
+    float shake, tilt, time;
     int koFrames, endHold;
     Vector3 koAt, camPos = new(0, 2.6f, 20), lastCam = new(0, 2.6f, 20);
     SelfTest? test;
@@ -108,7 +109,7 @@ public sealed partial class Main : Node3D
             GetTree().Quit(1); SetProcess(false); SetPhysicsProcess(false); return;
         }
         LoadSaved();
-        AddChild(fx = new Fx { Game = this });
+        AddChild(fx = new Fx { Game = this }); AddChild(Finisher = new Finisher());
         var layer = new CanvasLayer(); AddChild(layer);
         // Slightly darker corners draw the eye to the fight
         var corners = new ColorRect { Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/vignette.gdshader") }, MouseFilter = Control.MouseFilterEnum.Ignore }; layer.AddChild(corners); corners.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -251,7 +252,7 @@ public sealed partial class Main : Node3D
         if (stage == null || stage.Id != stageId || stage.Def != World.Stage) { stage?.QueueFree(); AddChild(stage = new StageView()); stage.Build(stageId, World.Stage); stage.Quality(Prefs.FullLighting); }
         StageId = stageId;
         foreach (var v in Views) v.QueueFree();
-        Views.Clear(); fx.Clear(); koFrames = endHold = 0;
+        Views.Clear(); fx.Clear(); Finisher.Stop(); koFrames = endHold = 0;
         for (int i = 0; i < 4; i++) Overlay.Side[i] = teams && i < slots.Length ? Overlay.Palette[slots[i].Team] : SideColours(slots)[i];
         for (int i = 0; i < slots.Length; i++)
         {
@@ -381,9 +382,11 @@ public sealed partial class Main : Node3D
         bool run = Mode == Mode.Menu ? Screens.Demo : Screens.Page == Page.None && !Ui.Blocking && (!Paused || stepOnce);
         if (run && SlowBy > 1 && ++slowCount % SlowBy != 0 && !stepOnce) run = false;
         if (endHold > 0 && --endHold % 3 != 0) run = false;      // slow motion on the last KO
+        bool held = run && Finisher.Skip && !stepOnce;            // slow motion on a hit that is sure to be a KO
         stepOnce = false;
-        if (run) StepFight();
-        Keys.EndFrame();
+        if (run) Finisher.Tick();
+        if (run && !held) StepFight();
+        if (!held) Keys.EndFrame();                              // a quick tap during the slow motion still counts
         MoveCamera();
         Ui.Tick(); Screens.Tick(); Overlay.Clock++;
         test?.Tick();
@@ -429,6 +432,8 @@ public sealed partial class Main : Node3D
             if (e.Type == Ev.Hit) shake = MathF.Max(shake, e.Value * 0.011f);
             if (e.Type == Ev.Item && e.Text == "burst") shake = MathF.Max(shake, 0.35f);
             if (e.Type == Ev.ShieldBreak) shake = MathF.Max(shake, 0.4f);
+            if (e.Type == Ev.Finisher && Mode != Mode.Menu && Screens.Page == Page.None)      // not in the replays at the end
+                { Finisher.Start(World, e, Match); shake = MathF.Max(shake, 0.3f); }
             if (e.Type == Ev.Ko) { shake = 0.85f; koFrames = 30; koAt = new(e.Pos.X, e.Pos.Y, 0); }
         }
         if (World.Hazards && (World.HazardWarning > 0 || World.HazardOn) && World.Stage.Hazard?.Kind == "avalanche") shake = MathF.Max(shake, 0.09f);
@@ -460,6 +465,9 @@ public sealed partial class Main : Node3D
             koFrames--;
             if (koFrames > 8 && World.Fighters.Count(f => f.State != State.Out) <= 2) { want = new Vector3(Mathf.Lerp(want.X, koAt.X, 0.5f), Mathf.Lerp(want.Y, koAt.Y, 0.35f), want.Z * 0.72f); speed = 0.2f; }
         }
+        if (Finisher.Holding) { want = new Vector3(Finisher.At.X, Finisher.At.Y, 5.4f / (2 * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)))); speed = 0.26f; }
+        else if (Finisher.Age >= 0 && !Finisher.Duel) want.Z *= 0.9f;      // with more people fighting, only a nudge
+        tilt = Mathf.Lerp(tilt, Finisher.Holding ? Finisher.Lean * 0.06f : 0, 0.2f);
         camPos = camPos.Lerp(want, speed);
         shake *= 0.86f;
     }
@@ -469,13 +477,14 @@ public sealed partial class Main : Node3D
         if (World == null || Views.Count == 0) return;
         time += (float)delta;
         float k = Prefs.SmoothMotion && !Paused && SlowBy == 1 && Screens.Page == Page.None ? (float)Engine.GetPhysicsInterpolationFraction() : 1;
-        foreach (var v in Views) v.Draw(k, time);
-        stage?.Follow(World, k); stage?.Focus(Cam.Position.Z);
-        fx.DrawEntities(World, k, time);
+        float still = Finisher.Holding ? 1 : k;      // nothing slides back and forth while the fight is held
+        foreach (var v in Views) v.Draw(still, time);
+        stage?.Follow(World, still); stage?.Focus(Cam.Position.Z);
+        fx.DrawEntities(World, still, time);
         var c = lastCam.Lerp(camPos, k);
         var jolt = shake > 0.01f && Mode != Mode.Menu ? new Vector3(MathF.Sin(time * 91) * shake, MathF.Cos(time * 113) * shake, 0) : default;
         Cam.Position = c + jolt + new Vector3(0, 0.5f, 0);
-        Cam.LookAt(new Vector3(c.X, c.Y, 0) + jolt * 0.7f, Vector3.Up);
+        Cam.LookAt(new Vector3(c.X, c.Y, 0) + jolt * 0.7f, Vector3.Up.Rotated(Vector3.Back, tilt));
         if (CloseUp is var (from, to)) { Cam.Position = from; Cam.LookAt(to, Vector3.Up); }
         // Leave room for the feel panel, so it never covers the fight
         float room = Ui.PanelOpen ? c.Z * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)) * 0.42f : 0;
@@ -484,6 +493,6 @@ public sealed partial class Main : Node3D
         bool fighting = Mode == Mode.Fight, over = fighting && Match is { Phase: Phase.Over, Frame: > 20 };
         string tune = Mode == Mode.Menu ? "menu" : Screens.Page == Page.Results ? "results" : Screens.Page == Page.Finish || over ? "victory" : Screens.Halted ? "pause" : fighting && Prefs.FightTheme ? "theme" : StageId;
         Music.Want(Screens.Tune ?? tune, Music.Playing == "pause");
-        Music.Duck = Mathf.Lerp(Music.Duck, Screens.Page == Page.Pause ? 0.8f : koFrames > 0 ? 0.6f : 1, 0.1f); Music.Tick((float)delta);
+        Music.Duck = Mathf.Lerp(Music.Duck, Screens.Page == Page.Pause ? 0.8f : koFrames > 0 || Finisher.Holding ? 0.6f : 1, 0.1f); Music.Tick((float)delta);
     }
 }

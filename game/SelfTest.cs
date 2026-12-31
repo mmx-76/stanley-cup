@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => Moments(), "shield" => ShieldLook(), "join" => Joining(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -202,6 +202,29 @@ public sealed partial class SelfTest : Node
         foreach (var x in Tap(Key.Escape)) yield return x; yield return 3;
     }
 
+    /// A hit that is sure to be a KO: one in training, then the last one of a match.
+    IEnumerable<int> FinishLook()
+    {
+        Yard("cal", "perfect_tom", 5, 6.7f, 40); yield return 40; var a = Game.World.Fighters[0]; a.StartMove(a.Def.Moves["tilt_side"]); for (int g = 0; g < 40; g++) { yield return 1; if (Game.Finisher.Age >= 0) break; } Check(Game.Finisher.Age < 0, "a weak hit is just a hit");
+        Yard("cal", "perfect_tom", 5, 6.7f, 170); yield return 40; Shot("ko_0"); yield return 2; a = Game.World.Fighters[0]; float far = Game.Cam.Position.Z; a.StartMove(a.Def.Moves["smash_side"]);
+        for (int g = 0; g < 80 && Game.Finisher.Age < 0; g++) yield return 1;
+        Check(Game.Finisher is { Age: >= 0, Duel: true, Last: false }, "a KO hit in training strikes blue"); int real = 0, fight = Game.World.Tick, ko = 0;
+        while (Game.Finisher.Age >= 0 && real < 100) { real++; int at = Game.Finisher.Age; if (at is 1 or 4 or 12 or 24 or 38) Shot($"ko_blue_{at:00}"); if (at == 24) Check(Game.Cam.Position.Z < far * 0.75f, $"the view closes in, {far:0.0} to {Game.Cam.Position.Z:0.0}"); yield return 1; if (Game.Finisher.Holding == false && ko == 0) ko = Game.World.Tick - fight; }
+        Say($"held {real} frames in all, while the fight moved {ko}"); Check(ko is > 5 and < 13, "the fight is slowed while it is held");
+        for (int g = 0; g < 90 && Game.World.Fighters[1].State != State.Dead; g++) yield return 1; Check(Game.World.Fighters[1].State == State.Dead, "and it really is a KO"); Shot("ko_ko"); yield return 3;
+        foreach (var (stage, people) in new[] { ("snowy_mountain", 2), ("night_dockyard", 2), ("village_fete", 4) })
+        {
+            for (int i = 0; i < 4; i++) { Game.Slots[i].On = i < people; Game.Slots[i].Cpu = 0; Game.Slots[i].Device = -1; Game.Slots[i].Fighter = new[] { "foxy", "cal", "gog", "luc" }[i]; }
+            Game.Prefs.Lives = 1; Game.Prefs.Teams = Game.Prefs.Timed = Game.Prefs.Items = Game.Prefs.Hazards = false; Game.StartMatch(stage); while (Game.Match!.Phase == Phase.Countdown) yield return 1;
+            var w = Game.World; w.Fighters[0].Place(new(3, 0), 1); w.Fighters[1].Place(new(4.4f, 0), -1); w.Fighters[1].Damage = 220; if (people == 4) { w.Fighters[2].Place(new(-5, 0), 1); w.Fighters[3].Place(new(-3, 0), -1); } yield return 30;
+            w.Fighters[0].StartMove(w.Fighters[0].Def.Moves["smash_side"]); for (int g = 0; g < 80 && Game.Finisher.Age < 0; g++) yield return 1;
+            Check(Game.Finisher.Age >= 0 && Game.Finisher.Last == (people == 2) && Game.Finisher.Duel == (people == 2), $"{stage}: {(people == 2 ? "the last hit strikes red" : "four players get a small one")}");
+            while (Game.Finisher.Age >= 0) { int at = Game.Finisher.Age; if (at is 4 or 16) Shot($"ko_{stage}_{at:00}"); yield return 1; }
+            yield return 60; Check(!Game.Finisher.Holding, "the fight goes on");
+        }
+        Game.ToMenu(); yield return 5;
+    }
+
     IEnumerable<int> Poses(int group)
     {
         foreach (var id in Main.Roster.Skip(group * 3).Take(3))
@@ -262,23 +285,6 @@ public sealed partial class SelfTest : Node
             sheet.SavePng(Path.Combine(OutDir, $"{(yell ? "yell" : face ? "face" : "look")}_{id}.png")); shots++;
         }
         Game.CloseUp = null;
-    }
-
-    /// The knockout moment: a life in blue, the match in red, and only a glint with four in the fight.
-    IEnumerable<int> Moments()
-    {
-        foreach (var (stage, people, lives, what) in new[] { ("village_fete", 2, 3, "blue"), ("night_dockyard", 2, 1, "red"), ("snowy_mountain", 4, 3, "four") })
-        {
-            for (int i = 0; i < 4; i++) Game.Slots[i] = i < people ? new() { On = true, Fighter = new[] { "bonk", "luc", "ajay", "foxy" }[i], Device = i, Cpu = i > 1 ? 1 : 0, Ready = true } : new();
-            Game.StartMatch(stage); yield return 230; int big = Game.MomentsBig, small = Game.MomentsSmall;
-            var a = Game.World.Fighters[0]; var b = Game.World.Fighters[1]; b.Lives = lives; a.Place(new(1.5f, Game.World.Stage.Top), 1); b.Place(new(2.9f, Game.World.Stage.Top), -1); b.Damage = 190; yield return 2;
-            Send(Key.D, true); yield return 1; Send(Key.G, true); yield return 3; Send(Key.G, false); Send(Key.D, false);
-            int wait = 0; while (Game.MomentsBig == big && Game.MomentsSmall == small && wait++ < 150) yield return 1;
-            Check(people == 2 ? Game.MomentsBig == big + 1 : Game.MomentsSmall == small + 1 && Game.MomentsBig == big, $"{what}: the hit is seen to be a knockout"); if (people == 2) Check(Game.MomentRed == (lives == 1), what + ": the right colour");
-            int step = Game.World.Tick; yield return 3; Shot($"moment_{what}_1"); yield return 9; Shot($"moment_{what}_2"); yield return 10; Shot($"moment_{what}_3"); yield return 8;
-            int ran = Game.World.Tick - step; Check(people == 2 ? ran is > 4 and < 14 : ran > 25, $"{what}: {ran} steps in 30 ticks"); yield return 8; Shot($"moment_{what}_4");
-            int t = 0; while (b.Falls == 0 && t++ < 200) yield return 1; Check(b.Falls == 1, what + ": and out they go"); yield return 30; Check(Game.Moment == 0, what + ": it is over"); Shot($"moment_{what}_5"); yield return 10; Game.ToMenu(); yield return 20;
-        }
     }
 
     /// Every winning dance, eight pictures each.

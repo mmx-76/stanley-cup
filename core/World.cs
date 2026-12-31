@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace StanleyCup.Core;
 
-public enum Ev { MoveStart, Swing, Hit, Launched, Jump, DoubleJump, Land, Dash, FastFall, Ko, Respawn, Stun, Trip, Tech, Bonk, Spawn, Vanish, Tether, ChargeFull, Shield, Block, ShieldBreak, Dodge, Grab, Escape, Ledge, Reflect, Item, Hazard }
+public enum Ev { MoveStart, Swing, Hit, Launched, Jump, DoubleJump, Land, Dash, FastFall, Ko, Respawn, Stun, Trip, Tech, Bonk, Spawn, Vanish, Tether, ChargeFull, Shield, Block, ShieldBreak, Dodge, Grab, Escape, Ledge, Reflect, Item, Hazard, Finisher }
 
 /// Something that happened this frame, for the graphics and sound to react to.
 public readonly record struct GameEvent(Ev Type, Vector2 Pos, int Fighter, float Value, string Text, int Other);

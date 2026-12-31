@@ -578,6 +578,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         Hitstun = (int)MathF.Round((R.HitstunBase + speed * R.HitstunPerSpeed) * Feel.Hitstun);
         Tumbling = speed >= R.TumbleSpeed;
         Set(State.Hitstun);
+        if (attacker >= 0 && attacker != Id && SureKo()) W.Emit(Ev.Finisher, Pos + new Vector2(0, Def.Height / 2), Id, MathF.Atan2(pendingLaunch.Y, pendingLaunch.X), "", attacker);
     }
 
     void ReleaseLaunch()

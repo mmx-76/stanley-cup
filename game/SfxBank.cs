@@ -36,6 +36,7 @@ public sealed partial class Sfx
             ["barrel"] = (0.8f, Air(2, t => 0.05f, t => 3.4f * (0.4f + 0.6f * MathF.Abs(MathF.Sin(t * 26))) * Bump(t, 0.8f))),
             ["fizz"] = (0.8f, Air(3, t => 0.8f, t => 0.42f * Bump(t, 0.8f) * (0.7f + 0.3f * MathF.Sin(t * 130)), 1)),
             ["slide_down"] = (0.4f, Glide(t => 900 - 1700 * t, t => 0.3f * Bump(t, 0.4f))),
+            ["thunder"] = (1.5f, Both(Air(31, t => 0.85f * MathF.Exp(-t * 14) + 0.035f, t => 1.5f * MathF.Exp(-t * 16) + 1.7f * MathF.Exp(-t * 3.2f) * (0.7f + 0.3f * MathF.Sin(t * 47))), Glide(t => 38 + 60 * MathF.Exp(-t * 12), t => 0.55f * MathF.Exp(-t * 4)))),
             ["slam"] = (0.6f, Both(Glide(t => 40 + 110 * MathF.Exp(-t * 22), t => 0.95f * MathF.Exp(-t * 8)), Air(4, t => 0.3f * MathF.Exp(-t * 12) + 0.02f, t => 1.6f * MathF.Exp(-t * 9)))),
             ["spit"] = (0.3f, Air(5, t => t < 0.12f ? 0.1f : 0.6f, t => t < 0.12f ? 1.6f * MathF.Abs(MathF.Sin(t * 170)) : 0.9f * MathF.Exp(-(t - 0.12f) * 20))),
             ["cloth"] = (0.35f, Air(6, t => 0.18f, t => 1.3f * Bump(t, 0.3f) * (0.6f + 0.4f * MathF.Sin(t * 90)))),
