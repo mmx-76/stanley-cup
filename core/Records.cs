@@ -61,6 +61,8 @@ public sealed class Profile
     public string Favourite { get; set; } = "perfect_tom";
     /// This person's own controls, or null for the ones everybody shares.
     public Dictionary<string, Dictionary<string, List<string>>>? Controls { get; set; }
+    /// What the right stick does for this person: true for tilts, false for smashes, null for whatever Options says.
+    public bool? StickTilts { get; set; }
     public int Cups { get; set; }
     /// Matches between people, and matches with a computer player in them.
     public PlayerStats People { get; set; } = new();

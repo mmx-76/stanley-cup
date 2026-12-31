@@ -242,6 +242,9 @@ public sealed class RulesDef
     public float JumpCarry { get; set; }
     public float OffstageFall { get; set; } = 1;
     public float FastFall { get; set; }
+    /// Frames after pressing down on the way up before the rise is cut short, and how much of the speed is kept each frame then.
+    public int FallWait { get; set; } = 4;
+    public float FallBrake { get; set; } = 0.7f;
     public float DoubleJump { get; set; }
     // Timing
     public int JumpSquat { get; set; }

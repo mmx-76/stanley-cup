@@ -226,10 +226,13 @@ public sealed class Controls
 
     // ---------------------------------------------------------------- fighting
 
+    /// Whose right stick does tilts instead of smashes, by device.
+    public readonly bool[] StickTilts = new bool[Devices];
+
     public InputFrame Read(int device)
     {
         if (device < 0) return default;
-        if (device >= 2) return ReadPad(pads[device - 2], own[device] ?? shared);
+        if (device >= 2) return ReadPad(pads[device - 2], own[device] ?? shared, StickTilts[device]);
         var mine = KeysOf(device); bool K(string a) => Down(mine[a]);
         float size = K("gentle") ? 0.5f : 1;
         return new InputFrame
@@ -240,7 +243,7 @@ public sealed class Controls
         };
     }
 
-    static InputFrame ReadPad(Pad p, Layout o)
+    static InputFrame ReadPad(Pad p, Layout o, bool tilts)
     {
         bool B(string a)
         {
@@ -258,8 +261,8 @@ public sealed class Controls
         var c = new Vector2(p.Axis[2], -p.Axis[3]);
         if (c.Length() > 0.6f)
         {
-            i.Attack = true; i.Flick = true;
-            if (MathF.Abs(c.X) > MathF.Abs(c.Y)) { i.X = MathF.Sign(c.X); i.Y = 0; } else { i.Y = MathF.Sign(c.Y); i.X = 0; }
+            i.Attack = true; i.Flick = !tilts; i.Tilt = tilts; float push = tilts ? 0.7f : 1;
+            if (MathF.Abs(c.X) > MathF.Abs(c.Y)) { i.X = MathF.Sign(c.X) * push; i.Y = 0; } else { i.Y = MathF.Sign(c.Y) * push; i.X = 0; }
         }
         return i;
     }

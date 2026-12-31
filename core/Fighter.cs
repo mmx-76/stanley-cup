@@ -9,6 +9,8 @@ public struct InputFrame
     public bool Jump, Attack, Special, Shield, Grab;
     /// Forces a smash, whatever the timing. Used by the right stick and by CPU players.
     public bool Flick;
+    /// Forces a tilt, even while running. Used by the right stick when somebody has set it to tilts.
+    public bool Tilt;
 }
 
 public enum State
@@ -75,7 +77,8 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
     int bufJump, bufAct;
     bool bufSpecial;
     float bufX, bufY;
-    bool bufFlick;
+    bool bufFlick, bufTilt;
+    bool downHeld, wantFall; int fallAge;
     int techLeft, techLock;
 
     public float SpeedMul => Def.Speed / 100f;
@@ -115,15 +118,27 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
             bufAct = R.BufferFrames + 1;
             bufSpecial = spc;
             bufX = i.X; bufY = i.Y;
-            bufFlick = i.Flick || (hardY ? yAge <= R.SmashWindow : hardX && xAge <= R.SmashWindow);
+            bufTilt = i.Tilt; bufFlick = i.Flick || !i.Tilt && (hardY ? yAge <= R.SmashWindow : hardX && xAge <= R.SmashWindow);
         }
         else if (bufAct > 0 && bufX == 0 && bufY == 0 && (xAge == 0 || yAge == 0) && bufAct >= R.BufferFrames + 1 - R.LateDirection)
         {
-            bufX = i.X; bufY = i.Y; bufFlick = true;
+            bufX = i.X; bufY = i.Y; bufFlick = true; bufTilt = false;
         }
+        NoteFall(i, atk || spc);
         if (i.Grab && !prev.Grab) bufGrab = R.BufferFrames + 1;
         if (i.Shield && !prev.Shield) bufShield = R.BufferFrames + 1;
         if (i.Shield && !prev.Shield && techLock == 0) { techLeft = R.TechWindow; techLock = R.TechLockout; }
+    }
+
+    /// Remembers a press of down in the air until it can be used, so it never matters exactly when it was made.
+    void NoteFall(in InputFrame i, bool acted)
+    {
+        // Lighter than a full push, so down while drifting sideways on a stick counts too
+        bool down = downHeld ? i.Y < -0.35f : i.Y <= -0.55f && MathF.Abs(i.Y) >= MathF.Abs(i.X) * 0.7f, pressed = down && !downHeld; downHeld = down;
+        if (Grounded && State != State.JumpSquat || i.Y > 0.35f || State is State.Hitstun or State.Dead or State.Respawn or State.Ledge) { wantFall = false; return; }
+        if (pressed && !i.Attack && !i.Special) { wantFall = true; fallAge = 0; }
+        else if (acted && i.Y < 0 && Vel.Y > 0) wantFall = false;      // the press was for a down air or a down special
+        else if (wantFall) fallAge++;
     }
 
     static string DirOf(float x, float y) =>
@@ -141,7 +156,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
             };
         if (dir == "neutral") return State == State.Run ? "dash_attack" : "jab1";
         if (bufFlick) return "smash_" + dir;
-        if (dir == "side" && MathF.Abs(bufX) >= Hard && State == State.Run) return "dash_attack";
+        if (!bufTilt && dir == "side" && MathF.Abs(bufX) >= Hard && State == State.Run) return "dash_attack";
         return "tilt_" + dir;
     }
 
@@ -362,7 +377,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
 
     void DoubleJump()
     {
-        JumpsLeft--;
+        JumpsLeft--; wantFall = false;
         Vel.Y = HopSpeed(FullHop * R.DoubleJump);
         if (MathF.Abs(In.X) > Soft) Vel.X = In.X * AirMax;
         FastFalling = false;
@@ -385,7 +400,9 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         else Vel.X = Geo.Toward(Vel.X, 0, R.AirFriction * Dt);
 
         // Down fast-falls from the top of the jump. Pressing it slightly early works too.
-        if (!FastFalling && In.Y <= -Hard && Vel.Y <= 0 && yAge <= 8) { FastFalling = true; Vel.Y = -TopFall * R.FastFall; W.Emit(Ev.FastFall, Pos, Id); }
+        // On the way up, a press on its own ends the rise early. A few frames' wait leaves room for it to become a down air.
+        if (wantFall && Vel.Y > 0 && State == State.Air && !Tumbling && fallAge >= R.FallWait) { riseWindow = 0; Vel.Y = MathF.Max(0, Vel.Y * R.FallBrake - 0.5f); }
+        if (!FastFalling && Vel.Y <= 0 && (wantFall || In.Y <= -Hard && yAge <= 8)) { wantFall = false; FastFalling = true; Vel.Y = -TopFall * R.FastFall; W.Emit(Ev.FastFall, Pos, Id); }
     }
 
     void LeaveGround() { Grounded = false; OnPlatform = null; FastFalling = false; }
@@ -407,7 +424,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         // A direction pressed just after the button still picks the directional move.
         if (MoveFrame <= R.LateDirection && (xAge == 0 || yAge == 0) && (m.Id is "jab1" or "air_neutral" or "special_neutral"))
         {
-            bufX = In.X; bufY = In.Y; bufFlick = true; bufSpecial = m.Id == "special_neutral";
+            bufX = In.X; bufY = In.Y; bufFlick = true; bufSpecial = m.Id == "special_neutral"; bufTilt = false;
             string id = ResolveMove();
             if (!(id == "special_up" && UsedRecovery) && Def.Moves.TryGetValue(id, out var better))
             {

@@ -192,6 +192,8 @@ public sealed partial class Screens : Control
             new("Full screen", () => OnOff(DisplayServer.WindowGetMode() is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen), null, _ => Main.ToggleFullScreen(), "F11 does this at any time"),
             new("Fight music", () => s.FightTheme ? "The theme" : "Stage tunes", null, _ => Game.ToggleTheme(), "The theme plays in every fight, or each stage plays its own tune."),
             new("Smooth motion", () => OnOff(s.SmoothMotion), null, _ => Game.ToggleSmooth(), "Draws in-between frames on a fast monitor. The fight itself always runs at 60."),
+            new("Right stick", () => s.StickTilts ? "Tilts" : "Smashes", null, _ => { s.StickTilts = !s.StickTilts; Game.SaveSettings(); }, "What the right stick does on a controller. A saved player can have their own choice, under Players."),
+            new("Light attack flash", () => OnOff(s.HitFlash), null, _ => { s.HitFlash = !s.HitFlash; Game.SaveSettings(); }, "Lights up the exact area a light attack hits, once for every hit"),
             new("Lighting", () => s.FullLighting ? "Full" : "Simple", null, _ => Game.ToggleLighting(), "Simple turns off glow, soft corners and the blurred distance, for a slower computer"),
             new("Feel", () => Game.Feel.Name, null, d => { var ids = Game.Data.Feels.Keys.OrderBy(x => x).ToList(); int i = ids.FindIndex(k => Game.Data.Feels[k].Name == Game.Feel.Name); Game.PickFeel(ids[(i + d + ids.Count) % ids.Count]); }, "Make your own in the practice yard with F2"),
             new("Done", null, Back, null),

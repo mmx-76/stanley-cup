@@ -96,6 +96,7 @@ public sealed partial class Screens
             new("Name", () => p.Name, () => AskName("What's their name?", p.Name, p, n => { p.Name = n; Save(); Go(Page.Player); }), null),
             new("Colour", () => ColourNames[p.Colour % 12], null, d => { p.Colour = (p.Colour + d + 12) % 12; Save(); }, "Used for your name and panel in a match"),
             new("Favourite", () => Game.Data.Fighters[p.Favourite].Name, null, d => { p.Favourite = Main.Roster[(Array.IndexOf(Main.Roster, p.Favourite) + d + 12) % 12]; Save(); }, "Your marker starts here at Champion Selection"),
+            new("Right stick", () => p.StickTilts == null ? "Shared" : p.StickTilts == true ? "Tilts" : "Smashes", null, d => { int n = ((p.StickTilts == null ? 0 : p.StickTilts == false ? 1 : 2) + d + 3) % 3; p.StickTilts = n == 0 ? null : n == 2; Save(); }, "Tilts or smashes on a controller's right stick. Shared follows Options"),
             new("Controls", () => p.Controls == null ? "Shared" : "Their own", null, _ => { p.Controls = p.Controls == null ? Game.Keys.Shared() : null; Save(); }, "Their own controls are used whenever they play"),
             new("Change controls", null, () => { p.Controls ??= Game.Keys.Shared(); Game.Keys.Own = p.Controls; Game.Keys.OwnSaved = Save; Save(); Go(Page.Controls, true); }, null),
             new("Remove player", null, () => { if (!Sure("remove " + p.Id, "This deletes their records too. Press again to remove")) return; Rec.Remove(p); Save(); back.Clear(); back.Push(Page.Main); Go(Page.Players); }, null),

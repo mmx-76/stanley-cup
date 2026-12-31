@@ -27,6 +27,8 @@ public sealed class Settings
     public bool SmoothMotion { get; set; }
     public bool FightTheme { get; set; } = true;      // the sung theme in every fight, or each stage's own tune
     public bool FullLighting { get; set; } = true;
+    public bool StickTilts { get; set; }             // the right stick does tilts instead of smashes
+    public bool HitFlash { get; set; } = true;       // light attacks light up the area they hit
     public float Volume { get; set; } = 0.8f;
     public float Music { get; set; } = 0.6f;
     public bool Timed { get; set; }
@@ -260,6 +262,8 @@ public sealed partial class Main : Node3D
     {
         for (int d = 0; d < Controls.Devices; d++) Keys.SetOwn(d, null);
         var people = slots.Where(s => s.Cpu == 0 && s.Device >= 0).ToList();
+        for (int d = 0; d < Controls.Devices; d++) Keys.StickTilts[d] = Prefs.StickTilts;
+        foreach (var s in people) Keys.StickTilts[s.Device] = Records.Find(s.Who)?.StickTilts ?? Prefs.StickTilts;
         foreach (var s in people) if (!Keys.SetOwn(s.Device, Records.Find(s.Who)?.Controls)) Ui.Toast($"{s.Name}'s own controls could not be read, so the shared ones are used", 300);
         if (people.Any(s => s.Device == 0) && people.Any(s => s.Device == 1) && Keys.KeysClash) { Keys.SetOwn(0, null); Keys.SetOwn(1, null); Ui.Toast("Two players' own keys clash, so the shared ones are used", 300); }
     }

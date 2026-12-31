@@ -85,6 +85,29 @@ static class Feedback
             for (int n = 0; n < 900; n++) { w.Step([new() { Attack = n % 40 < 3 }, l.Bot(w.Fighters[1])]); l.Step(w); } check(l.At == 0, "the wrong move never moves it on");
         }
 
+        // Fast falls: whenever down is pressed in the air, it works
+        foreach (var fid in new[] { "cal", "bonk", "foxy", "luc" })
+        {
+            int none = 0; float worst = 0;
+            foreach (bool diagonal in new[] { false, true }) foreach (int hold in new[] { 2, 6, 60 }) for (int at = 5; at < 40; at++)
+            {
+                var w = Make(fid); var f = w.Fighters[0]; w.Fighters[1].Place(new(-7, 0), 1); f.Place(new(0, 0), 1); int fell = 0, land = 0;
+                for (int i = 0; i < 90 && land == 0; i++) { Go(w, 1, new() { Jump = i < 12, Y = i >= at && i < at + hold ? diagonal ? -0.7f : -1 : 0, X = i >= at && i < at + hold && diagonal ? 0.7f : 0 }); if (fell == 0 && f.FastFalling) fell = i; if (i > 8 && f.Grounded) land = i; if (fell == 0 && i > at + 2 && f.Grounded) fell = -1; }
+                if (fell <= 0) none++; else worst = MathF.Max(worst, fell - at);
+            }
+            check(none == 0, $"{fid}: down in the air always falls fast ({none} of 210 missed)"); check(worst <= 16, $"{fid}: and soon ({worst} frames at most)");
+        }
+        {
+            // Down air on the way up is still a down air, and keeps its rise
+            var w = Make("cal"); var f = w.Fighters[0]; f.Place(new(0, 0), 1); for (int i = 0; i < 14; i++) Go(w, 1, new() { Jump = i < 12, Y = i >= 10 ? -1 : 0, Attack = i >= 12 }); check(f.Move?.Id == "air_down" && !f.FastFalling, "down then attack on the way up is a down air, not a fast fall");
+            // The right stick set to tilts, standing and running, in every direction
+            foreach (bool run in new[] { false, true }) foreach (var (x, y, want) in new[] { (0.7f, 0f, "tilt_side"), (-0.7f, 0f, "tilt_side"), (0f, 0.7f, "tilt_up"), (0f, -0.7f, "tilt_down") })
+            {
+                w = Make("cal"); f = w.Fighters[0]; f.Place(new(-6, 0), 1); w.Fighters[1].Place(new(7, 0), -1); Go(w, run ? 25 : 2, new() { X = run ? 1 : 0 }); string got = ""; for (int i = 0; i < 4; i++) { Go(w, 1, new() { Attack = true, Tilt = true, X = x, Y = y }); got = f.Move?.Id ?? got; }
+                check(got == want, $"right stick tilt {(run ? "running" : "standing")}: {want} ({got})");
+            }
+        }
+
         // The stag
         {
             var w = Make("perfect_tom"); var f = w.Fighters[0]; w.Fighters[1].Place(new(-7.5f, 0), 1); f.Place(new(-5, 0), 1);

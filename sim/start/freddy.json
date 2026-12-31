@@ -17,7 +17,7 @@
       "recovery": 11,
       "next": "jab2",
       "nextFrom": 8,
-      "hits": [{"x": 0.3, "y": 1.29, "x2": 0.8, "y2": 1.29, "r": 0.32, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.336, "y": 1.316, "x2": 0.896, "y2": 1.316, "r": 0.358, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.29, "r": 1.1, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
@@ -27,7 +27,7 @@
       "recovery": 11,
       "next": "jab3",
       "nextFrom": 8,
-      "hits": [{"x": 0.3, "y": 1.29, "x2": 0.8, "y2": 1.29, "r": 0.32, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.336, "y": 1.316, "x2": 0.896, "y2": 1.316, "r": 0.358, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.29, "r": 1.1, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
@@ -35,7 +35,7 @@
       "startup": 5,
       "active": 3,
       "recovery": 18,
-      "hits": [{"x": 0.3, "y": 1.29, "x2": 0.95, "y2": 1.29, "r": 0.32, "damage": 4, "angle": 42, "base": 17, "growth": 0.22}],
+      "hits": [{"x": 0.336, "y": 1.316, "x2": 1.064, "y2": 1.316, "r": 0.358, "damage": 4, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.29, "r": 1.25, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {
@@ -44,7 +44,7 @@
       "active": 9,
       "recovery": 24,
       "motion": [{"from": 1, "to": 18, "vx": 10.4}],
-      "hits": [{"x": 0.2, "y": 0.75, "x2": 1.55, "y2": 0.75, "r": 0.38, "damage": 8, "angle": 60, "base": 17.0, "growth": 0.286}],
+      "hits": [{"x": 0.224, "y": 0.711, "x2": 1.736, "y2": 0.711, "r": 0.426, "damage": 8, "angle": 60, "base": 17.0, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.75, "r": 1.9, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
@@ -52,7 +52,7 @@
       "startup": 10,
       "active": 4,
       "recovery": 17,
-      "hits": [{"x": 0.3, "y": 1.18, "x2": 1.34, "y2": 1.18, "r": 0.36, "damage": 9, "angle": 38, "base": 13.0, "growth": 0.39}],
+      "hits": [{"x": 0.336, "y": 1.193, "x2": 1.501, "y2": 1.193, "r": 0.403, "damage": 9, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 1.18, "r": 1.7, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
@@ -61,8 +61,8 @@
       "active": 4,
       "recovery": 17,
       "hits": [
-        {"x": 0.55, "y": 0.97, "x2": 0.6, "y2": 2.04, "r": 0.42, "damage": 8, "angle": 88, "base": 16.0, "growth": 0.28},
-        {"x": -0.45, "y": 2.16, "x2": 0.5, "y2": 2.16, "r": 0.42, "damage": 8, "angle": 88, "base": 16.0, "growth": 0.28}
+        {"x": 0.616, "y": 0.957, "x2": 0.672, "y2": 2.156, "r": 0.47, "damage": 8, "angle": 88, "base": 16.0, "growth": 0.28},
+        {"x": -0.504, "y": 2.29, "x2": 0.56, "y2": 2.29, "r": 0.47, "damage": 8, "angle": 88, "base": 16.0, "growth": 0.28}
       ],
       "swooshes": [{"x": 0, "y": 1.07, "r": 1.5, "fromAngle": -10, "toAngle": 150}]
     },
@@ -71,7 +71,7 @@
       "startup": 10,
       "active": 4,
       "recovery": 16,
-      "hits": [{"x": 0.3, "y": 0.25, "x2": 1.22, "y2": 0.25, "r": 0.28, "damage": 8, "angle": 40, "effect": "trip", "effectFrames": 30}],
+      "hits": [{"x": 0.336, "y": 0.151, "x2": 1.366, "y2": 0.151, "r": 0.314, "damage": 8, "angle": 40, "effect": "trip", "effectFrames": 30}],
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.5, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
@@ -80,7 +80,7 @@
       "active": 6,
       "recovery": 30,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.312, "knockback": 1.15},
-      "hits": [{"x": 0.4, "y": 1.07, "x2": 1.4, "y2": 1.07, "r": 0.5, "damage": 16, "angle": 40, "base": 8.8, "growth": 0.525}],
+      "hits": [{"x": 0.428, "y": 1.07, "x2": 1.498, "y2": 1.07, "r": 0.535, "damage": 16, "angle": 40, "base": 8.8, "growth": 0.525}],
       "motion": [{"from": 17, "to": 22, "vx": 4}],
       "swooshes": [{"x": 0.1, "y": 1.07, "r": 1.9, "fromAngle": 75, "toAngle": -50}]
     },
@@ -91,9 +91,9 @@
       "recovery": 30,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
-        {"x": 0.55, "y": 0.97, "x2": 0.6, "y2": 2.04, "r": 0.5, "damage": 16, "angle": 90, "base": 8.8, "growth": 0.409},
-        {"x": -0.45, "y": 2.2, "x2": 0.5, "y2": 2.2, "r": 0.5, "damage": 16, "angle": 90, "base": 8.8, "growth": 0.409},
-        {"x": 0.0, "y": 2.15, "x2": 0.0, "y2": 3.38, "r": 0.5, "damage": 16, "angle": 90, "base": 8.8, "growth": 0.409}
+        {"x": 0.589, "y": 0.963, "x2": 0.642, "y2": 2.108, "r": 0.535, "damage": 16, "angle": 90, "base": 8.8, "growth": 0.409},
+        {"x": -0.482, "y": 2.279, "x2": 0.535, "y2": 2.279, "r": 0.535, "damage": 16, "angle": 90, "base": 8.8, "growth": 0.409},
+        {"x": 0, "y": 2.225, "x2": 0, "y2": 3.541, "r": 0.535, "damage": 16, "angle": 90, "base": 8.8, "growth": 0.409}
       ],
       "swooshes": [{"x": 0, "y": 1.07, "r": 2.8, "fromAngle": -10, "toAngle": 150}]
     },
@@ -104,8 +104,8 @@
       "recovery": 32,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
-        {"x": 0.3, "y": 0.35, "x2": 1.4, "y2": 0.35, "r": 0.4, "damage": 16, "angle": 35, "base": 8.8, "growth": 0.47, "away": true},
-        {"x": -0.3, "y": 0.35, "x2": -1.4, "y2": 0.35, "r": 0.4, "damage": 16, "angle": 35, "base": 8.8, "growth": 0.47, "away": true}
+        {"x": 0.321, "y": 0.299, "x2": 1.498, "y2": 0.299, "r": 0.428, "damage": 16, "angle": 35, "base": 8.8, "growth": 0.47, "away": true},
+        {"x": -0.321, "y": 0.299, "x2": -1.498, "y2": 0.299, "r": 0.428, "damage": 16, "angle": 35, "base": 8.8, "growth": 0.47, "away": true}
       ],
       "swooshes": [{"x": 0, "y": 0.4, "r": 1.8, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 1.8, "fromAngle": 130, "toAngle": 185}]
     },
@@ -114,7 +114,7 @@
       "startup": 8,
       "active": 10,
       "recovery": 14,
-      "hits": [{"x": -0.75, "y": 1.07, "x2": 0.75, "y2": 1.07, "r": 0.48, "damage": 7, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
+      "hits": [{"x": -0.84, "y": 1.069, "x2": 0.84, "y2": 1.069, "r": 0.538, "damage": 7, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 1.07, "r": 1.3, "fromAngle": 170, "toAngle": -150}],
       "landLag": 7
     },
@@ -123,7 +123,7 @@
       "startup": 11,
       "active": 4,
       "recovery": 18,
-      "hits": [{"x": 0.4, "y": 1.61, "x2": 1.12, "y2": 0.97, "r": 0.4, "damage": 10, "angle": 325, "base": 13.0, "growth": 0.338}],
+      "hits": [{"x": 0.448, "y": 1.674, "x2": 1.254, "y2": 0.957, "r": 0.448, "damage": 10, "angle": 325, "base": 13.0, "growth": 0.338}],
       "swooshes": [{"x": 0.1, "y": 1.18, "r": 1.5, "fromAngle": 100, "toAngle": -45}],
       "landLag": 9
     },
@@ -132,7 +132,7 @@
       "startup": 8,
       "active": 4,
       "recovery": 18,
-      "hits": [{"x": -0.35, "y": 1.18, "x2": -1.34, "y2": 1.18, "r": 0.36, "damage": 8, "angle": 142, "base": 13.0, "growth": 0.403}],
+      "hits": [{"x": -0.392, "y": 1.193, "x2": -1.501, "y2": 1.193, "r": 0.403, "damage": 8, "angle": 142, "base": 13.0, "growth": 0.403}],
       "swooshes": [{"x": -0.1, "y": 1.18, "r": 1.7, "fromAngle": 200, "toAngle": 165}],
       "landLag": 9
     },
@@ -141,7 +141,7 @@
       "startup": 7,
       "active": 4,
       "recovery": 16,
-      "hits": [{"x": -0.6, "y": 2.25, "x2": 0.65, "y2": 2.25, "r": 0.42, "damage": 7, "angle": 80, "base": 16.0, "growth": 0.27}],
+      "hits": [{"x": -0.672, "y": 2.391, "x2": 0.728, "y2": 2.391, "r": 0.47, "damage": 7, "angle": 80, "base": 16.0, "growth": 0.27}],
       "swooshes": [{"x": 0, "y": 1.18, "r": 1.5, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
@@ -150,7 +150,7 @@
       "startup": 12,
       "active": 5,
       "recovery": 22,
-      "hits": [{"x": 0.1, "y": 0.64, "x2": 0.15, "y2": 0.11, "r": 0.38, "damage": 8, "angle": 280, "base": 12.0, "growth": 0.3}],
+      "hits": [{"x": 0.112, "y": 0.588, "x2": 0.168, "y2": -0.006, "r": 0.426, "damage": 8, "angle": 280, "base": 12.0, "growth": 0.3}],
       "swooshes": [{"x": 0.1, "y": 1.07, "r": 1.6, "fromAngle": -65, "toAngle": -100}],
       "landLag": 14
     },
@@ -217,7 +217,7 @@
       "oncePerAir": true,
       "motion": [{"from": 1, "to": 10, "vx": 0, "vy": 0}],
       "aim": {"from": 11, "to": 26, "speed": 12.1, "tilt": 30},
-      "hits": [{"x": 0.0, "y": 1.07, "x2": 0.25, "y2": 2.2, "r": 0.5, "damage": 5, "angle": 80, "base": 18.0, "growth": 0.22}]
+      "hits": [{"x": 0, "y": 1.07, "x2": 0.268, "y2": 2.279, "r": 0.535, "damage": 5, "angle": 80, "base": 18.0, "growth": 0.22}]
     },
     "special_down": {
       "name": "Dig",
@@ -225,7 +225,7 @@
       "active": 18,
       "recovery": 22,
       "guard": {"from": 7, "to": 24, "x": 0.5, "y": 0.5, "x2": 0.7, "y2": 1.8, "r": 0.7, "reflect": true},
-      "hits": [{"x": 0.4, "y": 0.6, "x2": 0.95, "y2": 0.7, "r": 0.35, "damage": 4, "angle": 70, "base": 17.0, "growth": 0.1}]
+      "hits": [{"x": 0.428, "y": 0.567, "x2": 1.016, "y2": 0.674, "r": 0.374, "damage": 4, "angle": 70, "base": 17.0, "growth": 0.1}]
     },
     "ledge_attack": {
       "name": "Pancake Save",
@@ -233,7 +233,7 @@
       "active": 4,
       "recovery": 20,
       "invincible": 22,
-      "hits": [{"x": 0.3, "y": 0.6, "x2": 1.4, "y2": 0.6, "r": 0.42, "damage": 8, "angle": 45, "base": 18.0, "growth": 0.14}],
+      "hits": [{"x": 0.336, "y": 0.543, "x2": 1.568, "y2": 0.543, "r": 0.47, "damage": 8, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.8, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
@@ -242,7 +242,7 @@
       "active": 8,
       "recovery": 22,
       "invincible": 20,
-      "hits": [{"x": -1.35, "y": 0.35, "x2": 1.35, "y2": 0.35, "r": 0.36, "damage": 7, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
+      "hits": [{"x": -1.512, "y": 0.263, "x2": 1.512, "y2": 0.263, "r": 0.403, "damage": 7, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.7, "fromAngle": 180, "toAngle": -100}]
     }
   },
