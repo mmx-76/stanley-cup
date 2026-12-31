@@ -289,7 +289,7 @@ public sealed partial class FighterView : Node3D
         float pivot = p.Flip != 0 || roll != 0 ? mid - 1 : 0;
         R.Body.Rotation = new(0, 0, a);
         R.Body.Position += new Vector3(pivot * MathF.Sin(a), pivot * (1 - MathF.Cos(a)), 0);
-        R.Turn.Rotation = new(0, Mathf.DegToRad(Mathf.Lerp(lastYaw, yaw, k) + p.Spin), 0);
+        R.Turn.Rotation = new(0, Mathf.DegToRad(Mathf.Lerp(Mathf.Lerp(lastYaw, yaw, k), -86, p.Front) + p.Spin), 0);
         R.Turn.Scale = new Vector3(1 / MathF.Sqrt(sq), sq, 1 / MathF.Sqrt(sq)) * R.Size;
         if (R.Skis.Count > 0) KeepSkisUp(at);
         bool striking = attack && F.MoveFrame >= m!.Startup && F.MoveFrame <= m.Startup + m.Active + 1;
@@ -393,11 +393,16 @@ public sealed partial class FighterView : Node3D
             case "scissors": prop.Position += new Vector3(0.32f * F.Facing, 0, 0); break;
             case "scissors_up": prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.Position = new(0.28f * F.Facing, 3.05f, 0.3f); break;
             case "scissors_wide": prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.Position = new(0, 1.12f, 0.4f); break;
+            case "knife_body":
+                if (f < 0) { prop.Visible = false; break; } prop.Position = new(0.02f * F.Facing, 0, 0.12f); prop.Scale = new Vector3(1, Math.Clamp((f + 4) / 5f, 0.1f, 1), 1) * MathF.Max(0.05f, f > m.Active ? grow : 1);
+                if (prop.FindChild("trail", true, false) is Node3D trail) { trail.Visible = f >= 1 && f <= m.Active && !F.Grounded; trail.Scale = new(1, Math.Clamp(f / 5f, 0.1f, 1) * (0.9f + 0.1f * MathF.Sin(f * 2.1f)), 1); }
+                break;
             case "dryer": prop.Position = new(2.15f * F.Facing, 1.32f, 0.3f); break;
         }
         if (look.Prop is "slick") prop.Position = new(to.X, 0.05f, 0.1f);
         prop.RotationDegrees = new(0, dir > 0 ? 0 : 180, round ? 0 : m.Id is "smash_up" or "tilt_up" && look.Prop is "flame" ? 90 : 0);
         if (round) prop.RotationDegrees = new(8, time * 900, 0);
+        if (look.Prop == "knife_body") prop.RotationDegrees = Vector3.Zero;
         if (look.Prop is "wrecking_ball" or "pint" or "pillow" or "bone") prop.RotationDegrees += new Vector3(0, 0, f < 0 ? 40 : -10 * Math.Min(f, 4));
     }
 

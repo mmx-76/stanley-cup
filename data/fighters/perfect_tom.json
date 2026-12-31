@@ -103,8 +103,7 @@
       "hits": [
         { "from": 0, "to": 3, "x": 0.15, "y": 0.5, "x2": 0.15, "y2": -0.3, "r": 0.36, "damage": 9.6, "angle": 275, "base": 12, "growth": 0.30 },
         { "from": 4, "to": 13, "x": 0.15, "y": 0.5, "x2": 0.15, "y2": -0.2, "r": 0.32, "damage": 9.6, "angle": 65, "base": 14, "growth": 0.24 }
-      ],
-      "swooshes": [ { "x": 0.15, "y": 0.9, "r": 1.5, "fromAngle": -65, "toAngle": -100 } ]
+      ]
     },
 
     "special_neutral": {

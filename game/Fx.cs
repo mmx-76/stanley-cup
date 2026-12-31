@@ -175,6 +175,10 @@ public sealed partial class Fx : Node3D
             case "dust": Add(new(p.X, p.Y, p.Z), new(R(-4, 4), R(0.5f, 3), 0), Vector3.One * R(0.09f, 0.2f) * s, R(12, 24), new(0.95f, 0.9f, 0.78f, 0.85f)); break;
             case "fire": Add(p, new(R(-2, 2), R(0, 4), 0), Vector3.One * R(0.09f, 0.22f) * s, R(10, 20), rng.Next(3) switch { 0 => new(1, 0.95f, 0.5f), 1 => new(1, 0.62f, 0.18f), _ => new(1, 0.36f, 0.14f) }); break;
             case "spark": { float a = R(0, 6.28f); Add(p, new(MathF.Cos(a) * 9, MathF.Sin(a) * 9, 0), new(R(0.1f, 0.24f), 0.025f, 0.02f), R(6, 13), new(1, 0.92f, 0.45f), 0, 0.88f, new(0, 0, Mathf.RadToDeg(a))); break; }
+            case "slice":
+                Add(p + new Vector3(R(-0.35f, 0.35f), R(0.2f, 1.4f), 0), new(0, R(5, 11), 0), new(0.022f, R(0.25f, 0.6f), 0.02f), R(8, 16), new(0.85f, 0.95f, 1, 0.9f), 0, 0.94f);
+                if (rng.Next(3) == 0) Add(p, new(R(-3, 3), R(3, 8), 0), Vector3.One * R(0.05f, 0.10f), R(10, 18), new(1, 1, 0.8f));
+                break;
             case "data": Add(p, new(dir * R(0, 5), R(1, 5), 0), new(R(0.05f, 0.1f), R(0.05f, 0.1f), 0.05f), R(12, 24), rng.Next(3) == 0 ? new(1, 1, 1) : new(0.18f, 0.95f, 0.74f)); break;
             case "star": Add(p, new(R(-4, 4), R(1, 6), 0), Vector3.One * R(0.05f, 0.11f), R(12, 24), new(1, 0.9f, 0.35f)); break;
             case "fur": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.16f), 0.03f, 0.03f), R(14, 28), new(0.35f, 0.3f, 0.45f), 0, 0.88f, new(0, 0, R(0, 180))); break;

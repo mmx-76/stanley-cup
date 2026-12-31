@@ -195,6 +195,7 @@
     "grab": {"prop": "clamp"}
   },
   "perfect_tom": {
-    "special_neutral": {"puff": "star"}
+    "special_neutral": {"puff": "star"},
+    "air_down": {"prop": "knife_body", "puff": "slice"}
   }
 }

@@ -64,6 +64,17 @@ public static class Props
                 break;
             }
             // ------------------------------------------------ the salon
+            // Tom himself is the handle: his arms are the guard, and the blade runs from his waist to past his feet
+            case "knife_body":
+            {
+                Sculptor.Blob(n, M("cfdbe8"), 0.02f, 0.03f, Clay.Roll(new(0, 0.98f, 0), new(0, 0.25f, 0), 0.27f, 0.25f), Clay.Roll(new(0, 0.25f, 0), new(0.10f, -0.66f, 0), 0.25f, 0.012f)).Scale = new(1, 1, 0.42f);
+                Sculptor.Pipe(n, M("ffffff", 0), [new(0.235f, 0.95f, 0.05f), new(0.225f, 0.25f, 0.05f), new(0.11f, -0.60f, 0.01f)], _ => 0.022f);
+                Sculptor.Pipe(n, M("8ea2b8", 0), [new(-0.07f, 0.92f, 0.115f), new(-0.06f, 0.10f, 0.105f)], _ => 0.024f);
+                Sculptor.Pipe(n, M("ffc936"), [new(-0.42f, 1.02f, 0.06f), new(0, 0.98f, 0.12f), new(0.42f, 1.02f, 0.06f)], _ => 0.06f);
+                var trail = new Node3D { Name = "trail" }; n.AddChild(trail);
+                foreach (var (x, y, w, h) in new[] { (-0.34f, 2.3f, 0.10f, 2.6f), (0.34f, 2.5f, 0.10f, 3.0f), (-0.62f, 1.7f, 0.05f, 1.8f), (0.62f, 1.9f, 0.05f, 2.0f), (0f, 3.0f, 0.16f, 2.4f) }) Ball(trail, Glass("e8f6ff", 0.8f), x, y, -0.25f, w, h / 2, 0.03f);
+                break;
+            }
             case "scissors": Scissors(n, 1.0f); break;
             case "scissors_up": { var g = Group(n, -0.1f, -0.75f, 0); g.RotationDegrees = new(0, 0, 90); Scissors(g, 1.15f); break; }
             case "scissors_down": { var g = Group(n, 0, 0.35f, 0); g.RotationDegrees = new(0, 0, -90); Scissors(g, 0.80f); break; }

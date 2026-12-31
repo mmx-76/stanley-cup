@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "vote" => Voting(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), "dance" => Dances(), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -351,6 +351,17 @@ public sealed partial class SelfTest : Node
             Game.StartMatch("village_fete"); yield return 230; foreach (var x in Presses(Key.Left, Key.Right, Key.Left, Key.Right)) yield return x; yield return 2;
             Check(Game.Slots[0].Device == (shared ? 0 : 1), shared ? "two people on the keyboard are never moved" : "four presses on the arrow side move player 1 there"); if (!shared) { Shot("vote_4_sides"); yield return 3; Send(Key.K, true); yield return 8; Check(!Game.World.Fighters[0].Grounded, "and their keys work"); Send(Key.K, false); foreach (var x in Presses(Key.A, Key.D, Key.A, Key.D)) yield return x; yield return 2; Check(Game.Slots[0].Device == 0, "and back again"); }
             Game.ToMenu(); yield return 10;
+        }
+    }
+
+    /// Perfect Tom's down air, both ways round, from the windup to the landing, and onto somebody.
+    IEnumerable<int> Knife()
+    {
+        foreach (int face in new[] { 1, -1 })
+        {
+            Yard("perfect_tom", "foxy", 0, 1.5f); Game.Practice.Mode = DummyMode.Stand; Game.CloseUp = (new(0.9f, 2.4f, 10.0f), new(0.9f, 2.3f, 0)); yield return 20; var f = Game.World.Fighters[0]; f.Place(new(face > 0 ? 1.4f : 0, 4.2f), face); f.StartMove(f.Def.Moves["air_down"]);
+            int n = 0; foreach (int at in new[] { 5, 10, 14, 19 }) { while (f.MoveFrame < at && f.State == State.Attack) yield return 1; Shot($"knife_{(face > 0 ? "r" : "l")}_{++n}"); yield return 1; }
+            yield return 60; Check(face < 0 || Game.World.Fighters[1].Damage > 0, "it hits somebody underneath");
         }
     }
 
