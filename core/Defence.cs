@@ -35,8 +35,31 @@ public sealed partial class Fighter
         if (!Dodging && DodgeStale > 0 && ++dodgeCalm >= R.DodgeForget) { dodgeCalm = 0; DodgeStale--; }
     }
 
+    /// An item being carried. The grab button picks one up, and pressing it again uses it.
+    public Item? Item;
+
+    bool TryItem()
+    {
+        if (bufGrab == 0) return false;
+        if (Item != null)
+        {
+            if (MathF.Abs(In.X) > Soft) Facing = MathF.Sign(In.X);
+            bufGrab = 0; W.Use(this); return true;
+        }
+        if (W.Drops.Count > 0 && W.InReach(this) is { } i) { bufGrab = 0; W.Take(this, i); return true; }
+        return false;
+    }
+
+    /// Thrown straight up by a bounce pad. It doesn't hurt, and jumps come back.
+    public void Spring(float speed)
+    {
+        DropHolds(); Move = null; Charging = false; TetherTo = null; Grounded = false; OnPlatform = null;
+        Vel = new(Vel.X * 0.5f, speed); Launch = Vector2.Zero; JumpsLeft = 1; UsedRecovery = false; riseWindow = 0; Set(State.Air);
+    }
+
     bool TryDefend()
     {
+        if (TryItem()) return false;
         if (Grounded && bufGrab > 0 && Def.Moves.TryGetValue("grab", out var g))
         {
             bufGrab = 0;

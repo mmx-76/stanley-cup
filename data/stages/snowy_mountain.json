@@ -10,5 +10,7 @@
   ],
   "blastLeft": -19, "blastRight": 19, "blastTop": 14.5, "blastBottom": -9,
   "spawns": [ -4, 4 ],
-  "respawnHeight": 6
+  "respawnHeight": 6,
+  // Snow sweeps the ground after a two second rumble. Get off the floor.
+  "hazard": { "kind": "avalanche", "warn": 120, "speed": 15, "r": 0.75, "y": 0.6, "hit": { "damage": 12, "angle": 55, "base": 34, "growth": 0.18 } }
 }

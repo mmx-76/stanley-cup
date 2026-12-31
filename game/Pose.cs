@@ -22,6 +22,15 @@ public sealed class Pose
         return p;
     }
 
+    /// Goes past b, away from a. Used for follow-through.
+    public static Pose Past(Pose a, Pose b, float by)
+    {
+        var p = b.Copy();
+        for (int i = 0; i < p.A.Length; i++) p.A[i] += (b.A[i] - a.A[i]).Clamp(new Vector3(-160, -160, -160), new Vector3(160, 160, 160)) * by;
+        p.Squat = Math.Clamp(p.Squat + (b.Squat - a.Squat) * by, 0, 80); p.X += (b.X - a.X) * by;
+        return p;
+    }
+
     public void Add(string joint, float z) => A[Array.IndexOf(Joints, joint)].X += z;
 }
 

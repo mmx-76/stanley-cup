@@ -14,7 +14,8 @@ public sealed class Slot
     public int Cpu;              // 0 for a person, 1 to 9 for a computer player
     public string Fighter = "perfect_tom";
     public int Team;
-    public string Name = "";     // a saved player, or empty
+    public string Name = "";     // shown in the match, or empty for "Player 1" and so on
+    public string? Who;          // the saved player using this place
 }
 
 public sealed class Settings
@@ -45,8 +46,11 @@ public sealed partial class Main : Node3D
     public Practice Practice = new();
     public Camera3D Cam = null!;
     public Sfx Sfx = null!;
+    public Music Music = null!;
     public FeelDef Feel = null!;
     public Settings Prefs = new();
+    public Records Records = new();
+    public Tournament? Cup;
     public Mode Mode;
     public readonly Slot[] Slots = [new(), new() { Team = 1 }, new(), new() { Team = 1 }];
     public Slot[] Playing = [];          // the slots in the current match, in fighter order
@@ -83,13 +87,13 @@ public sealed partial class Main : Node3D
         var args = OS.GetCmdlineUserArgs();
         int t = Array.IndexOf(args, "--selftest");
         // The self-test never touches real saves
-        SaveDir = t >= 0 ? Path.Combine(t + 1 < args.Length ? args[t + 1] : home, "saves_" + (t + 2 < args.Length ? args[t + 2] : "all")) : Path.Combine(home, "saves");
+        SaveDir = t >= 0 ? Path.Combine(t + 1 < args.Length ? args[t + 1] : home, "saves_" + (t + 2 < args.Length ? args[t + 2] == "reopen" ? "night" : args[t + 2] : "all")) : Path.Combine(home, "saves");
         Engine.MaxFps = 60;
         Input.UseAccumulatedInput = false;
 
         Cam = new Camera3D { Fov = 36, Position = new(0, 2.6f, 20), Current = true }; AddChild(Cam);
-        AddChild(Sfx = new Sfx());
-        try { ReadData(); }
+        AddChild(Sfx = new Sfx()); AddChild(Music = new Music());
+        try { ReadData(); Sfx.LoadVoices(Path.Combine(DataDir, "sounds.json")); Music.Load(Path.Combine(DataDir, "music.json")); }
         catch (Exception e)
         {
             GD.PrintErr(e.Message);
@@ -97,7 +101,7 @@ public sealed partial class Main : Node3D
             GetTree().Quit(1); SetProcess(false); SetPhysicsProcess(false); return;
         }
         LoadSaved();
-        AddChild(fx = new Fx());
+        AddChild(fx = new Fx { Game = this });
         var layer = new CanvasLayer(); AddChild(layer);
         layer.AddChild(Overlay = new Overlay { Game = this });
         layer.AddChild(Screens = new Screens { Game = this });
@@ -105,11 +109,12 @@ public sealed partial class Main : Node3D
         Input.JoyConnectionChanged += PadChanged;
         if (t >= 0) AddChild(test = new SelfTest { Game = this, OutDir = t + 1 < args.Length ? args[t + 1] : SaveDir, Part = t + 2 < args.Length ? args[t + 2] : "all" });
         ToMenu();
+        if (saveNote != "") Ui.Toast(saveNote, 600);
     }
 
     void ReadData()
     {
-        Data = GameData.Load(DataDir);
+        Data = GameData.Load(DataDir); Sfx.Know(Data);
         Keys = new Controls(Path.Combine(DataDir, "controls.json"), Path.Combine(SaveDir, "controls.json"));
         Looks = GameData.Read<Dictionary<string, Dictionary<string, Look>>>(Path.Combine(DataDir, "looks.json"));
         books.Clear();
@@ -134,10 +139,19 @@ public sealed partial class Main : Node3D
             Feel = (Data.Feels.Values.FirstOrDefault(f => f.Name == Prefs.Feel) ?? Feel).Clone();
         }
         catch (Exception e) { GD.PrintErr("Saved settings ignored: " + e.Message); Prefs = new(); }
+        Records = SafeFile.Load<Records>(PlayersPath, out saveNote);
+        var cup = SafeFile.Load<Tournament>(CupPath, out var cupNote); Cup = cup.Seats.Count >= Tournament.Fewest ? cup : null; if (saveNote == "") saveNote = cupNote;
         ApplySettings();
     }
 
-    public void ApplySettings() { Engine.MaxFps = Prefs.SmoothMotion ? 0 : 60; Sfx.Volume = Prefs.Volume; }
+    string PlayersPath => Path.Combine(SaveDir, "players.json");
+    string CupPath => Path.Combine(SaveDir, "tournament.json");
+    string saveNote = "";
+    public void SaveRecords() => Keep(() => SafeFile.Save(PlayersPath, Records));
+    public void SaveCup() { if (Cup != null) Keep(() => SafeFile.Save(CupPath, Cup)); }
+    void Keep(Action save) { try { save(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { GD.PrintErr(e.Message); Ui.Toast("Could not save. " + e.Message, 420); } }
+
+    public void ApplySettings() { Engine.MaxFps = Prefs.SmoothMotion ? 0 : 60; Sfx.Volume = Prefs.Volume; Music.Volume = Prefs.Music; }
 
     public void SaveSettings()
     {
@@ -146,7 +160,7 @@ public sealed partial class Main : Node3D
         File.WriteAllText(SettingsPath, JsonSerializer.Serialize(Prefs, GameData.Json));
     }
 
-    public MatchRules Rules() => new() { Timed = Prefs.Timed, Teams = Prefs.Teams, TeamDamage = Prefs.TeamDamage, Items = Prefs.Items, Hazards = Prefs.Hazards, Lives = Prefs.Lives, Minutes = Prefs.Minutes };
+    public MatchRules Rules() => new() { Timed = Prefs.Timed, Teams = Prefs.Teams && !Screens.InTournament, TeamDamage = Prefs.TeamDamage, Items = Prefs.Items, Hazards = Prefs.Hazards, Lives = Prefs.Lives, Minutes = Prefs.Minutes };
 
     public void PickFeel(string id) { Feel = Data.Feels[id].Clone(); World.Feel = Feel; FeelChanged?.Invoke(); SaveSettings(); }
 
@@ -195,13 +209,31 @@ public sealed partial class Main : Node3D
 
     public string NameOf(Slot s, int i) => s.Cpu > 0 ? $"CPU {s.Cpu}" : s.Name != "" ? s.Name : $"Player {Array.IndexOf(Slots, s) switch { -1 => i, var k => k } + 1}";
 
+    /// Everybody's colour: their saved one, unless somebody else has it already.
+    public Color[] SideColours(Slot[] slots)
+    {
+        var c = (Color[])Overlay.Palette.Clone(); var taken = new HashSet<int>(); var mine = new int[4]; Array.Fill(mine, -1);
+        for (int i = 0; i < slots.Length && i < 4; i++) if (slots[i].On && Records.Find(slots[i].Who) is { } p && taken.Add(p.Colour % 12)) mine[i] = p.Colour % 12;
+        for (int i = 0; i < 4; i++) c[i] = Overlay.Colours[mine[i] >= 0 ? mine[i] : Enumerable.Range(0, 12).Select(k => (k + i) % 12).First(taken.Add)];
+        return c;
+    }
+
+    /// Everyone's own controls, unless two people on the keyboard would share a key.
+    void GiveControls(IEnumerable<Slot> slots)
+    {
+        for (int d = 0; d < Controls.Devices; d++) Keys.SetOwn(d, null);
+        var people = slots.Where(s => s.Cpu == 0 && s.Device >= 0).ToList();
+        foreach (var s in people) if (!Keys.SetOwn(s.Device, Records.Find(s.Who)?.Controls)) Ui.Toast($"{s.Name}'s own controls could not be read, so the shared ones are used", 300);
+        if (people.Any(s => s.Device == 0) && people.Any(s => s.Device == 1) && Keys.KeysClash) { Keys.SetOwn(0, null); Keys.SetOwn(1, null); Ui.Toast("Two players' own keys clash, so the shared ones are used", 300); }
+    }
+
     void ShowWorld(string stageId, Slot[] slots, bool teams)
     {
         if (stage == null || stage.Id != stageId) { stage?.QueueFree(); AddChild(stage = new StageView()); stage.Build(stageId, Data.Stages[stageId]); }
         StageId = stageId;
         foreach (var v in Views) v.QueueFree();
         Views.Clear(); fx.Clear(); koFrames = endHold = 0;
-        for (int i = 0; i < 4; i++) Overlay.Side[i] = Overlay.Palette[i < slots.Length && teams ? slots[i].Team : i];
+        for (int i = 0; i < 4; i++) Overlay.Side[i] = teams && i < slots.Length ? Overlay.Palette[slots[i].Team] : SideColours(slots)[i];
         for (int i = 0; i < slots.Length; i++)
         {
             int skin = slots.Take(i).Count(s => s.Fighter == slots[i].Fighter);
@@ -219,6 +251,10 @@ public sealed partial class Main : Node3D
     {
         Mode = Mode.Fight; Paused = false;
         Begin(Slots.Where(s => s.On).ToArray(), Rules(), stageId, test != null ? 12345 : rng.Next());
+        GiveControls(Playing);
+        // Old rivals get an introduction before the countdown
+        Overlay.Rivals = Records.BiggestRivalry(Playing.Select(s => s.Cpu == 0 ? s.Who : null).ToArray());
+        if (Overlay.Rivals != null) { Match!.Frame = -Overlay.IntroFrames; Sfx.Play("cheer", -4, 0); Sfx.Play("dazzle", -6, 0); }
         Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
     }
 
@@ -229,7 +265,7 @@ public sealed partial class Main : Node3D
     {
         Mode = Mode.Practice; Paused = false; Match = null;
         if (Slots[0].Device < 0) Slots[0].Device = 0;
-        NewWorld(); Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
+        GiveControls([Slots[0]]); NewWorld(); Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
     }
 
     public void NewWorld()
@@ -237,7 +273,7 @@ public sealed partial class Main : Node3D
         if (Mode != Mode.Practice) return;
         bool plats = World?.PlatformsOn ?? false;
         World = new World(Data.Rules, Feel, Data.Stages["practice_yard"], Data.Fighters[Slots[0].Fighter], Data.Fighters[Slots[1].Fighter]) { PlatformsOn = plats };
-        Playing = [Slots[0], Slots[1]];
+        Playing = [Slots[0], Slots[1]]; Practice.Combo.Clear();
         if (Practice.HoldDamage is float d) World.Fighters[1].Damage = d;
         ShowWorld("practice_yard", Playing, false);
     }
@@ -277,6 +313,10 @@ public sealed partial class Main : Node3D
     {
         if (Keys == null) return;
         if (Screens.Capture(e)) { GetViewport().SetInputAsHandled(); return; }
+        if (Mode == Mode.Practice && Screens.Page == Page.None && e is InputEventJoypadButton { Pressed: true } jb)
+        {
+            if (jb.ButtonIndex == JoyButton.Back) NewWorld(); else if (jb.ButtonIndex == JoyButton.RightStick && Paused) stepOnce = true;
+        }
         if (e is InputEventJoypadButton or InputEventJoypadMotion) { Keys.OnPad(e); return; }
         if (e is not InputEventKey k) return;
         if (Ui.Typing) { Keys.Clear(); return; }
@@ -344,7 +384,7 @@ public sealed partial class Main : Node3D
             if (Practice.Mode != DummyMode.Player2) inputs[1] = Practice.Think(World, World.Fighters[1]);
             else inputs[1] = Keys.Read(Slots[0].Device == 1 ? 0 : 1);
             World.Step(inputs.AsSpan(0, 2));
-            Practice.AfterStep(World.Fighters[1]);
+            Practice.AfterStep(World, World.Fighters[1]);
         }
         foreach (var v in Views) v.Tick(World.Events);
         fx.OnEvents(World); fx.Puffs(World, Views);
@@ -353,9 +393,11 @@ public sealed partial class Main : Node3D
         foreach (var e in World.Events)
         {
             if (e.Type == Ev.Hit) shake = MathF.Max(shake, e.Value * 0.011f);
+            if (e.Type == Ev.Item && e.Text == "burst") shake = MathF.Max(shake, 0.35f);
             if (e.Type == Ev.ShieldBreak) shake = MathF.Max(shake, 0.4f);
             if (e.Type == Ev.Ko) { shake = 0.85f; koFrames = 30; koAt = new(e.Pos.X, e.Pos.Y, 0); }
         }
+        if (World.Hazards && (World.HazardWarning > 0 || World.HazardOn) && World.Stage.Hazard?.Kind == "avalanche") shake = MathF.Max(shake, 0.09f);
         if (Match is { Done: true })
         {
             if (Mode == Mode.Menu) Demo(); else Screens.Finished(Match);
@@ -409,5 +451,7 @@ public sealed partial class Main : Node3D
         float room = Ui.PanelOpen ? c.Z * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)) * 0.42f : 0;
         Cam.HOffset = Mathf.Lerp(Cam.HOffset, room, Math.Clamp((float)delta * 9, 0, 1));
         Overlay.QueueRedraw(); Screens.QueueRedraw();
+        Music.Want(Screens.Tune ?? (Mode == Mode.Menu ? "menu" : Screens.Page == Page.Results ? "results" : StageId));
+        Music.Duck = Mathf.Lerp(Music.Duck, Screens.Page == Page.Pause ? 0.35f : koFrames > 0 ? 0.6f : 1, 0.1f); Music.Tick((float)delta);
     }
 }

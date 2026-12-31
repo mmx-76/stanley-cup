@@ -98,6 +98,16 @@ public static class Props
             case "planets": for (int i = 0; i < 3; i++) { float a = i * 2.094f; Ball(n, M(i == 0 ? "ffb347" : i == 1 ? "6fb7e8" : "e2785f"), MathF.Cos(a) * 1.0f, 0, MathF.Sin(a) * 1.0f, 0.2f, 0.2f, 0.2f); } Ring(n, Glass("ffffff", 0.7f), 0, 0, 0, 1.0f, 0.015f); break;
             case "clamp": foreach (int s in new[] { -1, 1 }) { Box(n, M("cfd6de"), -0.1f, 0.24f * s, 0, 0.4f, 0.09f, 0.2f); Box(n, M("dc2f2f"), 0.12f, 0.19f * s, 0, 0.1f, 0.18f, 0.2f); } Box(n, M("cfd6de"), -0.3f, 0, 0, 0.09f, 0.5f, 0.2f); break;
             case "cheese": Cone(n, M("f5c542"), 0, 0, 0, 1.6f, 1.6f, 1.1f, 90); Cone(n, M("e09a2a"), 0, 0, 0, 1.63f, 1.63f, 0.8f, 90); for (int i = 0; i < 9; i++) Ball(n, M("d99b1f", 0), MathF.Cos(i * 2.4f) * (0.4f + i % 3 * 0.4f), MathF.Sin(i * 2.4f) * (0.4f + i % 3 * 0.4f), 0.55f, 0.16f, 0.16f, 0.04f); break;
+            // The cup itself: a cheerful gold goblet with big ears, on a wide teal foot that carries the winner's name
+            case "cup":
+            {
+                var gold = M("ffc93b"); var deep = M("e79a1c"); var teal = M("1f8f96"); var ink = M("3a2410", 0); var white = M("ffffff", 0);
+                Cone(n, teal, 0, -0.02f, 0, 0.44f, 0.36f, 0.24f); Cone(n, M("f6dc8a"), 0, 0.07f, 0, 0.375f, 0.36f, 0.15f); Cone(n, deep, 0, 0.24f, 0, 0.17f, 0.08f, 0.2f); Ball(n, gold, 0, 0.36f, 0, 0.13f, 0.09f, 0.13f);
+                Ball(n, gold, 0, 0.62f, 0, 0.40f, 0.26f, 0.40f); Cone(n, gold, 0, 0.80f, 0, 0.40f, 0.50f, 0.36f); Ring(n, deep, 0, 0.98f, 0, 0.50f, 0.05f); Cone(n, ink, 0, 0.985f, 0, 0.45f, 0.45f, 0.02f);
+                foreach (int s in new[] { -1, 1 }) { Ring(n, deep, 0.56f * s, 0.80f, 0, 0.17f, 0.05f, 90); Ball(n, white, 0.14f * s, 0.80f, 0.40f, 0.085f, 0.11f, 0.05f); Ball(n, ink, 0.14f * s + 0.015f, 0.79f, 0.445f, 0.04f, 0.055f, 0.02f); Ball(n, M("ff9a5a", 0), 0.27f * s, 0.68f, 0.345f, 0.055f, 0.035f, 0.03f); }
+                for (int i = 0; i < 7; i++) { float a = Mathf.DegToRad(-60 + i * 20); Ball(n, ink, 0.13f * MathF.Sin(a), 0.70f - 0.06f * MathF.Cos(a), 0.415f, 0.024f, 0.018f, 0.02f); }
+                break;
+            }
             default: n.Free(); return null;
         }
         return n;

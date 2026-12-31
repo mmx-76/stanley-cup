@@ -1,9 +1,9 @@
 {
   "name": "Kettle",
   "class": "Ranged",
-  "weight": 99,
-  "speed": 87,
-  "damage": 92,
+  "weight": 98.2,
+  "speed": 81.8,
+  "damage": 94.3,
   "fallSpeed": 92,
   "jump": 92,
   "height": 1.5,
@@ -17,7 +17,7 @@
       "recovery": 12,
       "next": "jab2",
       "nextFrom": 9,
-      "hits": [{"x": 0.3, "y": 0.9, "x2": 0.6, "y2": 0.9, "r": 0.32, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.3, "y": 0.9, "x2": 0.6, "y2": 0.9, "r": 0.32, "damage": 3.1, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.9, "r": 0.9, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
@@ -27,7 +27,7 @@
       "recovery": 12,
       "next": "jab3",
       "nextFrom": 9,
-      "hits": [{"x": 0.3, "y": 0.9, "x2": 0.6, "y2": 0.9, "r": 0.32, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.3, "y": 0.9, "x2": 0.6, "y2": 0.9, "r": 0.32, "damage": 3.1, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.9, "r": 0.9, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
@@ -35,34 +35,34 @@
       "startup": 6,
       "active": 3,
       "recovery": 19,
-      "hits": [{"x": 0.3, "y": 0.9, "x2": 0.75, "y2": 0.9, "r": 0.32, "damage": 4, "angle": 42, "base": 17, "growth": 0.22}],
+      "hits": [{"x": 0.3, "y": 0.9, "x2": 0.75, "y2": 0.9, "r": 0.32, "damage": 4.2, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 0.9, "r": 1.05, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {
       "name": "Trolley Dash",
       "startup": 9,
       "active": 10,
-      "recovery": 19,
+      "recovery": 17,
       "motion": [{"from": 1, "to": 19, "vx": 9.1}],
-      "hits": [{"x": 0.2, "y": 0.52, "x2": 0.85, "y2": 0.52, "r": 0.38, "damage": 8, "angle": 50, "base": 17.0, "growth": 0.286}],
+      "hits": [{"x": 0.2, "y": 0.52, "x2": 0.85, "y2": 0.52, "r": 0.38, "damage": 8.3, "angle": 50, "base": 17.0, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.52, "r": 1.2, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
       "name": "Spout Poke",
       "startup": 11,
       "active": 4,
-      "recovery": 18,
-      "hits": [{"x": 0.3, "y": 0.83, "x2": 1.34, "y2": 0.83, "r": 0.36, "damage": 9, "angle": 38, "base": 13.0, "growth": 0.39}],
+      "recovery": 16,
+      "hits": [{"x": 0.3, "y": 0.83, "x2": 1.34, "y2": 0.83, "r": 0.36, "damage": 9.4, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 0.83, "r": 1.7, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
       "name": "Lid Clatter",
       "startup": 11,
       "active": 4,
-      "recovery": 18,
+      "recovery": 16,
       "hits": [
-        {"x": 0.55, "y": 0.68, "x2": 0.6, "y2": 1.42, "r": 0.42, "damage": 9, "angle": 90, "base": 16.0, "growth": 0.28},
-        {"x": -0.45, "y": 1.55, "x2": 0.5, "y2": 1.55, "r": 0.42, "damage": 9, "angle": 90, "base": 16.0, "growth": 0.28}
+        {"x": 0.55, "y": 0.68, "x2": 0.6, "y2": 1.42, "r": 0.42, "damage": 9.4, "angle": 90, "base": 16.0, "growth": 0.28},
+        {"x": -0.45, "y": 1.55, "x2": 0.5, "y2": 1.55, "r": 0.42, "damage": 9.4, "angle": 90, "base": 16.0, "growth": 0.28}
       ],
       "swooshes": [{"x": 0, "y": 0.75, "r": 1.3, "fromAngle": -10, "toAngle": 150}]
     },
@@ -70,19 +70,19 @@
       "name": "Drip Tray",
       "startup": 11,
       "active": 4,
-      "recovery": 17,
-      "hits": [{"x": 0.3, "y": 0.25, "x2": 1.02, "y2": 0.25, "r": 0.28, "damage": 8, "angle": 40, "effect": "trip", "effectFrames": 30}],
+      "recovery": 15,
+      "hits": [{"x": 0.3, "y": 0.25, "x2": 1.02, "y2": 0.25, "r": 0.28, "damage": 8.3, "angle": 40, "effect": "trip", "effectFrames": 30}],
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.3, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
       "name": "Full Boil",
       "startup": 21,
       "active": 4,
-      "recovery": 32,
+      "recovery": 28,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.312, "knockback": 1.15},
       "hits": [
-        {"from": 0, "to": 0, "x": 0.4, "y": 0.75, "x2": 2.1, "y2": 0.75, "r": 0.5, "damage": 4.0, "angle": 60, "base": 5, "growth": 0, "group": 0},
-        {"from": 1, "to": 2, "x": 0.4, "y": 0.75, "x2": 2.1, "y2": 0.75, "r": 0.5, "damage": 4.0, "angle": 60, "base": 5, "growth": 0, "group": 1},
+        {"from": 0, "to": 0, "x": 0.4, "y": 0.75, "x2": 2.1, "y2": 0.75, "r": 0.5, "damage": 4.8, "angle": 60, "base": 5, "growth": 0, "group": 0},
+        {"from": 1, "to": 2, "x": 0.4, "y": 0.75, "x2": 2.1, "y2": 0.75, "r": 0.5, "damage": 4.8, "angle": 60, "base": 5, "growth": 0, "group": 1},
         {
           "from": 3,
           "to": 3,
@@ -91,10 +91,10 @@
           "x2": 2.1,
           "y2": 0.75,
           "r": 0.5,
-          "damage": 8.0,
+          "damage": 9.6,
           "angle": 40,
           "base": 8.8,
-          "growth": 0.525,
+          "growth": 0.51,
           "group": 2
         }
       ],
@@ -105,15 +105,15 @@
       "name": "Whistle",
       "startup": 21,
       "active": 4,
-      "recovery": 32,
+      "recovery": 28,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [
-        {"from": 0, "to": 0, "x": 0.55, "y": 0.68, "x2": 0.6, "y2": 1.42, "r": 0.5, "damage": 3.8, "angle": 85, "base": 9, "growth": 0, "group": 0},
-        {"from": 0, "to": 0, "x": -0.45, "y": 1.55, "x2": 0.5, "y2": 1.55, "r": 0.5, "damage": 3.8, "angle": 85, "base": 9, "growth": 0, "group": 0},
-        {"from": 0, "to": 0, "x": 0.0, "y": 1.5, "x2": 0.0, "y2": 2.95, "r": 0.5, "damage": 3.8, "angle": 85, "base": 9, "growth": 0, "group": 0},
-        {"from": 1, "to": 2, "x": 0.55, "y": 0.68, "x2": 0.6, "y2": 1.42, "r": 0.5, "damage": 3.8, "angle": 85, "base": 9, "growth": 0, "group": 1},
-        {"from": 1, "to": 2, "x": -0.45, "y": 1.55, "x2": 0.5, "y2": 1.55, "r": 0.5, "damage": 3.8, "angle": 85, "base": 9, "growth": 0, "group": 1},
-        {"from": 1, "to": 2, "x": 0.0, "y": 1.5, "x2": 0.0, "y2": 2.95, "r": 0.5, "damage": 3.8, "angle": 85, "base": 9, "growth": 0, "group": 1},
+        {"from": 0, "to": 0, "x": 0.55, "y": 0.68, "x2": 0.6, "y2": 1.42, "r": 0.5, "damage": 4.6, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 0, "to": 0, "x": -0.45, "y": 1.55, "x2": 0.5, "y2": 1.55, "r": 0.5, "damage": 4.6, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 0, "to": 0, "x": 0.0, "y": 1.5, "x2": 0.0, "y2": 2.95, "r": 0.5, "damage": 4.6, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 1, "to": 2, "x": 0.55, "y": 0.68, "x2": 0.6, "y2": 1.42, "r": 0.5, "damage": 4.6, "angle": 85, "base": 9, "growth": 0, "group": 1},
+        {"from": 1, "to": 2, "x": -0.45, "y": 1.55, "x2": 0.5, "y2": 1.55, "r": 0.5, "damage": 4.6, "angle": 85, "base": 9, "growth": 0, "group": 1},
+        {"from": 1, "to": 2, "x": 0.0, "y": 1.5, "x2": 0.0, "y2": 2.95, "r": 0.5, "damage": 4.6, "angle": 85, "base": 9, "growth": 0, "group": 1},
         {
           "from": 3,
           "to": 3,
@@ -122,10 +122,10 @@
           "x2": 0.6,
           "y2": 1.42,
           "r": 0.5,
-          "damage": 7.4,
+          "damage": 8.9,
           "angle": 90,
           "base": 8.8,
-          "growth": 0.487,
+          "growth": 0.397,
           "group": 2
         },
         {
@@ -136,10 +136,10 @@
           "x2": 0.5,
           "y2": 1.55,
           "r": 0.5,
-          "damage": 7.4,
+          "damage": 8.9,
           "angle": 90,
           "base": 8.8,
-          "growth": 0.487,
+          "growth": 0.397,
           "group": 2
         },
         {
@@ -150,10 +150,10 @@
           "x2": 0.0,
           "y2": 2.95,
           "r": 0.5,
-          "damage": 7.4,
+          "damage": 8.9,
           "angle": 90,
           "base": 8.8,
-          "growth": 0.487,
+          "growth": 0.397,
           "group": 2
         }
       ],
@@ -163,11 +163,11 @@
       "name": "Spilled Tea",
       "startup": 21,
       "active": 4,
-      "recovery": 34,
+      "recovery": 30,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [
-        {"x": 0.3, "y": 0.35, "x2": 1.1, "y2": 0.35, "r": 0.4, "damage": 15, "angle": 35, "base": 8.8, "growth": 0.47, "away": true},
-        {"x": -0.3, "y": 0.35, "x2": -1.1, "y2": 0.35, "r": 0.4, "damage": 15, "angle": 35, "base": 8.8, "growth": 0.47, "away": true}
+        {"x": 0.3, "y": 0.35, "x2": 1.1, "y2": 0.35, "r": 0.4, "damage": 18, "angle": 35, "base": 8.8, "growth": 0.456, "away": true},
+        {"x": -0.3, "y": 0.35, "x2": -1.1, "y2": 0.35, "r": 0.4, "damage": 18, "angle": 35, "base": 8.8, "growth": 0.456, "away": true}
       ],
       "swooshes": [{"x": 0, "y": 0.4, "r": 1.5, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 1.5, "fromAngle": 130, "toAngle": 185}]
     },
@@ -175,8 +175,8 @@
       "name": "Tea Cosy Spin",
       "startup": 9,
       "active": 12,
-      "recovery": 15,
-      "hits": [{"x": -0.55, "y": 0.75, "x2": 0.55, "y2": 0.75, "r": 0.48, "damage": 7, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
+      "recovery": 13,
+      "hits": [{"x": -0.55, "y": 0.75, "x2": 0.55, "y2": 0.75, "r": 0.48, "damage": 6.6, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 0.75, "r": 1.1, "fromAngle": 170, "toAngle": -150}],
       "landLag": 7
     },
@@ -184,8 +184,8 @@
       "name": "Sugar Tongs",
       "startup": 9,
       "active": 4,
-      "recovery": 19,
-      "hits": [{"x": 0.4, "y": 1.12, "x2": 0.92, "y2": 0.68, "r": 0.4, "damage": 8, "angle": 45, "base": 13.0, "growth": 0.364}],
+      "recovery": 17,
+      "hits": [{"x": 0.4, "y": 1.12, "x2": 0.92, "y2": 0.68, "r": 0.4, "damage": 7.6, "angle": 45, "base": 13.0, "growth": 0.364}],
       "swooshes": [{"x": 0.1, "y": 0.83, "r": 1.3, "fromAngle": 100, "toAngle": -45}],
       "landLag": 9
     },
@@ -193,8 +193,8 @@
       "name": "Handle Bash",
       "startup": 9,
       "active": 4,
-      "recovery": 19,
-      "hits": [{"x": -0.35, "y": 0.83, "x2": -1.04, "y2": 0.83, "r": 0.36, "damage": 9, "angle": 142, "base": 13.0, "growth": 0.403}],
+      "recovery": 17,
+      "hits": [{"x": -0.35, "y": 0.83, "x2": -1.04, "y2": 0.83, "r": 0.36, "damage": 8.5, "angle": 142, "base": 13.0, "growth": 0.403}],
       "swooshes": [{"x": -0.1, "y": 0.83, "r": 1.4, "fromAngle": 200, "toAngle": 165}],
       "landLag": 9
     },
@@ -202,8 +202,8 @@
       "name": "Steam Puff",
       "startup": 9,
       "active": 4,
-      "recovery": 17,
-      "hits": [{"x": -0.6, "y": 2.03, "x2": 0.65, "y2": 2.03, "r": 0.42, "damage": 7, "angle": 80, "base": 16.0, "growth": 0.27}],
+      "recovery": 15,
+      "hits": [{"x": -0.6, "y": 2.03, "x2": 0.65, "y2": 2.03, "r": 0.42, "damage": 6.6, "angle": 80, "base": 16.0, "growth": 0.27}],
       "swooshes": [{"x": 0, "y": 0.83, "r": 1.7, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
@@ -211,8 +211,8 @@
       "name": "Teabag Drop",
       "startup": 12,
       "active": 5,
-      "recovery": 23,
-      "hits": [{"x": 0.1, "y": 0.45, "x2": 0.15, "y2": -0.49, "r": 0.38, "damage": 8, "angle": 290, "base": 12.0, "growth": 0.3}],
+      "recovery": 20,
+      "hits": [{"x": 0.1, "y": 0.45, "x2": 0.15, "y2": -0.49, "r": 0.38, "damage": 7.6, "angle": 290, "base": 12.0, "growth": 0.3}],
       "swooshes": [{"x": 0.1, "y": 0.75, "r": 1.9, "fromAngle": -65, "toAngle": -100}],
       "landLag": 14
     },
@@ -231,7 +231,7 @@
       "recovery": 18,
       "holdX": 1.34,
       "holdY": 0.5,
-      "hits": [{"damage": 7, "angle": 40, "base": 19.0, "growth": 0.208}]
+      "hits": [{"damage": 7.3, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Over the Handle",
@@ -240,7 +240,7 @@
       "recovery": 20,
       "holdX": -1.34,
       "holdY": 0.6,
-      "hits": [{"damage": 7, "angle": 140, "base": 18.0, "growth": 0.267}]
+      "hits": [{"damage": 7.3, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Boil Over",
@@ -249,7 +249,7 @@
       "recovery": 20,
       "holdX": 0.2,
       "holdY": 1.42,
-      "hits": [{"damage": 8, "angle": 88, "base": 19.0, "growth": 0.192}]
+      "hits": [{"damage": 8.3, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Biscuit Crumble",
@@ -258,17 +258,17 @@
       "recovery": 20,
       "holdX": 0.94,
       "holdY": 0.05,
-      "hits": [{"damage": 6, "angle": 70, "base": 19.0, "growth": 0.112}]
+      "hits": [{"damage": 6.2, "angle": 70, "base": 19.0, "growth": 0.112}]
     },
-    "special_neutral": {"name": "Bouncing Saucer", "startup": 16, "active": 1, "recovery": 22, "spawn": "saucer"},
+    "special_neutral": {"name": "Bouncing Saucer", "startup": 16, "active": 1, "recovery": 19, "spawn": "saucer"},
     "special_side": {
       "name": "Steam Jet",
       "startup": 15,
       "active": 26,
-      "recovery": 26,
+      "recovery": 23,
       "hits": [
-        {"from": 0, "to": 4, "x": 0.6, "y": 1.12, "x2": 2.98, "y2": 1.12, "r": 0.42, "damage": 0.9, "angle": 60, "base": 5, "growth": 0, "group": 0},
-        {"from": 5, "to": 9, "x": 0.6, "y": 1.12, "x2": 2.98, "y2": 1.12, "r": 0.42, "damage": 0.9, "angle": 60, "base": 5, "growth": 0, "group": 1},
+        {"from": 0, "to": 4, "x": 0.6, "y": 1.12, "x2": 2.98, "y2": 1.12, "r": 0.42, "damage": 1, "angle": 60, "base": 5, "growth": 0, "group": 0},
+        {"from": 5, "to": 9, "x": 0.6, "y": 1.12, "x2": 2.98, "y2": 1.12, "r": 0.42, "damage": 1, "angle": 60, "base": 5, "growth": 0, "group": 1},
         {
           "from": 10,
           "to": 15,
@@ -277,7 +277,7 @@
           "x2": 2.98,
           "y2": 1.12,
           "r": 0.42,
-          "damage": 0.9,
+          "damage": 1,
           "angle": 60,
           "base": 5,
           "growth": 0,
@@ -291,7 +291,7 @@
           "x2": 2.98,
           "y2": 1.12,
           "r": 0.42,
-          "damage": 0.9,
+          "damage": 1,
           "angle": 60,
           "base": 5,
           "growth": 0,
@@ -305,7 +305,7 @@
           "x2": 2.98,
           "y2": 1.12,
           "r": 0.42,
-          "damage": 3.4,
+          "damage": 3.7,
           "angle": 25,
           "base": 19.0,
           "growth": 0.12,
@@ -317,15 +317,15 @@
       "name": "Boiling Point",
       "startup": 12,
       "active": 22,
-      "recovery": 22,
+      "recovery": 19,
       "landLag": 14,
       "helpless": true,
       "oncePerAir": true,
       "motion": [{"from": 1, "to": 12, "vx": 0, "vy": 0}],
       "aim": {"from": 13, "to": 34, "speed": 10.6, "tilt": 30},
       "hits": [
-        {"from": 0, "to": 6, "x": 0.0, "y": 0.75, "x2": 0.25, "y2": 1.55, "r": 0.5, "damage": 1.5, "angle": 85, "base": 9, "growth": 0, "group": 0},
-        {"from": 7, "to": 14, "x": 0.0, "y": 0.75, "x2": 0.25, "y2": 1.55, "r": 0.5, "damage": 1.5, "angle": 85, "base": 9, "growth": 0, "group": 1},
+        {"from": 0, "to": 6, "x": 0.0, "y": 0.75, "x2": 0.25, "y2": 1.55, "r": 0.5, "damage": 1.6, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 7, "to": 14, "x": 0.0, "y": 0.75, "x2": 0.25, "y2": 1.55, "r": 0.5, "damage": 1.6, "angle": 85, "base": 9, "growth": 0, "group": 1},
         {
           "from": 15,
           "to": 21,
@@ -334,7 +334,7 @@
           "x2": 0.25,
           "y2": 1.55,
           "r": 0.5,
-          "damage": 3.0,
+          "damage": 3.2,
           "angle": 85,
           "base": 18.0,
           "growth": 0.22,
@@ -342,14 +342,14 @@
         }
       ]
     },
-    "special_down": {"name": "Sugar Lump", "startup": 18, "active": 1, "recovery": 24, "spawn": "sugar_lump"},
+    "special_down": {"name": "Sugar Lump", "startup": 18, "active": 1, "recovery": 21, "spawn": "sugar_lump"},
     "ledge_attack": {
       "name": "Tip and Pour",
       "startup": 19,
       "active": 4,
       "recovery": 21,
       "invincible": 23,
-      "hits": [{"x": 0.3, "y": 0.6, "x2": 1.1, "y2": 0.6, "r": 0.42, "damage": 8, "angle": 45, "base": 18.0, "growth": 0.14}],
+      "hits": [{"x": 0.3, "y": 0.6, "x2": 1.1, "y2": 0.6, "r": 0.42, "damage": 8.3, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.5, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
@@ -358,7 +358,7 @@
       "active": 8,
       "recovery": 23,
       "invincible": 21,
-      "hits": [{"x": -1.05, "y": 0.35, "x2": 1.05, "y2": 0.35, "r": 0.36, "damage": 7, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
+      "hits": [{"x": -1.05, "y": 0.35, "x2": 1.05, "y2": 0.35, "r": 0.36, "damage": 7.3, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.4, "fromAngle": 180, "toAngle": -100}]
     }
   },
@@ -375,7 +375,7 @@
       "bounceSpeed": 6.5,
       "life": 90,
       "vanishOnHit": true,
-      "hit": {"x": 0.0, "y": 0.0, "r": 0.32, "damage": 6, "angle": 45, "base": 17.0, "growth": 0.22}
+      "hit": {"x": 0.0, "y": 0.0, "r": 0.32, "damage": 6.4, "angle": 45, "base": 17.0, "growth": 0.22}
     },
     "sugar_lump": {
       "model": "sugar_lump",
@@ -386,7 +386,7 @@
       "life": 300,
       "armDelay": 20,
       "vanishOnHit": true,
-      "hit": {"x": 0.0, "y": 0.1, "r": 0.4, "damage": 7, "angle": 80, "base": 18.0, "growth": 0.26}
+      "hit": {"x": 0.0, "y": 0.1, "r": 0.4, "damage": 7.5, "angle": 80, "base": 18.0, "growth": 0.26}
     }
   }
 }

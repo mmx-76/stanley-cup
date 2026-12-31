@@ -24,7 +24,7 @@ public sealed partial class Ui : Control
     public bool PanelOpen => panel.Visible;
     public bool Typing => nameBox.HasFocus();
     public bool Blocking => tester.Visible;
-    public static readonly string[] DummyNames = ["stands still", "comes back to the stage", "Player 2 controls it"];
+    public static readonly string[] DummyNames = ["stands still", "jumps", "shields", "dodges", "attacks", "fights as a CPU", "comes back to the stage", "Player 2 controls it"];
     static string DummyName(DummyMode m) => DummyNames[(int)m];
 
     public override void _Ready()
@@ -95,7 +95,7 @@ public sealed partial class Ui : Control
         saveNote = new Label { Visible = false }; v.AddChild(saveNote);
 
         Title(v, "Practice");
-        dummy = Btn(v, "", () => { Game.Practice.Mode = (DummyMode)(((int)Game.Practice.Mode + 1) % 3); Refresh(); });
+        dummy = Btn(v, "", () => { Game.Practice.Mode = (DummyMode)(((int)Game.Practice.Mode + 1) % DummyNames.Length); Refresh(); });
         var r2 = new HBoxContainer(); v.AddChild(r2);
         hold = new CheckBox { Text = "Hold dummy at", FocusMode = FocusModeEnum.None }; r2.AddChild(hold);
         holdTo = new HSlider { MinValue = 0, MaxValue = 200, Step = 5, Value = 100, FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, Scrollable = false }; r2.AddChild(holdTo);
@@ -132,7 +132,7 @@ public sealed partial class Ui : Control
     public void Refresh()
     {
         quiet = true;
-        bool yard = Game.Mode == Mode.Practice; panel.Visible = yard && wantPanel; held.Visible = yard; fps.Visible = yard;
+        bool yard = Game.Mode == Mode.Practice && Game.Screens.Page == Page.None; panel.Visible = yard && wantPanel; held.Visible = yard; fps.Visible = yard;
         foreach (var c in presetBox.GetChildren()) { presetBox.RemoveChild(c); c.QueueFree(); }
         HBoxContainer? row = null; int i = 0;
         foreach (var (id, f) in Game.Data.Feels.OrderBy(x => x.Key.StartsWith("custom/") ? 9 : x.Key == "floaty" ? 0 : x.Key == "balanced" ? 1 : 2).ThenBy(x => x.Key))
@@ -164,6 +164,7 @@ public sealed partial class Ui : Control
         if (toastLeft > 0 && --toastLeft == 0) toast.Text = "";
         fps.Text = $"{Engine.GetFramesPerSecond():0} FPS" + (Game.Paused ? "   PAUSED (F12 steps one frame)" : "") + (Game.SlowBy > 1 ? $"   1/{Game.SlowBy} speed" : "");
         if (tester.Visible) tester.QueueRedraw();
+        if (held.Visible != (Game.Mode == Mode.Practice && Game.Screens.Page == Page.None)) Refresh();
         string want = Game.ShowBoxes ? "Hitboxes: on" : "Hitboxes: off"; if (boxes.Text != want) boxes.Text = want;
     }
 }

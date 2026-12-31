@@ -32,6 +32,19 @@ public sealed partial class Stand : SubViewport
         float d = MathF.Max(h, 2.0f) * 2.75f; cam.Position = new(0, h * 0.62f, d); cam.LookAtFromPosition(cam.Position, new(0, h * 0.5f, 0));
     }
 
+    Pose? lift; Node3D? cup; float baseY;
+
+    /// The winner's pose with both arms up, holding a cup with their name on it.
+    public void LiftCup(Main game, string name)
+    {
+        float h = game.Data.Fighters[Id].Height; lift = game.Book(Id)["win"].Copy();
+        lift.A[0] = new(166, 14, 0); lift.A[1] = new(12, 0, 0); lift.A[2] = new(166, -14, 0); lift.A[3] = new(12, 0, 0); lift.Face = "shout";
+        cup = Props.Build("cup", Colors.White)!; AddChild(cup); cup.Scale = Vector3.One * 1.15f; cup.Position = new(0, baseY = h + 0.42f, 0.1f);
+        cup.AddChild(new Label3D { Text = name, FontSize = 96, PixelSize = Math.Min(0.0024f, 0.0155f / MathF.Max(4, name.Length)), Font = Overlay.Bold, Modulate = new("4a2a10"), OutlineSize = 0, Position = new(0, 0.04f, 0.48f), Shaded = false });
+        rig!.Turn.RotationDegrees = new(0, -70, 0);
+        float all = h + 1.95f; cam.Fov = 24; cam.LookAtFromPosition(new(0, all * 0.55f, all * 2.55f), new(0, all * 0.5f, 0));
+    }
+
     /// A close view of the head and shoulders.
     public void Face(Main game)
     {
@@ -43,9 +56,10 @@ public sealed partial class Stand : SubViewport
     {
         if (rig == null || book == null) return;
         time += dt;
-        var p = book[Pose].Copy(); float b = MathF.Sin(time * 2.6f);
+        var p = (lift ?? book[Pose]).Copy(); float b = MathF.Sin(time * 2.6f);
         p.Squat += 3 + 3 * b; p.A[0].X += 5 * b;
         if (Pose is "win" or "clap") p.Squat += 4 * MathF.Abs(b);
+        if (lift != null) { p.Y += 0.12f * MathF.Abs(MathF.Sin(time * 4)); if (cup != null) { cup.Position = new(0, baseY + 0.12f * MathF.Abs(MathF.Sin(time * 4)), 0.1f); cup.RotationDegrees = new(0, 9 * MathF.Sin(time * 1.7f), 4 * MathF.Sin(time * 2.3f)); } }
         cur = StanleyCup.Pose.Lerp(cur, p, 0.2f);
         rig.Show(cur, true);
         foreach (var x in rig.Extras) x(new(time, dt, default, true, false, false, "", Core.State.Idle));

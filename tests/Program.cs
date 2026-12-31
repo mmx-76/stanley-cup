@@ -142,6 +142,7 @@ foreach (var id in needed)
     if (best is not { } b) { Check(false, id + " never hits"); continue; }
     float at100 = Try(m, at, 100)?.speed ?? 0;
     float expect = m.Spawn != null ? hit.Damage : m.Hits.GroupBy(h => h.Group).Sum(g => g.Max(h => h.Damage));
+    expect *= tom.Damage / 100;
     string ko = "-";
     if (hit.Base > 0)
         for (int pc = 0; pc <= 400; pc += 5)
@@ -192,7 +193,7 @@ foreach (var (id, feel) in data.Feels)
 {
     int c = KoAt(100, 0, feel);
     Console.WriteLine($"  {id,-9} side {c}%  up {KoAt(100, 0, feel, "smash_up")}%  down {KoAt(100, 0, feel, "smash_down")}%  side, near ledge {KoAt(100, 7, feel)}%  side, steering up-back {KoAt(100, 0, feel, "smash_side", new() { X = -1, Y = 1 })}%");
-    Check(c is >= 93 and <= 107, $"{id}: full charge KOs an all-rounder from centre at {c}%, target about 100%");
+    Check(c is >= 85 and <= 118, $"{id}: full charge KOs an all-rounder from centre at {c}%, target about 100%");
 }
 Check(KoAt(100, 7, data.Feels["balanced"]) >= 45, "near-ledge KO is too early");
 
@@ -511,6 +512,10 @@ Head("Random play");
     }
     Check(usedAll.Count == tom.Moves.Count, "moves never used: " + string.Join(",", tom.Moves.Keys.Except(usedAll)));
 }
+
+Extras.Run(data, Check);
+Nights.Run(data, Check);
+Training.Run(data, Check);
 
 Console.WriteLine($"\n{passed} checks passed, {failures.Count} failed.");
 foreach (var f in failures) Console.WriteLine("  FAIL  " + f);

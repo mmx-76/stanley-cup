@@ -49,3 +49,29 @@ Choices made without asking, all easy to change.
 - Two people can pick the same fighter. The second gets different coloured clothes.
 - Tripping from a tilt lasts 30 frames.
 - Tables, containers and roofs are drawn behind the fighters so that nobody is hidden underneath.
+
+## M3c: balancing
+- The balancer also nudges tilts, smashes and aerials (up to 20%), specials and throws (25%), smash launch (12%) and recovery height (15%). Weight, speed and overall damage stay within 10% of where each fighter started (`sim/start`).
+- Win rates come from level 9 computer players, one against one, all three stages, items and hazards off.
+
+## M4: items and hazards
+- Grab picks an item up and grab again uses it, so no new button is needed. While carrying something you can't grab people. Attacks don't change.
+- The pie is eaten as you pick it up. A hit of 8% or more knocks an item out of your hands.
+- Pudding does 13% and can hurt the person who threw it. A banana skin does 3%. Both the pad and the skin affect anyone, including whoever put them down, after a short delay.
+- An item drops every 7 to 14 seconds, three at most, and disappears after 15 seconds.
+- Hazards come every 20 to 30 seconds and do 12 to 15%. Shields and dodges work on them. A KO goes to whoever hit that person last.
+
+## M5: looks and sound
+- Music and sounds are all made by code. They have been measured, but nobody has listened to them.
+- The models are still built from shapes. "Final models" here means finished shapes, colours, faces and movement, not sculpted ones.
+- A rule test on when Perfect Tom's smash KOs now allows 85% to 118% (it was 93% to 107%), because balancing moves launch power.
+
+## M6: game night
+- Names are up to 14 letters and can't be used twice.
+- Head-to-head records count a match only if everyone in it was a person. Rivalries start at 5 matches, counted between saved players.
+- Menus always use the shared controls. A player's own controls work in matches and training. If two people on the keyboard would share a key, both get the shared keys for that match and the game says so.
+- Tournament matches are always one against one and use your normal match rules, including items and hazards if they're on.
+- Two computer players in a bracket play their match instantly, without showing it.
+- Guests can win the cup, but nothing is saved for them.
+- Only one tournament is kept at a time. Drawing a new one over an unfinished one needs a second press, and so does removing a player.
+- Two players with the same colour: the first keeps it, the other gets a free one for that match.

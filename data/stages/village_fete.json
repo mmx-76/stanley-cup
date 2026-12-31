@@ -9,5 +9,7 @@
   ],
   "blastLeft": -18.4, "blastRight": 18.4, "blastTop": 14, "blastBottom": -9,
   "spawns": [ -4, 4 ],
-  "respawnHeight": 5.5
+  "respawnHeight": 5.5,
+  // A giant cheese rolls across after the bell
+  "hazard": { "kind": "cheese", "warn": 120, "speed": 10, "r": 0.95, "y": 1.0, "hit": { "damage": 14, "angle": 50, "base": 36, "growth": 0.2 } }
 }

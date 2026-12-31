@@ -70,7 +70,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -222,10 +222,163 @@ public sealed partial class SelfTest : Node
         }
     }
 
+    // ---------------------------------------------------------------- game night: players, a whole tournament from sign-up to trophy, rivalries
+
+    IEnumerable<int> Write(string s)
+    {
+        foreach (char c in s) { var k = (Key)char.ToUpper(c); foreach (bool d in new[] { true, false }) { Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = k, Keycode = k, Unicode = d ? c : 0, Pressed = d }); yield return 1; } }
+        foreach (var x in Tap(Key.Enter)) yield return x;
+    }
+
+    IEnumerable<int> Presses(params Key[] keys) { foreach (var k in keys) foreach (var x in Tap(k)) yield return x; }
+
+    /// From Champion Selection to the results, with one side falling off.
+    IEnumerable<int> PlayOut(int loser)
+    {
+        foreach (var x in Presses(Key.G, Key.L)) yield return x;                  // join, or pick if already in
+        if (Game.Slots.Take(2).Any(s => !s.Ready)) foreach (var x in Presses(Key.G, Key.L)) yield return x;
+        if (Game.Slots.Take(2).Any(s => !s.Ready)) Check(false, "both people are ready");
+        yield return 4; if (shotSelect) { Shot("night_4_select"); yield return 3; shotSelect = false; }
+        foreach (var x in Presses(Key.Enter, Key.G)) yield return x;
+        if (Game.Mode != Mode.Fight) { Check(false, "the tournament match starts"); yield break; }
+        for (int g = 0; g < 500 && Game.Match!.Phase == Phase.Countdown; g++) yield return 1;
+        var f = Game.World.Fighters[loser]; f.Place(new(17.6f, 2), 1); f.Vel = new(30, 0);
+        for (int g = 0; g < 700 && Game.Screens.Page != Page.Results; g++) yield return 1;
+        yield return 45; if (shotResult) { Shot("night_5_result"); yield return 3; shotResult = false; }
+        foreach (var x in Tap(Key.G)) yield return x; yield return 3;
+    }
+    bool shotSelect = true, shotResult = true;
+
+    IEnumerable<int> Night()
+    {
+        Game.Records = new(); Game.Cup = null; Game.Prefs.Lives = 1; foreach (var s in Game.Slots) { s.On = false; s.Device = -1; }
+        // Two saved players, typed on the keyboard
+        foreach (var x in Presses(Key.S, Key.S, Key.G)) yield return x; Check(Game.Screens.Page == Page.Players, "Players opens from the main menu");
+        foreach (var x in Tap(Key.G)) yield return x; foreach (var x in Write("max")) yield return x;
+        Check(Game.Screens.Page == Page.Player && Game.Records.Players.Count == 1 && Game.Records.Players[0].Name == "Max", "a typed name makes a player");
+        foreach (var x in Presses(Key.S, Key.D, Key.S, Key.D)) yield return x; Check(Game.Records.Players[0].Colour == 1 && Game.Records.Players[0].Favourite == "arun", "colour and favourite change with left and right");
+        yield return 3; Shot("night_1_player"); yield return 3; foreach (var x in Tap(Key.Escape)) yield return x; Check(Game.Screens.Page == Page.Players, "Esc goes back to the list");
+        foreach (var x in Tap(Key.G)) yield return x; foreach (var x in Write("max")) yield return x; Check(Game.Screens.Page == Page.Name, "a name in use is refused"); yield return 2; Shot("night_2_name"); yield return 3;
+        foreach (var x in Tap(Key.Escape)) yield return x; foreach (var x in Tap(Key.G)) yield return x; foreach (var x in Write("Sam")) yield return x; foreach (var x in Presses(Key.Escape, Key.Escape)) yield return x;
+        Check(Game.Screens.Page == Page.Main && Game.Records.Players.Count == 2, "two players saved");
+        // Sign up five names, one of them with a controller
+        foreach (var x in Presses(Key.S, Key.G)) yield return x; Check(Game.Screens.Page == Page.Cup, "Tournament night opens");
+        foreach (var n in new[] { "Max", "Sam", "Lou", "Kit" }) { foreach (var x in Tap(Key.G)) yield return x; foreach (var x in Write(n)) yield return x; Check(Game.Screens.Page == Page.Cup, n + " is in"); }
+        Controls.Fake.Add(0); foreach (var x in TapPad(0, JoyButton.A)) yield return x; foreach (var b in new[] { JoyButton.A, JoyButton.DpadRight, JoyButton.A, JoyButton.A, JoyButton.Start }) foreach (var x in TapPad(0, b)) yield return x;
+        yield return 3; Shot("night_3_signup"); yield return 3; for (int i = 0; i < 14 && Game.Screens.At != "Make the draw"; i++) foreach (var x in Tap(Key.W)) yield return x;
+        foreach (var x in Tap(Key.G)) yield return x; Check(Game.Screens.Page == Page.Bracket && Game.Cup is { Seats.Count: 5 }, "the draw is made for five names: " + string.Join(", ", Game.Cup?.Seats.Select(s => s.Name) ?? []));
+        if (Game.Cup == null) yield break;
+        yield return 3; Shot("night_3_bracket"); yield return 3; int games = 0, turn = 0;
+        while (Game.Cup.Champion < 0 && games++ < 12)
+        {
+            var b = Game.Cup.Next!; int before = b.WinsA + b.WinsB;
+            if (Game.Screens.Page == Page.Bracket) foreach (var x in Tap(Key.G)) yield return x;
+            Check(Game.Screens.Page == Page.Select && Game.Screens.InTournament, $"match {games}: {Game.Cup.NameOf(b.A)} against {Game.Cup.NameOf(b.B)}"); if (Game.Screens.Page != Page.Select) yield break;
+            foreach (var x in PlayOut(turn++ % 3 == 1 ? 0 : 1)) yield return x;
+            Check(b.WinsA + b.WinsB == before + 1, "the result goes into the bracket");
+            if (games == 2) { yield return 5; Shot("night_6_bracket"); yield return 3; var copy = SafeFile.Load<Tournament>(Path.Combine(Game.SaveDir, "tournament.json"), out _); Check(copy.Left == Game.Cup.Left && copy.Bouts.Count(x => x.Done) == Game.Cup.Bouts.Count(x => x.Done), "the bracket on disk is up to date"); }
+        }
+        yield return 90; Check(Game.Screens.Page == Page.Trophy, $"the winner lifts the cup after {games} matches"); Shot("night_7_trophy"); yield return 5; foreach (var x in Tap(Key.G)) yield return x; Check(Game.Screens.Page == Page.Main, "and back to the main menu");
+        int played = Game.Records.Players.Sum(p => p.People.Matches); Check(played > 0, $"saved players' matches were counted ({played})");
+        // A rivalry, with one of them using their own keys
+        var (max, sam) = (Game.Records.Players[0], Game.Records.Players[1]); int met = Game.Records.Between(max.Id, sam.Id).matches; max.Controls = Game.Keys.Shared(); max.Controls["keyboard1"]["jump"] = ["Q"]; max.Cups = 1;
+        for (int i = met; i < 7; i++) foreach (var x in Quick(i % 3 == 0 ? 0 : 1)) yield return x;
+        Check(Game.Records.Between(max.Id, sam.Id).matches == 7, "seven meetings between two players"); Pair(); Game.StartMatch("village_fete"); yield return 60;
+        Check(Game.Overlay.Rivals == (0, 1) && Game.Match!.Frame < 0, "old rivals get an introduction"); Shot("night_8_rivals"); for (int g = 0; g < 500 && Game.Match!.Phase == Phase.Countdown; g++) yield return 1;
+        Send(Key.F, true); yield return 8; Check(Game.World.Fighters[0].Grounded, "the shared jump key does nothing for somebody with their own"); Send(Key.F, false); Send(Key.Q, true); yield return 8; Check(!Game.World.Fighters[0].Grounded, "their own key jumps"); Send(Key.Q, false); yield return 3;
+        Game.SaveRecords(); Game.ToMenu(); Game.Screens.Go(Page.Players); yield return 2; foreach (var x in Tap(Key.S)) yield return x; yield return 3; Shot("night_9_records"); yield return 3;
+        // Bigger brackets, played by computer players
+        foreach (var (n, two, name) in new[] { (16, true, "double16"), (16, false, "single16"), (6, true, "double6") })
+        {
+            Game.Cup = Tournament.Create(Enumerable.Range(1, n).Select(i => new Seat { Name = "CPU " + i, Cpu = 6 }), two, 1, 3, false, 5, new Random(4)); Game.Screens.Go(Page.Bracket); yield return 3; int half = Game.Cup.Left / 2;
+            for (int g = 0; g < 40 && Game.Cup.Champion < 0; g++) { if (Game.Cup.Left == half) { yield return 3; Shot("bracket_" + name); yield return 3; } foreach (var x in Tap(Key.G)) yield return x; }
+            Check(Game.Cup.Champion >= 0 && Game.Screens.Page == Page.Trophy, $"{name} runs to a champion"); yield return 30;
+        }
+        // Leave a half-finished one for the next start of the game
+        Game.Cup = Tournament.Create(new[] { "Max", "Sam", "Lou", "Kit" }.Select(n => new Seat { Name = n, Profile = Game.Records.Named(n)?.Id }), false, 1, 3, false, 5, new Random(4)); Game.Cup.Report(Game.Cup.Next!, 0); Game.SaveCup(); Game.SaveSettings();
+        File.WriteAllText(Path.Combine(OutDir, "expect.txt"), $"{Game.Records.Players[0].People.Matches} {Game.Records.Between(max.Id, sam.Id)} {Game.Cup.Left}");
+
+        void Pair() { for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = i < 2; s.Cpu = 0; s.Device = i < 2 ? i : -1; s.Who = i == 0 ? max.Id : i == 1 ? sam.Id : null; s.Name = i == 0 ? max.Name : i == 1 ? sam.Name : ""; } Game.Slots[0].Fighter = "arun"; Game.Slots[1].Fighter = "mr_pog"; }
+        IEnumerable<int> Quick(int loser)
+        {
+            Pair(); Game.StartMatch("village_fete"); Game.Match!.Frame = 175; yield return 8; var f = Game.World.Fighters[loser]; f.Place(new(17.6f, 2), 1); f.Vel = new(30, 0);
+            for (int g = 0; g < 700 && Game.Screens.Page != Page.Results; g++) yield return 1;
+        }
+    }
+
+    /// The game has been closed and opened again since the part above.
+    IEnumerable<int> Reopen()
+    {
+        string want = File.ReadAllText(Path.Combine(OutDir, "expect.txt")); var r = Game.Records; var (a, b) = (r.Named("Max"), r.Named("Sam"));
+        Check(a != null && b != null && Game.Cup != null, "players and the tournament are still there after closing the game"); if (a == null || b == null || Game.Cup == null) yield break;
+        string got = $"{a.People.Matches} {r.Between(a.Id, b.Id)} {Game.Cup.Left}"; Check(got == want, $"with the same numbers ({got})"); Check(a.Controls!["keyboard1"]["jump"][0] == "Q" && a.Cups >= 1, "their own controls and cups too");
+        foreach (var x in Presses(Key.S, Key.G)) yield return x; yield return 3; Shot("reopen_cup"); yield return 3; foreach (var x in Tap(Key.G)) yield return x; Check(Game.Screens.Page == Page.Bracket, "Carry on opens the saved bracket"); yield return 3; Shot("reopen_bracket"); yield return 3;
+    }
+
+    // ---------------------------------------------------------------- training
+
+    IEnumerable<int> Train()
+    {
+        Yard("perfect_tom", "luc", 0, 1.0f); yield return 20; Game.ShowBoxes = true;
+        for (int i = 0; i < 3; i++) { Send(Key.G, true); yield return 3; Send(Key.G, false); yield return 6; }
+        var c = Game.Practice.Combo; Check(c.Hits > 1, $"the counter shows {c.Hits} hits, {c.Damage:0.0}%, {(c.Escapable ? $"escapable by {c.Gap}" : "true combo")}"); Shot("training_combo"); yield return 60; Game.ShowBoxes = false;
+        foreach (var x in Tap(Key.F10)) yield return x; int t = Game.World.Tick; yield return 10; Check(Game.World.Tick == t, "F10 stops time"); foreach (var x in Tap(Key.F12)) yield return x; Check(Game.World.Tick == t + 1, "F12 steps one frame");
+        Controls.Fake.Add(0); foreach (var x in TapPad(0, JoyButton.RightStick)) yield return x; Check(Game.World.Tick == t + 2, "so does the right stick button"); foreach (var x in Tap(Key.F10)) yield return x;
+        var old = Game.World; foreach (var x in TapPad(0, JoyButton.Back)) yield return x; Check(Game.World != old, "View resets");
+        foreach (var x in Tap(Key.Escape)) yield return x; Check(Game.Screens.Page == Page.Pause, "Esc opens the training menu"); yield return 3; Shot("training_menu"); yield return 3;
+        foreach (var x in Presses(Key.S, Key.S, Key.S, Key.D, Key.D, Key.D)) yield return x; Check(Game.Practice.HoldDamage == 20, $"dummy damage sets from the menu ({Game.Practice.HoldDamage})");
+        foreach (var x in Presses(Key.S, Key.D)) yield return x; Check(Game.SlowBy == 2, "so does slow motion"); foreach (var x in Presses(Key.A, Key.Escape)) yield return x;
+        foreach (var mode in Enum.GetValues<DummyMode>()) { Yard("cal", "foxy", -1, 1.5f); Game.Practice.Mode = mode; var seen = new HashSet<State>(); for (int i = 0; i < 150; i++) { yield return 1; seen.Add(Game.World.Fighters[1].State); } Check(mode switch { DummyMode.Shield => seen.Contains(State.Shield), DummyMode.Attack => seen.Contains(State.Attack), DummyMode.Stand or DummyMode.Player2 or DummyMode.Return => true, _ => seen.Count > 1 }, $"dummy {mode}: {string.Join(", ", seen)}"); }
+    }
+
+    // ---------------------------------------------------------------- every item in use, and every hazard warning and crossing
+
+    IEnumerable<int> Extras()
+    {
+        Game.Prefs.Items = Game.Prefs.Hazards = true;
+        foreach (var st in Main.StageIds.Take(3))
+        {
+            for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 0; s.Device = -1; s.Fighter = Main.Roster[i * 3]; }
+            Game.StartMatch(st); yield return 215;
+            var w = Game.World; Check(w.Items && w.Hazards, st + ": items and hazards are on in the match");
+            for (int i = 0; i < 4; i++) w.Fighters[i].Place(new(-5 + 3.2f * i, 0.01f), 1);
+            if (st == "snowy_mountain")
+            {
+                int n = 0; foreach (var id in Game.Data.Items.Keys) w.AddItem(id, new(-6 + 2.8f * n++, 1.5f));
+                yield return 40; Shot("extras_items_lying"); yield return 4;
+                w.Drops.Clear(); n = 0; foreach (var id in new[] { "pudding", "bounce_pad", "banana", "balloon" }) { w.Take(w.Fighters[n], w.AddItem(id, w.Fighters[n].Pos)); n++; }
+                yield return 20; Shot("extras_items_held"); yield return 4;
+                foreach (var f in w.Fighters) if (f.Item != null) w.Use(f);
+                yield return 14; Shot("extras_items_used_1"); yield return 50; Shot("extras_items_used_2"); yield return 4;
+            }
+            w.HazardWait = 1; yield return 60; Shot($"extras_{st}_warning"); yield return 4;
+            int t = 0; while (!w.HazardOn && t++ < 200) yield return 1;
+            Check(w.HazardOn, st + ": the hazard comes after its warning");
+            t = 0; while (w.HazardOn && MathF.Abs(w.HazardPos.X) > 3 && t++ < 200) yield return 1;
+            Shot($"extras_{st}_crossing"); yield return 200; Check(!w.HazardOn, st + ": and goes away");
+        }
+        for (int i = 0; i < 4; i++) { Game.Slots[i].Cpu = 9; }
+        Game.StartMatch("village_fete"); int used = 0;
+        for (int i = 0; i < 1500; i++) { used += Game.World.Events.Count(e => e.Type == Ev.Item && e.Text is "take" or "eat"); yield return 1; }
+        Check(used > 0, $"computer players pick items up ({used})"); Shot("extras_cpu");
+    }
+
+    // ---------------------------------------------------------------- every sound and tune, saved so they can be measured without listening
+
+    IEnumerable<int> Sound()
+    {
+        int t = 0; while (Game.Music.Made.Values.Any(m => !m.IsCompleted) && t++ < 3000) yield return 1;
+        string dir = Path.Combine(OutDir, "sound"); Directory.CreateDirectory(dir);
+        foreach (var (id, m) in Game.Music.Made) { Check(m.IsCompletedSuccessfully, $"tune {id} is made {m.Exception?.InnerException?.Message}"); if (m.IsCompletedSuccessfully) File.WriteAllBytes(Path.Combine(dir, $"tune_{id}.raw"), m.Result); }
+        foreach (var (id, s) in Game.Sfx.Bank) File.WriteAllBytes(Path.Combine(dir, id.Replace('/', '-') + ".raw"), s.Data);
+        Say($"{Game.Sfx.Bank.Count} sounds, {Game.Music.Made.Count} tunes ready after {t} frames");
+    }
+
     // ---------------------------------------------------------------- speed: four computer players for twenty seconds
 
     IEnumerable<int> Speed()
     {
+        Game.Prefs.Items = Game.Prefs.Hazards = true;
         for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 9; s.Fighter = Main.Roster[i * 3]; }
         foreach (var st in Main.StageIds.Take(3))
         {

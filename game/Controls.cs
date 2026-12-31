@@ -29,10 +29,35 @@ public sealed class Controls
 
     /// Bindings by section, then action. Keyboard entries are key names, controller entries are button names.
     public Dictionary<string, Dictionary<string, List<string>>> Map = [];
+    /// While a saved player's controls are being changed, theirs. Otherwise the shared ones are.
+    public Dictionary<string, Dictionary<string, List<string>>>? Own;
+    public Action? OwnSaved;
+    Dictionary<string, Dictionary<string, List<string>>> Edit => Own ?? Map;
+    public Dictionary<string, Dictionary<string, List<string>>> Shared() => Copy(Map);
+
+    /// Names turned into keys and buttons.
+    sealed class Layout
+    {
+        public readonly Dictionary<string, Key>[] Keys = [[], []];
+        public readonly Dictionary<string, List<JoyButton>> Buttons = [];
+        public readonly Dictionary<string, (bool l, bool r)> Triggers = [];
+    }
+    Layout shared = new();
+    readonly Layout?[] own = new Layout?[Devices];
+
+    /// Gives the person on a device their own controls, or null for the shared ones. False if they can't be read.
+    public bool SetOwn(int device, Dictionary<string, Dictionary<string, List<string>>>? map)
+    {
+        if (device is < 0 or >= Devices) return true;
+        own[device] = null; if (map == null) return true;
+        try { own[device] = Build(map); return true; } catch (Exception e) when (e is KeyNotFoundException or InvalidDataException or ArgumentOutOfRangeException) { return false; }
+    }
+
+    Dictionary<string, Key> KeysOf(int device) => (own[device] ?? shared).Keys[device];
+    /// Two people on one keyboard can't use the same key.
+    public bool KeysClash => KeysOf(0).Values.Intersect(KeysOf(1).Values).Any();
     readonly Dictionary<string, Dictionary<string, List<string>>> defaults;
-    public readonly Dictionary<string, Key>[] Keys = [[], []];
-    readonly Dictionary<string, List<JoyButton>> padButtons = [];
-    readonly Dictionary<string, (bool l, bool r)> padTriggers = [];
+    public Dictionary<string, Key>[] Keys => shared.Keys;
     readonly HashSet<Key> held = [], tapped = [];
     readonly Pad[] pads = [new(), new(), new(), new()];
     readonly List<NavEvent> nav = [];
@@ -54,35 +79,39 @@ public sealed class Controls
     static Dictionary<string, Dictionary<string, List<string>>> Copy(Dictionary<string, Dictionary<string, List<string>>> m) => m.ToDictionary(s => s.Key, s => s.Value.ToDictionary(a => a.Key, a => a.Value.ToList()));
 
     /// Turns the names into keys and buttons. Throws if one is not known.
-    public void Apply()
+    public void Apply() => shared = Build(Map);
+
+    static Layout Build(Dictionary<string, Dictionary<string, List<string>>> map)
     {
+        var o = new Layout();
         for (int p = 0; p < 2; p++)
             foreach (var a in Actions)
             {
-                string name = Map[Sections[p]][a][0];
+                string name = map[Sections[p]][a][0];
                 if (!Enum.TryParse<Key>(name, true, out var k) || k == Key.None) throw new InvalidDataException($"controls: unknown key '{name}'");
-                Keys[p][a] = k;
+                o.Keys[p][a] = k;
             }
         foreach (var a in PadActions)
         {
             var list = new List<JoyButton>(); bool l = false, r = false;
-            foreach (var name in Map["controller"][a])
+            foreach (var name in map["controller"][a])
                 if (name == "LeftTrigger") l = true;
                 else if (name == "RightTrigger") r = true;
                 else if (Enum.TryParse<JoyButton>(name, true, out var b)) list.Add(b);
                 else throw new InvalidDataException($"controls: unknown button '{name}'");
-            padButtons[a] = list; padTriggers[a] = (l, r);
+            o.Buttons[a] = list; o.Triggers[a] = (l, r);
         }
+        return o;
     }
 
     /// Gives an action a new key or button. Whatever used it before swaps to the old one.
     public void Bind(int section, string action, string name)
     {
-        var map = Map[Sections[section]];
+        var map = Edit[Sections[section]];
         var old = map[action].ToList();
         if (section < 2)
             for (int s = 0; s < 2; s++)
-                foreach (var a in Actions) if (Map[Sections[s]][a][0].Equals(name, StringComparison.OrdinalIgnoreCase)) Map[Sections[s]][a] = old.ToList();
+                foreach (var a in Actions) if (Edit[Sections[s]][a][0].Equals(name, StringComparison.OrdinalIgnoreCase)) Edit[Sections[s]][a] = old.ToList();
         if (section == 2)
             foreach (var a in PadActions)
             {
@@ -94,15 +123,16 @@ public sealed class Controls
         Apply(); Save();
     }
 
-    public void ResetSection(int section) { Map[Sections[section]] = Copy(defaults)[Sections[section]]; Apply(); Save(); }
+    public void ResetSection(int section) { Edit[Sections[section]] = Copy(defaults)[Sections[section]]; Apply(); Save(); }
 
     void Save()
     {
+        if (Own != null) { OwnSaved?.Invoke(); return; }
         Directory.CreateDirectory(Path.GetDirectoryName(savePath)!);
         File.WriteAllText(savePath, JsonSerializer.Serialize(Map, GameData.Json));
     }
 
-    public string Show(int section, string action) => string.Join(" / ", Map[Sections[section]][action].Select(Nice));
+    public string Show(int section, string action) => string.Join(" / ", Edit[Sections[section]][action].Select(Nice));
     public static string Nice(string n) => n switch { "Semicolon" => ";", "Slash" => "/", "Comma" => ",", "Period" => ".", "Apostrophe" => "'", "LeftTrigger" => "LT", "RightTrigger" => "RT", "LeftShoulder" => "LB", "RightShoulder" => "RB", _ => n };
     public static string DeviceName(int d) => d switch { 0 => "Keyboard left", 1 => "Keyboard right", _ => $"Controller {d - 1}" };
     public static bool Connected(int d) => d < 2 || Input.GetConnectedJoypads().Contains(d - 2) || Fake.Contains(d - 2);
@@ -178,8 +208,8 @@ public sealed class Controls
     public InputFrame Read(int device)
     {
         if (device < 0) return default;
-        if (device >= 2) return ReadPad(pads[device - 2]);
-        bool K(string a) => Down(Keys[device][a]);
+        if (device >= 2) return ReadPad(pads[device - 2], own[device] ?? shared);
+        var mine = KeysOf(device); bool K(string a) => Down(mine[a]);
         float size = K("gentle") ? 0.5f : 1;
         return new InputFrame
         {
@@ -189,12 +219,12 @@ public sealed class Controls
         };
     }
 
-    InputFrame ReadPad(Pad p)
+    static InputFrame ReadPad(Pad p, Layout o)
     {
         bool B(string a)
         {
-            foreach (var b in padButtons[a]) if (p.Held.Contains(b) || p.Tapped.Contains(b)) return true;
-            var (l, r) = padTriggers[a];
+            foreach (var b in o.Buttons[a]) if (p.Held.Contains(b) || p.Tapped.Contains(b)) return true;
+            var (l, r) = o.Triggers[a];
             return l && (p.Axis[(int)JoyAxis.TriggerLeft] > 0.35f || p.TapL) || r && (p.Axis[(int)JoyAxis.TriggerRight] > 0.35f || p.TapR);
         }
         bool H(JoyButton b) => p.Held.Contains(b) || p.Tapped.Contains(b);

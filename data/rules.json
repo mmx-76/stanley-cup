@@ -92,6 +92,12 @@
   "getupFrames": 20,
   "getupInvincible": 14,
 
+  // Items, when switched on: frames between drops, most waiting at once, and how long each waits
+  "itemEveryMin": 420,
+  "itemEveryMax": 840,
+  "itemMost": 3,
+  "itemLife": 900,
+
   "respawnDelay": 55,
   "respawnHover": 120,
   "respawnInvincible": 90

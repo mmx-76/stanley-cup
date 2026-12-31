@@ -1,0 +1,166 @@
+using Godot;
+using StanleyCup.Core;
+
+namespace StanleyCup;
+
+public sealed class SongDef
+{
+    public float Bpm { get; set; } = 120;
+    public int Beats { get; set; } = 4;
+    public List<TrackDef> Tracks { get; set; } = [];
+}
+
+public sealed class TrackDef
+{
+    public string Inst { get; set; } = "pluck";
+    public float Vol { get; set; } = 0.2f;
+    public float Pan { get; set; }
+    public string? Notes { get; set; }
+    public string? Chords { get; set; }
+    public string? Rhythm { get; set; }
+    public string? Drums { get; set; }
+    public int Octave { get; set; } = 4;
+}
+
+/// Plays the tunes in data/music.json. They are turned into sound in the background when the game starts.
+public sealed partial class Music : Node
+{
+    public const int Rate = 32000;
+    readonly AudioStreamPlayer a = new(), b = new();
+    readonly Dictionary<string, Task<byte[]>> made = [];
+    readonly Dictionary<string, AudioStreamWav> streams = [];
+    AudioStreamPlayer now = null!, old = null!;
+    string playing = "";
+    float fade;
+    public float Volume = 0.6f, Duck = 1;
+    public IReadOnlyDictionary<string, Task<byte[]>> Made => made;
+
+    public void Load(string file)
+    {
+        AddChild(a); AddChild(b); now = a; old = b;
+        // One after another, so starting the game stays quick
+        Task before = Task.CompletedTask;
+        foreach (var (id, s) in GameData.Read<Dictionary<string, SongDef>>(file)) { var prev = before; var t = Task.Run(async () => { await prev; return Render(s); }); made[id] = t; before = t.ContinueWith(_ => { }); }
+    }
+
+    public void Want(string id)
+    {
+        if (id == playing || !made.TryGetValue(id, out var t) || !t.IsCompleted) return;
+        playing = id;
+        if (t.IsFaulted) { GD.PrintErr($"Tune '{id}': {t.Exception!.InnerException!.Message}"); return; }
+        if (!streams.TryGetValue(id, out var s)) { var d = t.Result; streams[id] = s = new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Stereo = true, Data = d, LoopMode = AudioStreamWav.LoopModeEnum.Forward, LoopBegin = 0, LoopEnd = d.Length / 4 }; }
+        (now, old) = (old, now);
+        now.Stream = s; fade = 0; Tick(0); now.Play();
+    }
+
+    public void Tick(float dt)
+    {
+        fade = MathF.Min(1, fade + dt * 1.4f);
+        now.VolumeDb = Mathf.LinearToDb(MathF.Max(0.0001f, Volume * Duck * 0.62f * fade));
+        old.VolumeDb = Mathf.LinearToDb(MathF.Max(0.0001f, Volume * Duck * 0.62f * (1 - fade)));
+        if (fade >= 1 && old.Playing) old.Stop();
+    }
+
+    // ---------------------------------------------------------------- turning a tune into sound
+
+    static readonly Dictionary<char, int> Steps = new() { ['C'] = 0, ['D'] = 2, ['E'] = 4, ['F'] = 5, ['G'] = 7, ['A'] = 9, ['B'] = 11 };
+    static float Hz(int semis) => 440 * MathF.Pow(2, (semis - 57) / 12f);      // semis counted from C0
+
+    static int Letter(string s, out string rest)
+    {
+        int n = Steps[s[0]]; int i = 1;
+        if (s.Length > 1 && s[1] == '#') { n++; i++; } else if (s.Length > 1 && s[1] == 'b') { n--; i++; }
+        rest = s[i..]; return n;
+    }
+
+    public static byte[] Render(SongDef s)
+    {
+        float beat = 60 / s.Bpm; var notes = new List<(TrackDef t, float at, float len, int note)>(); int bars = 0;
+        foreach (var t in s.Tracks)
+        {
+            if (t.Notes != null)
+            {
+                var split = t.Notes.Split('|', StringSplitOptions.TrimEntries);
+                for (int k = 0; k < split.Length; k++)
+                {
+                    float at = 0;
+                    foreach (var tok in split[k].Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var p = tok.Split('/'); float len = p.Length > 1 ? float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture) : 1;
+                        if (p[0] != ".") { int n = Letter(p[0], out var oct); notes.Add((t, k * s.Beats + at, len * 0.94f, n + 12 * int.Parse(oct))); }
+                        at += len;
+                    }
+                    if (MathF.Abs(at - s.Beats) > 0.01f) throw new InvalidDataException($"{t.Inst}: bar {k + 1} is {at} beats long, not {s.Beats}");
+                }
+                bars = Math.Max(bars, split.Length);
+            }
+            if (t.Chords != null)
+            {
+                var ch = t.Chords.Split(' ', StringSplitOptions.RemoveEmptyEntries); bars = Math.Max(bars, ch.Length); float step = s.Beats / (float)t.Rhythm!.Length;
+                for (int k = 0; k < ch.Length; k++)
+                {
+                    int root = Letter(ch[k], out var kind) + 12 * t.Octave; int[] tones = [root, root + (kind == "m" ? 3 : 4), root + 7];
+                    for (int i = 0; i < t.Rhythm.Length; i++)
+                        foreach (int n in t.Rhythm[i] switch { 'x' => tones, 'R' or '1' => [tones[0]], '3' => [tones[1]], '5' => [tones[2]], _ => Array.Empty<int>() })
+                            notes.Add((t, k * s.Beats + i * step, step * (t.Inst == "bass" ? 1.6f : 0.9f), n));
+                }
+            }
+        }
+        int size = (int)(bars * s.Beats * beat * Rate); var l = new float[size]; var r = new float[size];
+        void Lay(TrackDef t, float at, float len, Func<float, float> f)
+        {
+            int from = (int)(at * beat * Rate), n = (int)(len * Rate); float gl = t.Vol * MathF.Min(1, 1 - t.Pan), gr = t.Vol * MathF.Min(1, 1 + t.Pan);
+            for (int i = 0; i < n; i++) { float v = f(i / (float)Rate) * MathF.Min(1, (n - i) / 300f); int k = (from + i) % size; l[k] += v * gl; r[k] += v * gr; }
+        }
+        foreach (var (t, at, len, note) in notes) { float sec = len * beat, f = Hz(note); Lay(t, at, sec + Tail(t.Inst), Voice(t.Inst, f, sec)); }
+        foreach (var t in s.Tracks)
+            if (t.Drums != null)
+            {
+                int per = s.Beats * 2, total = bars * per;     // one mark every half beat
+                for (int i = 0; i < total; i++) { char c = t.Drums[i % t.Drums.Length]; if (Drum(c) is { } d) Lay(t, i * 0.5f, c == 'h' ? 0.06f : 0.24f, d); }
+            }
+        // A short echo that also wraps round the loop, then a soft limit
+        int e1 = (int)(beat * 0.75f * Rate); var data = new byte[size * 4];
+        for (int i = 0; i < size; i++)
+        {
+            int k = (i - e1 + size) % size;
+            short a = (short)(MathF.Tanh((l[i] + r[k] * 0.16f) * 1.15f) * 30000), b = (short)(MathF.Tanh((r[i] + l[k] * 0.16f) * 1.15f) * 30000);
+            data[i * 4] = (byte)a; data[i * 4 + 1] = (byte)(a >> 8); data[i * 4 + 2] = (byte)b; data[i * 4 + 3] = (byte)(b >> 8);
+        }
+        return data;
+    }
+
+    static float Tail(string inst) => inst switch { "bell" => 0.9f, "pluck" => 0.25f, "bass" => 0.08f, _ => 0.07f };
+
+    static Func<float, float> Voice(string inst, float f, float len)
+    {
+        float ph = 0, ph2 = 0.3f, lp = 0; const float T = MathF.Tau;
+        float Env(float t, float attack) => MathF.Min(1, t / attack) * (t < len ? 1 : MathF.Max(0, 1 - (t - len) / 0.07f));
+        float Saw(float p) { p -= MathF.Floor(p); return 2 * p - 1; }
+        float Low(float x, float c) => lp += (1 - MathF.Exp(-T * c / Rate)) * (x - lp);
+        return inst switch
+        {
+            "brass" => t => { float v = 1 + 0.006f * MathF.Sin(t * 34) * MathF.Min(1, t * 4); ph += f * v / Rate; ph2 += f * 1.004f * v / Rate; return Low(Saw(ph) + Saw(ph2), 700 + 2600 * MathF.Min(1, t * 16) * MathF.Exp(-t * 1.6f)) * 0.6f * Env(t, 0.022f); },
+            "accordion" => t => { ph += f / Rate; ph2 += f * 1.008f / Rate; return Low(Saw(ph) + Saw(ph2) + 0.5f * Saw(ph * 2), 2900) * 0.42f * Env(t, 0.03f) * (0.93f + 0.07f * MathF.Sin(t * 36)); },
+            "organ" => t => { ph += f / Rate; return (MathF.Sin(T * ph) + 0.6f * MathF.Sin(T * ph * 2) + 0.35f * MathF.Sin(T * ph * 3)) * 0.5f * Env(t, 0.008f) * MathF.Exp(-t * 2); },
+            "flute" => t => { ph += f * (1 + 0.005f * MathF.Sin(t * 33) * MathF.Min(1, t * 3)) / Rate; return (MathF.Sin(T * ph) + 0.22f * MathF.Sin(T * ph * 2) + 0.1f * MathF.Sin(T * ph * 3)) * 0.85f * Env(t, 0.035f); },
+            "bell" => t => (MathF.Sin(T * f * t) * MathF.Exp(-t * 4) + 0.4f * MathF.Sin(T * f * 2.76f * t) * MathF.Exp(-t * 9)) * MathF.Min(1, t * 900),
+            "bass" => t => { ph += f / Rate; return MathF.Tanh((MathF.Sin(T * ph) + 0.45f * MathF.Sin(T * ph * 2) * MathF.Exp(-t * 7)) * 1.5f) * 0.85f * Env(t, 0.006f) * MathF.Exp(-t * 1.4f); },
+            _ => t => { ph += f / Rate; return Low(Saw(ph) + 0.4f * MathF.Sin(T * ph), 500 + 4200 * MathF.Exp(-t * 14)) * MathF.Exp(-t * 6) * MathF.Min(1, t * 600); },
+        };
+    }
+
+    static Func<float, float>? Drum(char c)
+    {
+        var n = new Random(c * 7); float lp = 0, ph = 0; float N() => (float)n.NextDouble() * 2 - 1;
+        return c switch
+        {
+            'k' => t => { ph += (46 + 120 * MathF.Exp(-t * 34)) / Rate; return MathF.Sin(MathF.Tau * ph) * MathF.Exp(-t * 14); },
+            's' => t => { lp += 0.5f * (N() - lp); return (lp * 1.1f * MathF.Exp(-t * 20) + 0.5f * MathF.Sin(MathF.Tau * 190 * t) * MathF.Exp(-t * 26)) * 0.8f; },
+            'h' => t => { float x = N(); lp += 0.4f * (x - lp); return (x - lp) * 0.32f * MathF.Exp(-t * 70); },
+            'c' => t => (MathF.Sin(MathF.Tau * 523 * t) + MathF.Sin(MathF.Tau * 1187 * t) + 0.7f * MathF.Sin(MathF.Tau * 2411 * t)) * 0.22f * MathF.Exp(-t * 18),
+            't' => t => { ph += (90 + 60 * MathF.Exp(-t * 14)) / Rate; return MathF.Sin(MathF.Tau * ph) * MathF.Exp(-t * 11); },
+            _ => null,
+        };
+    }
+}

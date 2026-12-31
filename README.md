@@ -21,4 +21,6 @@ powershell -ExecutionPolicy Bypass -File scripts\selftest.ps1
 
 `build.ps1` tests the rules and makes `build\StanleyCup\StanleyCup.exe`. `selftest.ps1` plays that build with simulated keys and saves screenshots in `build\shots`.
 
+`tune.ps1` rebalances everyone from `sim\start` (about 25 minutes), and `balance.ps1` writes `docs\BALANCE.md`. Saved players, their records and the tournament are in the `saves` folder next to the .exe.
+
 While playing, edit a file in the build's `data` folder and press F6 to reload it.

@@ -1,0 +1,8 @@
+{
+  // Single-use items. Weight is how often each one turns up. Frames: 60 is one second.
+  "pie": { "name": "Healing pie", "model": "pie", "weight": 0.8, "heal": 25 },
+  "pudding": { "name": "Exploding pudding", "model": "pudding", "weight": 1.2, "speed": 12, "lift": 5, "fuse": 180, "burst": 1.7, "hit": { "damage": 13, "angle": 60, "base": 28, "growth": 0.32 } },
+  "bounce_pad": { "name": "Bounce pad", "model": "bounce_pad", "weight": 1, "arm": 30, "fuse": 1200, "bounce": 26 },
+  "banana": { "name": "Banana skin", "model": "banana", "weight": 1.2, "arm": 40, "fuse": 1200, "hit": { "damage": 3, "effect": "trip", "effectFrames": 40 } },
+  "balloon": { "name": "Decoy balloon", "model": "balloon", "weight": 0.8, "arm": 20, "fuse": 600, "rise": 1.1 }
+}

@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace StanleyCup.Core;
 
-public enum Ev { MoveStart, Swing, Hit, Launched, Jump, DoubleJump, Land, Dash, FastFall, Ko, Respawn, Stun, Trip, Tech, Bonk, Spawn, Vanish, Tether, ChargeFull, Shield, Block, ShieldBreak, Dodge, Grab, Escape, Ledge, Reflect, Item }
+public enum Ev { MoveStart, Swing, Hit, Launched, Jump, DoubleJump, Land, Dash, FastFall, Ko, Respawn, Stun, Trip, Tech, Bonk, Spawn, Vanish, Tether, ChargeFull, Shield, Block, ShieldBreak, Dodge, Grab, Escape, Ledge, Reflect, Item, Hazard }
 
 /// Something that happened this frame, for the graphics and sound to react to.
 public readonly record struct GameEvent(Ev Type, Vector2 Pos, int Fighter, float Value, string Text, int Other);
@@ -23,7 +23,7 @@ public sealed class Entity(ProjectileDef def, int owner, Vector2 pos, int facing
 }
 
 /// The whole fight. It has no graphics, sound or clock of its own: call Step once per frame.
-public sealed class World
+public sealed partial class World
 {
     public readonly RulesDef Rules;
     public FeelDef Feel;
@@ -73,6 +73,7 @@ public sealed class World
         for (int i = 0; i < Fighters.Count; i++) Fighters[i].Step(i < inputs.Length ? inputs[i] : default);
         foreach (var f in Fighters) f.PinHeld();
         foreach (var e in Entities) StepEntity(e);
+        StepExtras();
         ResolveHits();
         foreach (var e in Entities) if (e.Dead) Emit(Ev.Vanish, e.Pos, e.Owner, 0, e.Def.Id);
         Entities.RemoveAll(e => e.Dead);
@@ -282,7 +283,7 @@ public sealed class World
         var p = f.Pos + new Vector2(0, f.Def.Height / 2);
         bool outTop = p.Y > Stage.BlastTop && f.State == State.Hitstun;   // you can't KO yourself by jumping high
         if (p.X > Stage.BlastLeft && p.X < Stage.BlastRight && p.Y > Stage.BlastBottom && !outTop) return;
-        f.Release();
+        f.Release(); f.Item = null;
         f.Falls++;
         if (f.LastHitBy >= 0 && f.LastHitBy != f.Id) Fighters[f.LastHitBy].Kos++;
         Emit(Ev.Ko, p, f.Id, f.Damage, "", f.LastHitBy);

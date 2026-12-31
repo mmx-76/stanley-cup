@@ -1,7 +1,8 @@
 // Plays thousands of computer-against-computer matches without opening the game.
 //   dotnet run --project sim -c Release -- check             every fighter on every stage, in twos and fours: does each match finish?
 //   dotnet run --project sim -c Release -- balance 1000      that many matches for each of the 66 pairings, then a report
-//   dotnet run --project sim -c Release -- tune 10 300       ten rounds of small stat changes, 300 matches a pairing each
+//   dotnet run --project sim -c Release -- polish 8 900      after tune: plays the real numbers, corrects, and keeps the best set found
+//   dotnet run --project sim -c Release -- tune 10 300       small stat changes: ten rounds, 300 matches a pairing each
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
@@ -19,7 +20,7 @@ int threads = Math.Max(1, Environment.ProcessorCount * 6 / 10);
 var clock = Stopwatch.StartNew();
 int Arg(int i, int d) => args.Length > i && int.TryParse(args[i], out int v) ? v : d;
 
-return (args.Length > 0 ? args[0] : "balance") switch { "check" => CheckAll(), "tune" => Tune(Arg(1, 8), Arg(2, 300)), _ => Balance(Arg(1, 1000)) };
+return (args.Length > 0 ? args[0] : "balance") switch { "check" => CheckAll(), "tune" => Tune(Arg(1, 8), Arg(2, 300)), "polish" => Polish(Arg(1, 8), Arg(2, 900)), _ => Balance(Arg(1, 1000)) };
 
 Match Play(string stage, string[] who, int seed, int level = 9, MatchRules? rules = null)
 {
@@ -131,36 +132,120 @@ string Why(Results r, int win, int lose)
     return $"Most of it comes from {string.Join(" and ", top)}.";
 }
 
-// Nudges weight, speed and damage, staying within 10% of where each fighter started (data/balance.json keeps the starting numbers).
+// Learns how each kind of small change affects each pairing by playing matches with random changes, then picks the changes that bring
+// the pairings closest to even. Weight, speed and damage stay within 10% of the starting numbers kept in sim/start.
+void KnowProjectiles(FighterDef[] all) { foreach (var f in all) foreach (var m in f.Moves.Values) if (m.Spawn != null) Knobs.Owner[m.Spawn] = m.Id switch { "special_side" => 10, "special_up" => 11, "special_down" or "special_down_land" => 12, _ => 9 }; }
+
 int Tune(int rounds, int each)
 {
-    string file = "data/balance.json"; Dictionary<string, float[]> start;
-    if (File.Exists(file)) start = JsonSerializer.Deserialize<Dictionary<string, float[]>>(File.ReadAllText(file))!;
-    else { start = ids.ToDictionary(i => i, i => new[] { data.Fighters[i].Weight, data.Fighters[i].Speed, data.Fighters[i].Damage }); File.WriteAllText(file, JsonSerializer.Serialize(start, new JsonSerializerOptions { WriteIndented = true })); }
-    var best = (score: double.MaxValue, stats: Snap());
+    if (!Directory.Exists("sim/start")) { Directory.CreateDirectory("sim/start"); foreach (var id in ids) File.Copy($"data/fighters/{id}.json", $"sim/start/{id}.json"); }
+    var start = ids.Select(id => GameData.Read<FighterDef>($"sim/start/{id}.json")).ToArray(); foreach (var f in start) foreach (var (id, m) in f.Moves) m.Id = id; KnowProjectiles(start);
+    const int K = Knobs.Count; string saved = "sim/knobs.json";
+    var x = File.Exists(saved) && !args.Contains("fresh") ? JsonSerializer.Deserialize<double[][]>(File.ReadAllText(saved))! : ids.Select(_ => new double[K]).ToArray();
     for (int round = 1; round <= rounds; round++)
     {
-        var r = Run(each); double Rate(int a, int b) => 100.0 * r.Wins[a, b] / Math.Max(1, r.Wins[a, b] + r.Wins[b, a]);
-        double score = 0; int inside = 0; for (int a = 0; a < 12; a++) for (int b = a + 1; b < 12; b++) { double d = Math.Abs(Rate(a, b) - 50); score += Math.Max(0, d - 3) * Math.Max(0, d - 3); if (d <= 5) inside++; }
-        var mean = Enumerable.Range(0, 12).Select(a => Enumerable.Range(0, 12).Where(b => b != a).Average(b => Rate(a, b))).ToArray();
-        Console.WriteLine($"round {round}: {inside}/66 inside, score {score:0}   " + string.Join("  ", ids.Select((id, i) => $"{id[..Math.Min(4, id.Length)]} {mean[i]:0}")) + $"   {clock.Elapsed.TotalSeconds:0} s");
-        if (score < best.score) best = (score, Snap());
-        float step = 1f - 0.6f * round / rounds;
-        for (int i = 0; i < 12; i++)
+        bool fine = args.Contains("fine"); double spread = args.Contains("slopes") ? 0.5 : fine ? 0.22 : round < rounds ? 0.45 : 0.3;
+        var fit = new double[12, 12][]; int[,] won = new int[12, 12];
+        var samples = new List<(double[] z, bool won)>[12, 12]; for (int a = 0; a < 12; a++) for (int b = a + 1; b < 12; b++) samples[a, b] = [];
+        var jobs = new List<(int a, int b, int n)>(); for (int a = 0; a < 12; a++) for (int b = a + 1; b < 12; b++) for (int n = 0; n < each; n += 6) jobs.Add((a, b, n));
+        var order = new Random(round); jobs = [.. jobs.OrderBy(_ => order.Next())];
+        Parallel.ForEach(jobs, new() { MaxDegreeOfParallelism = threads }, j =>
         {
-            var f = data.Fighters[ids[i]]; var s = start[ids[i]]; float k = (float)Math.Clamp((50 - mean[i]) / 100, -0.12, 0.12) * step;
-            f.Damage = Math.Clamp(f.Damage * (1 + k * 0.35f), s[2] * 0.9f, s[2] * 1.1f); f.Weight = Math.Clamp(f.Weight * (1 + k * 0.35f), s[0] * 0.9f, s[0] * 1.1f); f.Speed = Math.Clamp(f.Speed * (1 + k * 0.2f), s[1] * 0.9f, s[1] * 1.1f);
+            // Six matches with the same random change: every stage from both sides
+            var rng = new Random(HashCode.Combine(j.a, j.b, j.n, round)); var z = new double[2 * K]; var two = new FighterDef[2];
+            for (int s = 0; s < 2; s++)
+            {
+                int f = s == 0 ? j.a : j.b; var k = (double[])x[f].Clone();
+                for (int i = 0; i < K; i++) { k[i] = Math.Clamp(k[i] + (rng.NextDouble() * 2 - 1) * spread, -1, 1); z[s * K + i] = k[i] - x[f][i]; }
+                two[s] = Knobs.Apply(start[f], k);
+            }
+            var d = new GameData { Rules = data.Rules, Feels = data.Feels, Stages = data.Stages, Fighters = new() { ["a"] = two[0], ["b"] = two[1] } };
+            for (int q = 0; q < 6; q++)
+            {
+                string[] who = q % 2 == 0 ? ["a", "b"] : ["b", "a"];
+                var m = new Match(d, new MatchRules(), stages[q / 2], "balanced", who.Select(f => new Entrant { Fighter = f, Cpu = 9 }).ToArray(), rng.Next()); while (m.Phase != Phase.Over) m.Step([]);
+                bool w = m.Tallies[q % 2].Place == 1; lock (samples[j.a, j.b]) samples[j.a, j.b].Add((z, w));
+            }
+        });
+        Parallel.For(0, 144, ab => { int a = ab / 12, b = ab % 12; if (a < b) fit[a, b] = Knobs.Fit(samples[a, b], 2 * K); });
+        double Rate(double l) => 100 / (1 + Math.Exp(-l));
+        var now = (from a in Enumerable.Range(0, 12) from b in Enumerable.Range(a + 1, 11 - a) select Rate(fit[a, b][2 * K])).ToArray();
+        // Choose the next centre: squared distance from even, plus a small preference for changing little
+        var y = x.Select(r => (double[])r.Clone()).ToArray(); double trust = fine ? 0.25 : 0.55; double expect = 0;
+        for (int it = 0; it < 4000; it++)
+        {
+            var g = y.Select(r => r.Select(v => 0.03 * v).ToArray()).ToArray(); expect = 0;
+            for (int a = 0; a < 12; a++) for (int b = a + 1; b < 12; b++)
+            {
+                var w = fit[a, b]; double l = w[2 * K]; for (int i = 0; i < K; i++) l += w[i] * (y[a][i] - x[a][i]) + w[K + i] * (y[b][i] - x[b][i]);
+                expect += l * l; double pull = l + Math.Sign(l) * 2 * Math.Max(0, Math.Abs(l) - 0.15); for (int i = 0; i < K; i++) { g[a][i] += pull * w[i]; g[b][i] += pull * w[K + i]; }
+            }
+            for (int a = 0; a < 12; a++) for (int i = 0; i < K; i++) y[a][i] = Math.Clamp(y[a][i] - 0.02 * g[a][i], Math.Max(-1, x[a][i] - trust), Math.Min(1, x[a][i] + trust));
         }
+        Console.WriteLine($"round {round}: {now.Count(r => r is >= 45 and <= 55)}/66 inside before this change, furthest {now.Max(r => Math.Abs(r - 50)):0} points out; expected spread afterwards {Rate(Math.Sqrt(expect / 66)) - 50:0.0} points. {clock.Elapsed.TotalSeconds:0} s");
+        File.WriteAllText("sim/slopes.json", JsonSerializer.Serialize(from a in Enumerable.Range(0, 12) from b in Enumerable.Range(a + 1, 11 - a) select fit[a, b][..(2 * K)]));
+        if (args.Contains("slopes")) return 0;     // only wanted to know what each change does
+        x = y; File.WriteAllText(saved, JsonSerializer.Serialize(x));
     }
-    foreach (var (id, s) in best.stats)
-    {
-        string path = $"data/fighters/{id}.json", t = File.ReadAllText(path);
-        foreach (var (k, v) in new[] { ("weight", s[0]), ("speed", s[1]), ("damage", s[2]) }) { var rx = new System.Text.RegularExpressions.Regex($"\"{k}\":\\s*[\\d.]+"); t = rx.Replace(t, $"\"{k}\": {v:0.#}", 1); }
-        File.WriteAllText(path, t);
-    }
-    Console.WriteLine($"Saved the best round (score {best.score:0}).");
+    for (int a = 0; a < 12; a++) { File.WriteAllText($"data/fighters/{ids[a]}.json", Knobs.Bake(File.ReadAllText($"sim/start/{ids[a]}.json"), start[a], x[a])); Console.WriteLine($"{ids[a],-12} " + string.Join("  ", Knobs.Names.Select((n, i) => $"{n} {100 * x[a][i] * Knobs.Size[i]:+0;-0;0}%"))); }
     return 0;
-    Dictionary<string, float[]> Snap() => ids.ToDictionary(i => i, i => new[] { data.Fighters[i].Weight, data.Fighters[i].Speed, data.Fighters[i].Damage });
+}
+
+/// Plays the exact numbers, works out a small correction from what each change is known to do, and tries again. The best set wins.
+int Polish(int rounds, int each)
+{
+    var start = ids.Select(id => GameData.Read<FighterDef>($"sim/start/{id}.json")).ToArray(); foreach (var f in start) foreach (var (id, m) in f.Moves) m.Id = id; KnowProjectiles(start); const int K = Knobs.Count, D = 12 * K;
+    var pairs = (from a in Enumerable.Range(0, 12) from b in Enumerable.Range(a + 1, 11 - a) select (a, b)).ToArray(); int P = pairs.Length;
+    var x = JsonSerializer.Deserialize<double[][]>(File.ReadAllText("sim/knobs.json"))!.SelectMany(r => r).ToArray();
+    var slopes = JsonSerializer.Deserialize<double[][]>(File.ReadAllText("sim/slopes.json"))!; var W = new double[P, D];
+    for (int p = 0; p < P; p++) for (int i = 0; i < K; i++) { W[p, pairs[p].a * K + i] = slopes[p][i]; W[p, pairs[p].b * K + i] = slopes[p][K + i]; }
+    double[] Measure(double[] at, int round)
+    {
+        var d = new GameData { Rules = data.Rules, Feels = data.Feels, Stages = data.Stages, Fighters = Enumerable.Range(0, 12).ToDictionary(f => ids[f], f => Knobs.Apply(start[f], at[(f * K)..(f * K + K)])) };
+        var wins = new int[P]; int n = each / 6 * 6;
+        Parallel.For(0, P * n, new() { MaxDegreeOfParallelism = threads }, j =>
+        {
+            int p = j / n, q = j % 6; var (a, b) = pairs[p]; string[] who = q % 2 == 0 ? [ids[a], ids[b]] : [ids[b], ids[a]];
+            var m = new Match(d, new MatchRules(), stages[q / 2], "balanced", who.Select(f => new Entrant { Fighter = f, Cpu = 9 }).ToArray(), HashCode.Combine(j, round, 5)); while (m.Phase != Phase.Over) m.Step([]);
+            if (m.Tallies[q % 2].Place == 1) Interlocked.Increment(ref wins[p]);
+        });
+        return wins.Select(w => Math.Log((w + 0.5) / (n - w + 0.5))).ToArray();
+    }
+    double Pct(double l) => 100 / (1 + Math.Exp(-l)) - 50;
+    double Score(double[] l) => l.Sum(v => Math.Pow(Math.Max(0, Math.Abs(Pct(v)) - 3), 2));
+    double[] best = x, bestL = []; double bestScore = double.MaxValue; double trust = 0.35;
+    for (int round = 1; round <= rounds; round++)
+    {
+        var l = Measure(x, round); double score = Score(l);
+        Console.WriteLine($"polish {round}: {l.Count(v => Math.Abs(Pct(v)) <= 5)}/66 inside, furthest {l.Max(v => Math.Abs(Pct(v))):0.0} points out, score {score:0}. {clock.Elapsed.TotalSeconds:0} s");
+        if (bestL.Length > 0)
+        {
+            // Learn from the difference between what was expected and what happened
+            var dx = x.Zip(best, (p, q) => p - q).ToArray();
+            for (int p = 0; p < P; p++)
+            {
+                double guess = 0, size = 0.15; foreach (int f in new[] { pairs[p].a, pairs[p].b }) for (int i = f * K; i < f * K + K; i++) { guess += W[p, i] * dx[i]; size += dx[i] * dx[i]; }
+                double miss = 0.7 * (l[p] - bestL[p] - guess) / size; foreach (int f in new[] { pairs[p].a, pairs[p].b }) for (int i = f * K; i < f * K + K; i++) W[p, i] += miss * dx[i];
+            }
+        }
+        if (score < bestScore) { bestScore = score; best = x; bestL = l; trust = Math.Min(0.4, trust * 1.2); } else trust *= 0.6;
+        if (round == rounds) break;
+        var y = (double[])best.Clone();
+        for (int it = 0; it < 6000; it++)
+        {
+            var g = new double[D]; for (int i = 0; i < D; i++) g[i] = 0.25 * (y[i] - best[i]) + 0.01 * y[i];
+            for (int p = 0; p < P; p++)
+            {
+                var (a, b) = pairs[p]; double v = bestL[p]; for (int i = a * K; i < a * K + K; i++) v += W[p, i] * (y[i] - best[i]); for (int i = b * K; i < b * K + K; i++) v += W[p, i] * (y[i] - best[i]);
+                for (int i = a * K; i < a * K + K; i++) g[i] += v * W[p, i]; for (int i = b * K; i < b * K + K; i++) g[i] += v * W[p, i];
+            }
+            for (int i = 0; i < D; i++) y[i] = Math.Clamp(y[i] - 0.02 * g[i], Math.Max(-1, best[i] - trust), Math.Min(1, best[i] + trust));
+        }
+        x = y;
+    }
+    File.WriteAllText("sim/knobs.json", JsonSerializer.Serialize(Enumerable.Range(0, 12).Select(f => best[(f * K)..(f * K + K)])));
+    for (int f = 0; f < 12; f++) { var k = best[(f * K)..(f * K + K)]; File.WriteAllText($"data/fighters/{ids[f]}.json", Knobs.Bake(File.ReadAllText($"sim/start/{ids[f]}.json"), start[f], k)); }
+    Console.WriteLine($"kept the best: {bestL.Count(v => Math.Abs(Pct(v)) <= 5)}/66 inside, furthest {bestL.Max(v => Math.Abs(Pct(v))):0.0} points out"); return 0;
 }
 
 sealed class Results
@@ -196,5 +281,88 @@ sealed class Results
             Matches[a] += o.Matches[a]; Longest[a] = Math.Max(Longest[a], o.Longest[a]); LongOnes[a] += o.LongOnes[a]; BigCombo[a] = Math.Max(BigCombo[a], o.BigCombo[a]);
         }
         Frames += o.Frames; Games += o.Games; TimeUps += o.TimeUps; Falls += o.Falls; Own += o.Own;
+    }
+}
+
+/// The small changes the tuner may make. Each runs from -1 to 1 and scales some numbers by up to its size.
+static class Knobs
+{
+    public const int Count = 16;
+    public static readonly string[] Names = ["damage", "weight", "speed", "tilts", "side smash", "up smash", "down smash", "neutral and forward air", "other airs", "neutral special", "side special", "up special", "down special", "throws", "smash launch", "recovery"];
+    public static readonly double[] Size = [0.10, 0.10, 0.10, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.25, 0.25, 0.25, 0.25, 0.25, 0.12, 0.15];
+
+    static int Kind(string id) => id switch
+    {
+        "smash_side" => 4, "smash_up" => 5, "smash_down" => 6, "air_neutral" or "air_forward" => 7, "special_neutral" => 9, "special_side" => 10, "special_up" => 11,
+        _ => id.StartsWith("air_") ? 8 : id.StartsWith("special_down") ? 12 : id.StartsWith("throw") || id == "pummel" ? 13 : 3,
+    };
+    /// Which special makes each projectile, filled in when the fighters are read. Projectile names are not shared between fighters with different specials.
+    public static readonly ConcurrentDictionary<string, int> Owner = [];
+    static float R(double v, int places) => (float)Math.Round(v, places);
+
+    /// The new value of one number in a fighter's file, or null to leave it alone.
+    public static float? Change(string[] path, float v, double[] k)
+    {
+        double M(int i) => 1 + k[i] * Size[i];
+        if (path.Length == 1) return path[0] switch { "damage" => R(v * M(0), 1), "weight" => R(v * M(1), 1), "speed" => R(v * M(2), 1), _ => null };
+        if (path[0] == "projectiles") return path[^1] == "damage" ? R(v * M(Owner.GetValueOrDefault(path[1], 9)), 1) : null;
+        if (path[0] != "moves") return null;
+        int kind = Kind(path[1]);
+        if (path.Length == 3 && path[2] == "recovery" && !path[1].StartsWith("throw") && path[1] is not ("pummel" or "grab" or "getup_attack" or "ledge_attack") && !path[1].StartsWith("jab")) return (float)Math.Round(v * M(15));
+        if (path.Length > 3 && path[2] == "hits") return path[^1] switch { "damage" when v > 0 => R(v * M(kind), 1), "growth" when kind is 4 or 5 or 6 => R(v * M(14), 3), _ => null };
+        return null;
+    }
+
+    /// Rewrites the numbers inside the file's own text, so comments and layout stay.
+    public static string Bake(string text, FighterDef start, double[] k)
+    {
+        var o = new StringBuilder(); var path = new List<string>(); var arrays = new Stack<bool>(); string key = "";
+        for (int i = 0; i < text.Length;)
+        {
+            char c = text[i];
+            if (c == '/' && text[i + 1] == '/') { int e = text.IndexOf('\n', i); if (e < 0) e = text.Length; o.Append(text, i, e - i); i = e; continue; }
+            if (c == '"') { int e = text.IndexOf('"', i + 1); string s = text[(i + 1)..e]; o.Append(text, i, e - i + 1); i = e + 1; int n = i; while (n < text.Length && char.IsWhiteSpace(text[n])) n++; if (n < text.Length && text[n] == ':') key = s; continue; }
+            if (c is '{' or '[') { path.Add(key); arrays.Push(c == '['); key = c == '[' ? "" : key; }
+            else if (c is '}' or ']') { path.RemoveAt(path.Count - 1); arrays.Pop(); }
+            else if (char.IsDigit(c) || c == '-')
+            {
+                int e = i + 1; while (e < text.Length && (char.IsDigit(text[e]) || text[e] is '.' or 'e' or 'E' or '-' or '+')) e++;
+                string num = text[i..e]; bool inArray = arrays.Peek();
+                var where = path.Skip(1).Where(p => p != "").Append(key).ToArray();
+                float? to = inArray ? null : Change(where, float.Parse(num), k);
+                o.Append(to is float t ? t.ToString("0.###") : num); i = e; continue;
+            }
+            o.Append(c); i++;
+        }
+        return o.ToString();
+    }
+
+    static readonly ConcurrentDictionary<FighterDef, string> Text = [];
+    public static FighterDef Apply(FighterDef from, double[] k)
+    {
+        var d = JsonSerializer.Deserialize<FighterDef>(Bake(Text.GetOrAdd(from, f => JsonSerializer.Serialize(f, GameData.Json)), from, k), GameData.Json)!;
+        foreach (var (id, m) in d.Moves) m.Id = id; foreach (var (id, p) in d.Projectiles) p.Id = id;
+        return d;
+    }
+
+    /// Logistic regression with a little shrinkage. The last number is the log-odds of a win with no change.
+    public static double[] Fit(List<(double[] z, bool won)> data, int n)
+    {
+        int N = n + 1; var w = new double[N];
+        for (int it = 0; it < 12; it++)
+        {
+            var g = new double[N]; var h = new double[N, N];
+            foreach (var (z, won) in data)
+            {
+                double l = w[n]; for (int i = 0; i < n; i++) l += w[i] * z[i]; double p = 1 / (1 + Math.Exp(-l)), e = (won ? 1 : 0) - p, v = Math.Max(1e-4, p * (1 - p));
+                for (int i = 0; i < N; i++) { double a = i < n ? z[i] : 1; g[i] += e * a; for (int j = 0; j <= i; j++) h[i, j] += v * a * (j < n ? z[j] : 1); }
+            }
+            for (int i = 0; i < N; i++) { double r = i < n ? 6 : 0.5; g[i] -= r * w[i]; h[i, i] += r; for (int j = 0; j < i; j++) h[j, i] = h[i, j]; }
+            // Solve h * step = g
+            for (int c = 0; c < N; c++) { double d = h[c, c]; for (int r = c + 1; r < N; r++) { double m = h[r, c] / d; if (m == 0) continue; for (int q = c; q < N; q++) h[r, q] -= m * h[c, q]; g[r] -= m * g[c]; } }
+            double size = 0; for (int r = N - 1; r >= 0; r--) { for (int q = r + 1; q < N; q++) g[r] -= h[r, q] * g[q]; g[r] /= h[r, r]; w[r] += g[r]; size += Math.Abs(g[r]); }
+            if (size < 1e-5) break;
+        }
+        return w;
     }
 }

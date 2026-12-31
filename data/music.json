@@ -1,0 +1,42 @@
+{
+  // Every tune in the game, written for it. A note is name, octave, then / and its length in beats (1 if left out). A dot is a rest.
+  // "chords" gives one chord a bar, played on the x marks of "rhythm". "drums": k kick, s snare, h hat, c clank, t tom.
+  // Bars are separated by | and must add up to "beats". Edit and restart the game to hear a change.
+  "menu": { "bpm": 128, "beats": 4, "tracks": [
+    { "inst": "brass", "vol": 0.30, "pan": 0.1, "notes": "G4/.5 C5/.5 E5 D5/.5 C5/.5 E5 | D5/1.5 B4/.5 G4 ./1 | A4/.5 C5/.5 E5 D5/.5 C5/.5 A4 | C5/2 A4 F4 | G4/.5 C5/.5 E5 D5/.5 E5/.5 G5 | D5/1.5 B4/.5 D5 G4 | A4/.5 C5/.5 F5 E5/.5 D5/.5 C5 | D5/3 . | E5 C5/.5 A4/.5 E5 C5/.5 A4/.5 | F5/1.5 E5/.5 C5/2 | E5 C5/.5 G4/.5 E5 G5 | D5/3 G4/.5 A4/.5 | A4/.5 C5/.5 F5 A5 G5/.5 F5/.5 | G5/1.5 F5/.5 D5 B4 | C5/.5 G4/.5 C5/.5 E5/.5 G5 E5 | C5/3 ." },
+    { "inst": "pluck", "vol": 0.16, "pan": -0.35, "chords": "C G Am F C G F G Am F C G F G C C", "rhythm": "x.xx.x.x", "octave": 4 },
+    { "inst": "bass", "vol": 0.34, "pan": 0, "chords": "C G Am F C G F G Am F C G F G C C", "rhythm": "R..R5.R.", "octave": 2 },
+    { "inst": "drums", "vol": 0.42, "pan": 0, "drums": "k.h.s.h.k.k.s.h." }
+  ] },
+  "snowy_mountain": { "bpm": 138, "beats": 4, "tracks": [
+    { "inst": "flute", "vol": 0.27, "pan": 0.15, "notes": "D5/.5 G5/.5 B5 A5/.5 G5/.5 D5 | E5/.5 G5/.5 C6 B5/.5 A5/.5 G5 | A5/.5 F#5/.5 D5 A5/.5 F#5/.5 D5 | B5/1.5 A5/.5 G5/2 | D5/.5 G5/.5 B5 A5/.5 B5/.5 D6 | C6/1.5 B5/.5 A5 E5 | F#5/.5 A5/.5 C6 B5/.5 A5/.5 F#5 | G5/3 . | E5/.5 G5/.5 E5/.5 G5/.5 B5 G5 | D5/.5 G5/.5 D5/.5 G5/.5 B5/2 | C6 A5/.5 E5/.5 A5 C6 | B5/2 A5/2 | E5/.5 G5/.5 B5 E6 D6/.5 B5/.5 | C6/.5 B5/.5 A5 G5 E5 | D5/.5 F#5/.5 A5 C6 A5 | G5/3 ." },
+    { "inst": "bell", "vol": 0.13, "pan": -0.3, "chords": "G C D G G Am D G Em G Am D Em C D G", "rhythm": "1.3.5.3.", "octave": 5 },
+    { "inst": "accordion", "vol": 0.12, "pan": 0.4, "chords": "G C D G G Am D G Em G Am D Em C D G", "rhythm": "..x...x.", "octave": 4 },
+    { "inst": "bass", "vol": 0.34, "pan": 0, "chords": "G C D G G Am D G Em G Am D Em C D G", "rhythm": "R...5...", "octave": 2 },
+    { "inst": "drums", "vol": 0.36, "pan": 0, "drums": "k.s.k.s.k.s.k.sh" }
+  ] },
+  "village_fete": { "bpm": 186, "beats": 3, "tracks": [
+    { "inst": "accordion", "vol": 0.27, "pan": 0.1, "notes": "E5 A5 B5 | C6/2 B5 | A5/.5 G#5/.5 A5 E5 | C5/3 | D5 F5 A5 | G#5/2 F5 | E5/.5 D#5/.5 E5 B4 | E5/3 | E5 A5 B5 | C6/2 D6 | E6/.5 D6/.5 C6 A5 | F5/3 | D6 C6 B5 | A5 G#5 B5 | A5/3 | ./3 | G5 E5 G5 | C6/2 G5 | A5/.5 G5/.5 F5 D5 | B4/3 | G5 F5 D5 | B5/2 A5 | G5/.5 F#5/.5 G5 E5 | C5/3 | F5 A5 C6 | D6/2 C6 | B5/.5 A5/.5 G#5 B5 | E6/3 | D6 C6 B5 | A5 E5 G#5 | A5/3 | ./3" },
+    { "inst": "pluck", "vol": 0.17, "pan": -0.35, "chords": "Am Am Am Am Dm Dm E E Am Am Am F Dm E Am Am C C F G G G C C F Dm E E Dm E Am Am", "rhythm": "..x.x.", "octave": 4 },
+    { "inst": "bass", "vol": 0.34, "pan": 0, "chords": "Am Am Am Am Dm Dm E E Am Am Am F Dm E Am Am C C F G G G C C F Dm E E Dm E Am Am", "rhythm": "R.....", "octave": 2 },
+    { "inst": "drums", "vol": 0.30, "pan": 0, "drums": "k.h.h.k.s.h." }
+  ] },
+  "night_dockyard": { "bpm": 116, "beats": 4, "tracks": [
+    { "inst": "bass", "vol": 0.40, "pan": 0, "notes": "E2/.5 E2/.5 ./.5 G2/.5 A2/.5 ./.5 B2/.5 D3/.5 | E2/.5 E2/.5 ./.5 G2/.5 A2/.5 A#2/.5 A2/.5 G2/.5 | E2/.5 E2/.5 ./.5 G2/.5 A2/.5 ./.5 B2/.5 D3/.5 | C3/.5 C3/.5 ./.5 C3/.5 B2/.5 ./.5 B2/.5 D2/.5 | A2/.5 A2/.5 ./.5 C3/.5 D3/.5 ./.5 E3/.5 D3/.5 | A2/.5 A2/.5 ./.5 C3/.5 D3/.5 D#3/.5 D3/.5 C3/.5 | E2/.5 E2/.5 ./.5 G2/.5 A2/.5 ./.5 B2/.5 D3/.5 | C3/.5 C3/.5 B2/.5 B2/.5 E2 ." },
+    { "inst": "brass", "vol": 0.22, "pan": 0.25, "notes": "./2 B4/.5 D5/.5 E5 | ./4 | G5/.5 E5/.5 D5/.5 B4/.5 D5/2 | ./2 B4/.5 A4/.5 G4 | ./2 E5/.5 G5/.5 A5 | ./2 G5/.5 E5/.5 D5 | E5/1.5 D5/.5 B4 G4 | A4/.5 B4/.5 D5/.5 B4/.5 E4 ." },
+    { "inst": "organ", "vol": 0.13, "pan": -0.3, "chords": "Em Em Em C Am Am Em C", "rhythm": "..x..x..", "octave": 4 },
+    { "inst": "drums", "vol": 0.44, "pan": 0, "drums": "k.hhs.hck.khs.hh" }
+  ] },
+  "practice_yard": { "bpm": 98, "beats": 4, "tracks": [
+    { "inst": "pluck", "vol": 0.22, "pan": 0.2, "notes": "A4 C5/.5 E5/.5 G5 E5 | D5/1.5 C5/.5 A4/2 | G4/.5 A4/.5 C5 D5 A4 | G4/3 . | A4 C5/.5 E5/.5 A5 G5 | F5/1.5 E5/.5 C5/2 | D5/.5 E5/.5 F5 E5 D5 | C5/3 ." },
+    { "inst": "organ", "vol": 0.11, "pan": -0.3, "chords": "F Dm Gm C F Dm Gm C", "rhythm": "x..x..x.", "octave": 4 },
+    { "inst": "bass", "vol": 0.32, "pan": 0, "chords": "F Dm Gm C F Dm Gm C", "rhythm": "R..R..5.", "octave": 2 },
+    { "inst": "drums", "vol": 0.28, "pan": 0, "drums": "k.h.s.h.k.hks.h." }
+  ] },
+  "results": { "bpm": 120, "beats": 4, "tracks": [
+    { "inst": "brass", "vol": 0.30, "pan": 0.1, "notes": "C5/.5 C5/.5 E5/.5 G5/.5 C6/2 | A5/.5 G5/.5 F5/.5 A5/.5 G5/2 | F5/.5 E5/.5 F5/.5 A5/.5 G5 E5 | D5 E5/.5 F5/.5 G5/2 | C5/.5 C5/.5 E5/.5 G5/.5 C6 E6 | D6 C6/.5 A5/.5 C6/2 | A5/.5 F5/.5 A5 G5 B5 | C6/3 ." },
+    { "inst": "bell", "vol": 0.11, "pan": -0.3, "chords": "C F F G C F G C", "rhythm": "1.3.5.3.", "octave": 5 },
+    { "inst": "bass", "vol": 0.32, "pan": 0, "chords": "C F F G C F G C", "rhythm": "R...5.R.", "octave": 2 },
+    { "inst": "drums", "vol": 0.34, "pan": 0, "drums": "k.h.s.h.k.k.s.ss" }
+  ] }
+}

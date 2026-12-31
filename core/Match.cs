@@ -156,7 +156,7 @@ public sealed class Match
             if (in_) { f.Lives = 1; World.Restart(f); f.Damage = 100; }
             else { f.Lives = 0; f.Set(State.Out); }
         }
-        World.Entities.Clear();
+        World.Entities.Clear(); World.Drops.Clear();
         Phase = Phase.Decider; Frame = 0;
     }
 

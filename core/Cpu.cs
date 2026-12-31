@@ -23,7 +23,7 @@ public sealed class Cpu
     readonly Queue<InputFrame> plan = new();
     int think, target = -1, retarget, patience, sinceSeen, mash;
     float wander;
-    string lastMove = "";
+    readonly Dictionary<string, float> recent = [];   // how much each move has been used lately
 
     public Cpu(int level, int seed)
     {
@@ -65,10 +65,12 @@ public sealed class Cpu
                         i.MinX = MathF.Min(i.MinX, MathF.Min(h.X, h.X2 ?? h.X) - h.R + o.X); i.MaxX = MathF.Max(i.MaxX, MathF.Max(h.X, h.X2 ?? h.X) + h.R + o.X);
                         i.MinY = MathF.Min(i.MinY, MathF.Min(h.Y, h.Y2 ?? h.Y) - h.R + o.Y); i.MaxY = MathF.Max(i.MaxY, MathF.Max(h.Y, h.Y2 ?? h.Y) + h.R + o.Y);
                     }
-                    i.Damage += h.Damage; i.Base = h.Base; i.Growth = MathF.Max(i.Growth, h.Growth); i.Angle = h.Angle;
+                    i.Base = h.Base; i.Growth = MathF.Max(i.Growth, h.Growth); i.Angle = h.Angle;
                     if (h.Effect == "grab") i.Grabs = true;
-                    if (h.Effect is "stun" or "trip") i.Damage += 7;
                 }
+                // Several boxes in one group are one hit, wherever it lands
+                i.Damage += m.Hits.Where(h => h.Effect != "wind").GroupBy(h => h.Group).Sum(g => g.Max(h => h.Damage + (h.Effect is "stun" or "trip" ? 7 : 0)));
+                for (var n = m; n.Next != null && d.Moves.TryGetValue(n.Next, out var after) && after != m; n = after) i.Damage += after.Hits.Max(h => h.Damage) * 0.8f;
                 if (m.Spawn != null)
                 {
                     var p = d.Projectiles[m.Spawn];
@@ -115,6 +117,7 @@ public sealed class Cpu
             return new() { X = SafeX(w, me, drift) };
         }
         if (--think > 0 && !me.Grounded) return Drift(w, me, foe);
+        if (Extras(w, me, foe) is { } extra) return extra;
         if (Threat(w, me) is { } reaction) return reaction;
         if (!me.Actionable) return default;
         if (think <= 0 || me.Grounded && think <= 0)
@@ -294,6 +297,34 @@ public sealed class Cpu
         return !me.UsedAirDodge && Chance(0.35f) ? new() { Shield = !me.In.Shield } : null;
     }
 
+    // ------------------------------------------------------------ items and hazards
+
+    InputFrame? Extras(World w, Fighter me, Fighter foe)
+    {
+        if (!me.Actionable) return null;
+        if (w.HazardOn && w.Stage.Hazard is { } h)
+        {
+            float gap = (me.Pos.X - w.HazardPos.X) * w.HazardDir, soon = h.Kind == "hook" ? 3.2f : h.Speed * 0.35f;
+            if (gap > 0 && gap < soon && me.Grounded && me.Pos.Y < w.Stage.Top + 1.2f && Chance(0.05f + 0.2f * skill))
+            {
+                if (Chance(0.5f)) return Hop(me, 0, true);
+                for (int k = 0; k < 22; k++) plan.Enqueue(new() { Shield = true });
+                return new() { Shield = true };
+            }
+        }
+        if (me.Item is { } held)
+        {
+            float d = foe.Pos.X - me.Pos.X; bool level = MathF.Abs(foe.Pos.Y - me.Pos.Y) < 1.5f;
+            bool now = held.Def.Speed > 0 ? level && MathF.Abs(d) is > 1.5f and < 6 && Chance(0.12f) : me.Grounded && Chance(0.03f);
+            return now && !me.In.Grab ? new() { Grab = true, X = held.Def.Speed > 0 ? 0.4f * MathF.Sign(d) : 0 } : null;
+        }
+        if (w.Drops.Count == 0 || !me.Grounded) return null;
+        if (w.InReach(me) is not null && !me.In.Grab && Chance(0.25f)) return new() { Grab = true };
+        var near = w.Drops.Where(i => i.State == ItemState.Lying && MathF.Abs(i.Pos.Y - me.Pos.Y) < 0.6f && MathF.Abs(i.Pos.X - me.Pos.X) < 4).MinBy(i => MathF.Abs(i.Pos.X - me.Pos.X));
+        if (near != null && MathF.Abs(foe.Pos.X - me.Pos.X) > MathF.Abs(near.Pos.X - me.Pos.X) + 0.8f && MathF.Abs(near.Pos.X - me.Pos.X) > 0.6f) return new() { X = MathF.Sign(near.Pos.X - me.Pos.X) };
+        return null;
+    }
+
     // ------------------------------------------------------------ fighting
 
     InputFrame Hop(Fighter me, float x, bool full)
@@ -307,7 +338,8 @@ public sealed class Cpu
     /// The buttons that bring out a move.
     InputFrame Do(string id, Fighter me, int dir)
     {
-        lastMove = id;
+        foreach (var k in recent.Keys) recent[k] *= 0.8f;
+        recent[id] = recent.GetValueOrDefault(id) + 1;
         var i = id switch
         {
             "grab" => new InputFrame { Grab = true, X = 0.5f * dir },
@@ -376,7 +408,7 @@ public sealed class Cpu
             bool busy = Helpless(foe) || foe.State is State.Landing or State.Released or State.Down || foe.State == State.Attack && foe.Move != null && foe.MoveFrame > foe.Move.Startup + foe.Move.Active;
             score -= (m.Def.Startup * (busy ? 0.12f : 0.32f)) + m.Def.Recovery * 0.05f;
             if (foe.Shielding) score += m.Grabs || m.Def.Hits.Any(h => h.Unblockable) ? 14 : -5;
-            if (id == lastMove) score -= 2.5f;
+            score -= 4.5f * recent.GetValueOrDefault(id);
             if (m.Shoots) score -= 1.5f;
             score += (float)rng.NextDouble() * (4 + 8 * (1 - skill));
             if (score > bs) { bs = score; best = id; bdir = dir; }

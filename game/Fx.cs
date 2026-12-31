@@ -88,11 +88,14 @@ public sealed partial class Fx : Node3D
                 case Ev.Reflect: for (int i = 0; i < 10; i++) { float a = i * MathF.Tau / 10; Add(p, new(MathF.Cos(a) * 7, MathF.Sin(a) * 7, 0), Vector3.One * 0.08f, 12, new(1, 0.95f, 0.5f)); } break;
                 case Ev.Grab: case Ev.Ledge: Add(p, default, Vector3.One * 0.16f, 8, new(1, 1, 0.8f, 0.9f), 0.8f); break;
                 case Ev.Ko: KoBlast(e.Pos, w.Stage); break;
+                case Ev.Item: ItemEvent(e, w); break;
             }
         }
         foreach (var f in w.Fighters)
         {
             float sp = f.Launch.Length();
+            if (f.Damage >= 100 && f.State is not (State.Dead or State.Out or State.Respawn) && rng.Next(f.Damage >= 150 ? 12 : 24) == 0)
+                Add(new(f.Pos.X + R(-0.25f, 0.25f), f.Pos.Y + f.Def.Height * 0.95f, 0.3f), new(R(-1.5f, 1.5f), R(1.5f, 3), 0), Vector3.One * R(0.07f, 0.12f), 22, new(1, 1, 1, 0.75f), 0.8f);
             if (f.State == State.Hitstun && f.Hitstop == 0 && sp > 14)
             {
                 float s = Math.Clamp(sp / 90, 0.16f, 0.5f);
@@ -167,6 +170,7 @@ public sealed partial class Fx : Node3D
 
     public void DrawEntities(World w, float k, float time)
     {
+        DrawExtras(w, k, time);
         foreach (var e in w.Entities) if (!models.ContainsKey(e)) { var n = Props.Build(e.Def.Model, Own(e.Owner)) ?? Props.Build("tennis_ball", Colors.White)!; AddChild(n); models[e] = n; }
         foreach (var gone in models.Keys.Where(e => e.Dead || !w.Entities.Contains(e)).ToList()) { models[gone].QueueFree(); models.Remove(gone); }
         foreach (var (e, n) in models)
@@ -203,5 +207,5 @@ public sealed partial class Fx : Node3D
     public List<Color> Colours = [];     // each fighter's own effect colour
     Color Own(int i) => i >= 0 && i < Colours.Count ? Colours[i] : Colors.White;
 
-    public void Clear() { foreach (var n in models.Values) n.QueueFree(); models.Clear(); foreach (var b in live) { b.Node.Visible = false; spare.Push(b); } live.Clear(); }
+    public void Clear() { ClearExtras(); foreach (var n in models.Values) n.QueueFree(); models.Clear(); foreach (var b in live) { b.Node.Visible = false; spare.Push(b); } live.Clear(); }
 }

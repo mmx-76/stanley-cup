@@ -288,6 +288,11 @@ public sealed class RulesDef
     public int LedgeRollSafe { get; set; }
     public float SlipGrip { get; set; }
     // KOs
+    /// Items: frames between drops, most at once, and how long one waits.
+    public int ItemEveryMin { get; set; } = 420;
+    public int ItemEveryMax { get; set; } = 840;
+    public int ItemMost { get; set; } = 3;
+    public int ItemLife { get; set; } = 900;
     public int RespawnDelay { get; set; }
     public int RespawnHover { get; set; }
     public int RespawnInvincible { get; set; }
@@ -359,6 +364,7 @@ public sealed class StageDef
     public float BlastBottom { get; set; }
     public float[] Spawns { get; set; } = [];
     public float RespawnHeight { get; set; } = 5;
+    public HazardDef? Hazard { get; set; }
 
     /// Starting places, spread evenly for however many are fighting.
     public float SpawnFor(int i, int count) => count <= 2 ? Spawns[i % Spawns.Length] : (Left + 2) + (Right - Left - 4) * i / (count - 1);
@@ -410,6 +416,7 @@ public sealed class GameData
             d.Feels[Path.GetFileNameWithoutExtension(f)] = Read<FeelDef>(f);
         foreach (var f in Directory.GetFiles(Path.Combine(dir, "stages"), "*.json"))
             d.Stages[Path.GetFileNameWithoutExtension(f)] = Read<StageDef>(f);
+        d.Items = Read<Dictionary<string, ItemDef>>(Path.Combine(dir, "items.json"));
         return d;
     }
 }

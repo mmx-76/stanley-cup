@@ -1,0 +1,16 @@
+{
+  // Each fighter's voice: only grunts, never words. "kind" is human, growl, bark, gurgle, metal or steam.
+  // "moves" gives a move its own sound. Moves left out use the ordinary swing.
+  "cal": { "kind": "human", "pitch": 98, "vowel": [520, 880], "moves": { "special_neutral": "boing_low", "special_side": "barrel", "special_up": "fizz", "special_down": "slide_down", "special_down_land": "slam", "smash_down": "barrel", "smash_up": "boing_low" } },
+  "mr_pog": { "kind": "growl", "pitch": 72, "vowel": [430, 1000], "moves": { "special_neutral": "spit", "special_side": "whoosh", "special_up": "cloth", "special_down": "hiss", "smash_side": "whoosh", "smash_down": "scratch" } },
+  "gantry": { "kind": "metal", "pitch": 86, "vowel": [310, 1450], "moves": { "special_neutral": "spark", "special_side": "chain", "special_up": "winch", "special_down": "hum", "smash_side": "chain", "smash_up": "piston", "smash_down": "piston" } },
+  "glug": { "kind": "gurgle", "pitch": 210, "vowel": [420, 900], "moves": { "special_neutral": "splat_shot", "special_side": "roller", "special_up": "spray", "special_down": "splat", "smash_up": "spray", "smash_down": "splat", "smash_side": "clang" } },
+  "gog": { "kind": "human", "pitch": 138, "vowel": [600, 1180], "moves": { "special_neutral": "ski", "special_side": "ski", "special_up": "ski", "special_down": "whoosh", "smash_side": "ski", "smash_down": "ski" } },
+  "perfect_tom": { "kind": "human", "pitch": 128, "vowel": [650, 1100], "moves": { "special_neutral": "dazzle", "special_side": "horn", "special_up": "rope", "special_down": "snare", "smash_side": "blade", "smash_up": "blade", "smash_down": "blade", "tilt_side": "blade" } },
+  "arun": { "kind": "human", "pitch": 152, "vowel": [560, 1250], "moves": { "special_neutral": "type", "special_side": "buzz", "special_up": "upload", "special_down": "firewall", "smash_side": "click", "smash_up": "upload", "smash_down": "hum" } },
+  "foxy": { "kind": "bark", "pitch": 330, "vowel": [780, 1500], "moves": { "special_neutral": "bark", "special_side": "whoosh", "special_up": "whoosh", "special_down": "slide_down", "smash_up": "howl" } },
+  "luc": { "kind": "human", "pitch": 144, "vowel": [500, 1350], "moves": { "special_neutral": "rocket", "special_side": "rocket", "special_up": "blastoff", "special_down": "fire", "smash_side": "fire", "smash_up": "blastoff", "smash_down": "fire" } },
+  "freddy": { "kind": "human", "pitch": 134, "vowel": [680, 1080], "moves": { "special_neutral": "ball", "special_side": "ball_hard", "special_up": "whoosh", "special_down": "ball", "smash_side": "ball_hard" } },
+  "james": { "kind": "human", "pitch": 112, "vowel": [450, 1020], "moves": { "special_neutral": "whoosh", "special_side": "bats", "special_up": "mist", "special_down": "mist", "smash_side": "cloth", "smash_up": "bats", "smash_down": "creak" } },
+  "kettle": { "kind": "steam", "pitch": 640, "vowel": [900, 2200], "moves": { "special_neutral": "china", "special_side": "steam", "special_up": "whistle", "special_down": "china", "smash_side": "steam", "smash_up": "whistle", "smash_down": "splat" } }
+}

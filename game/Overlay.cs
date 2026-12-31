@@ -10,6 +10,10 @@ public sealed partial class Overlay : Control
     public static readonly Font Bold = new SystemFont { FontNames = ["Segoe UI Black", "Arial Black", "Arial"], FontWeight = 900 };
     public static readonly Font Body = new SystemFont { FontNames = ["Segoe UI Semibold", "Segoe UI", "Arial"], FontWeight = 600 };
     public static readonly Color[] Palette = [new("ff5a4d"), new("4aa8ff"), new("4fd268"), new("ffc93b")];
+    /// The colours a saved player can choose.
+    public static readonly Color[] Colours = [.. Palette, new("b06cf0"), new("ff8f2e"), new("ff7ac0"), new("35cfc0"), new("a8e04a"), new("c08a5a"), new("f2f2f2"), new("6a78ff")];
+    public const int IntroFrames = 200;
+    public (int a, int b)? Rivals;
     public static readonly string[] TeamNames = ["Red", "Blue", "Green", "Yellow"];
     public static readonly Color[] Side = [.. Palette];
     public static Color SideOf(Fighter f) => Side[f.Id];
@@ -18,21 +22,20 @@ public sealed partial class Overlay : Control
     (string id, int skin)[] who = [];
     int bigTimer, bigLife = 1;
     string bigText = "", small = "";
-    // Combo counter for training
-    public int Combo, BestCombo; public float ComboDamage; int comboShow;
 
     public override void _Ready() { SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore; }
 
-    public void NewFight((string, int)[] fighters) { who = fighters; bigTimer = 0; Array.Clear(bump); Combo = comboShow = BestCombo = 0; ComboDamage = 0; }
+    public void NewFight((string, int)[] fighters) { who = fighters; bigTimer = 0; Array.Clear(bump); }
 
     void Say(string s, int frames, string under = "") { bigText = s; bigTimer = bigLife = frames; small = under; }
 
     public void Phase(Phase was, Match m)
     {
-        if (m.Phase == Core.Phase.Countdown && m.Frame % 60 == 1) { Say($"{3 - m.Frame / 60}", 58); Game.Sfx.Play("ready", -4, 0); }
-        if (was == Core.Phase.Countdown && m.Phase == Core.Phase.Fight) { Say("FIGHT!", 50); Game.Sfx.Play("back", -3, 0); }
+        if (m.Phase == Core.Phase.Countdown && m.Frame % 60 == 1) { Say($"{3 - m.Frame / 60}", 58); Game.Sfx.Play("count", -4, 0); }
+        if (was == Core.Phase.Countdown && m.Phase == Core.Phase.Fight) { Say("FIGHT!", 50); Game.Sfx.Play("go", -3, 0); }
         if (was != Core.Phase.Decider && m.Phase == Core.Phase.Decider) Say("DECIDER!", 110, "A tie at the top. One life each.");
         if (was != Core.Phase.Over && m.Phase == Core.Phase.Over) Say(m.Rules.Timed && m.TimeLeft <= 0 ? "TIME!" : "FINISHED!", 150);
+        if (was != Core.Phase.Over && m.Phase == Core.Phase.Over) Game.Sfx.Play("cheer", -2, 0);
         if (m.Phase == Core.Phase.Fight && m.TimeLeft is 600 or 1800 && m.TimeLeft > 0) Say(m.TimeLeft == 600 ? "10 seconds" : "30 seconds", 60);
     }
 
@@ -45,16 +48,9 @@ public sealed partial class Overlay : Control
             if (e.Type == Ev.Hit) bump[e.Fighter] = 0.25f + e.Value * 0.035f;
             if (Game.Mode != Mode.Practice) continue;
             if (e.Type == Ev.Ko) Say(e.Fighter == 0 ? "OUT!" : $"KO at {e.Value:0}%", 70);
-            if (e.Type == Ev.Hit && e.Fighter == 1 && e.Other == 0) { Combo++; ComboDamage += e.Value; BestCombo = Math.Max(BestCombo, Combo); comboShow = 90; }
-        }
-        if (Game.Mode == Mode.Practice)
-        {
-            var d = w.Fighters[1];
-            if (d.State is not (State.Hitstun or State.Held or State.Stunned or State.Tripped or State.Released) && d.Hitstop == 0 && Combo > 0) { if (--comboShow <= 0) { Combo = 0; ComboDamage = 0; } else if (comboShow < 80) broken = true; }
-            else if (broken) { Combo = 1; ComboDamage = w.Events.Where(e => e.Type == Ev.Hit && e.Fighter == 1).Sum(e => e.Value); broken = false; }
         }
     }
-    bool broken;
+
 
     Vector2 P(System.Numerics.Vector2 v) => Game.Cam.UnprojectPosition(new(v.X, v.Y, 0));
 
@@ -93,11 +89,12 @@ public sealed partial class Overlay : Control
                 for (int k = 0; k < Math.Max(0, f.Lives); k++) { var at = new Vector2(x + pw - 16 - k * 21, y + 18); DrawCircle(at, 9, new(0.08f, 0.05f, 0.1f)); DrawCircle(at, 6.5f, Side[i]); }
             else if (m != null) Text(Bold, new(x + pw - 100, y + 26), $"{m.Tallies[i].Kos} KO", 20, Colors.White, HorizontalAlignment.Right, 90, 6);
             if (Game.Mode == Mode.Fight && !gone) Tag(f, i);
+            if (f.Item != null && !gone) Text(Bold, new(x, y - 12), $"{f.Item.Def.Name}: grab to {(f.Item.Def.Speed > 0 ? "throw" : f.Item.Def.Rise > 0 ? "let go" : "put down")}", 16, new("ffe08a"), HorizontalAlignment.Right, pw, 6);
         }
         if (m != null)
         {
             int sec = Math.Max(0, (m.TimeLeft + 59) / 60);
-            if (m.Phase is Core.Phase.Countdown or Core.Phase.Fight) Text(Bold, new(0, 62), $"{sec / 60}:{sec % 60:00}", 46, sec <= 10 ? new("ff5a4d") : Colors.White, HorizontalAlignment.Center, Size.X, 12);
+            if (m.Phase is Core.Phase.Countdown or Core.Phase.Fight && m.Frame >= 0) Text(Bold, new(0, 62), $"{sec / 60}:{sec % 60:00}", 46, sec <= 10 ? new("ff5a4d") : Colors.White, HorizontalAlignment.Center, Size.X, 12);
         }
         // Arrows for anyone outside the picture
         for (int i = 0; i < n; i++)
@@ -112,13 +109,27 @@ public sealed partial class Overlay : Control
             if (Game.Screens.Pics.Face(who[i].id, who[i].skin) is { } face) DrawTextureRect(face, new(c - new Vector2(32, 32), new(64, 64)), false);
             DrawColoredPolygon([c + d * 58, c + d * 38 + q * 14, c + d * 38 - q * 14], Side[i]);
         }
-        if (Combo > 1)
+        if (w.Hazards && w.HazardWarning > 0 && w.HazardWarning % 30 < 20)
+            Text(Bold, new(0, 112), w.Stage.Hazard!.Kind switch { "avalanche" => "AVALANCHE!", "cheese" => "RUNAWAY CHEESE!", _ => "MIND THE HOOK!" }, 34, new("ffb52e"), HorizontalAlignment.Center, Size.X, 10);
+        if (w.Hazards && w.HazardWarning > 0)
         {
-            float pop = comboShow > 84 ? 1.2f : 1;
-            Text(Bold, new(60, 300), $"{Combo} hits", (int)(52 * pop), new("ffd86b"), HorizontalAlignment.Left, -1, 14);
-            Text(Body, new(62, 336), $"{ComboDamage:0.0}% damage", 24, Colors.White);
+            // A lamp on the side it's coming from
+            bool lit = w.HazardWarning % 24 < 12; var at = new Vector2(w.HazardDir > 0 ? 64 : Size.X - 64, Size.Y * 0.45f); int d = w.HazardDir;
+            if (lit) DrawCircle(at, 46, new(1, 0.3f, 0.15f, 0.35f));
+            DrawCircle(at, 32, new(0.08f, 0.05f, 0.1f)); DrawCircle(at, 27, lit ? new("ff5a2a") : new("6b2a22"));
+            DrawColoredPolygon([at + new Vector2(16 * d, 0), at + new Vector2(-9 * d, 14), at + new Vector2(-9 * d, -14)], Colors.White);
         }
-        if (Game.Mode == Mode.Practice && BestCombo > 1) Text(Body, new(62, 366), $"Best this session: {BestCombo}", 18, new(1, 1, 1, 0.8f));
+        if (Game.Mode == Mode.Practice && Game.Practice.Combo is var cb)
+        {
+            if (cb.Showing)
+            {
+                Text(Bold, new(60, 300), $"{cb.Hits} hits", 52, new("ffd86b"), HorizontalAlignment.Left, -1, 14);
+                Text(Body, new(62, 336), $"{cb.Damage:0.0}% damage", 24, Colors.White);
+                Text(Bold, new(62, 368), cb.Escapable ? $"Escapable: {cb.Gap} {(cb.Gap == 1 ? "frame" : "frames")} to get out" : "True combo: no way out", 21, cb.Escapable ? new("ffb08a") : new("8fe8a0"));
+            }
+            if (cb.Best > 1) Text(Body, new(62, 400), $"Longest true combo: {cb.Best}", 18, new(1, 1, 1, 0.8f));
+        }
+        if (Rivals is { } rv && m is { Phase: Core.Phase.Countdown, Frame: < 0 } && Game.Mode == Mode.Fight) DrawRivals(m, rv.a, rv.b);
         if (bigTimer > 0)
         {
             float a = Math.Clamp(bigTimer / 12f, 0, 1), pop = 1 + MathF.Max(0, bigTimer - bigLife + 10) * 0.06f;
@@ -127,11 +138,32 @@ public sealed partial class Overlay : Control
         }
     }
 
+    /// Two halves slam together, with the score so far.
+    void DrawRivals(Match m, int a, int b)
+    {
+        float t = m.Frame + IntroFrames, come = 1 - MathF.Pow(1 - Math.Clamp(t / 16, 0, 1), 3), go = Math.Clamp((t - IntroFrames + 16) / 16, 0, 1); float w = Size.X, h = Size.Y, u = h / 900;
+        var pa = Game.Records.Find(Game.Playing[a].Who); var pb = Game.Records.Find(Game.Playing[b].Who); if (pa == null || pb == null) return;
+        var (_, x, y) = Game.Records.Between(pa.Id, pb.Id);
+        foreach (int s in new[] { -1, 1 })
+        {
+            float off = s * w * 0.75f * (1 - come + go * go); int i = s < 0 ? a : b; var p = s < 0 ? pa : pb;
+            Vector2[] q = s < 0 ? [new(off, h * 0.18f), new(off + w * 0.56f, h * 0.18f), new(off + w * 0.44f, h * 0.78f), new(off, h * 0.78f)] : [new(off + w * 0.565f, h * 0.18f), new(off + w, h * 0.18f), new(off + w, h * 0.78f), new(off + w * 0.445f, h * 0.78f)];
+            DrawColoredPolygon(q, Side[i].Darkened(0.42f)); DrawPolyline([.. q, q[0]], Colors.White, 6 * u, true);
+            float cx = off + w * (s < 0 ? 0.22f : 0.78f);
+            if (Game.Screens.Pics.Face(who[i].id, who[i].skin) is { } face) DrawTextureRect(face, new(cx - 175 * u, h * 0.2f, 350 * u, 350 * u), false);
+            Text(Bold, new(cx - 300 * u, h * 0.66f), p.Name, (int)(62 * u), Colors.White, HorizontalAlignment.Center, 600 * u, 16); Text(Body, new(cx - 300 * u, h * 0.72f), Game.World.Fighters[i].Def.Name, (int)(26 * u), Colors.White, HorizontalAlignment.Center, 600 * u);
+        }
+        if (t < 16 || go > 0) return;
+        float pop = 1 + MathF.Max(0, 26 - t) * 0.06f; Text(Bold, new(0, h * 0.13f), "RIVALRY", (int)(92 * u * pop), new("ffd86b"), HorizontalAlignment.Center, w, 26);
+        Text(Bold, new(0, h * 0.52f), $"{x} - {y}", (int)(104 * u * pop), Colors.White, HorizontalAlignment.Center, w, 28);
+        Text(Body, new(0, h * 0.86f), x == y ? "All square. Somebody has to go ahead." : $"{(x > y ? pa : pb).Name} is ahead. Can {(x > y ? pb : pa).Name} catch up?", (int)(30 * u), Colors.White, HorizontalAlignment.Center, w, 10);
+    }
+
     /// Who is who, above each head.
     void Tag(Fighter f, int i)
     {
         if (f.State is State.Dead || Game.Match!.Entrants.Length < 2) return;
-        var p = P(f.Pos + new System.Numerics.Vector2(0, f.Def.Height + 0.55f)); var s = Game.Playing[i];
+        var p = P(f.Pos + new System.Numerics.Vector2(0, f.Def.Height + (f.Item != null ? 1.05f : 0.55f))); var s = Game.Playing[i];
         string t = s.Cpu > 0 ? "CPU" : s.Name != "" ? s.Name : $"P{Array.IndexOf(Game.Slots, s) + 1}";
         Text(Bold, p - new Vector2(80, 6), t, 17, Side[i], HorizontalAlignment.Center, 160, 7);
         DrawColoredPolygon([p + new Vector2(-7, 0), p + new Vector2(7, 0), p + new Vector2(0, 9)], Side[i]);

@@ -1,0 +1,133 @@
+using Godot;
+using StanleyCup.Core;
+
+namespace StanleyCup;
+
+public sealed class VoiceDef
+{
+    public string Kind { get; set; } = "human";
+    public float Pitch { get; set; } = 130;
+    public float[] Vowel { get; set; } = [600, 1100];
+    public Dictionary<string, string> Moves { get; set; } = [];
+}
+
+/// The sounds of single moves, and each fighter's own voice.
+public sealed partial class Sfx
+{
+    Dictionary<string, VoiceDef> voices = [];
+    public Dictionary<string, AudioStreamWav> Bank => bank;
+
+    static Func<float> Hiss(int seed) { var n = new Random(seed); return () => (float)n.NextDouble() * 2 - 1; }
+    static float Sin(float p) => MathF.Sin(MathF.Tau * p);
+    /// Noise with a moving brightness. Good for air, spray, snow and steam.
+    static Func<Func<float, float>> Air(int seed, Func<float, float> bright, Func<float, float> loud, float thin = 0) => () => { var n = Hiss(seed); float lp = 0, l2 = 0; return t => { lp += bright(t) * (n() - lp); l2 += 0.03f * (lp - l2); return (lp - l2 * thin) * loud(t); }; };
+    static Func<Func<float, float>> Glide(Func<float, float> freq, Func<float, float> loud, float buzz = 0) => () => { float p = 0; return t => { p += freq(t) / Rate; float s = Sin(p); return (s + buzz * MathF.Tanh(s * 4)) * loud(t); }; };
+    static float Bump(float t, float len) => MathF.Sin(MathF.PI * Math.Clamp(t / len, 0, 1));
+    static Func<Func<float, float>> Both(Func<Func<float, float>> a, Func<Func<float, float>> b) => () => { var x = a(); var y = b(); return t => x(t) + y(t); };
+    static Func<Func<float, float>> Clang(float f, float decay, float v = 0.3f) => () => t => (Sin(f * t) + 0.7f * Sin(f * 2.31f * t) * MathF.Exp(-t * 4) + 0.5f * Sin(f * 4.17f * t) * MathF.Exp(-t * 9)) * v * MathF.Exp(-t * decay);
+
+    public void LoadVoices(string file)
+    {
+        voices = GameData.Read<Dictionary<string, VoiceDef>>(file);
+        var make = new Dictionary<string, (float len, Func<Func<float, float>> f)>
+        {
+            ["whoosh"] = (0.4f, Air(1, t => 0.05f + 0.3f * Bump(t, 0.35f), t => 2.0f * Bump(t, 0.38f), 0.8f)),
+            ["boing_low"] = (0.5f, Glide(t => 110 + 70 * MathF.Sin(t * 42) * MathF.Exp(-t * 4) + 60 * t, t => 0.6f * MathF.Exp(-t * 6), 0.3f)),
+            ["barrel"] = (0.8f, Air(2, t => 0.05f, t => 3.4f * (0.4f + 0.6f * MathF.Abs(MathF.Sin(t * 26))) * Bump(t, 0.8f))),
+            ["fizz"] = (0.8f, Air(3, t => 0.8f, t => 0.42f * Bump(t, 0.8f) * (0.7f + 0.3f * MathF.Sin(t * 130)), 1)),
+            ["slide_down"] = (0.4f, Glide(t => 900 - 1700 * t, t => 0.3f * Bump(t, 0.4f))),
+            ["slam"] = (0.6f, Both(Glide(t => 40 + 110 * MathF.Exp(-t * 22), t => 0.95f * MathF.Exp(-t * 8)), Air(4, t => 0.3f * MathF.Exp(-t * 12) + 0.02f, t => 1.6f * MathF.Exp(-t * 9)))),
+            ["spit"] = (0.3f, Air(5, t => t < 0.12f ? 0.1f : 0.6f, t => t < 0.12f ? 1.6f * MathF.Abs(MathF.Sin(t * 170)) : 0.9f * MathF.Exp(-(t - 0.12f) * 20))),
+            ["cloth"] = (0.35f, Air(6, t => 0.18f, t => 1.3f * Bump(t, 0.3f) * (0.6f + 0.4f * MathF.Sin(t * 90)))),
+            ["hiss"] = (0.5f, Air(7, t => 0.7f, t => 0.7f * MathF.Exp(-t * 5) * MathF.Min(1, t * 30), 1)),
+            ["scratch"] = (0.45f, Air(8, t => 0.5f, t => 0.9f * MathF.Max(0, MathF.Sin(t * 60)) * Bump(t, 0.45f), 1)),
+            ["spark"] = (0.5f, () => { var n = Hiss(9); float lv = 0; return t => { if (n() > 0.997f) lv = 1; lv *= 0.996f; return n() * lv * 0.7f * MathF.Exp(-t * 3) + 0.1f * MathF.Tanh(4 * Sin(100 * t)) * MathF.Exp(-t * 5); }; }),
+            ["chain"] = (0.55f, () => { var n = Hiss(10); return t => { float b = t % 0.07f; return (Sin(1350 * t) + Sin(2210 * t) + n() * 0.4f) * 0.22f * MathF.Exp(-b * 70) * MathF.Exp(-t * 3); }; }),
+            ["winch"] = (0.7f, Glide(t => 130 + 190 * t, t => 0.28f * Bump(t, 0.7f) * (t % 0.05f < 0.03f ? 1 : 0.5f), 1)),
+            ["piston"] = (0.5f, Both(Clang(196, 9, 0.24f), Air(11, t => t < 0.1f ? 0.5f : 0.15f, t => 1.0f * MathF.Exp(-t * 12)))),
+            ["hum"] = (0.7f, Glide(t => 62 + 40 * t, t => 0.4f * Bump(t, 0.7f) * (0.75f + 0.25f * MathF.Sin(t * 70)), 0.8f)),
+            ["splat_shot"] = (0.22f, Both(Glide(t => 520 - 1500 * t, t => 0.5f * MathF.Exp(-t * 26)), Air(12, t => 0.25f, t => 1.1f * MathF.Exp(-t * 30)))),
+            ["splat"] = (0.45f, Both(Air(13, t => 0.35f * MathF.Exp(-t * 8) + 0.03f, t => 2 * MathF.Exp(-t * 12)), Glide(t => 260 - 330 * t, t => 0.4f * MathF.Exp(-t * 12)))),
+            ["spray"] = (0.7f, Air(14, t => 0.55f, t => 0.75f * Bump(t, 0.7f), 1)),
+            ["roller"] = (0.6f, Air(15, t => 0.1f, t => 2 * Bump(t, 0.6f) * (0.6f + 0.4f * MathF.Sin(t * 55)))),
+            ["clang"] = (0.8f, Clang(311, 5)),
+            ["ski"] = (0.5f, Air(16, t => 0.25f + 0.5f * t, t => 1.15f * Bump(t, 0.5f), 0.9f)),
+            ["blade"] = (0.35f, Both(Air(17, t => 0.5f, t => 0.7f * Bump(t, 0.16f), 1), () => t => (Sin(3150 * t) + 0.6f * Sin(4730 * t)) * 0.09f * MathF.Exp(-t * 10))),
+            ["type"] = (0.4f, () => { var n = Hiss(18); return t => { float b = t % 0.065f; return n() * 0.5f * MathF.Exp(-b * 260) + Sin(1900 * t) * 0.12f * MathF.Exp(-b * 90); }; }),
+            ["buzz"] = (0.6f, Glide(t => 175 + 14 * MathF.Sin(t * 40), t => 0.2f * Bump(t, 0.6f), 1)),
+            ["upload"] = (0.6f, () => t => { float s = 0; for (int i = 0; i < 6; i++) { float q = t - i * 0.07f; if (q > 0) s += Sin(440 * MathF.Pow(2, i * 2 / 12f) * q) * MathF.Exp(-q * 16) * 0.3f; } return s; }),
+            ["click"] = (0.2f, () => { var n = Hiss(19); return t => (n() * 0.5f + Sin(760 * t)) * 0.7f * (MathF.Exp(-t * 130) + (t > 0.09f ? MathF.Exp(-(t - 0.09f) * 130) : 0)); }),
+            ["firewall"] = (0.7f, Air(20, t => 0.09f + 0.05f * MathF.Sin(t * 60), t => 2.1f * Bump(t, 0.7f))),
+            ["fire"] = (0.7f, Air(21, t => 0.13f + 0.06f * MathF.Sin(t * 47), t => 2.0f * MathF.Min(1, t * 14) * MathF.Exp(-t * 2.4f))),
+            ["rocket"] = (0.6f, Both(Air(22, t => 0.4f - 0.4f * t, t => 1.2f * MathF.Min(1, t * 20) * MathF.Exp(-t * 4)), Glide(t => 500 + 1500 * t, t => 0.16f * Bump(t, 0.6f)))),
+            ["blastoff"] = (1.0f, Both(Air(23, t => 0.12f, t => 2.6f * MathF.Min(1, t * 10) * MathF.Exp(-t * 2.6f)), Glide(t => 60 + 50 * t, t => 0.5f * Bump(t, 1)))),
+            ["bark"] = (0.32f, Voice(new() { Kind = "bark", Pitch = 310, Vowel = [820, 1450] }, 0.26f, 1.5f, 1.2f)),
+            ["howl"] = (0.8f, Glide(t => 330 + 260 * MathF.Min(1, t * 4) - 90 * t + 9 * MathF.Sin(t * 36), t => 0.34f * Bump(t, 0.8f), 0.35f)),
+            ["ball"] = (0.2f, Both(Glide(t => 150 + 190 * MathF.Exp(-t * 40), t => 0.8f * MathF.Exp(-t * 24)), Air(24, t => 0.4f, t => 0.7f * MathF.Exp(-t * 90)))),
+            ["ball_hard"] = (0.28f, Both(Glide(t => 110 + 330 * MathF.Exp(-t * 36), t => MathF.Exp(-t * 17)), Air(25, t => 0.6f, t => 1.1f * MathF.Exp(-t * 70)))),
+            ["bats"] = (0.6f, () => { var n = Hiss(26); float lp = 0; return t => { lp += 0.3f * (n() - lp); return lp * MathF.Max(0, MathF.Sin(t * 95)) * Bump(t, 0.6f) + 0.07f * Sin((2700 + 500 * MathF.Sin(t * 60)) * t) * (t % 0.13f < 0.04f ? 1 : 0); }; }),
+            ["mist"] = (0.7f, Both(Air(27, t => 0.12f, t => 1.3f * Bump(t, 0.7f)), Glide(t => 380 - 260 * t, t => 0.13f * Bump(t, 0.7f)))),
+            ["china"] = (0.45f, Clang(1180, 12, 0.2f)),
+            ["steam"] = (0.7f, Air(28, t => 0.75f, t => 0.8f * MathF.Min(1, t * 16) * MathF.Exp(-t * 2.6f), 1)),
+            ["whistle"] = (0.8f, Both(Glide(t => 1150 + 520 * MathF.Min(1, t * 3) + 16 * MathF.Sin(t * 60), t => 0.22f * Bump(t, 0.8f)), Air(29, t => 0.7f, t => 0.2f * Bump(t, 0.8f), 1))),
+            ["cheer"] = (2.6f, () => { var n = Hiss(30); float a = 0, b2 = 0, c = 0; return t => { a += 0.12f * (n() - a); b2 += 0.03f * (a - b2); c += 0.002f * (n() - c); return (a - b2) * 1.5f * MathF.Min(1, t * 3) * MathF.Exp(-MathF.Max(0, t - 0.8f) * 1.4f) * (0.8f + MathF.Min(0.5f, MathF.Abs(c) * 8)); }; }),
+            ["tick"] = (0.06f, Glide(t => 1250, t => 0.25f * MathF.Exp(-t * 70))),
+            ["yes"] = (0.22f, () => t => 0.24f * (Sin(660 * t) * MathF.Exp(-t * 20) + (t > 0.06f ? Sin(990 * t) * MathF.Exp(-(t - 0.06f) * 16) : 0))),
+            ["count"] = (0.3f, () => t => 0.35f * Sin(587 * t) * MathF.Exp(-t * 12)),
+            ["go"] = (0.7f, () => t => 0.2f * (Sin(1175 * t) + Sin(880 * t) + Sin(1480 * t)) * MathF.Exp(-t * 5)),
+        };
+        foreach (var (id, v) in voices)
+        {
+            for (int i = 1; i <= 3; i++) make[$"{id}/grunt{i}"] = (0.17f + 0.03f * i, Voice(v, 0.15f + 0.03f * i, 1.2f - 0.08f * i, 0.8f, i));
+            for (int i = 1; i <= 2; i++) make[$"{id}/ow{i}"] = (0.32f, Voice(v, 0.27f + 0.03f * i, 1.8f - 0.15f * i, 0.95f, i + 5));
+            make[$"{id}/yell"] = (0.8f, Voice(v, 0.75f, 2.2f, 1.0f, 9));
+            foreach (var s in v.Moves.Values) if (!make.ContainsKey(s) && !bank.ContainsKey(s)) throw new InvalidDataException($"sounds.json: {id} uses unknown sound '{s}'");
+        }
+        var done = make.AsParallel().Select(m => (m.Key, Data: Bytes(m.Value.len, m.Value.f))).ToList();
+        foreach (var (id, d) in done) bank[id] = new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Data = d };
+    }
+
+    /// A short grunt that slides from one pitch to another. Never words.
+    static Func<Func<float, float>> Voice(VoiceDef v, float len, float from, float to, int seed = 1) => () =>
+    {
+        var n = Hiss(seed); float ph = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0, lp = 0; float a = v.Vowel[0] * (1 + 0.05f * (seed % 3 - 1)), b = v.Vowel[1];
+        float Res(float x, float f, ref float p, ref float q) { const float r = 0.968f; float o = x * 0.07f + 2 * r * MathF.Cos(MathF.Tau * f / Rate) * p - r * r * q; q = p; p = o; return o; }
+        return t =>
+        {
+            float u = Math.Clamp(t / len, 0, 1), f = v.Pitch * Mathf.Lerp(from, to, u), env = MathF.Min(1, t * 80) * MathF.Pow(1 - u, 0.8f);
+            switch (v.Kind)
+            {
+                case "gurgle":     // bubbles rising through paint
+                {
+                    float w = 1 + 0.75f * MathF.Sin(t * 105 + 2 * MathF.Sin(t * 31 + seed)); ph += f * w / Rate; lp += 0.12f * (n() - lp);
+                    return (Sin(ph) * (0.45f + 0.55f * MathF.Max(0, MathF.Sin(t * 105))) * 0.7f + lp * 0.3f) * env;
+                }
+                case "metal": ph += f / Rate; return MathF.Tanh((Sin(ph) + 0.6f * Sin(ph * 2.76f) + 0.4f * Sin(ph * 5.4f) + 0.3f * n() * MathF.Exp(-t * 30)) * 1.3f) * 0.5f * env * (0.75f + 0.25f * MathF.Sin(t * 150));
+                case "steam": ph += f / Rate; lp += 0.6f * (n() - lp); return ((n() - lp) * 0.35f + Sin(ph) * 0.35f + Sin(ph * 1.5f) * 0.16f) * env;
+            }
+            ph += f * (v.Kind == "growl" ? 1 + 0.2f * MathF.Sin(t * 210) : 1) / Rate; ph -= MathF.Floor(ph);
+            float src = (1 - 2 * ph) * 0.8f + n() * (v.Kind == "growl" ? 0.4f : v.Kind == "bark" ? 0.3f : 0.16f);
+            float s = Res(src, a * (v.Kind == "bark" ? 1.3f - 0.5f * u : 1), ref x1, ref x2) + 0.7f * Res(src, b, ref y1, ref y2);
+            return MathF.Tanh(s * 0.95f) * 0.64f * env;
+        };
+    };
+
+    void Say(World w, int fighter, string what, float db)
+    {
+        if (fighter < 0 || fighter >= w.Fighters.Count) return;
+        Play($"{Id(w, fighter)}/{what}", db, 0.05f);
+    }
+
+    readonly Dictionary<FighterDef, string> names = [];
+    string Id(World w, int i) => names.GetValueOrDefault(w.Fighters[i].Def, "perfect_tom");
+    public void Know(GameData d) { names.Clear(); foreach (var (id, f) in d.Fighters) names[f] = id; }
+
+    void Swing(World w, GameEvent e)
+    {
+        bool big = e.Text.StartsWith("smash"), quiet = e.Text.StartsWith("jab") || e.Text == "pummel";
+        string id = Id(w, e.Fighter);
+        if (voices.TryGetValue(id, out var v) && v.Moves.TryGetValue(e.Text, out var s)) { Play(s, big ? -1 : -4, 0.03f); if (big) Play("swing_big", -5); }
+        else Play(big ? "swing_big" : "swing", big ? 0 : -5);
+        if (big || (!quiet && rng.Next(2) == 0)) Say(w, e.Fighter, "grunt" + (1 + rng.Next(3)), big ? -5 : -10);
+    }
+}

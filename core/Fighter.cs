@@ -531,7 +531,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         Damage = MathF.Min(999, Damage + damage);
         LastHitBy = attacker; SinceHit = 0;
         Hitstop = hitstop;
-        DropHolds();
+        DropHolds(); if (damage >= 8) Item = null;       // a solid hit knocks it loose
         Move = null; Charging = false; TetherTo = null; Broken = false;
         UsedRecovery = false; UsedAirDodge = false; ledgeFresh = true;
         riseWindow = 0;
@@ -719,7 +719,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         Grounded = p.Y <= W.Stage.Top + 1e-3f && p.X >= W.Stage.Left && p.X <= W.Stage.Right;
         if (Grounded) Pos.Y = W.Stage.Top;
         OnPlatform = null; Move = null; Charging = false; TetherTo = null;
-        ClearDefence();
+        ClearDefence(); Item = null;
         Hitstop = Hitstun = Invincible = EffectImmune = EffectLeft = 0;
         launchPending = false; Tumbling = false; FastFalling = false;
         JumpsLeft = 1; UsedRecovery = false; Coyote = 0; riseWindow = 0; dropThrough = 0;

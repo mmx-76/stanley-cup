@@ -12,7 +12,7 @@ public sealed partial class Sfx : Node
     readonly Random rng = new(3);
     int next;
     public float Volume = 0.8f;
-    public bool HasMusic => false;
+    public bool HasMusic => true;
 
     public override void _Ready()
     {
@@ -47,23 +47,35 @@ public sealed partial class Sfx : Node
         bank["tech"] = Tone(0.18f, t => t < 0.06f ? 900 : 1350, 0.26f, 10);
         bank["ready"] = Tone(0.2f, t => 1100, 0.18f, 14);
         bank["back"] = Make(0.5f, () => t => { float s = 0; float[] f = [523, 659, 784]; for (int i = 0; i < 3; i++) { float q = t - i * 0.08f; if (q > 0) s += MathF.Sin(MathF.Tau * f[i] * q) * MathF.Exp(-q * 8) * 0.22f; } return s; });
-        bank["grunt1"] = Grunt(0.17f, 150, 118, 650, 1100); bank["grunt2"] = Grunt(0.2f, 170, 105, 480, 900); bank["grunt3"] = Grunt(0.15f, 135, 128, 720, 1250);
-        bank["ow1"] = Grunt(0.3f, 230, 120, 780, 1150); bank["ow2"] = Grunt(0.26f, 200, 135, 560, 950);
-        bank["yell"] = Grunt(0.7f, 300, 130, 820, 1300);
+        bank["eat"] = Make(0.5f, () => { float lp = 0; return t => { lp += 0.25f * (Noise() - lp); float b = t % 0.16f; return lp * 1.3f * MathF.Exp(-b * 38) + (t > 0.3f ? 0.2f * MathF.Sin(MathF.Tau * (700 + 900 * (t - 0.3f)) * t) * MathF.Exp(-(t - 0.3f) * 14) : 0); }; });
+        bank["burst"] = Make(0.7f, () => { float lp = 0, ph = 0; return t => { lp += (0.5f * MathF.Exp(-t * 9) + 0.02f) * (Noise() - lp); ph += (40 + 130 * MathF.Exp(-t * 16)) / Rate; return MathF.Tanh((lp * 2 * MathF.Exp(-t * 6) + MathF.Sin(ph * MathF.Tau) * MathF.Exp(-t * 7)) * 1.5f) * 0.85f; }; });
+        bank["spring"] = Tone(0.45f, t => 180 + 900 * t + 70 * MathF.Sin(t * 95), 0.36f, 6);
+        bank["pop"] = Make(0.12f, () => { float lp = 0; return t => { lp += 0.7f * (Noise() - lp); return (lp + MathF.Sin(MathF.Tau * (900 - 4000 * t) * t)) * 0.6f * MathF.Exp(-t * 50); }; });
+        bank["drop"] = Make(0.4f, () => t => 0.16f * (MathF.Sin(MathF.Tau * 988 * t) * MathF.Exp(-t * 9) + (t > 0.09f ? MathF.Sin(MathF.Tau * 1319 * t) * MathF.Exp(-(t - 0.09f) * 9) : 0)));
+        bank["rumble"] = Make(2.2f, () => { float lp = 0, l2 = 0; return t => { lp += 0.012f * (Noise() - lp); l2 += 0.05f * (lp - l2); return MathF.Tanh(l2 * 24 * MathF.Min(1, t)) * 0.8f; }; });
+        bank["roar"] = Make(2.0f, () => { float lp = 0; return t => { lp += 0.09f * (Noise() - lp); return lp * 1.7f * MathF.Sin(MathF.PI * MathF.Min(1, t / 2)); }; });
+        bank["bell"] = Make(2.0f, () => t => { float s = 0; for (int k = 0; k < 4; k++) { float q = t - k * 0.45f; if (q > 0) foreach (var (r, a) in new[] { (1f, 0.3f), (2.76f, 0.16f), (5.4f, 0.07f) }) s += MathF.Sin(MathF.Tau * 622 * r * q) * a * MathF.Exp(-q * 5 * r); } return s; });
+        bank["roll"] = Make(1.8f, () => { float lp = 0; return t => { lp += 0.03f * (Noise() - lp); return lp * 4 * (0.6f + 0.4f * MathF.Sin(t * 30)) * MathF.Sin(MathF.PI * MathF.Min(1, t / 1.8f)); }; });
+        bank["alarm"] = Make(1.9f, () => t => (t % 0.4f < 0.2f ? 0.2f : 0) * MathF.Tanh(3 * MathF.Sin(MathF.Tau * 740 * t)) * 0.7f);
+        bank["creak"] = Make(1.6f, () => { float ph = 0; return t => { ph += (90 + 40 * MathF.Sin(t * 5)) / Rate; float s = ph % 1; return (s < 0.08f ? 0.5f : 0) * MathF.Sin(MathF.Tau * 1900 * t) * MathF.Sin(MathF.PI * MathF.Min(1, t / 1.6f)); }; });
     }
 
-    static AudioStreamWav Make(float len, Func<Func<float, float>> build)
+    static AudioStreamWav Make(float len, Func<Func<float, float>> build) => new() { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Data = Bytes(len, build) };
+
+    static byte[] Bytes(float len, Func<Func<float, float>> build)
     {
         var f = build();
         int n = (int)(len * Rate);
-        var data = new byte[n * 2];
+        var data = new byte[n * 2]; float was = 0, y = 0;
         for (int i = 0; i < n; i++)
         {
+            // Keeps the wave centred, which avoids clicks
+            float x = f(i / (float)Rate); y = x - was + 0.996f * y; was = x;
             float edge = MathF.Min(1, (n - i) / 200f);
-            short v = (short)(Math.Clamp(f(i / (float)Rate) * edge, -1, 1) * 32000);
+            short v = (short)(Math.Clamp(y * edge, -1, 1) * 32000);
             data[i * 2] = (byte)v; data[i * 2 + 1] = (byte)(v >> 8);
         }
-        return new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Data = data };
+        return data;
     }
 
     static AudioStreamWav Tone(float len, Func<float, float> freq, float vol, float decay) => Make(len, () => { float ph = 0; return t => { ph += freq(t) / Rate; float s = MathF.Sin(ph * MathF.Tau); return (s + 0.25f * MathF.Sin(ph * MathF.Tau * 2)) * vol * MathF.Exp(-t * decay); }; });
@@ -76,20 +88,6 @@ public sealed partial class Sfx : Node
             lp += (0.55f * MathF.Exp(-t * 26) + 0.05f) * ((float)n.NextDouble() * 2 - 1 - lp);
             ph += f0 * (0.45f + 1.4f * MathF.Exp(-t * 32)) / Rate;
             return MathF.Tanh((lp * 1.7f * MathF.Exp(-t * 20 / power) + MathF.Sin(ph * MathF.Tau) * MathF.Exp(-t * 11 / power)) * 1.6f * power) * 0.85f;
-        };
-    });
-
-    static AudioStreamWav Grunt(float len, float f0, float f1, float a, float b) => Make(len, () =>
-    {
-        // A buzzy throat tone through two vowel resonances
-        float ph = 0; float x1 = 0, x2 = 0, y1 = 0, y2 = 0; var n = new Random(9);
-        float Res(float x, float f, ref float p, ref float q) { float r = 0.965f; float o = x * 0.07f + 2 * r * MathF.Cos(MathF.Tau * f / Rate) * p - r * r * q; q = p; p = o; return o; }
-        return t =>
-        {
-            float u = t / len; ph += Mathf.Lerp(f0, f1, u) / Rate; ph -= MathF.Floor(ph);
-            float src = (1 - 2 * ph) * 0.8f + ((float)n.NextDouble() * 2 - 1) * 0.16f;
-            float s = Res(src, a, ref x1, ref x2) + 0.7f * Res(src, b, ref y1, ref y2);
-            return MathF.Tanh(s * 0.9f) * 0.62f * MathF.Min(1, t * 70) * MathF.Pow(1 - u, 0.8f);
         };
     });
 
@@ -109,20 +107,9 @@ public sealed partial class Sfx : Node
             {
                 case Ev.Hit:
                     Play(e.Value < 5 ? "hit_light" : e.Value < 13 ? "hit_mid" : "hit_heavy", e.Value < 5 ? -5 : e.Value < 13 ? -2 : 2);
-                    if (e.Value >= 7 && rng.Next(3) > 0) Play(rng.Next(2) == 0 ? "ow1" : "ow2", -7);
+                    if (e.Value >= 7 && rng.Next(3) > 0) Say(w, e.Fighter, rng.Next(2) == 0 ? "ow1" : "ow2", -7);
                     break;
-                case Ev.Swing:
-                    if (e.Text == "special_neutral") Play("dazzle", -3, 0);
-                    else if (e.Text == "special_side") Play("horn", -4, 0.02f);
-                    else if (e.Text == "special_up") Play("rope", -3);
-                    else if (e.Text == "special_down") Play("snare", -5);
-                    else
-                    {
-                        bool big = e.Text.StartsWith("smash");
-                        Play(big ? "swing_big" : "swing", big ? 0 : -5);
-                        if (big || (!e.Text.StartsWith("jab") && rng.Next(2) == 0)) Play("grunt" + (1 + rng.Next(3)), big ? -5 : -10);
-                    }
-                    break;
+                case Ev.Swing: Swing(w, e); break;
                 case Ev.Jump: Play("jump", -11); break;
                 case Ev.DoubleJump: Play("djump", -11); break;
                 case Ev.Land: Play("land", e.Value > 9 ? -3 : -9); break;
@@ -133,8 +120,10 @@ public sealed partial class Sfx : Node
                 case Ev.Bonk: Play("hit_mid", -7); break;
                 case Ev.Tether: Play("rope", -2); break;
                 case Ev.ChargeFull: Play("ready", -5, 0); break;
-                case Ev.Ko: Play("ko", 4, 0.02f); Play("yell", -6); break;
+                case Ev.Ko: Play("ko", 4, 0.02f); Say(w, e.Fighter, "yell", -5); Play("cheer", -9); break;
                 case Ev.Respawn: Play("back", -8, 0); break;
+                case Ev.Item: Play(e.Text switch { "eat" => "eat", "burst" => "burst", "bounce" => "spring", "pop" => "pop", "throw" => "swing", "drop" => "drop", _ => "tech" }, e.Text is "burst" ? 0 : -7); break;
+                case Ev.Hazard: Play(e.Text switch { "avalanche" => e.Value == 0 ? "rumble" : "roar", "cheese" => e.Value == 0 ? "bell" : "roll", _ => e.Value == 0 ? "alarm" : "creak" }, -2, 0); break;
             }
     }
 }

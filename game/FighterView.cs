@@ -29,7 +29,8 @@ public sealed partial class FighterView : Node3D
     System.Numerics.Vector2 pos, lastPos;
     int djump;
     int lastStop;
-    int clock;
+    int clock, nextBlink = 60;
+    float leanX, leanV, rise, riseV, lookUp; System.Numerics.Vector2 velWas;
 
     public void Setup(Fighter f, string id, PoseBook b, Dictionary<string, Look> looks, int skin, Color tint)
     {
@@ -97,13 +98,15 @@ public sealed partial class FighterView : Node3D
         if (f <= end)
         {
             // Two frames from wind-up to full strike, so the hit lands with the arm already out
-            var s = Pose.Lerp(p.Windup, p.Strike, (f - strikeAt) / 3f);
+            float past = f - strikeAt - 3;
+            // Then it carries on a little past the end, so nothing stops dead
+            var s = past <= 0 ? Pose.Lerp(p.Windup, p.Strike, (f - strikeAt) / 3f) : Pose.Past(p.Windup, p.Strike, 0.09f * EaseOut(MathF.Min(1, past / 5)));
             float turnBy = Math.Clamp((f - strikeAt) / (float)(end - strikeAt), 0, 1);
             s.Spin = p.Strike.Spin * turnBy; s.Flip = p.Strike.Flip * turnBy;
             return s;
         }
         float r = (f - end) / (float)Math.Max(1, m.Recovery);
-        var done = p.Strike.Copy(); done.Spin = done.Flip = 0;
+        var done = Pose.Past(p.Windup, p.Strike, 0.09f * EaseOut(Math.Clamp((end - strikeAt - 3) / 5f, 0, 1))); done.Spin = done.Flip = 0;
         var rec = p.Recover; 
         return r < 0.45f ? Pose.Lerp(done, rec, EaseOut(r / 0.45f)) : Pose.Lerp(rec, guard, (r - 0.45f) / 0.55f);
     }
@@ -198,7 +201,11 @@ public sealed partial class FighterView : Node3D
         foreach (var e in events)
         {
             if (e.Fighter != F.Id) continue;
-            if (e.Type == Ev.Hit) flash = 1;
+            if (e.Type == Ev.Hit) { flash = 1; squash = 0.72f; }
+            if (e.Type == Ev.Launched) squash = 1 + Math.Clamp(e.Value * 0.012f, 0.05f, 0.35f);
+            if (e.Type == Ev.Swing) squash = F.Move?.Charge != null ? 1.16f : 1.07f;
+            if (e.Type == Ev.Block) squash = 0.9f;
+            if (e.Type == Ev.Item && e.Text == "bounce") squash = 1.4f;
             if (e.Type == Ev.DoubleJump) { djump = 14; squash = 1.18f; }
             if (e.Type == Ev.Jump) squash = 1.2f;
             if (e.Type == Ev.Land) squash = 0.8f;
@@ -213,6 +220,7 @@ public sealed partial class FighterView : Node3D
             var target = StatePose();
             cur = blend > 0 ? Pose.Lerp(blendFrom, target, 1f - (blend - 1) / 4f) : target;
             if (blend > 0) blend--;
+            Loosen();
             if (F.Tumbling && F.State is State.Hitstun or State.Air && F.Tumbling)
             {
                 float sp = MathF.Max(6, F.Launch.Length());
@@ -223,6 +231,27 @@ public sealed partial class FighterView : Node3D
         lastState = F.State; lastFacing = F.Facing; lastStop = F.Hitstop;
         yaw = Mathf.MoveToward(yaw, F.Facing > 0 ? -28 : -152, 31);
         squash = Mathf.Lerp(squash, F.Grounded ? 1 : 1 + Math.Clamp(MathF.Abs(F.Vel.Y) * 0.004f, 0, 0.08f), 0.25f);
+    }
+
+    /// Weight and looseness on top of the poses: the body leans into speeding up and stopping, arms float on the way down, and the head follows the nearest opponent.
+    void Loosen()
+    {
+        var push = F.Vel - velWas; velWas = F.Vel; bool own = F.State is State.Idle or State.Walk or State.Run or State.Dash or State.Air or State.Landing or State.Crouch;
+        leanV += (Math.Clamp(push.X * F.Facing * 5, -16, 16) - leanX) * 0.10f - leanV * 0.24f; leanX += leanV;
+        riseV += (Math.Clamp(-F.Vel.Y * 2.2f, -22, 38) * (F.Grounded ? 0 : 1) - rise) * 0.09f - riseV * 0.26f; rise += riseV;
+        float want = 0;
+        if (own && F.World.Fighters.Where(o => o != F && o.State is not (State.Dead or State.Out)).MinBy(o => (o.Pos - F.Pos).LengthSquared()) is { } foe)
+            want = Math.Clamp(Mathf.RadToDeg(MathF.Atan2(foe.Pos.Y - F.Pos.Y, MathF.Abs(foe.Pos.X - F.Pos.X) + 1)) * 0.5f, -22, 30);
+        lookUp = Mathf.Lerp(lookUp, want, 0.12f);
+        float k = own ? 1 : F.State == State.Attack ? 0.35f : 0;
+        if (k > 0)
+        {
+            cur = cur.Copy();
+            cur.A[8].X -= leanX * k; cur.A[9].X += (leanX * 0.6f + lookUp) * k;
+            if (F.State == State.Air) { cur.A[0].Y += MathF.Max(0, rise); cur.A[2].Y -= MathF.Max(0, rise); }
+        }
+        if (--nextBlink <= 0) nextBlink = 100 + (F.Id * 37 + clock * 13) % 130;
+        R.Blink = nextBlink < 6 && F.State != State.Attack; R.Worn = F.Damage >= 100 && !Won;
     }
 
     // ---------------------------------------------------------------- drawing, k = how far between two fight frames

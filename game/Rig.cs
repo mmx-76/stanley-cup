@@ -16,6 +16,7 @@ public sealed class Rig
     public readonly List<Action<Motion>> Extras = [];
     public Node3D Eyes = new(), Shut = new(), MouthOpen = new(), MouthShut = new();
     public Node3D[] Brows = [];
+    public bool Blink, Worn;             // eyes shut for a moment; looking worried at high damage
     public float BrowRest = -6;
     public bool Stretch = true;          // hand props lengthen on a strike, like a cartoon smear
     public Color Swoosh = new(0.25f, 0.62f, 1);
@@ -156,10 +157,10 @@ public sealed class Rig
         Hips.Position = new(0, (ground ? Legs * MathF.Cos(a) : Legs) - 1 + 0.04f, 0);
         float k = Legs / 0.9f;
         Body.Position = new(p.X, 1 + (p.Y < 0 ? p.Y * k : p.Y), 0);
-        bool hurt = p.Face is "hurt" or "dizzy";
-        Shut.Visible = hurt || p.Face == "sleep"; Eyes.Visible = !Shut.Visible;
+        bool hurt = p.Face is "hurt" or "dizzy", plain = p.Face == "";
+        Shut.Visible = hurt || Blink || p.Face == "sleep"; Eyes.Visible = !Shut.Visible;
         MouthOpen.Visible = p.Face is "shout" or "hurt"; MouthShut.Visible = !MouthOpen.Visible;
-        float brow = p.Face is "shout" or "effort" ? 22 : hurt ? -20 : BrowRest;
+        float brow = p.Face is "shout" or "effort" ? 22 : hurt || plain && Worn ? -20 : BrowRest;
         if (Brows.Length == 2) { Brows[0].RotationDegrees = new(brow, 0, 0); Brows[1].RotationDegrees = new(-brow, 0, 0); }
     }
 

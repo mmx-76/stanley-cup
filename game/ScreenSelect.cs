@@ -15,7 +15,7 @@ public sealed partial class Screens
     int SlotOf(int device) => Array.FindIndex(Slots, s => s.On && s.Cpu == 0 && s.Device == device);
     static int CellOf(string f) => Array.IndexOf(Main.Roster, f);
     Marker MarkOf(int slot) { int d = Slots[slot].Device; if (!marks.TryGetValue(d, out var m)) marks[d] = m = new Marker { Cell = CellOf(Slots[slot].Fighter), Target = slot, Panel = slot }; return m; }
-    static void Clear(Slot s) { s.On = s.Ready = false; s.Cpu = 0; s.Device = -1; s.Name = ""; }
+    static void Clear(Slot s) { s.On = s.Ready = false; s.Cpu = 0; s.Device = -1; s.Name = ""; s.Who = null; }
 
     void OpenSelect()
     {
@@ -29,11 +29,12 @@ public sealed partial class Screens
         get
         {
             var on = Slots.Where(s => s.On).ToList();
-            return on.Count >= 2 && on.All(s => s.Ready) && (!Game.Prefs.Teams || on.Select(s => s.Team).Distinct().Count() > 1);
+            return on.Count >= 2 && on.All(s => s.Ready) && (!TeamsOn || on.Select(s => s.Team).Distinct().Count() > 1);
         }
     }
 
-    string WhyNot => Slots.Count(s => s.On) < 2 ? "Add a second fighter: press attack on an empty box for a computer player, or join with another keyboard half or controller"
+    bool TeamsOn => Game.Prefs.Teams && !InTournament;
+    string WhyNot => InTournament && Slots.Count(s => s.On) < 2 ? "Both people need to join: press attack" : Slots.Count(s => s.On) < 2 ? "Add a second fighter: press attack on an empty box for a computer player, or join with another keyboard half or controller"
         : Slots.Any(s => s.On && !s.Ready) ? "Waiting for everyone to pick" : "Everyone is on the same team";
 
     /// What a panel shows: the fighter picked, or the one under the marker.
@@ -47,6 +48,7 @@ public sealed partial class Screens
 
     int Join(int device)
     {
+        if (InTournament) return JoinBout(device);
         int i = Array.FindIndex(Slots, s => !s.On); if (i < 0) { Note("All four places are taken"); return -1; }
         Slots[i].On = true; Slots[i].Ready = false; Slots[i].Cpu = 0; Slots[i].Device = device;
         marks.Remove(device); MarkOf(i); Game.Sfx.Play("back", -8, 0); return i;
@@ -66,6 +68,7 @@ public sealed partial class Screens
         if (me < 0)
         {
             if (e.Kind is Nav.Ok or Nav.Start) Join(e.Device);
+            else if (e.Kind == Nav.Back && InTournament) Back();
             else if (e.Kind == Nav.Back && !Slots.Any(s => s.On && s.Cpu == 0)) Back();
             return;
         }
@@ -86,6 +89,7 @@ public sealed partial class Screens
                     case Nav.Up: if (m.Cell < Cols) m.Zone = Zone.Rules; else m.Cell -= Cols; break;
                     case Nav.Down: if (m.Cell >= Cols) { if (m.Target == me) { m.Zone = Zone.Panels; m.Panel = me; } } else m.Cell += Cols; break;
                     case Nav.Level: m.Cell = Random.Shared.Next(12); break;
+                    case Nav.Team: if (m.Target == me) NextName(own); break;
                     case Nav.Ok: Choose(m, me); break;
                     case Nav.Back:
                         if (m.Target != me) { if (!Slots[m.Target].Ready) Clear(Slots[m.Target]); m.Target = me; m.Zone = Zone.Panels; m.Cell = CellOf(own.Fighter); }
@@ -101,15 +105,15 @@ public sealed partial class Screens
                     case Nav.Up: if (own.Ready) m.Zone = Zone.Rules; else m.Zone = Zone.Grid; break;
                     case Nav.Ok: PressPanel(m, me); break;
                     case Nav.Back: own.Ready = false; m.Zone = Zone.Grid; m.Cell = CellOf(own.Fighter); break;
-                    case Nav.Level: if (Slots[m.Panel] is { On: true, Cpu: > 0 } c) c.Cpu = c.Cpu % 9 + 1; else if (m.Panel == me) NextName(own); break;
+                    case Nav.Level: if (Slots[m.Panel] is { On: true, Cpu: > 0 } c) c.Cpu = InTournament ? c.Cpu : c.Cpu = c.Cpu % 9 + 1; else if (m.Panel == me) NextName(own); break;
                     case Nav.Team: if (Slots[m.Panel].On && (Slots[m.Panel].Cpu > 0 || m.Panel == me)) NextTeam(Slots[m.Panel]); break;
-                    case Nav.Remove: if (Slots[m.Panel] is { On: true, Cpu: > 0 } r) Clear(r); break;
+                    case Nav.Remove: if (!InTournament && Slots[m.Panel] is { On: true, Cpu: > 0 } r) Clear(r); break;
                 }
                 break;
         }
     }
 
-    void NextTeam(Slot s) { if (Game.Prefs.Teams) s.Team = (s.Team + 1) % 4; else Note("Teams are off. Turn them on in the rules at the top"); }
+    void NextTeam(Slot s) { if (!TeamsOn && s.Cpu == 0) NextName(s); else if (TeamsOn) s.Team = (s.Team + 1) % 4; else Note("Teams are off. Turn them on in the rules at the top"); }
 
     void Choose(Marker m, int me)
     {
@@ -121,6 +125,7 @@ public sealed partial class Screens
     void PressPanel(Marker m, int me)
     {
         var s = Slots[m.Panel];
+        if (InTournament && m.Panel != me) return;
         if (!s.On) { s.On = true; s.Cpu = 3; s.Device = -1; s.Ready = false; Pick(m, m.Panel); Ok(); }
         else if (s.Cpu > 0) { Pick(m, m.Panel); Ok(); }
         else if (m.Panel == me) { if (s.Ready) Begin(); else m.Zone = Zone.Grid; }
@@ -145,10 +150,10 @@ public sealed partial class Screens
 
     void DrawSelect()
     {
-        Text(Bold, new(0, 62), "Champion Selection", 48, Gold, HorizontalAlignment.Center, 1600, 14);
+        Text(Bold, new(0, 62), bout != null ? $"{Cup!.NameOf(bout.A)} against {Cup.NameOf(bout.B)}" : "Champion Selection", 48, Gold, HorizontalAlignment.Center, 1600, 14);
         var r = Game.Prefs; var bar = new Rect2(330, 84, 940, 50); bool ruled = marks.Values.Any(m => m.Zone == Zone.Rules);
         Plate(bar, ruled || Over(bar) ? new Color("e0602f") : Card, ruled ? 3 : 0);
-        string rules = $"{(r.Timed ? "Timed" : $"Stock, {r.Lives} {(r.Lives == 1 ? "life" : "lives")}")}   ·   {r.Minutes} minutes   ·   {(r.Teams ? "Teams" : "Free for all")}" + (r.Teams && r.TeamDamage ? "   ·   Team damage" : "") + (r.Items ? "   ·   Items" : "") + (r.Hazards ? "   ·   Hazards" : "") + "      (change)";
+        string rules = $"{(r.Timed ? "Timed" : $"Stock, {r.Lives} {(r.Lives == 1 ? "life" : "lives")}")}   ·   {r.Minutes} minutes   ·   {(TeamsOn ? "Teams" : InTournament ? "One against one" : "Free for all")}" + (TeamsOn && r.TeamDamage ? "   ·   Team damage" : "") + (r.Items ? "   ·   Items" : "") + (r.Hazards ? "   ·   Hazards" : "") + "      (change)";
         Text(Bold, new(330, 117), rules, 21, Colors.White, HorizontalAlignment.Center, 940, 5);
         hot.Add((bar, () => { Go(Page.Rules); back.Push(Page.Select); }));
 
@@ -170,16 +175,16 @@ public sealed partial class Screens
         }
 
         for (int i = 0; i < 12; i++) Text(Bold, CellRect(i).Position + new Vector2(0, 143), Game.Data.Fighters[Main.Roster[i]].Name, 20, Colors.White, HorizontalAlignment.Center, 200, 7);
-        for (int i = 0; i < 4; i++) DrawPanel(i);
+        for (int i = 0; i < (InTournament ? 2 : 4); i++) DrawPanel(i);
         if (AllReady)
         {
             var b = new Rect2(-20, 485, 1640, 62); float p = 0.85f + 0.15f * MathF.Sin(clock * 0.12f); DrawRect(b, new Color("e0602f") with { A = 0.96f }); DrawRect(new(-20, 485, 1640, 5), Gold with { A = p }); DrawRect(new(-20, 542, 1640, 5), Gold with { A = p });
             Text(Bold, new(0, 529), "READY!  Press Enter, Start or attack to choose a stage", 38, Colors.White, HorizontalAlignment.Center, 1600, 12); hot.Add((b, Begin));
         }
-        Foot("Join: attack (G or L) or A.   Attack picks, special goes back, jump picks at random.   Esc leaves.");
+        Foot("Join: attack (G or L) or A.   Attack picks, special goes back, jump picks at random, grab changes who you are.   Esc leaves.");
     }
 
-    Color Panel(int i) => Game.Prefs.Teams ? Overlay.Palette[Slots[i].Team] : Overlay.Palette[i];
+    Color Panel(int i) => TeamsOn ? Overlay.Palette[Slots[i].Team] : Game.SideColours(Slots)[i];
 
     void DrawPanel(int i)
     {
@@ -187,6 +192,10 @@ public sealed partial class Screens
         var on = marks.Where(m => m.Value.Zone == Zone.Panels && m.Value.Panel == i).Select(m => SlotOf(m.Key)).Where(x => x >= 0).ToList();
         Plate(r, s.On ? Card : new Color(0.13f, 0.10f, 0.19f, 0.6f), on.Count > 0 ? 6 : s.On ? 3 : 0, on.Count > 0 ? Overlay.Palette[on[0]] : Panel(i));
         hot.Add((r, () => Click((m, me) => { m.Panel = k; if (Slots[k] is { On: true, Cpu: 0 } && k != me) return; if (k == me && Slots[me].Ready) { Slots[me].Ready = false; m.Target = me; m.Zone = Zone.Grid; m.Cell = CellOf(Slots[me].Fighter); return; } m.Zone = Zone.Panels; PressPanel(m, me); })));
+        if (!s.On && InTournament)
+        {
+            Text(Bold, r.Position + new Vector2(0, 140), Cup!.NameOf(reserved[i]), 40, Panel(i), HorizontalAlignment.Center, 355); Text(Body, r.Position + new Vector2(0, 190), "Press attack or A to join", 22, Colors.White, HorizontalAlignment.Center, 355); return;
+        }
         if (!s.On)
         {
             Text(Bold, r.Position + new Vector2(0, 150), "+", 90, Faint, HorizontalAlignment.Center, 355); Text(Body, r.Position + new Vector2(0, 205), "Press attack to join", 20, Faint, HorizontalAlignment.Center, 355); Text(Body, r.Position + new Vector2(0, 232), "or pick this box for a computer player", 17, Faint, HorizontalAlignment.Center, 355);
@@ -198,11 +207,11 @@ public sealed partial class Screens
         if (s.Cpu == 0) { Text(Body, r.Position + new Vector2(18, 70), Controls.DeviceName(s.Device), 15, Colors.White, HorizontalAlignment.Left, 130, 4); DrawName(i, r); }
         else
         {
-            Text(Body, r.Position + new Vector2(18, 76), $"Level {s.Cpu}", 20, Colors.White);
-            Button(new(r.Position + new Vector2(18, 88), new(44, 36)), "-", () => s.Cpu = Math.Max(1, s.Cpu - 1)); Button(new(r.Position + new Vector2(68, 88), new(44, 36)), "+", () => s.Cpu = Math.Min(9, s.Cpu + 1));
-            Button(new(r.Position + new Vector2(18, 178), new(94, 32)), "Remove", () => { foreach (var m in marks.Values) if (m.Target == k) { m.Target = SlotOf(marks.First(x => x.Value == m).Key); m.Zone = Zone.Panels; } Clear(s); }, null, 16);
+            Text(Body, r.Position + new Vector2(18, 76), $"Level {s.Cpu}", 20, Colors.White); if (InTournament) Text(Bold, r.Position + new Vector2(18, 110), s.Name, 20, Colors.White);
+            if (!InTournament) Button(new(r.Position + new Vector2(18, 88), new(44, 36)), "-", () => s.Cpu = Math.Max(1, s.Cpu - 1)); if (!InTournament) Button(new(r.Position + new Vector2(68, 88), new(44, 36)), "+", () => s.Cpu = Math.Min(9, s.Cpu + 1));
+            if (!InTournament) Button(new(r.Position + new Vector2(18, 178), new(94, 32)), "Remove", () => { foreach (var m in marks.Values) if (m.Target == k) { m.Target = SlotOf(marks.First(x => x.Value == m).Key); m.Zone = Zone.Panels; } Clear(s); }, null, 16);
         }
-        if (Game.Prefs.Teams) Button(new(r.Position + new Vector2(18, 134), new(94, 34)), Overlay.TeamNames[s.Team], () => NextTeam(s), Panel(i).Darkened(0.35f), 17);
+        if (TeamsOn) Button(new(r.Position + new Vector2(18, 142), new(94, 34)), Overlay.TeamNames[s.Team], () => NextTeam(s), Panel(i).Darkened(0.35f), 17);
         DrawRect(new(r.Position + new Vector2(3, 272), new(349, 55)), Panel(i).Darkened(0.45f) with { A = 0.9f });
         Text(Bold, r.Position + new Vector2(14, 308), f.Name, 27, Colors.White); Text(Body, r.Position + new Vector2(200, 306), s.Ready ? f.Class : "choosing...", 17, s.Ready ? Colors.White : Gold, HorizontalAlignment.Right, 140, 4);
         if (on.Count > 0 && s.Cpu > 0) Text(Body, r.Position + new Vector2(14, 264), "Jump: level   Grab: team   Shield: remove", 13, Colors.White, HorizontalAlignment.Left, -1, 4);
