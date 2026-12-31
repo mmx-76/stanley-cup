@@ -302,6 +302,22 @@ Head("Old saves, Dazzle's reach and the glide");
     w = New(); a = w.Fighters[0]; d = w.Fighters[1]; a.Place(new(0, 0), 1); d.Place(new(0.4f, 3.4f), -1); a.StartMove(tom.Moves["special_neutral"]); Wait(w, 16); Check(d.State == State.Stunned, "Dazzle catches somebody above");
 }
 
+Head("Letting go of Foxy's flag");
+{
+    // Presses the button on one frame after the climb starts, and says what happened
+    (World w, Fighter f) Fly() { var w = New(); w = new World(rules, data.Feels["balanced"], stage, data.Fighters["foxy"], tom); var f = w.Fighters[0]; w.Fighters[1].Place(new(8, 0), -1); f.Place(new(-4, 3), 1); Step(w, new() { Y = 1, Special = true }); return (w, f); }
+    float Peak(bool mash) { var (w, f) = Fly(); float top = 0; for (int t = 0; t < 200 && !f.Grounded; t++) { bool falling = f.State == State.Helpless && f.Vel.Y <= 0; if (falling) break; Step(w, new() { Attack = mash && t % 2 == 0 }); if (f.Vel.Y > 0 && f.MoveFrame > 1) Check(f.Move?.Id == "special_up" || f.State == State.Helpless, "the climb can't be cancelled"); top = MathF.Max(top, f.Pos.Y); } return top; }
+    float plain = Peak(false), mashed = Peak(true); Console.WriteLine($"  climbs to {plain:0.00} m, or {mashed:0.00} m while mashing attack"); Check(MathF.Abs(plain - mashed) < 0.01f, "mashing attack must not change the climb");
+    foreach (var (name, input, want) in new (string, InputFrame, string?)[] { ("attack", new() { Attack = true }, "air_neutral"), ("down attack", new() { Y = -1, Attack = true }, "air_down"), ("special", new() { Special = true }, "special_neutral"), ("up special", new() { Y = 1, Special = true }, null), ("nothing", default, null) })
+    {
+        var (w, f) = Fly(); int wait = 0; while (!(f.State == State.Helpless && f.Vel.Y < -1) && wait++ < 200) Step(w);
+        Check(f.State == State.Helpless && !f.Grounded, "she should be gliding"); Step(w, input);
+        Check(f.Move?.Id == want && (want != null || f.State == State.Helpless), $"{name} while gliding gave {f.Move?.Id ?? "no move"}, {f.State}");
+        if (want == null) continue;
+        Wait(w, 1); for (int t = 0; t < 90 && f.Move != null; t++) Step(w); if (!f.Grounded) { Step(w, new() { Y = 1, Special = true }); Check(f.Move?.Id != "special_up", "letting go doesn't give the climb back"); }
+    }
+}
+
 // ------------------------------------------------------------------ traps, stun, stale, floor
 Head("Traps, stuns, stale moves and floor recovery");
 {

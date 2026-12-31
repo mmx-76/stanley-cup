@@ -107,7 +107,7 @@ Choices made without asking, all easy to change.
 - The fight theme was written from max's recording and plays in all fights unless Options, Fight music is changed. The recording isn't in the project or the game.
 - "Flash their shade" was read as: tinted with the colour of the damage number when hit, and a quick blink every two seconds from 100%.
 - Foxy's tag is left blank, because the real one shows contact details. Her photos aren't in the project or the game.
-- Foxy's glide is a value on the move (`glide`, 0.55 of her usual falling speed) and any recovery move could use it.
+- Foxy's glide is a value on the move (`glide`, 0.55 of her usual falling speed) and any recovery move could use it. Attack or special lets go of the flag once she is falling, and that attack comes out. The climb can't be cut short, and pressing up special again keeps the glide.
 - "Neutral heavy" for Tom's Dazzle was read as his neutral special. It now reaches from his head to about 3.7 m up and no longer hits in front.
 - Pops: one for each fighter and three in all. Raising a shield gives a small burst with no word; blocking a hit gives the word. Hits of 12% or more also pop.
 - Leaving a battle saves nothing. Results still lead back to Champion Selection.
