@@ -7,20 +7,25 @@ public struct InputFrame
 {
     public float X, Y;
     public bool Jump, Attack, Special, Shield, Grab;
+    /// Forces a smash, whatever the timing. Used by the right stick and by CPU players.
+    public bool Flick;
 }
 
 public enum State
 {
     Idle, Walk, Dash, Run, Crouch, JumpSquat, Air, Landing, Attack,
     Hitstun, Down, Getup, GetupRoll, Tech, TechRoll, Stunned, Tripped, Helpless, Dead, Respawn,
+    Shield, ShieldStun, ShieldDrop, SpotDodge, Roll, AirDodge, Holding, Held, Released, Ledge, LedgeClimb, LedgeRoll, Out,
 }
 
-public sealed class Fighter(World world, int id, FighterDef def)
+public sealed partial class Fighter(World world, int id, FighterDef def)
 {
     public const float Dt = 1f / 60f;
     const float Hard = 0.75f, Soft = 0.2f;
 
     public readonly int Id = id;
+    public int Team = id;
+    public int Lives = -1;       // -1 is endless
     public FighterDef Def = def;
     readonly World W = world;
     /// The shared rules, with this fighter's own timings on top.
@@ -35,7 +40,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
     public int Frame;            // frames spent in this state, 1 on its first frame
     public int JumpsLeft = 1, Coyote;
     public bool UsedRecovery;
-    public PlatformDef? OnPlatform;
+    public Platform? OnPlatform;
     int dropThrough;
     int riseWindow;              // frames left in which letting go of jump gives a short hop
     float takeoffY;
@@ -58,6 +63,9 @@ public sealed class Fighter(World world, int id, FighterDef def)
     bool launchPending;
     public float LastLaunchSpeed;
     int rollDir;
+    public int GuardUsed, SinceHit;
+    public Vector2 Wind;         // pushed along this frame, without being hurt
+    Vector2 aim;
 
     // Controls
     public InputFrame In;
@@ -70,6 +78,8 @@ public sealed class Fighter(World world, int id, FighterDef def)
     int techLeft, techLock;
 
     public float SpeedMul => Def.Speed / 100f;
+    public float FullHop => Feel.FullHop * Def.Jump / 100f;
+    public float TopFall => Feel.FallSpeed * Def.FallSpeed / 100f;
     public float AirMax => R.AirSpeed * SpeedMul;
     public bool OnGroundState => State is State.Idle or State.Walk or State.Dash or State.Run or State.Crouch;
     public bool Actionable => OnGroundState || State == State.Air;
@@ -89,6 +99,8 @@ public sealed class Fighter(World world, int id, FighterDef def)
 
         if (bufJump > 0) bufJump--;
         if (bufAct > 0) bufAct--;
+        if (bufGrab > 0) bufGrab--;
+        if (bufShield > 0) bufShield--;
         if (techLeft > 0) techLeft--;
         if (techLock > 0) techLock--;
 
@@ -100,12 +112,14 @@ public sealed class Fighter(World world, int id, FighterDef def)
             bufAct = R.BufferFrames + 1;
             bufSpecial = spc;
             bufX = i.X; bufY = i.Y;
-            bufFlick = hardY ? yAge <= R.SmashWindow : hardX && xAge <= R.SmashWindow;
+            bufFlick = i.Flick || (hardY ? yAge <= R.SmashWindow : hardX && xAge <= R.SmashWindow);
         }
         else if (bufAct > 0 && bufX == 0 && bufY == 0 && (xAge == 0 || yAge == 0) && bufAct >= R.BufferFrames + 1 - R.LateDirection)
         {
             bufX = i.X; bufY = i.Y; bufFlick = true;
         }
+        if (i.Grab && !prev.Grab) bufGrab = R.BufferFrames + 1;
+        if (i.Shield && !prev.Shield) bufShield = R.BufferFrames + 1;
         if (i.Shield && !prev.Shield && techLock == 0) { techLeft = R.TechWindow; techLock = R.TechLockout; }
     }
 
@@ -155,6 +169,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
     {
         Move = m;
         MoveFrame = 1;
+        GuardUsed = 0; aim = Vector2.Zero;
         ChargeFrames = 0;
         Charging = false;
         TetherTo = null;
@@ -183,6 +198,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
     public void Step(in InputFrame input)
     {
         ReadInput(input);
+        if (State == State.Out) return;
         if (State == State.Dead)
         {
             if (++Frame >= R.RespawnDelay) W.Respawn(this);
@@ -196,6 +212,8 @@ public sealed class Fighter(World world, int id, FighterDef def)
         if (Invincible > 0) Invincible--;
         if (EffectImmune > 0) EffectImmune--;
         if (dropThrough > 0) dropThrough--;
+        DefenceTimers();
+        if (++SinceHit > 240 && Grounded) LastHitBy = -1;   // falling long after a hit is nobody's KO
         Frame++;
 
         switch (State)
@@ -207,7 +225,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
                 break;
             case State.Air:
                 ShortHopCheck();
-                if (!TryAct()) AirControl(1);
+                if (!TryDefend() && !TryAct()) AirControl(1);
                 if (Coyote > 0) Coyote--;
                 break;
             case State.Helpless: AirControl(0.8f); break;
@@ -226,7 +244,8 @@ public sealed class Fighter(World world, int id, FighterDef def)
                 break;
             case State.Stunned: case State.Tripped:
                 Friction(1);
-                if (--EffectLeft <= 0) { EffectImmune = R.EffectImmunity; Set(Grounded ? State.Idle : State.Air); }
+                if (Broken && Mashed()) EffectLeft -= R.MashFrames;
+                if (--EffectLeft <= 0) { Broken = false; EffectImmune = R.EffectImmunity; Set(Grounded ? State.Idle : State.Air); }
                 break;
             case State.Down: StepDown(); break;
             case State.Getup: Friction(1); if (Frame >= R.GetupFrames) Set(State.Idle); break;
@@ -240,15 +259,20 @@ public sealed class Fighter(World world, int id, FighterDef def)
                 bool wants = Frame > 12 && (MathF.Abs(In.X) >= Hard || MathF.Abs(In.Y) >= Hard || bufJump > 0 || bufAct > 0);
                 if (wants || Frame >= R.RespawnHover) { Set(State.Air); Invincible = R.RespawnInvincible; }
                 return;
+            default: StepDefence(); break;
         }
-        if (Hitstop == 0) Integrate();
+        if (Hitstop > 0 || State is State.Ledge or State.LedgeClimb or State.LedgeRoll or State.Held) return;
+        Integrate();
+        TryLedge();
     }
 
-    void Friction(float k) => Vel.X = Geo.Toward(Vel.X, 0, R.GroundFriction * k * Dt);
+    void Friction(float k) => Vel.X = Geo.Toward(Vel.X, 0, R.GroundFriction * k * (Slip > 0 ? R.SlipGrip : 1) * Dt);
+
+    float Grip => R.GroundAccel * (Slip > 0 ? R.SlipGrip : 1);
 
     void GroundControl()
     {
-        if (TryAct()) return;
+        if (TryDefend() || TryAct()) return;
         Tumbling = false;
         float x = In.X;
         int dir = MathF.Sign(x);
@@ -274,7 +298,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
         {
             Facing = dir;
             if (State != State.Walk) { Set(State.Walk); Frame = 1; }
-            Vel.X = Geo.Toward(Vel.X, x / Hard * R.WalkSpeed * SpeedMul * 1.5f, R.GroundAccel * Dt);
+            Vel.X = Geo.Toward(Vel.X, x / Hard * R.WalkSpeed * SpeedMul * 1.5f, Grip * Dt);
             return;
         }
         // A hard push starts a dash straight away, then settles into a run.
@@ -283,17 +307,17 @@ public sealed class Fighter(World world, int id, FighterDef def)
             bool turning = State is State.Run or State.Dash;
             Facing = dir;
             Set(State.Dash); Frame = 1;
-            Vel.X = dir * R.DashSpeed * SpeedMul * (turning && Vel.X * dir < 0 ? 0.35f : 1);
+            if (Slip == 0) Vel.X = dir * R.DashSpeed * SpeedMul * (turning && Vel.X * dir < 0 ? 0.35f : 1);
             W.Emit(Ev.Dash, Pos, Id, dir);
             return;
         }
         if (State == State.Dash)
         {
-            Vel.X = Geo.Toward(Vel.X, dir * R.DashSpeed * SpeedMul, R.GroundAccel * Dt);
+            Vel.X = Geo.Toward(Vel.X, dir * R.DashSpeed * SpeedMul, Grip * Dt);
             if (Frame > R.DashFrames) Set(State.Run);
             return;
         }
-        Vel.X = Geo.Toward(Vel.X, dir * R.RunSpeed * SpeedMul, R.GroundAccel * Dt);
+        Vel.X = Geo.Toward(Vel.X, dir * R.RunSpeed * SpeedMul, Grip * Dt);
     }
 
     float HopSpeed(float height) => MathF.Sqrt(2 * Feel.Gravity * height);
@@ -302,7 +326,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
     {
         LeaveGround();
         Coyote = 0;
-        Vel.Y = HopSpeed(Feel.FullHop);
+        Vel.Y = HopSpeed(FullHop);
         takeoffY = Pos.Y;
         riseWindow = R.ShortHopWindow;
         float vx = Vel.X * R.JumpCarry;
@@ -320,14 +344,14 @@ public sealed class Fighter(World world, int id, FighterDef def)
         riseWindow--;
         if (!jumpReleased) return;
         riseWindow = 0;
-        float left = takeoffY + Feel.ShortHop - Pos.Y;
+        float left = takeoffY + Feel.ShortHop * Def.Jump / 100f - Pos.Y;
         Vel.Y = MathF.Min(Vel.Y, left > 0 ? HopSpeed(left) : 0);
     }
 
     void DoubleJump()
     {
         JumpsLeft--;
-        Vel.Y = HopSpeed(Feel.FullHop * R.DoubleJump);
+        Vel.Y = HopSpeed(FullHop * R.DoubleJump);
         if (MathF.Abs(In.X) > Soft) Vel.X = In.X * AirMax;
         FastFalling = false;
         Tumbling = false;
@@ -349,7 +373,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
         else Vel.X = Geo.Toward(Vel.X, 0, R.AirFriction * Dt);
 
         // Down fast-falls from the top of the jump. Pressing it slightly early works too.
-        if (!FastFalling && In.Y <= -Hard && Vel.Y <= 0 && yAge <= 8) { FastFalling = true; Vel.Y = -Feel.FallSpeed * R.FastFall; W.Emit(Ev.FastFall, Pos, Id); }
+        if (!FastFalling && In.Y <= -Hard && Vel.Y <= 0 && yAge <= 8) { FastFalling = true; Vel.Y = -TopFall * R.FastFall; W.Emit(Ev.FastFall, Pos, Id); }
     }
 
     void LeaveGround() { Grounded = false; OnPlatform = null; FastFalling = false; }
@@ -385,6 +409,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
         Charging = false;
         MoveFrame++;
 
+        if (m.JumpFrom > 0 && MoveFrame >= m.JumpFrom && bufJump > 0 && Grounded) { bufJump = 0; Move = null; Takeoff(); return; }
         if (m.Next != null && MoveFrame >= m.NextFrom && bufAct > 0 && !bufSpecial && DirOf(bufX, bufY) == "neutral")
         {
             bufAct = 0;
@@ -396,11 +421,27 @@ public sealed class Fighter(World world, int id, FighterDef def)
         if (MoveFrame == m.Startup + 1)
         {
             W.Emit(Ev.Swing, Pos, Id, m.Hits.Count > 0 ? m.Hits[0].Damage : 0, m.Id);
+            if (m.Id.StartsWith("throw_")) ThrowNow(m);
             if (m.Spawn != null) W.SpawnEntity(this, Def.Projectiles[m.Spawn]);
             if (m.Tether != null && W.FindLedge(this, m.Tether.Range) is Vector2 a) { TetherTo = a; W.Emit(Ev.Tether, a, Id); return; }
         }
 
         bool moved = false;
+        if (m.Aim is { } am && MoveFrame >= am.From && MoveFrame <= am.To)
+        {
+            if (MoveFrame == am.From)
+            {
+                var hold = new Vector2(In.X, In.Y);
+                if (am.Level) aim = new(MathF.Abs(In.X) > Soft ? MathF.Sign(In.X) : Facing, 0);
+                else if (am.Full) aim = hold.Length() < Soft ? Vector2.UnitY : Vector2.Normalize(hold);
+                else { float a = (90 - Math.Clamp(In.X, -1, 1) * am.Tilt) * MathF.PI / 180; aim = new(MathF.Cos(a), MathF.Sin(a)); }
+                if (Grounded && aim.Y < 0) aim.Y = 0;
+                if (!am.Level && MathF.Abs(aim.X) > 0.2f) Facing = MathF.Sign(aim.X);
+            }
+            Vel = aim * am.Speed; moved = true;
+            if (aim.Y > 0 && Grounded) LeaveGround();
+        }
+        else if (m.Aim is { Full: true } done && MoveFrame == done.To + 1) Vel *= 0.15f;
         foreach (var mo in m.Motion)
         {
             if (MoveFrame < mo.From || MoveFrame > mo.To) continue;
@@ -420,12 +461,13 @@ public sealed class Fighter(World world, int id, FighterDef def)
         get
         {
             if (State != State.Attack || Move == null) return false;
+            if (Move.Aim is { Level: false } a && MoveFrame >= a.From && MoveFrame <= a.To) return true;
             foreach (var mo in Move.Motion) if (mo.Vy != null && MoveFrame >= mo.From && MoveFrame <= mo.To) return true;
             return false;
         }
     }
 
-    /// The rope pulls the fighter to the ledge, then hops them up onto the stage.
+    /// The rope pulls the fighter to the ledge.
     void StepTether(Vector2 ledge, MoveDef m)
     {
         var d = ledge - Pos;
@@ -433,13 +475,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
         Launch = Vector2.Zero;
         LeaveGround();
         if (d.Length() > step) { Vel = Vector2.Normalize(d) * m.Tether.PullSpeed; return; }
-        Pos = ledge;
-        int inward = ledge.X < W.Stage.Left + 1 ? 1 : -1;
-        Facing = inward;
-        Vel = new Vector2(inward * 5f, HopSpeed(m.Tether.HopHeight + (W.Stage.Top - ledge.Y)));
-        Move = null; TetherTo = null;
-        Set(State.Air);
-        W.Emit(Ev.Jump, Pos, Id);
+        GrabLedge(ledge.X < W.Stage.Left + 1 ? -1 : 1);
     }
 
     public IEnumerable<(HitDef hit, Capsule shape)> ActiveHits()
@@ -492,10 +528,11 @@ public sealed class Fighter(World world, int id, FighterDef def)
     public void TakeHit(HitDef h, float damage, float knockMult, int dir, int attacker, int hitstop)
     {
         Damage = MathF.Min(999, Damage + damage);
-        LastHitBy = attacker;
+        LastHitBy = attacker; SinceHit = 0;
         Hitstop = hitstop;
-        Move = null; Charging = false; TetherTo = null;
-        UsedRecovery = false;
+        DropHolds();
+        Move = null; Charging = false; TetherTo = null; Broken = false;
+        UsedRecovery = false; UsedAirDodge = false; ledgeFresh = true;
         riseWindow = 0;
         if (h.Effect != "")
         {
@@ -564,22 +601,24 @@ public sealed class Fighter(World world, int id, FighterDef def)
         if (Grounded) Vel.Y = 0;
         else if (!VerticalHeld && TetherTo == null)
         {
-            float top = FastFalling ? Feel.FallSpeed * R.FastFall : Feel.FallSpeed;
+            float top = FastFalling ? TopFall * R.FastFall : TopFall;
             Vel.Y = MathF.Max(Vel.Y - Feel.Gravity * Dt, MathF.Min(-top, Vel.Y < -top ? Vel.Y + 60 * Dt : -top));
         }
         else vy0 = Vel.Y;
         float vyAvg = Grounded ? 0 : (vy0 + Vel.Y) / 2;
-        Pos += new Vector2(Vel.X + Launch.X, vyAvg + Launch.Y) * Dt;
+        Pos += new Vector2(Vel.X + Launch.X + Wind.X, vyAvg + Launch.Y + Wind.Y) * Dt;
+        Wind = Vector2.Zero;
         Launch *= R.LaunchDecay;
         if (Launch.LengthSquared() < 0.25f) Launch = Vector2.Zero;
 
         var s = W.Stage;
         if (Grounded)
         {
+            if (OnPlatform is { } ride) { Pos.X += ride.Move.X; Pos.Y = ride.Y; }
             float l = OnPlatform?.Left ?? s.Left, r = OnPlatform?.Right ?? s.Right;
             if (Pos.X >= l && Pos.X <= r) return;
             bool holdEdge = State is State.Attack or State.Getup or State.GetupRoll or State.TechRoll or State.Tech or State.Down or State.Tripped or State.Stunned or State.Landing
-                || (State is State.Idle or State.Crouch);
+                || (State is State.Idle or State.Crouch or State.Shield or State.ShieldStun or State.ShieldDrop or State.Roll or State.SpotDodge or State.Holding or State.Held or State.Released);
             if (holdEdge) { Pos.X = Math.Clamp(Pos.X, l, r); Vel.X = 0; Launch.X = 0; return; }
             LeaveGround();
             Coyote = R.CoyoteFrames;
@@ -593,9 +632,9 @@ public sealed class Fighter(World world, int id, FighterDef def)
         if (fall <= 0)
         {
             if (before.Y >= s.Top - 1e-3f && Pos.Y <= s.Top && Pos.X >= s.Left && Pos.X <= s.Right) { Land(s.Top, null); return; }
-            if (dropThrough == 0 && W.PlatformsOn)
-                foreach (var p in s.Platforms)
-                    if (before.Y >= p.Y - 1e-3f && Pos.Y <= p.Y && Pos.X >= p.Left && Pos.X <= p.Right) { Land(p.Y, p); return; }
+            if (dropThrough == 0)
+                foreach (var p in W.Platforms)
+                    if (W.Solid(p) && before.Y >= p.Y - p.Move.Y - 1e-3f && Pos.Y <= p.Y && Pos.X >= p.Left && Pos.X <= p.Right) { Land(p.Y, p); return; }
         }
 
         // Sides and underside of the main stage
@@ -626,14 +665,13 @@ public sealed class Fighter(World world, int id, FighterDef def)
         }
     }
 
-    void Land(float y, PlatformDef? platform)
+    void Land(float y, Platform? platform)
     {
         float impact = -(Vel.Y + Launch.Y);
         Pos.Y = y;
         Grounded = true;
         OnPlatform = platform;
-        Vel.Y = 0; Launch.Y = 0;
-        JumpsLeft = 1; UsedRecovery = false; FastFalling = false; riseWindow = 0; Coyote = 0;
+        LandReset();
         W.Emit(Ev.Land, Pos, Id, impact);
 
         if (Tumbling && (State is State.Hitstun or State.Air))
@@ -655,9 +693,12 @@ public sealed class Fighter(World world, int id, FighterDef def)
         {
             case State.Hitstun: case State.Stunned: break;
             case State.Helpless: Lag(14); break;
+            case State.AirDodge: Lag(R.AirDodgeLand); break;
+            case State.Holding: break;
             case State.Attack:
                 var m = Move!;
                 bool aerial = m.Id.StartsWith("air_");
+                if (m.OnLand != null && MoveFrame > m.Startup) { StartMove(Def.Moves[m.OnLand]); MoveFrame = 0; break; }
                 if (!aerial && !m.Helpless) break;           // other specials carry on after landing
                 bool struck = MoveFrame > m.Startup / 2 && MoveFrame < m.Total - 4;
                 Move = null; TetherTo = null;
@@ -677,6 +718,7 @@ public sealed class Fighter(World world, int id, FighterDef def)
         Grounded = p.Y <= W.Stage.Top + 1e-3f && p.X >= W.Stage.Left && p.X <= W.Stage.Right;
         if (Grounded) Pos.Y = W.Stage.Top;
         OnPlatform = null; Move = null; Charging = false; TetherTo = null;
+        ClearDefence();
         Hitstop = Hitstun = Invincible = EffectImmune = EffectLeft = 0;
         launchPending = false; Tumbling = false; FastFalling = false;
         JumpsLeft = 1; UsedRecovery = false; Coyote = 0; riseWindow = 0; dropThrough = 0;

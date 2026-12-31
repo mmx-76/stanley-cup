@@ -275,13 +275,13 @@ foreach (var (id, feel) in data.Feels)
         f.Place(new(side * 11.5f, -3.0f), -side); f.JumpsLeft = 0;
         bool dead = false; bool swung = false;
         for (int t = 0; t < 150; t++) { Step(w, new() { X = t is > 0 and < 60 ? -side : 0, Y = t == 0 ? 1 : 0, Special = t == 0 }); dead |= f.State == State.Dead; swung |= f.TetherTo != null; }
-        Check(!dead && f.Grounded && swung, $"{id}: lasso should pull Tom back from 3.5 m out and 3 m down (side {side})");
+        Check(!dead && (f.Grounded || f.State == State.Ledge) && swung, $"{id}: lasso should pull Tom back from 3.5 m out and 3 m down (side {side})");
     }
 {
-    // Letting go of everything after the throw must still end on the stage
+    // Letting go of everything after the throw must still end on the ledge
     var w = New(); var f = w.Fighters[0]; f.Place(new(-11.2f, -2.4f), 1); f.JumpsLeft = 0;
     for (int t = 0; t < 110; t++) { Step(w, new() { Y = t < 12 ? 1 : 0, Special = t < 12 }); if (args.Contains("trace")) Console.WriteLine($"{t} {f.State} {f.Pos} {f.Vel}"); }
-    Check(f.Grounded && f.Pos.Y == 0, $"lasso without holding a direction ends at {f.Pos} {f.State}");
+    Check(f.State == State.Ledge, $"lasso without holding a direction ends at {f.Pos} {f.State}");
 }
 {
     // No ledge in reach: a plain upward swing, then no more actions until landing.
@@ -332,6 +332,146 @@ Head("Traps, stuns, stale moves and floor recovery");
     Check(g.Move?.Id == "getup_attack", "attack while lying down should do the floor attack");
 }
 
+// ------------------------------------------------------------------ every fighter, every move
+Head("Every fighter, all 25 moves");
+{
+    int good = Moves.Run(data, Check, args.Contains("moves"));
+    Console.WriteLine($"  {good} of {data.Fighters.Count * Moves.Slots.Length} moves pass");
+    if (args.Contains("moves")) return 0;
+}
+
+// ------------------------------------------------------------------ M2: defence
+Head("Shields");
+{
+    var w = New(); var a = w.Fighters[0]; var d = w.Fighters[1];
+    int n = 0; while (a.State != State.Stunned && n < 600) { Step(w, new() { Shield = true }); n++; }
+    Console.WriteLine($"  a held shield lasts {n / 60f:0.0} s");
+    Check(n is >= 326 and <= 336, $"held shield lasts {n} frames, should be 330");
+    int stun = 0; while (a.State == State.Stunned && stun < 400) { Step(w); stun++; }
+    Check(stun is >= 205 and <= 215, $"shield break stuns for {stun}, should be 210");
+    w = New(); a = w.Fighters[0]; Wait(w, 332, new() { Shield = true }); stun = 0;
+    while (a.State == State.Stunned && stun < 400) { Step(w, new() { Attack = stun % 6 < 3 }); stun++; }
+    Check(stun < 150, $"mashing should shorten the stun, took {stun}");
+
+    (float dmg, float shield, State st) Into(MoveDef m)
+    {
+        var w2 = New(); var x = w2.Fighters[0]; var y = w2.Fighters[1]; x.Place(new(-0.5f, 0), 1); y.Place(new(0.5f, 0), -1);
+        Wait2(w2, 4); x.StartMove(m); State seen = State.Idle;
+        for (int i = 0; i < 40; i++) { Step(w2, default, new() { Shield = true }); if (y.State != State.Shield) { seen = y.State; if (seen == State.Held) break; } }
+        return (y.Damage, y.Shield, seen);
+    }
+    void Wait2(World w2, int k) { for (int i = 0; i < k; i++) Step(w2, default, new() { Shield = true }); }
+    var sm = Into(tom.Moves["smash_side"]);
+    Check(sm.dmg == 0 && sm.shield < 40 && sm.st == State.ShieldStun, $"a shield should stop a smash ({sm})");
+    Check(Into(tom.Moves["grab"]).st == State.Held, "a grab should beat a shield");
+    // Attacks beat grabs: both active on the same frame
+    w = New(); a = w.Fighters[0]; d = w.Fighters[1]; a.Place(new(-0.5f, 0), 1); d.Place(new(0.5f, 0), -1);
+    var quick = new MoveDef { Id = "q", Startup = tom.Moves["grab"].Startup, Active = 2, Recovery = 10, Hits = tom.Moves["jab1"].Hits };
+    a.StartMove(tom.Moves["grab"]); d.StartMove(quick); Wait(w, 14);
+    Check(a.Damage > 0 && d.State != State.Held, "an attack landing with a grab should win");
+}
+Head("Dodges");
+{
+    int SafeFrames(Func<int, InputFrame> press, bool air, int repeats = 0, FighterDef? who = null)
+    {
+        var w = who == null ? New() : new World(rules, data.Feels["balanced"], stage, who, tom); var f = w.Fighters[0]; f.Place(new(0, air ? 6 : 0), 1); f.DodgeStale = repeats;
+        int safe = 0; for (int i = 0; i < 60; i++) { Step(w, press(i)); if (f.Untouchable) safe++; }
+        return safe;
+    }
+    InputFrame Spot(int i) => new() { Shield = i < 4, Y = i is 1 or 2 ? -1 : 0 };
+    InputFrame Rolls(int i) => new() { Shield = i < 4, X = i is 1 or 2 ? 1 : 0 };
+    InputFrame Airs(int i) => new() { Shield = i < 4 };
+    Check(SafeFrames(Spot, false) == 14 && SafeFrames(Rolls, false) == 12 && SafeFrames(Airs, true) == 20, $"Tom's dodges are safe for {SafeFrames(Spot, false)}/{SafeFrames(Rolls, false)}/{SafeFrames(Airs, true)}, should be 14/12/20");
+    int fresh = SafeFrames(Rolls, false), tired = SafeFrames(Rolls, false, 3);
+    Check(tired < fresh - 3, $"repeated rolls should protect less ({fresh} to {tired})");
+    var w2 = New(); var g = w2.Fighters[0]; g.Place(new(0, 0), 1); for (int i = 0; i < 40; i++) Step(w2, Rolls(i));
+    Console.WriteLine($"  a roll covers {g.Pos.X:0.0} m, safe {fresh} frames fresh and {tired} after three in a row"); Check(g.Pos.X > 2.5f, "roll distance");
+}
+Head("Grabs and throws");
+{
+    int HeldFor(float dmg, bool mash)
+    {
+        var w = New(); var a = w.Fighters[0]; var d = w.Fighters[1]; a.Place(new(-0.5f, 0), 1); d.Place(new(0.5f, 0), -1); d.Damage = dmg; a.StartMove(tom.Moves["grab"]);
+        int n = 0; for (int i = 0; i < 260; i++) { Step(w, default, new() { Attack = mash && i > 12 && i % 6 < 3 }); if (d.State == State.Held) n++; else if (n > 0) break; }
+        return n;
+    }
+    int h0 = HeldFor(0, false), h100 = HeldFor(100, false), m0 = HeldFor(0, true);
+    Console.WriteLine($"  held {h0} frames at 0%, {h100} at 100%, {m0} at 0% when mashing");
+    Check(h0 > 40 && h100 > h0 + 50 && m0 < h0 - 10, "hold time should grow with damage and shrink with mashing");
+    foreach (var (x, y, want) in new[] { (1f, 0f, "throw_forward"), (-1f, 0f, "throw_back"), (0f, 1f, "throw_up"), (0f, -1f, "throw_down") })
+    {
+        var w = New(); var a = w.Fighters[0]; var d = w.Fighters[1]; a.Place(new(-0.5f, 0), 1); d.Place(new(0.5f, 0), -1);
+        string did = ""; float pum = 0; Vector2 v = default;
+        for (int i = 0; i < 90; i++)
+        {
+            Step(w, new() { Grab = i == 0, Attack = i == 20, X = i >= 45 ? x : 0, Y = i >= 45 ? y : 0 });
+            foreach (var e in w.Events) if (e.Type == Ev.Hit) { if (e.Text == "pummel") pum += e.Value; else did = e.Text; }
+            if (did != "" && v == default && d.Hitstop == 0) v = d.Launch;
+        }
+        Check(did == want && pum > 1, $"grab then direction: expected {want}, got '{did}', pummel {pum}");
+        Check(x > 0 ? v.X > 5 : x < 0 ? v.X < -5 : v.Y > 5, $"{want} launched {v}");
+        Check(d.GrabbedBy == null && a.Grabbed == null, want + " should let go");
+    }
+}
+Head("Ledges");
+{
+    World Hang(float dmg, out Fighter f, int side = 1)
+    {
+        var w = New(); f = w.Fighters[0]; w.Fighters[1].Place(new(-side * 6, 0), 1); f.Place(new(side * 8.6f, 0.2f), -side); f.Damage = dmg;
+        for (int i = 0; i < 60 && f.State != State.Ledge; i++) Step(w);
+        return w;
+    }
+    foreach (var (dmg, want) in new[] { (0f, 70), (50f, 50), (100f, 30), (180f, 30) })
+    {
+        var w = Hang(dmg, out var f); Check(f.State == State.Ledge && f.Invincible == want, $"ledge at {dmg}%: {f.State}, safe {f.Invincible}, should be {want}");
+    }
+    foreach (var (name, input, test) in new (string, InputFrame, Func<Fighter, bool>)[] { ("climb", new() { Y = 1 }, f => f.Grounded), ("roll", new() { Shield = true }, f => f.Grounded && f.Pos.X < 5.5f), ("jump", new() { Jump = true }, f => f.Pos.Y > 0.5f || f.Pos.X < 8), ("attack", new() { Attack = true }, f => f.Grounded), ("drop", new() { Y = -1 }, f => f.Pos.Y < -2) })
+        foreach (int side in new[] { -1, 1 })
+        {
+            var w = Hang(0, out var f, side); Wait(w, 12); bool attacked = false;
+            Step(w, input); for (int i = 0; i < 45; i++) { Step(w, name == "jump" ? new() { X = -side } : default); attacked |= f.Move?.Id == "ledge_attack"; }
+            if (side < 0) f.Pos.X *= -1;
+            Check(test(f) && (name != "attack" || attacked), $"ledge {name} (side {side}) ended at {f.Pos} {f.State}");
+        }
+    // Dropping and grabbing again gives no protection
+    var w3 = Hang(0, out var g); Wait(w3, 10); Step(w3, new() { Y = -1 }); g.Invincible = 0;
+    for (int i = 0; i < 100 && !(g.State == State.Ledge && i > 5); i++) Step(w3, new() { Jump = i is > 16 and < 24, X = i > 34 ? -1 : 0 });
+    Check(g.State == State.Ledge && g.Invincible == 0, $"grabbing again without landing: {g.State}, safe {g.Invincible}");
+}
+Head("Moving platforms, teams, matches");
+{
+    var moving = new StageDef { Name = "t", Left = -8, Right = 8, Top = 0, Bottom = -2.6f, BlastLeft = -18, BlastRight = 18, BlastTop = 14, BlastBottom = -9, Spawns = [-3, 3], Platforms = [new() { Left = -4, Right = -1, Y = 2.5f, SwingX = 3, SwingY = 0.8f, Period = 240 }] };
+    var w = new World(rules, data.Feels["balanced"], moving, tom, tom); var f = w.Fighters[0]; f.Place(new(-2.5f, 3.4f), 1);
+    for (int i = 0; i < 40; i++) Step(w);
+    float off = f.Pos.X - w.Platforms[0].Left; bool ok = f.OnPlatform != null;
+    for (int i = 0; i < 480; i++) { Step(w); ok &= f.OnPlatform != null && MathF.Abs(f.Pos.X - w.Platforms[0].Left - off) < 0.01f && f.Pos.Y == w.Platforms[0].Y; }
+    Check(ok, "a fighter should ride a moving platform");
+
+    var four = new World(rules, data.Feels["balanced"], stage, [0, 1, 0, 1], [tom, tom, tom, tom]);
+    four.Fighters[0].Place(new(-0.5f, 0), 1); four.Fighters[2].Place(new(0.5f, 0), -1); four.Fighters[1].Place(new(5, 0), 1); four.Fighters[3].Place(new(6, 0), 1);
+    four.Fighters[0].StartMove(tom.Moves["tilt_side"]); for (int i = 0; i < 20; i++) four.Step(default);
+    Check(four.Fighters[2].Damage == 0, "team damage off should protect team mates");
+    four.TeamDamage = true; four.Fighters[0].Place(new(-0.5f, 0), 1); four.Fighters[0].StartMove(tom.Moves["tilt_side"]); for (int i = 0; i < 20; i++) four.Step(default);
+    Check(four.Fighters[2].Damage > 0, "team damage on should not");
+
+    Match Go(MatchRules r, int players, int cpu, int seed, int[]? teams = null)
+    {
+        var m = new Match(data, r, "practice_yard", "balanced", Enumerable.Range(0, players).Select(i => new Entrant { Name = "P" + (i + 1), Cpu = cpu, Team = teams?[i] ?? i }).ToArray(), seed);
+        int guard = 0; while (!m.Done && guard++ < 60000) m.Step(default);
+        Check(m.Done && m.Winner != "" && m.Tallies.Count(t => t.Place == 1) == (r.Teams ? teams!.Count(t => t == m.Entrants[Array.FindIndex(m.Tallies, x => x.Place == 1)].Team) : 1), $"{players} players, timed {r.Timed}, teams {r.Teams}: match did not finish properly after {guard} frames ({m.Phase})");
+        Console.WriteLine($"  {(r.Timed ? "timed" : "stock")} {players} players{(r.Teams ? " in teams" : "")}, level {cpu}: {guard / 3600f:0.0} min, winner {m.Winner}, KOs {string.Join("/", m.Tallies.Select(t => t.Kos))}, falls {string.Join("/", m.Tallies.Select(t => t.Falls))} (own {string.Join("/", m.Tallies.Select(t => t.SelfKos))}), damage {string.Join("/", m.Tallies.Select(t => (int)t.Dealt))}");
+        return m;
+    }
+    Go(new(), 2, 9, 1); Go(new(), 2, 3, 2); Go(new(), 4, 6, 3); Go(new() { Timed = true, Minutes = 3 }, 3, 7, 4); Go(new() { Teams = true }, 4, 9, 5, [0, 1, 0, 1]); Go(new() { Teams = true, Timed = true, Minutes = 3 }, 3, 5, 6, [0, 1, 1]);
+    // Nobody moves: an exact tie goes to a decider, which still ends
+    var still = new Match(data, new() { Minutes = 3 }, "practice_yard", "balanced", [new() { Name = "A" }, new() { Name = "B" }], 1); int n = 0; bool decider = false;
+    while (!still.Done && n++ < 30000) { decider |= still.Phase == Phase.Decider; still.Step([default, new() { X = decider ? 1 : 0 }]); }
+    Check(decider && still.Winner == "A", $"tie should go to a one-life decider (winner '{still.Winner}')");
+    // At the time limit the most lives win, then the least damage
+    var lim = new Match(data, new() { Minutes = 3 }, "practice_yard", "balanced", [new() { Name = "A" }, new() { Name = "B" }], 1); for (int i = 0; i < 300; i++) lim.Step(default);
+    lim.World.Fighters[0].Damage = 20; while (!lim.Done) lim.Step(default); Check(lim.Winner == "B", "least damage should win at the time limit");
+}
+
 // ------------------------------------------------------------------ chaos
 Head("Random play");
 {
@@ -348,14 +488,14 @@ Head("Random play");
                     if (rng.Next(6) == 0)
                     {
                         float toward = w.Fighters[k].Pos.X < w.Fighters[1 - k].Pos.X ? 1 : -1;
-                        hold[k] = new() { X = rng.Next(3) == 0 ? 0 : rng.Next(4) == 0 ? -toward : toward * (rng.Next(4) == 0 ? 0.5f : 1), Y = rng.Next(6) switch { 0 => -1, 1 => 1, _ => 0 }, Jump = rng.Next(5) == 0, Attack = rng.Next(3) == 0, Special = rng.Next(7) == 0, Shield = rng.Next(8) == 0 };
+                        hold[k] = new() { X = rng.Next(3) == 0 ? 0 : rng.Next(4) == 0 ? -toward : toward * (rng.Next(4) == 0 ? 0.5f : 1), Y = rng.Next(6) switch { 0 => -1, 1 => 1, _ => 0 }, Jump = rng.Next(5) == 0, Attack = rng.Next(3) == 0, Special = rng.Next(7) == 0, Shield = rng.Next(8) == 0, Grab = rng.Next(12) == 0 };
                     }
                 w.Step(hold);
                 foreach (var e in w.Events) { if (e.Type == Ev.Ko) kos++; if (e.Type == Ev.Hit) hits++; if (e.Type == Ev.MoveStart) used.Add(e.Text); }
                 foreach (var f in w.Fighters)
                 {
                     if (!float.IsFinite(f.Pos.X + f.Pos.Y + f.Vel.X + f.Vel.Y)) { Check(false, $"{id}: broken position at {t}"); return 0; }
-                    bool inside = f.State != State.Dead && f.Pos.X > stage.Left + 0.5f && f.Pos.X < stage.Right - 0.5f && f.Pos.Y < -0.05f && f.Pos.Y + f.Def.Height > stage.Bottom + 0.05f;
+                    bool inside = f.State is not (State.Dead or State.Ledge or State.LedgeClimb or State.LedgeRoll or State.Held) && f.Pos.X > stage.Left + 0.5f && f.Pos.X < stage.Right - 0.5f && f.Pos.Y < -0.05f && f.Pos.Y + f.Def.Height > stage.Bottom + 0.05f;
                     if (inside) { Check(false, $"{id}: fighter inside the stage at {t}, {f.Pos}, {f.State}"); return 0; }
                     stuck[f.Id] = f.Actionable || f.State == State.Dead ? 0 : stuck[f.Id] + 1;
                     if (stuck[f.Id] > 1200) { Check(false, $"{id}: stuck in {f.State} at {t}"); return 0; }

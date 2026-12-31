@@ -35,7 +35,7 @@ public sealed class Practice
 
     public void AfterStep(Fighter d)
     {
-        bool still = d.Grounded && d.State == State.Idle && d.Hitstop == 0;
+        bool still = d.Grounded && d.State == State.Idle && d.Hitstop == 0 && d.GrabbedBy == null;
         calm = still ? calm + 1 : 0;
         if (HoldDamage is float v && calm >= 45) d.Damage = v;
     }

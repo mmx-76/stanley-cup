@@ -26,9 +26,11 @@ public sealed class HitDef
     public int Group { get; set; }
     /// True: launches away from the attacker, whichever side the rival is on.
     public bool Away { get; set; }
-    /// "", "stun" or "trip". Any fighter's move may use these.
+    /// "", "stun", "trip", "grab" (starts a hold) or "wind" (moves the rival without hurting; base is the speed). Any fighter's move may use these.
     public string Effect { get; set; } = "";
     public int EffectFrames { get; set; }
+    /// Goes through shields, like a grab.
+    public bool Unblockable { get; set; }
 }
 
 public sealed class ChargeDef
@@ -52,7 +54,35 @@ public sealed class TetherDef
 {
     public float Range { get; set; }
     public float PullSpeed { get; set; }
-    public float HopHeight { get; set; }
+}
+
+/// A burst of movement in a direction picked with the stick.
+public sealed class AimDef
+{
+    public int From { get; set; }
+    public int To { get; set; }
+    public float Speed { get; set; }
+    /// Most the path can lean from straight up, in degrees.
+    public float Tilt { get; set; } = 35;
+    /// Any direction at all, up if the stick is centred.
+    public bool Full { get; set; }
+    /// Left and right only, forward if the stick is centred.
+    public bool Level { get; set; }
+}
+
+/// An area that sends projectiles back or stops them.
+public sealed class GuardDef
+{
+    public int From { get; set; }
+    public int To { get; set; }
+    public float X { get; set; }
+    public float Y { get; set; }
+    public float? X2 { get; set; }
+    public float? Y2 { get; set; }
+    public float R { get; set; } = 0.6f;
+    public bool Reflect { get; set; }
+    /// How many projectiles one use can stop. 0 is no limit.
+    public int Count { get; set; }
 }
 
 public sealed class SwooshDef
@@ -80,9 +110,23 @@ public sealed class MoveDef
     /// Name of the projectile or trap created on the first active frame.
     public string? Spawn { get; set; }
     public TetherDef? Tether { get; set; }
+    public AimDef? Aim { get; set; }
+    public GuardDef? Guard { get; set; }
+    /// Landing during this move switches to another one (a shockwave after a dive).
+    public string? OnLand { get; set; }
+    /// Jump ends the move in a leap from this frame on.
+    public int JumpFrom { get; set; }
+    /// The fighter vanishes during the safe frames.
+    public bool Hidden { get; set; }
     /// Fighter can't act again until landing (recovery moves).
     public bool Helpless { get; set; }
     public bool OncePerAir { get; set; }
+    /// Frames of the move during which nothing can hit the fighter.
+    public int SafeFrom { get; set; }
+    public int SafeTo { get; set; }
+    /// Where a throw carries the rival by the time it lets go.
+    public float? HoldX { get; set; }
+    public float? HoldY { get; set; }
     /// Invincible frames counted from the start of the move.
     public int Invincible { get; set; }
     public List<SwooshDef> Swooshes { get; set; } = [];
@@ -96,7 +140,28 @@ public sealed class ProjectileDef
     public float X { get; set; }
     public float Y { get; set; }
     public float Speed { get; set; }
+    /// Upward speed when it appears.
+    public float Vy { get; set; }
     public bool Gravity { get; set; }
+    /// Share of normal gravity.
+    public float Heaviness { get; set; } = 1;
+    /// Times it bounces off the floor before settling, and how fast it leaves the floor.
+    public int Bounces { get; set; }
+    public float BounceSpeed { get; set; } = 7;
+    /// Turns back towards its owner after this many frames, and can hit again on the way.
+    public int ReturnAfter { get; set; }
+    /// Side to side wobble: height in metres and frames per wobble.
+    public float Wave { get; set; }
+    public int WavePeriod { get; set; } = 40;
+    /// Starts to fall after this many frames.
+    public int DropAfter { get; set; }
+    /// Upward acceleration, for things that curve.
+    public float Curve { get; set; }
+    /// How many appear at once, and the angle between them.
+    public int Count { get; set; } = 1;
+    public float Fan { get; set; }
+    /// Makes the floor slippery instead of hitting.
+    public bool Slip { get; set; }
     public int Life { get; set; } = 60;
     public int ArmDelay { get; set; }
     /// How many one fighter may have out at once. Making another removes the oldest.
@@ -115,6 +180,9 @@ public sealed class FighterDef
     public float Damage { get; set; } = 100;
     /// Timings that differ by fighter, by rule name. Anything left out uses rules.json.
     public Dictionary<string, float> Timing { get; set; } = [];
+    /// Top fall speed and full hop height, as a percentage of the feel preset.
+    public float FallSpeed { get; set; } = 100;
+    public float Jump { get; set; } = 100;
     public float Height { get; set; } = 2f;
     public float Width { get; set; } = 0.42f;
     public Dictionary<string, MoveDef> Moves { get; set; } = [];
@@ -184,6 +252,41 @@ public sealed class RulesDef
     public int DownMax { get; set; }
     public int GetupFrames { get; set; }
     public int GetupInvincible { get; set; }
+    // Shield
+    public int ShieldFrames { get; set; }
+    public float ShieldRegen { get; set; }
+    public float ShieldDamage { get; set; }
+    public float ShieldStunBase { get; set; }
+    public float ShieldStunPerDamage { get; set; }
+    public int ShieldDrop { get; set; }
+    public int ShieldBreakStun { get; set; }
+    public int MashFrames { get; set; }
+    // Dodges
+    public int DodgeStart { get; set; }
+    public int SpotDodgeFrames { get; set; }
+    public int DodgeRollFrames { get; set; }
+    public float DodgeRollDistance { get; set; }
+    public int AirDodgeFrames { get; set; }
+    public int AirDodgeLand { get; set; }
+    public float DodgeStaleSafe { get; set; }
+    public int DodgeStaleLag { get; set; }
+    public int DodgeStaleMax { get; set; }
+    public int DodgeForget { get; set; }
+    // Grabs
+    public float HoldBase { get; set; }
+    public float HoldPerDamage { get; set; }
+    public float HoldMax { get; set; }
+    public int GrabImmunity { get; set; }
+    // Ledges
+    public float LedgeReach { get; set; }
+    public float LedgeSafe { get; set; }
+    public float LedgeSafeHurt { get; set; }
+    public int LedgeMax { get; set; }
+    public int LedgeClimbFrames { get; set; }
+    public int LedgeClimbSafe { get; set; }
+    public int LedgeRollFrames { get; set; }
+    public int LedgeRollSafe { get; set; }
+    public float SlipGrip { get; set; }
     // KOs
     public int RespawnDelay { get; set; }
     public int RespawnHover { get; set; }
@@ -206,7 +309,41 @@ public sealed class RulesDef
     }
 }
 
-public sealed class PlatformDef { public float Left { get; set; } public float Right { get; set; } public float Y { get; set; } }
+public sealed class PlatformDef
+{
+    public float Left { get; set; }
+    public float Right { get; set; }
+    public float Y { get; set; }
+    /// Swings this far either side of its place and back in Period frames. With Loop it travels one way and wraps round.
+    public float SwingX { get; set; }
+    public float SwingY { get; set; }
+    public int Period { get; set; }
+    public float Phase { get; set; }
+    public bool Loop { get; set; }
+    public string Model { get; set; } = "";
+    /// Only there when the practice panel switches it on. All others are always there.
+    public bool Optional { get; set; }
+}
+
+/// A platform's place this frame.
+public sealed class Platform(PlatformDef def)
+{
+    public readonly PlatformDef Def = def;
+    public float Left = def.Left, Right = def.Right, Y = def.Y;
+    public System.Numerics.Vector2 Move;
+
+    public void Step(int tick)
+    {
+        if (Def.Period <= 0) return;
+        float t = (float)tick / Def.Period + Def.Phase, dx, dy;
+        if (Def.Loop) { float u = (t - MathF.Floor(t)) * 2 - 1; dx = u * Def.SwingX; dy = u * Def.SwingY; }
+        else { float s = MathF.Sin(t * MathF.Tau); dx = s * Def.SwingX; dy = s * Def.SwingY; }
+        float l = Def.Left + dx, y = Def.Y + dy;
+        Move = new(l - Left, y - Y);
+        if (Move.Length() > 2) Move = default;   // wrapped round: leave riders behind
+        Left = l; Right = Def.Right + dx; Y = y;
+    }
+}
 
 public sealed class StageDef
 {
@@ -222,6 +359,9 @@ public sealed class StageDef
     public float BlastBottom { get; set; }
     public float[] Spawns { get; set; } = [];
     public float RespawnHeight { get; set; } = 5;
+
+    /// Starting places, spread evenly for however many are fighting.
+    public float SpawnFor(int i, int count) => count <= 2 ? Spawns[i % Spawns.Length] : (Left + 2) + (Right - Left - 4) * i / (count - 1);
 }
 
 public sealed class GameData
@@ -230,6 +370,7 @@ public sealed class GameData
     public Dictionary<string, FighterDef> Fighters = [];
     public Dictionary<string, FeelDef> Feels = [];
     public Dictionary<string, StageDef> Stages = [];
+    public Dictionary<string, ItemDef> Items = [];
 
     public static readonly JsonSerializerOptions Json = new()
     {
@@ -259,6 +400,7 @@ public sealed class GameData
             foreach (var m in def.Moves.Values)
             {
                 if (m.Next != null && !def.Moves.ContainsKey(m.Next)) throw new InvalidDataException($"{def.Name}: {m.Id} leads to unknown move '{m.Next}'");
+                if (m.OnLand != null && !def.Moves.ContainsKey(m.OnLand)) throw new InvalidDataException($"{def.Name}: {m.Id} lands into unknown move '{m.OnLand}'");
                 if (m.Spawn != null && !def.Projectiles.ContainsKey(m.Spawn)) throw new InvalidDataException($"{def.Name}: {m.Id} creates unknown projectile '{m.Spawn}'");
             }
             d.Rules.With(def);   // reports a bad timing name now, not mid-fight

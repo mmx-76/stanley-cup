@@ -41,6 +41,45 @@
   "rollSafe": 12,
   "airDodgeSafe": 20,
 
+  // Shield: a full one lasts 5.5 seconds held
+  "shieldFrames": 330,
+  "shieldRegen": 0.08,
+  "shieldDamage": 1.0,
+  "shieldStunBase": 3,
+  "shieldStunPerDamage": 0.6,
+  "shieldDrop": 9,
+  "shieldBreakStun": 210,
+  "mashFrames": 4,       // each press while held or stunned by a shield break cuts this many frames
+
+  // Dodges: safe from dodgeStart for the fighter's own number of frames
+  "dodgeStart": 2,
+  "spotDodgeFrames": 25,
+  "dodgeRollFrames": 30,
+  "dodgeRollDistance": 3.6,
+  "airDodgeFrames": 42,
+  "airDodgeLand": 11,
+  "dodgeStaleSafe": 0.16, // each recent dodge cuts the next one's safe time by this share
+  "dodgeStaleLag": 3,
+  "dodgeStaleMax": 5,
+  "dodgeForget": 75,
+
+  // Grabs
+  "holdBase": 55,
+  "holdPerDamage": 0.9,
+  "holdMax": 180,
+  "grabImmunity": 60,
+
+  // Ledges: safe for 70 frames at 0% down to 30 at 100%, none on a repeat grab
+  "ledgeReach": 1.0,
+  "ledgeSafe": 70,
+  "ledgeSafeHurt": 30,
+  "ledgeMax": 300,
+  "ledgeClimbFrames": 32,
+  "ledgeClimbSafe": 28,
+  "ledgeRollFrames": 46,
+  "ledgeRollSafe": 32,
+  "slipGrip": 0.1,
+
   // Landing after a launch
   "techWindow": 11,
   "techLockout": 40,
