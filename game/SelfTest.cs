@@ -267,7 +267,7 @@ public sealed partial class SelfTest : Node
         foreach (var id in Main.Roster)
         {
             Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, 7); Game.Ui.Hide(); Game.Overlay.Hide(); yield return 20; Game.Views[0].Won = true; Game.CloseUp = (new(0, 1.5f, 5.2f), new(0, 1.15f, 0)); yield return 240;
-            var cells = new List<Image>(); int gap = 30; for (int i = 0; i < 8; i++)
+            var cells = new List<Image>(); int gap = 34; for (int i = 0; i < 8; i++)
             {
                 RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight(); var r = im.GetRegion(new((im.GetWidth() - h) / 2, 0, h, h)); r.Resize(400, 400); cells.Add(r); }), (uint)ConnectFlags.OneShot); yield return gap;
             }

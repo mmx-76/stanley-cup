@@ -1,9 +1,9 @@
 {
   "name": "Luc",
   "class": "Nimble",
-  "weight": 85,
-  "speed": 122,
-  "damage": 86,
+  "weight": 92.6,
+  "speed": 119.1,
+  "damage": 81,
   "fallSpeed": 90,
   "jump": 110,
   "height": 1.85,
@@ -17,7 +17,7 @@
       "recovery": 11,
       "next": "jab2",
       "nextFrom": 7,
-      "hits": [{"x": 0.3, "y": 1.11, "x2": 0.7, "y2": 1.11, "r": 0.32, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.3, "y": 1.11, "x2": 0.7, "y2": 1.11, "r": 0.32, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.11, "r": 1.0, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
@@ -27,7 +27,7 @@
       "recovery": 11,
       "next": "jab3",
       "nextFrom": 7,
-      "hits": [{"x": 0.3, "y": 1.11, "x2": 0.7, "y2": 1.11, "r": 0.32, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.3, "y": 1.11, "x2": 0.7, "y2": 1.11, "r": 0.32, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.11, "r": 1.0, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
@@ -35,34 +35,34 @@
       "startup": 4,
       "active": 3,
       "recovery": 18,
-      "hits": [{"x": 0.3, "y": 1.11, "x2": 0.85, "y2": 1.11, "r": 0.32, "damage": 4, "angle": 42, "base": 17, "growth": 0.22}],
+      "hits": [{"x": 0.3, "y": 1.11, "x2": 0.85, "y2": 1.11, "r": 0.32, "damage": 3.8, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.11, "r": 1.15, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {
       "name": "Booster Shoulder",
       "startup": 7,
       "active": 8,
-      "recovery": 18,
+      "recovery": 15,
       "motion": [{"from": 1, "to": 15, "vx": 12.8}],
-      "hits": [{"x": 0.2, "y": 0.65, "x2": 0.95, "y2": 0.65, "r": 0.38, "damage": 9, "angle": 50, "base": 17.0, "growth": 0.286}],
+      "hits": [{"x": 0.2, "y": 0.65, "x2": 0.95, "y2": 0.65, "r": 0.38, "damage": 8.5, "angle": 50, "base": 17.0, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.65, "r": 1.3, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
       "name": "Thruster Kick",
       "startup": 9,
       "active": 4,
-      "recovery": 17,
-      "hits": [{"x": 0.3, "y": 1.02, "x2": 1.14, "y2": 1.02, "r": 0.36, "damage": 8, "angle": 38, "base": 13.0, "growth": 0.39}],
+      "recovery": 14,
+      "hits": [{"x": 0.3, "y": 1.02, "x2": 1.14, "y2": 1.02, "r": 0.36, "damage": 7.6, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 1.02, "r": 1.5, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
       "name": "Nose Cone",
       "startup": 9,
       "active": 4,
-      "recovery": 17,
+      "recovery": 14,
       "hits": [
-        {"x": 0.55, "y": 0.83, "x2": 0.6, "y2": 1.76, "r": 0.42, "damage": 8, "angle": 90, "base": 16.0, "growth": 0.28},
-        {"x": -0.45, "y": 1.9, "x2": 0.5, "y2": 1.9, "r": 0.42, "damage": 8, "angle": 90, "base": 16.0, "growth": 0.28}
+        {"x": 0.55, "y": 0.83, "x2": 0.6, "y2": 1.76, "r": 0.42, "damage": 7.6, "angle": 90, "base": 16.0, "growth": 0.28},
+        {"x": -0.45, "y": 1.9, "x2": 0.5, "y2": 1.9, "r": 0.42, "damage": 7.6, "angle": 90, "base": 16.0, "growth": 0.28}
       ],
       "swooshes": [{"x": 0, "y": 0.93, "r": 1.4, "fromAngle": -10, "toAngle": 150}]
     },
@@ -70,17 +70,17 @@
       "name": "Exhaust Sweep",
       "startup": 9,
       "active": 4,
-      "recovery": 16,
-      "hits": [{"x": 0.3, "y": 0.25, "x2": 1.12, "y2": 0.25, "r": 0.28, "damage": 8, "angle": 35, "base": 12.0, "growth": 0.312}],
+      "recovery": 14,
+      "hits": [{"x": 0.3, "y": 0.25, "x2": 1.12, "y2": 0.25, "r": 0.28, "damage": 7.6, "angle": 35, "base": 12.0, "growth": 0.312}],
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.4, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
       "name": "Main Engine",
       "startup": 18,
       "active": 4,
-      "recovery": 30,
+      "recovery": 26,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
-      "hits": [{"x": 0.4, "y": 0.93, "x2": 1.7, "y2": 0.93, "r": 0.5, "damage": 16, "angle": 40, "base": 8.8, "growth": 0.525}],
+      "hits": [{"x": 0.4, "y": 0.93, "x2": 1.7, "y2": 0.93, "r": 0.5, "damage": 16.1, "angle": 40, "base": 8.8, "growth": 0.494}],
       "motion": [{"from": 14, "to": 19, "vx": 4}],
       "swooshes": [{"x": 0.1, "y": 0.93, "r": 2.2, "fromAngle": 75, "toAngle": -50}]
     },
@@ -88,12 +88,12 @@
       "name": "Lift-off",
       "startup": 18,
       "active": 4,
-      "recovery": 30,
+      "recovery": 26,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.312, "knockback": 1.15},
       "hits": [
-        {"x": 0.55, "y": 0.83, "x2": 0.6, "y2": 1.76, "r": 0.5, "damage": 16, "angle": 90, "base": 8.8, "growth": 0.409},
-        {"x": -0.45, "y": 1.9, "x2": 0.5, "y2": 1.9, "r": 0.5, "damage": 16, "angle": 90, "base": 8.8, "growth": 0.409},
-        {"x": 0.0, "y": 1.85, "x2": 0.0, "y2": 3.22, "r": 0.5, "damage": 16, "angle": 90, "base": 8.8, "growth": 0.409}
+        {"x": 0.55, "y": 0.83, "x2": 0.6, "y2": 1.76, "r": 0.5, "damage": 16.1, "angle": 90, "base": 8.8, "growth": 0.385},
+        {"x": -0.45, "y": 1.9, "x2": 0.5, "y2": 1.9, "r": 0.5, "damage": 16.1, "angle": 90, "base": 8.8, "growth": 0.385},
+        {"x": 0.0, "y": 1.85, "x2": 0.0, "y2": 3.22, "r": 0.5, "damage": 16.1, "angle": 90, "base": 8.8, "growth": 0.385}
       ],
       "swooshes": [{"x": 0, "y": 0.93, "r": 2.8, "fromAngle": -10, "toAngle": 150}]
     },
@@ -101,11 +101,11 @@
       "name": "Launch Pad",
       "startup": 18,
       "active": 4,
-      "recovery": 32,
+      "recovery": 27,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [
-        {"x": 0.3, "y": 0.35, "x2": 1.7, "y2": 0.35, "r": 0.4, "damage": 15, "angle": 35, "base": 8.8, "growth": 0.47, "away": true},
-        {"x": -0.3, "y": 0.35, "x2": -1.7, "y2": 0.35, "r": 0.4, "damage": 15, "angle": 35, "base": 8.8, "growth": 0.47, "away": true}
+        {"x": 0.3, "y": 0.35, "x2": 1.7, "y2": 0.35, "r": 0.4, "damage": 15.2, "angle": 35, "base": 8.8, "growth": 0.442, "away": true},
+        {"x": -0.3, "y": 0.35, "x2": -1.7, "y2": 0.35, "r": 0.4, "damage": 15.2, "angle": 35, "base": 8.8, "growth": 0.442, "away": true}
       ],
       "swooshes": [{"x": 0, "y": 0.4, "r": 2.1, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 2.1, "fromAngle": 130, "toAngle": 185}]
     },
@@ -113,8 +113,8 @@
       "name": "Orbit",
       "startup": 7,
       "active": 12,
-      "recovery": 14,
-      "hits": [{"x": -0.65, "y": 0.93, "x2": 0.65, "y2": 0.93, "r": 0.48, "damage": 6, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
+      "recovery": 12,
+      "hits": [{"x": -0.65, "y": 0.93, "x2": 0.65, "y2": 0.93, "r": 0.48, "damage": 7.2, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 0.93, "r": 1.2, "fromAngle": 170, "toAngle": -150}],
       "landLag": 7
     },
@@ -122,9 +122,9 @@
       "name": "Stage Separation",
       "startup": 7,
       "active": 4,
-      "recovery": 18,
+      "recovery": 15,
       "hits": [
-        {"from": 0, "to": 1, "x": 0.4, "y": 1.39, "x2": 1.02, "y2": 0.83, "r": 0.4, "damage": 4.0, "angle": 60, "base": 5, "growth": 0, "group": 0},
+        {"from": 0, "to": 1, "x": 0.4, "y": 1.39, "x2": 1.02, "y2": 0.83, "r": 0.4, "damage": 4.8, "angle": 60, "base": 5, "growth": 0, "group": 0},
         {
           "from": 2,
           "to": 3,
@@ -133,7 +133,7 @@
           "x2": 1.02,
           "y2": 0.83,
           "r": 0.4,
-          "damage": 4.0,
+          "damage": 4.8,
           "angle": 45,
           "base": 13.0,
           "growth": 0.364,
@@ -147,8 +147,8 @@
       "name": "Retro Burn",
       "startup": 7,
       "active": 4,
-      "recovery": 18,
-      "hits": [{"x": -0.35, "y": 1.02, "x2": -1.34, "y2": 1.02, "r": 0.36, "damage": 9, "angle": 142, "base": 13.0, "growth": 0.403}],
+      "recovery": 15,
+      "hits": [{"x": -0.35, "y": 1.02, "x2": -1.34, "y2": 1.02, "r": 0.36, "damage": 9.1, "angle": 142, "base": 13.0, "growth": 0.403}],
       "swooshes": [{"x": -0.1, "y": 1.02, "r": 1.7, "fromAngle": 200, "toAngle": 165}],
       "landLag": 9
     },
@@ -156,8 +156,8 @@
       "name": "Fairing Pop",
       "startup": 7,
       "active": 4,
-      "recovery": 16,
-      "hits": [{"x": -0.6, "y": 1.95, "x2": 0.65, "y2": 1.95, "r": 0.42, "damage": 7, "angle": 80, "base": 16.0, "growth": 0.27}],
+      "recovery": 14,
+      "hits": [{"x": -0.6, "y": 1.95, "x2": 0.65, "y2": 1.95, "r": 0.42, "damage": 7.1, "angle": 80, "base": 16.0, "growth": 0.27}],
       "swooshes": [{"x": 0, "y": 1.02, "r": 1.4, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
@@ -165,10 +165,10 @@
       "name": "Re-entry",
       "startup": 11,
       "active": 14,
-      "recovery": 22,
+      "recovery": 19,
       "hits": [
-        {"from": 0, "x": 0.1, "y": 0.56, "x2": 0.15, "y2": 0.09, "r": 0.38, "damage": 9, "angle": 290, "base": 12.0, "growth": 0.3, "to": 4},
-        {"x": 0.1, "y": 0.56, "x2": 0.15, "y2": 0.09, "r": 0.38, "damage": 9, "angle": 65, "base": 14, "growth": 0.24, "from": 5}
+        {"from": 0, "x": 0.1, "y": 0.56, "x2": 0.15, "y2": 0.09, "r": 0.38, "damage": 9.1, "angle": 290, "base": 12.0, "growth": 0.3, "to": 4},
+        {"x": 0.1, "y": 0.56, "x2": 0.15, "y2": 0.09, "r": 0.38, "damage": 9.1, "angle": 65, "base": 14, "growth": 0.24, "from": 5}
       ],
       "motion": [{"from": 1, "to": 11, "vy": 2}, {"from": 12, "to": 25, "vy": -15, "vx": 2}],
       "swooshes": [{"x": 0.1, "y": 0.93, "r": 1.5, "fromAngle": -65, "toAngle": -100}],
@@ -181,7 +181,7 @@
       "recovery": 28,
       "hits": [{"x": 0.4, "y": 0.93, "x2": 0.78, "y2": 0.93, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Systems Check", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 1}]},
+    "pummel": {"name": "Systems Check", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 0.9}]},
     "throw_forward": {
       "name": "Payload Release",
       "startup": 7,
@@ -189,7 +189,7 @@
       "recovery": 18,
       "holdX": 1.31,
       "holdY": 0.5,
-      "hits": [{"damage": 6, "angle": 40, "base": 19.0, "growth": 0.208}]
+      "hits": [{"damage": 5.4, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Slingshot",
@@ -198,7 +198,7 @@
       "recovery": 20,
       "holdX": -1.31,
       "holdY": 0.6,
-      "hits": [{"damage": 8, "angle": 140, "base": 18.0, "growth": 0.267}]
+      "hits": [{"damage": 7.2, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Three, Two, One",
@@ -207,7 +207,7 @@
       "recovery": 20,
       "holdX": 0.2,
       "holdY": 1.76,
-      "hits": [{"damage": 8, "angle": 88, "base": 19.0, "growth": 0.224}]
+      "hits": [{"damage": 7.2, "angle": 88, "base": 19.0, "growth": 0.224}]
     },
     "throw_down": {
       "name": "Hard Landing",
@@ -216,36 +216,29 @@
       "recovery": 20,
       "holdX": 0.91,
       "holdY": 0.05,
-      "hits": [{"damage": 6, "angle": 75, "base": 19.0, "growth": 0.112}]
+      "hits": [{"damage": 5.4, "angle": 75, "base": 19.0, "growth": 0.112}]
     },
-    "special_neutral": {"name": "Bottle Rocket", "startup": 15, "active": 1, "recovery": 22, "spawn": "bottle_rocket"},
-    "special_side": {
-      "name": "Rocket Sled",
-      "startup": 16,
-      "active": 11,
-      "recovery": 30,
-      "motion": [{"from": 17, "to": 27, "vx": 13}, {"from": 28, "to": 31, "vx": 4}],
-      "hits": [{"x": 0.1, "y": 0.65, "x2": 0.55, "y2": 0.83, "r": 0.5, "damage": 6.5, "angle": 40, "base": 18.0, "growth": 0.18}]
-    },
+    "special_neutral": {"name": "Bottle Rocket", "startup": 15, "active": 1, "recovery": 19, "spawn": "bottle_rocket"},
+    "special_side": {"name": "Rocket Sled", "startup": 14, "active": 1, "recovery": 28, "spawn": "rocket_sled"},
     "special_up": {
       "name": "Blast-off",
       "startup": 12,
       "active": 18,
-      "recovery": 22,
+      "recovery": 19,
       "landLag": 14,
       "helpless": true,
       "oncePerAir": true,
       "motion": [{"from": 1, "to": 12, "vx": 0, "vy": 0}],
       "aim": {"from": 13, "to": 30, "speed": 13.2, "tilt": 50},
-      "hits": [{"x": 0.0, "y": 0.93, "x2": 0.25, "y2": 1.9, "r": 0.5, "damage": 8, "angle": 80, "base": 18.0, "growth": 0.22}]
+      "hits": [{"x": 0.0, "y": 0.93, "x2": 0.25, "y2": 1.9, "r": 0.5, "damage": 6.3, "angle": 80, "base": 18.0, "growth": 0.22}]
     },
     "special_down": {
       "name": "Static Fire Test",
       "startup": 11,
       "active": 12,
-      "recovery": 20,
+      "recovery": 17,
       "motion": [{"from": 12, "to": 15, "vy": 9}],
-      "hits": [{"x": -0.8, "y": 0.0, "x2": 0.8, "y2": 0.0, "r": 0.6, "damage": 8, "angle": 60, "base": 18.0, "growth": 0.26, "away": true}]
+      "hits": [{"x": -0.8, "y": 0.0, "x2": 0.8, "y2": 0.0, "r": 0.6, "damage": 6.1, "angle": 60, "base": 18.0, "growth": 0.26, "away": true}]
     },
     "ledge_attack": {
       "name": "Gantry Swing",
@@ -253,7 +246,7 @@
       "active": 4,
       "recovery": 20,
       "invincible": 21,
-      "hits": [{"x": 0.3, "y": 0.6, "x2": 1.2, "y2": 0.6, "r": 0.42, "damage": 8, "angle": 45, "base": 18.0, "growth": 0.14}],
+      "hits": [{"x": 0.3, "y": 0.6, "x2": 1.2, "y2": 0.6, "r": 0.42, "damage": 7.6, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.6, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
@@ -262,11 +255,19 @@
       "active": 8,
       "recovery": 22,
       "invincible": 19,
-      "hits": [{"x": -1.15, "y": 0.35, "x2": 1.15, "y2": 0.35, "r": 0.36, "damage": 7, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
+      "hits": [{"x": -1.15, "y": 0.35, "x2": 1.15, "y2": 0.35, "r": 0.36, "damage": 6.6, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.5, "fromAngle": 180, "toAngle": -100}]
     }
   },
   "projectiles": {
+    "rocket_sled": {
+      "model": "rocket_sled",
+      "x": 0.7,
+      "y": 0,
+      "speed": 11,
+      "life": 18,
+      "hit": {"x": 0.0, "y": 0.5, "x2": 0.6, "y2": 0.75, "r": 0.45, "damage": 6.4, "angle": 45, "base": 18.0, "growth": 0.22}
+    },
     "bottle_rocket": {
       "model": "bottle_rocket",
       "x": 0.8,
@@ -275,7 +276,7 @@
       "curve": 6,
       "life": 60,
       "vanishOnHit": true,
-      "hit": {"x": 0.0, "y": 0.0, "r": 0.3, "damage": 6, "angle": 55, "base": 17.0, "growth": 0.22}
+      "hit": {"x": 0.0, "y": 0.0, "r": 0.3, "damage": 5.9, "angle": 55, "base": 17.0, "growth": 0.22}
     }
   }
 }

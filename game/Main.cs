@@ -473,7 +473,9 @@ public sealed partial class Main : Node3D
         float room = Ui.PanelOpen ? c.Z * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)) * 0.42f : 0;
         Cam.HOffset = Mathf.Lerp(Cam.HOffset, room, Math.Clamp((float)delta * 9, 0, 1));
         Overlay.QueueRedraw(); Screens.QueueRedraw();
-        Music.Want(Screens.Tune ?? (Mode == Mode.Menu ? "menu" : Screens.Page is Page.Results or Page.Finish || Mode == Mode.Fight && Match is { Phase: Phase.Over, Frame: > 20 } ? "results" : Mode == Mode.Fight && Prefs.FightTheme ? "theme" : StageId));
-        Music.Duck = Mathf.Lerp(Music.Duck, Screens.Page == Page.Pause ? 0.35f : koFrames > 0 ? 0.6f : 1, 0.1f); Music.Tick((float)delta);
+        bool fighting = Mode == Mode.Fight, over = fighting && Match is { Phase: Phase.Over, Frame: > 20 };
+        string tune = Mode == Mode.Menu ? "menu" : Screens.Page == Page.Results ? "results" : Screens.Page == Page.Finish || over ? "victory" : Screens.Halted ? "pause" : fighting && Prefs.FightTheme ? "theme" : StageId;
+        Music.Want(Screens.Tune ?? tune, Music.Playing == "pause");
+        Music.Duck = Mathf.Lerp(Music.Duck, Screens.Page == Page.Pause ? 0.8f : koFrames > 0 ? 0.6f : 1, 0.1f); Music.Tick((float)delta);
     }
 }

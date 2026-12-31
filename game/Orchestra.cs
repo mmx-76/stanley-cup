@@ -19,7 +19,7 @@ public static class Orchestra
     }
 
     /// Several players on one note, each slightly out of tune and time with the others.
-    public static Func<float, float> Voice(string inst, float f, float len, int seed)
+    public static Func<float, float> Voice(string inst, float f, float len, int seed, float soft = 0)
     {
         var rng = new Random(seed); int n = inst switch { "stab" => 3, "horns" => 3, "low" => 2, _ => 4 };
         var ph = new float[n]; var off = new float[n]; var vib = new float[n]; var rate = new float[n];
@@ -28,13 +28,13 @@ public static class Orchestra
         float shake = inst switch { "strings" => 0.0045f, "choir" => 0.007f, "horns" => 0.002f, _ => 0 };
         float Players(float t) { float v = 0; for (int i = 0; i < n; i++) v += Saw(ref ph[i], f * off[i] * (1 + shake * MathF.Min(1, t * 2.5f) * MathF.Sin(t * rate[i] * T + vib[i])) / Rate); return v / MathF.Sqrt(n); }
         float l1 = 0, l2 = 0;
-        float Low(float x, float c) { float k = 1 - MathF.Exp(-T * MathF.Min(c, 14000) / Rate); l1 += k * (x - l1); return l2 += k * (l1 - l2); }
+        float Low(float x, float c) { c *= 1 - 0.55f * soft; float k = 1 - MathF.Exp(-T * MathF.Min(c, 14000) / Rate); l1 += k * (x - l1); return l2 += k * (l1 - l2); }
         float Env(float t, float attack, float release) => MathF.Min(1, t / attack) * (t < len ? 1 : MathF.Max(0, 1 - (t - len) / release));
         switch (inst)
         {
             // Short, digging bow strokes
-            case "stab": { float hiss = 0; return t => { hiss += 0.3f * ((float)rng.NextDouble() * 2 - 1 - hiss); return (Low(Players(t), 900 + 3400 * MathF.Exp(-t * 16)) * 1.15f + hiss * 0.5f * MathF.Exp(-t * 90)) * MathF.Min(1, t * 260) * MathF.Exp(-t * 9.5f); }; }
-            case "horns": return t => { float blow = MathF.Min(1, t * 9); float x = Low(Players(t), MathF.Min(6500, f * (2.0f + 7.5f * blow * (0.62f + 0.38f * MathF.Exp(-t * 2.2f))))); return MathF.Tanh(x * 1.5f) * 0.72f * Env(t, 0.045f, 0.17f); };
+            case "stab": { float hiss = 0; return t => { hiss += 0.3f * ((float)rng.NextDouble() * 2 - 1 - hiss); return (Low(Players(t), 900 + 3400 * MathF.Exp(-t * 16)) * 1.15f + hiss * 0.5f * (1 - soft) * MathF.Exp(-t * 90)) * MathF.Min(1, t * (260 - 200 * soft)) * MathF.Exp(-t * (9.5f - 3 * soft)); }; }
+            case "horns": return t => { float blow = MathF.Min(1, t * 9); float x = Low(Players(t), MathF.Min(6500, f * (2.0f + 7.5f * blow * (0.62f + 0.38f * MathF.Exp(-t * 2.2f))))); return MathF.Tanh(x * (1.5f - 0.7f * soft)) * (0.72f + 0.3f * soft) * Env(t, 0.045f + 0.03f * soft, 0.17f); };
             case "low": { float sub = 0; return t => { sub += f / Rate; return MathF.Tanh(Low(Players(t), 240 + 900 * MathF.Min(1, t * 7) * (0.5f + 0.5f * MathF.Exp(-t * 1.6f))) * 1.3f + 0.55f * MathF.Sin(T * sub)) * 0.75f * Env(t, 0.03f, 0.18f); }; }
             case "choir":
             {

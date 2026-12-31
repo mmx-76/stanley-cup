@@ -52,6 +52,9 @@ public sealed partial class Screens : Control
         if (p == Page.Moves) moveFighter = Array.IndexOf(Main.Roster, Game.Mode == Mode.Menu ? "perfect_tom" : Game.Slots[0].Fighter);
     }
 
+    /// Paused, or reading something opened from the pause menu.
+    public bool Halted => Game.Mode != Mode.Menu && Page is Page.Pause or Page.Controls or Page.Moves && Game.Mode != Mode.Menu;
+
     void Back()
     {
         Game.Sfx.Play("land", -4);

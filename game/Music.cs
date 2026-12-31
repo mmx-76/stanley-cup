@@ -9,6 +9,7 @@ public sealed class SongDef
     public int Beats { get; set; } = 4;
     public float Reverb { get; set; }          // 0 for a dry room, about 0.4 for a big hall
     public float Gain { get; set; } = 1.15f;
+    public float Soft { get; set; }            // 0 as bright as it comes, 1 mellow: rounder instruments and less of the top
     public List<TrackDef> Tracks { get; set; } = [];
 }
 
@@ -47,14 +48,19 @@ public sealed partial class Music : Node
         foreach (var (id, s) in GameData.Read<Dictionary<string, SongDef>>(file)) { var prev = before; var t = Task.Run(async () => { await prev; return Render(s); }); made[id] = t; before = t.ContinueWith(_ => { }); }
     }
 
-    public void Want(string id)
+    readonly Dictionary<string, float> left = [];
+    public string Playing => playing;
+    public void Want(string id, bool resume = false)
     {
         if (id == playing || !made.TryGetValue(id, out var t) || !t.IsCompleted) return;
+        if (now.Playing) left[playing] = now.GetPlaybackPosition();
         playing = id;
         if (t.IsFaulted) { GD.PrintErr($"Tune '{id}': {t.Exception!.InnerException!.Message}"); return; }
         if (!streams.TryGetValue(id, out var s)) { var d = t.Result; streams[id] = s = new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Stereo = true, Data = d, LoopMode = AudioStreamWav.LoopModeEnum.Forward, LoopBegin = 0, LoopEnd = d.Length / 4 }; }
         (now, old) = (old, now);
-        now.Stream = s; fade = 0; Tick(0); now.Play();
+        now.Stream = s; fade = 0; Tick(0);
+        // After a pause the fight tune carries on from where it was
+        now.Play(resume && left.TryGetValue(id, out float at) ? at : 0);
     }
 
     public void Tick(float dt)
@@ -124,7 +130,7 @@ public sealed partial class Music : Node
         {
             float sec = len * beat, f = Hz(note);
             // Groups of players sit across the stage: two different halves, left and right
-            if (Orchestra.Tail(t.Inst) is float tail) { if (t.Inst == "low") { Lay(t, at, sec + tail, Orchestra.Voice(t.Inst, f, sec, note * 31 + (int)(at * 16)), loud); continue; } for (int h = 0; h < 2; h++) Lay(t, at, sec + tail, Orchestra.Voice(t.Inst, f, sec, note * 31 + (int)(at * 16) * 7 + h), loud * 0.7f, h == 0 ? -0.55f : 0.55f); continue; }
+            if (Orchestra.Tail(t.Inst) is float tail) { if (t.Inst == "low") { Lay(t, at, sec + tail, Orchestra.Voice(t.Inst, f, sec, note * 31 + (int)(at * 16), s.Soft), loud); continue; } for (int h = 0; h < 2; h++) Lay(t, at, sec + tail, Orchestra.Voice(t.Inst, f, sec, note * 31 + (int)(at * 16) * 7 + h, s.Soft), loud * 0.7f, h == 0 ? -0.55f : 0.55f); continue; }
             Lay(t, at, sec + Tail(t.Inst), Voice(t.Inst, f, sec), loud);
         }
         foreach (var t in s.Tracks)
@@ -140,6 +146,12 @@ public sealed partial class Music : Node
                 }
             }
         if (s.Reverb > 0) Orchestra.Hall(l, r, s.Reverb);
+        // Mellow tunes lose the glare at the top. Run through once first, so the loop has no click
+        if (s.Soft > 0)
+        {
+            float k = 1 - MathF.Exp(-MathF.Tau * Mathf.Lerp(12000, 4200, s.Soft) / Rate);
+            foreach (var c in new[] { l, r }) { float p = 0, q = 0; for (int i = size - 4000; i < size; i++) { p += k * (c[i] - p); q += k * (p - q); } for (int i = 0; i < size; i++) { p += k * (c[i] - p); c[i] = q += k * (p - q); } }
+        }
         // A short echo that also wraps round the loop, then a soft limit
         int e1 = (int)(beat * 0.75f * Rate); float echo = s.Reverb > 0 ? 0 : 0.16f; var data = new byte[size * 4];
         for (int i = 0; i < size; i++)
