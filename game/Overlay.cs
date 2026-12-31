@@ -7,8 +7,7 @@ namespace StanleyCup;
 public sealed partial class Overlay : Control
 {
     public Main Game = null!;
-    public static readonly Font Bold = new SystemFont { FontNames = ["Segoe UI Black", "Arial Black", "Arial"], FontWeight = 900 };
-    public static readonly Font Body = new SystemFont { FontNames = ["Segoe UI Semibold", "Segoe UI", "Arial"], FontWeight = 600 };
+    public static readonly Font Bold = Lettering.Display, Body = Lettering.Text;
     public static readonly Color[] Palette = [new("ff5a4d"), new("4aa8ff"), new("4fd268"), new("ffc93b")];
     /// The colours a saved player can choose.
     public static readonly Color[] Colours = [.. Palette, new("b06cf0"), new("ff8f2e"), new("ff7ac0"), new("35cfc0"), new("a8e04a"), new("c08a5a"), new("f2f2f2"), new("6a78ff")];
@@ -84,7 +83,7 @@ public sealed partial class Overlay : Control
             }
             else Text(Bold, new(x + 128, y + 60), "OUT", 44, new("b9b3c4"), HorizontalAlignment.Left, -1, 10);
             string name = Game.Mode == Mode.Practice ? (i == 0 ? "You" : "Dummy") : Game.NameOf(Game.Playing[i], i);
-            Text(Body, new(x + 128, y + 88), $"{name}  ·  {f.Def.Name}", 15, Colors.White, HorizontalAlignment.Left, pw - 134, 5);
+            Text(Body, new(x + 128, y + 88), name, Lettering.Fit(Body, name, 17, 74), Colors.White, HorizontalAlignment.Left, -1, 5); Lettering.Name(this, who[i].id, f.Def.Name, new(x + 206, y + 89), 20, HorizontalAlignment.Right, pw - 216);
             if (m != null && !m.Rules.Timed)
                 for (int k = 0; k < Math.Max(0, f.Lives); k++) { var at = new Vector2(x + pw - 16 - k * 21, y + 18); DrawCircle(at, 9, new(0.08f, 0.05f, 0.1f)); DrawCircle(at, 6.5f, Side[i]); }
             else if (m != null) Text(Bold, new(x + pw - 100, y + 26), $"{m.Tallies[i].Kos} KO", 20, Colors.White, HorizontalAlignment.Right, 90, 6);
@@ -151,7 +150,7 @@ public sealed partial class Overlay : Control
             DrawColoredPolygon(q, Side[i].Darkened(0.42f)); DrawPolyline([.. q, q[0]], Colors.White, 6 * u, true);
             float cx = off + w * (s < 0 ? 0.22f : 0.78f);
             if (Game.Screens.Pics.Face(who[i].id, who[i].skin) is { } face) DrawTextureRect(face, new(cx - 175 * u, h * 0.2f, 350 * u, 350 * u), false);
-            Text(Bold, new(cx - 300 * u, h * 0.66f), p.Name, (int)(62 * u), Colors.White, HorizontalAlignment.Center, 600 * u, 16); Text(Body, new(cx - 300 * u, h * 0.72f), Game.World.Fighters[i].Def.Name, (int)(26 * u), Colors.White, HorizontalAlignment.Center, 600 * u);
+            Text(Bold, new(cx - 300 * u, h * 0.66f), p.Name, (int)(62 * u), Colors.White, HorizontalAlignment.Center, 600 * u, 16); Lettering.Name(this, who[i].id, Game.World.Fighters[i].Def.Name, new(cx - 300 * u, h * 0.735f), (int)(44 * u), HorizontalAlignment.Center, 600 * u);
         }
         if (t < 16 || go > 0) return;
         float pop = 1 + MathF.Max(0, 26 - t) * 0.06f; Text(Bold, new(0, h * 0.13f), "RIVALRY", (int)(92 * u * pop), new("ffd86b"), HorizontalAlignment.Center, w, 26);

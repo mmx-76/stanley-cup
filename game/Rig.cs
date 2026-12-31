@@ -7,7 +7,7 @@ namespace StanleyCup;
 public readonly record struct Motion(float Time, float Dt, Vector2 Vel, bool Ground, bool Striking, bool Winding, string Move, State State);
 
 /// A jointed toy: every fighter is built on this, so every fighter can use every pose.
-public sealed class Rig
+public sealed partial class Rig
 {
     public readonly Node3D Turn = new(), Body = new(), Hips = new(), Chest = new(), Head = new();
     public readonly Node3D[] J = new Node3D[Pose.Joints.Length];
@@ -17,12 +17,19 @@ public sealed class Rig
     public Node3D Eyes = new(), Shut = new(), MouthOpen = new(), MouthShut = new();
     public Node3D[] Brows = [];
     static readonly Dictionary<string, PackedScene> Heads = [];     // kept, so nothing is read from disk in a match
+    public readonly List<Node3D> Skis = [];
     public Node3D? Hat;                  // from the Blender model, if it wears one
     public bool Blink, Worn;             // eyes shut for a moment; looking worried at high damage
     public float BrowRest = -6;
     public bool Stretch = true;          // hand props lengthen on a strike, like a cartoon smear
     public Color Swoosh = new(0.25f, 0.62f, 1);
     public int Skin;
+    public Style Look = Style.Plain;     // how this fighter is drawn. Set it before making any materials.
+    float pattern = 1;
+    /// Materials made inside show less of the style's own texture: faces, for a start.
+    public void Softly(float p, Action make) { pattern = p; make(); pattern = 1; }
+    public ShaderMaterial Fur(string c, float length = 0.045f) => StanleyCup.Mats.Fur(new(c), length, Mats);
+    public ShaderMaterial Metal(string c, bool cloth = false) { var m = StanleyCup.Mats.Styled(Style.Enamel, cloth ? Shift(new(c)) : new(c), 0, null, 0, 1, 1); Mats.Add(m); return m; }
 
     public float Legs => Thigh + Shin;
 
@@ -41,14 +48,14 @@ public sealed class Rig
 
     public ShaderMaterial M(string c, float outline = 0.022f, string? second = null, float check = 0)
     {
-        var m = StanleyCup.Mats.Make(new Color(c), outline, second == null ? null : new Color(second), check);
+        var m = StanleyCup.Mats.Styled(Look, new Color(c), outline, second == null ? null : new Color(second), check, pattern);
         Mats.Add(m); return m;
     }
 
     /// A colour that changes when two players pick the same fighter.
     public ShaderMaterial Cloth(string c, float outline = 0.022f, string? second = null, float check = 0)
     {
-        var m = StanleyCup.Mats.Make(Shift(new(c)), outline, second == null ? null : new Color(second), check);
+        var m = StanleyCup.Mats.Styled(Look, Shift(new(c)), outline, second == null ? null : new Color(second), check, pattern);
         Mats.Add(m); return m;
     }
 
@@ -85,25 +92,23 @@ public sealed class Rig
         }
     }
 
-    public void Arms(Material sleeve, Material fore, Material hand, float r1, float r2, float rh, bool cuff = false, Material? cuffMat = null)
+    /// Both arms. sleeve ends at the given place (1 is the elbow, 2 the wrist); below it is skin, or whatever fore is.
+    public void Arms(Material sleeve, Material fore, Material? hand, float r1, float r2, float rh, float brawn = 0.2f, float ends = 2, float loose = 0.014f, float folds = 0.010f)
     {
         for (int o = 0; o <= 2; o += 2)
         {
-            Ball(J[o], sleeve, 0, -0.02f, 0, r1 * 1.25f, r1 * 1.3f, r1 * 1.2f);
-            Tube(J[o], sleeve, 0, -Upper / 2, 0, r1, Upper + r1 * 1.2f);
-            if (cuff) StanleyCup.Mats.Capsule(J[o + 1], cuffMat ?? sleeve, new(0, -0.03f, 0), 0.05f, 0.1f, default, new(r2 * 28, 0.9f, r2 * 28));
-            Tube(J[o + 1], fore, 0, -Fore / 2 - 0.02f, 0, r2, Fore + r2 * 1.2f);
-            Ball(J[o + 1], hand, 0, -Fore - 0.05f, 0, rh, rh * 0.95f, rh * 0.9f);
+            if (ends < 1.95f) Limb(o, r1, r2, brawn, new(MathF.Max(0.3f, ends - 0.25f), 2.06f, fore), new(0, ends, sleeve, loose, folds)); else Limb(o, r1, r2, brawn, new(0, 1.97f, sleeve, loose, folds), new(1.85f, 2.08f, fore));
+            if (hand != null) Fist(J[o + 1], hand, rh, o == 0 ? -1 : 1, -Fore - 0.05f);
         }
     }
 
-    public void LegPair(Material top, Material shin, Material foot, float r1, float r2, float footLen, float footH = 0.085f, float footW = 0.115f)
+    /// Both legs, with shoes. The cloth ends at the given place (2 is the ankle) and skin shows below it.
+    public void LegPair(Material top, Material shin, Material foot, float r1, float r2, float footLen, float footH = 0.085f, float footW = 0.115f, float brawn = 0.3f, float ends = 1.92f, float loose = 0.014f, float folds = 0.010f, Material? sole = null, float boot = 0)
     {
         for (int o = 4; o <= 6; o += 2)
         {
-            Tube(J[o], top, 0, -Thigh / 2, 0, r1, Thigh + r1 * 1.35f);
-            Tube(J[o + 1], shin, 0, -Shin / 2 + 0.03f, 0, r2, Shin + 0.02f);
-            Ball(J[o + 1], foot, footLen * 0.35f, -Shin + footH * 0.55f, 0, footLen, footH, footW);
+            if (ends < 1.85f) Limb(o, r1, r2, brawn, new Sleeve(MathF.Max(0.2f, ends - 0.3f), 1.95f, shin), new Sleeve(0, ends, top, loose, folds)); else Limb(o, r1, r2, brawn, new Sleeve(0, ends, top, loose, folds));
+            Shoe(J[o + 1], foot, sole, footLen, footH, footW, MathF.Max(0.05f, r2 * 0.86f), boot);
         }
     }
 
@@ -135,8 +140,8 @@ public sealed class Rig
     /// A head made in Blender (art/heads.py), in named pieces so that it can still blink, frown and shout.
     public void Sculpt(string id, float mouthX, float mouthY, float mouthW)
     {
-        Mouth(mouthX, mouthY, mouthW); foreach (var n in MouthShut.GetChildren()) { MouthShut.RemoveChild(n); n.Free(); }
-        var line = M("ffffff", 0.013f); var plain = M("ffffff", 0); Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * 1.2f;
+        float was = pattern; pattern = Look == Style.Knitted ? 0 : Look == Style.Lifelike ? 0.15f : Look is Style.Comic or Style.Anime or Style.Oils or Style.Console ? 0.2f : 1; Mouth(mouthX, mouthY, mouthW); foreach (var n in MouthShut.GetChildren()) { MouthShut.RemoveChild(n); n.Free(); }
+        var line = M("ffffff", 0.013f); var plain = M("ffffff", 0); pattern = was; Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * 1.2f;
         if (!Heads.TryGetValue(id, out var packed)) Heads[id] = packed = GD.Load<PackedScene>($"res://models/{id}.glb"); var scene = packed.Instantiate();
         foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
         {
@@ -175,6 +180,7 @@ public sealed class Rig
             J[o].Quaternion = Rot(p.A[o] + new Vector3(p.Squat, 0, 0));
             J[o + 1].Quaternion = Rot(p.A[o + 1] - new Vector3(p.Squat * 2, 0, 0));
         }
+        BendSkins();
         Hips.Position = new(0, (ground ? Legs * MathF.Cos(a) : Legs) - 1 + 0.04f, 0);
         float k = Legs / 0.9f;
         Body.Position = new(p.X, 1 + (p.Y < 0 ? p.Y * k : p.Y), 0);
@@ -182,7 +188,7 @@ public sealed class Rig
         Shut.Visible = hurt || Blink || p.Face == "sleep"; Eyes.Visible = !Shut.Visible;
         MouthOpen.Visible = p.Face is "shout" or "hurt"; MouthShut.Visible = !MouthOpen.Visible;
         float brow = p.Face is "shout" or "effort" ? 22 : hurt || plain && Worn ? -20 : BrowRest;
-        if (Brows.Length == 2) { Brows[0].RotationDegrees = new(brow, 0, 0); Brows[1].RotationDegrees = new(-brow, 0, 0); }
+        if (Brows.Length == 2) { Brows[0].RotationDegrees = new(-brow, 0, 0); Brows[1].RotationDegrees = new(brow, 0, 0); }
     }
 
     public static Quaternion Rot(Vector3 a) =>

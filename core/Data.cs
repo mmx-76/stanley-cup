@@ -157,6 +157,8 @@ public sealed class ProjectileDef
     public int DropAfter { get; set; }
     /// Upward acceleration, for things that curve.
     public float Curve { get; set; }
+    /// Bends up or down towards the nearest opponent in front, by at most this many metres per second.
+    public float Seek { get; set; }
     /// How many appear at once, and the angle between them.
     public int Count { get; set; } = 1;
     public float Fan { get; set; }
@@ -377,6 +379,8 @@ public sealed class GameData
     public Dictionary<string, FighterDef> Fighters = [];
     public Dictionary<string, FeelDef> Feels = [];
     public Dictionary<string, StageDef> Stages = [];
+    /// The bigger version of a stage when three or four are fighting, if it has one: data/stages/<stage>_big.json.
+    public StageDef StageFor(string id, int fighters) => fighters > 2 && Stages.TryGetValue(id + "_big", out var big) ? big : Stages[id];
     public Dictionary<string, ItemDef> Items = [];
 
     public static readonly JsonSerializerOptions Json = new()

@@ -39,7 +39,7 @@ int CheckAll()
             for (int k = 0; k < 12; k++)
             {
                 jobs.Add((st, [ids[a], ids[(a + k) % 12]], s++, 1 + s % 9, new() { Timed = k == 5, Minutes = k == 5 ? 3 : 8 }));
-                if (k % 3 == 0) jobs.Add((st, [ids[a], ids[(a + k + 1) % 12], ids[(a + 5) % 12], ids[(a + 8) % 12]], s++, 1 + s % 9, new() { Teams = k == 3, TeamDamage = k == 3, Items = k == 6, Hazards = k >= 6 }));
+                if (k % 3 == 0) jobs.Add((data.Stages.ContainsKey(st + "_big") ? st + "_big" : st, [ids[a], ids[(a + k + 1) % 12], ids[(a + 5) % 12], ids[(a + 8) % 12]], s++, 1 + s % 9, new() { Teams = k == 3, TeamDamage = k == 3, Items = k == 6, Hazards = k >= 6 }));
             }
     Parallel.ForEach(jobs, new() { MaxDegreeOfParallelism = threads }, j =>
     {

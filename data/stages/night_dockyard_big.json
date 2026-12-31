@@ -1,0 +1,16 @@
+{
+  // Used by itself when three or four are fighting
+  "name": "Night dockyard",
+  "left": -12, "right": 12, "top": 0, "bottom": -3.4,
+  "platforms": [
+    // Containers hanging from cranes
+    { "left": -9.6, "right": -6.2, "y": 2.3, "swingY": 0.5, "period": 420, "model": "container" },
+    { "left": 6.2, "right": 9.6, "y": 2.3, "swingY": 0.5, "period": 420, "phase": 0.5, "model": "container" },
+    { "left": -1.9, "right": 1.9, "y": 2.7, "swingY": 0.3, "period": 540, "phase": 0.25, "model": "container" },
+    { "left": -1.7, "right": 1.7, "y": 5.5, "swingX": 5.4, "period": 960, "model": "container" }
+  ],
+  "blastLeft": -22.4, "blastRight": 22.4, "blastTop": 15.5, "blastBottom": -11.5,
+  "spawns": [ -5, 5 ],
+  "respawnHeight": 7.4,
+  "hazard": { "kind": "hook", "warn": 120, "speed": 140, "r": 0.85, "y": 1.3, "hit": { "damage": 15, "angle": 42, "base": 38, "growth": 0.2 } }
+}

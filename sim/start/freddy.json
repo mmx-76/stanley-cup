@@ -249,26 +249,28 @@
   "projectiles": {
     "volleyball": {
       "model": "volleyball",
-      "x": 0.8,
-      "y": 1.5,
+      "x": 0.7,
+      "y": 1.2,
       "speed": 7.5,
-      "wave": 0.3,
+      "seek": 1.4,
+      "wave": 0.16,
       "wavePeriod": 34,
       "life": 80,
       "vanishOnHit": true,
-      "hit": {"x": 0.0, "y": 0.0, "r": 0.32, "damage": 8, "angle": 40, "base": 17.0, "growth": 0.22}
+      "hit": {"x": 0.0, "y": 0.0, "r": 0.42, "damage": 4.8, "angle": 40, "base": 17.0, "growth": 0.17}
     },
     "spike_ball": {
       "model": "spike_ball",
-      "x": 0.7,
-      "y": 2.0,
-      "speed": 14,
-      "vy": -6.5,
+      "x": 0.6,
+      "y": 1.7,
+      "speed": 11.5,
+      "vy": -8,
+      "seek": 1.2,
       "bounces": 1,
       "bounceSpeed": 4,
       "life": 40,
       "vanishOnHit": true,
-      "hit": {"x": 0.0, "y": 0.0, "r": 0.34, "damage": 10, "angle": 35, "base": 18.0, "growth": 0.27}
+      "hit": {"x": 0.0, "y": 0.0, "r": 0.44, "damage": 6.6, "angle": 35, "base": 18.0, "growth": 0.18}
     }
   }
 }

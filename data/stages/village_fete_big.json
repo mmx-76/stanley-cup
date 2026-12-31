@@ -1,0 +1,17 @@
+{
+  // Used by itself when three or four are fighting
+  "name": "French village fête",
+  "left": -12.2, "right": 12.2, "top": 0, "bottom": -3,
+  "platforms": [
+    // Two tea tables at the ends, two marquees between them, and a tethered balloon above the middle
+    { "left": -10.4, "right": -7.4, "y": 1.9, "model": "table" },
+    { "left": 7.4, "right": 10.4, "y": 1.9, "model": "table" },
+    { "left": -6.0, "right": -2.2, "y": 2.85, "model": "marquee" },
+    { "left": 2.2, "right": 6.0, "y": 2.85, "model": "marquee" },
+    { "left": -1.9, "right": 1.9, "y": 5.3, "model": "balloon" }
+  ],
+  "blastLeft": -22.6, "blastRight": 22.6, "blastTop": 15.5, "blastBottom": -11.5,
+  "spawns": [ -5, 5 ],
+  "respawnHeight": 7,
+  "hazard": { "kind": "cheese", "warn": 120, "speed": 12, "r": 0.95, "y": 1.0, "hit": { "damage": 14, "angle": 50, "base": 36, "growth": 0.2 } }
+}

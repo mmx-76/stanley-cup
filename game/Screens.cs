@@ -74,6 +74,7 @@ public sealed partial class Screens : Control
         TickExtra();
         if (Sided && items.Count > Fits) top = Math.Clamp(top, Math.Max(0, index - Fits + 1), Math.Min(index, items.Count - Fits)); else top = 0;
         if (Page == Page.Select) for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; if (!s.On) continue; stands[i].Put(Game, Shown(i), SkinOf(i)); stands[i].Pose = s.Ready ? "win" : "guard"; }
+        if (Page == Page.Select) TickShow();
         if (Page is Page.Select or Page.Results) foreach (var s in stands) s.Draw(1 / 60f);
     }
 
@@ -179,6 +180,7 @@ public sealed partial class Screens : Control
             new("Sound", () => $"{s.Volume * 100:0}%", null, d => { s.Volume = Math.Clamp(MathF.Round(s.Volume * 10 + d) / 10, 0, 1); Game.SaveSettings(); Game.Sfx.Play("hit_mid"); }),
             new("Full screen", () => OnOff(DisplayServer.WindowGetMode() is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen), null, _ => Main.ToggleFullScreen(), "F11 does this at any time"),
             new("Smooth motion", () => OnOff(s.SmoothMotion), null, _ => Game.ToggleSmooth(), "Draws in-between frames on a fast monitor. The fight itself always runs at 60."),
+            new("Lighting", () => s.FullLighting ? "Full" : "Simple", null, _ => Game.ToggleLighting(), "Simple turns off glow, soft corners and the blurred distance, for a slower computer"),
             new("Feel", () => Game.Feel.Name, null, d => { var ids = Game.Data.Feels.Keys.OrderBy(x => x).ToList(); int i = ids.FindIndex(k => Game.Data.Feels[k].Name == Game.Feel.Name); Game.PickFeel(ids[(i + d + ids.Count) % ids.Count]); }, "Make your own in the practice yard with F2"),
             new("Done", null, Back, null),
         ];
@@ -337,13 +339,13 @@ public sealed partial class Screens : Control
             int k = i; bool top = i < 3; var r = top ? new Rect2(70 + i * 495, 180, 470, 290) : new Rect2(317 + (i - 3) * 495, 520, 470, 290);
             Plate(r, i == stagePick ? new Color("e0602f") : Card, i == stagePick ? 5 : 0);
             var pic = new Rect2(r.Position + new Vector2(10, 10), new(450, 225));
-            if (i < 4 && Pics.Stage(Main.StageIds[i]) is { } t) DrawTextureRectRegion(t, pic, new(0, 20, 640, 320));
+            if (i < 4 && Pics.Stage(Main.StageIds[i], Slots.Count(s => s.On)) is { } t) DrawTextureRectRegion(t, pic, new(0, 20, 640, 320));
             else { DrawRect(pic, new("2a2340")); Text(Bold, pic.Position + new Vector2(0, 155), i == 4 ? "?" : "", 120, Gold, HorizontalAlignment.Center, 450); }
             Text(Bold, r.Position + new Vector2(0, 270), i == 4 ? "Random" : Game.Data.Stages[Main.StageIds[i]].Name, 26, Colors.White, HorizontalAlignment.Center, 470);
             hot.Add((r, () => { stagePick = k; PlayStage(); }));
             if (Over(r)) stagePick = i;
         }
-        Foot("Anyone can choose. Attack or A to pick, special or B to go back.");
+        Foot(Slots.Count(s => s.On) > 2 ? "These are the larger versions, for three or four fighters.   Attack or A to pick, special or B to go back." : "Anyone can choose. Attack or A to pick, special or B to go back.   Three or four fighters get larger versions.");
     }
 
     // ---------------------------------------------------------------- results
@@ -360,17 +362,17 @@ public sealed partial class Screens : Control
     {
         if (over is not { } m) return;
         string won = m.Rules.Teams ? $"{Overlay.TeamNames[m.Entrants[Array.FindIndex(m.Tallies, t => t.Place == 1)].Team]} team wins!" : $"{m.Winner} wins!";
-        Heading(won, m.Rules.Teams ? "" : m.World.Fighters[Array.FindIndex(m.Tallies, t => t.Place == 1)].Def.Name);
+        Heading(won);
         int n = m.Entrants.Length; float w = 350, gap = 26, x0 = (1600 - n * w - (n - 1) * gap) / 2;
         var order = Enumerable.Range(0, n).OrderBy(i => m.Tallies[i].Place).ToArray();
         for (int c = 0; c < n; c++)
         {
             int i = order[c]; var t = m.Tallies[i]; float x = x0 + c * (w + gap), y = 140 + (t.Place - 1) * 14;
             Plate(new(x, y, w, 690 - (t.Place - 1) * 14), Card, t.Place == 1 ? 5 : 3, t.Place == 1 ? Gold : Overlay.Side[i]);
-            DrawTextureRect(stands[i].GetTexture(), new(x + 25, y + 10, 300, 340), false);
+            DrawTextureRectRegion(stands[i].GetTexture(), new(x + 25, y + 10, 300, 340), new(147, 0, 406, 460));
             Text(Bold, new(x + 20, y + 62), t.Place switch { 1 => "1st", 2 => "2nd", 3 => "3rd", _ => "4th" }, 46, t.Place == 1 ? Gold : Colors.White);
             Text(Bold, new(x, y + 384), m.Entrants[i].Name, 28, Overlay.Side[i], HorizontalAlignment.Center, w);
-            Text(Body, new(x, y + 410), m.World.Fighters[i].Def.Name, 18, Colors.White, HorizontalAlignment.Center, w);
+            Lettering.Name(this, m.Entrants[i].Fighter, m.World.Fighters[i].Def.Name, new(x, y + 418), 32, HorizontalAlignment.Center, w - 30);
             string fav = t.Hits.Count == 0 ? "none" : t.Hits.MaxBy(h => h.Value).Key; fav = MoveName(m.World.Fighters[i].Def, fav);
             (string, string)[] rows = [("KOs", $"{t.Kos}"), ("Times KO'd", $"{t.Falls}"), ("Damage dealt", $"{t.Dealt:0}%"), ("Damage taken", $"{t.Taken:0}%"), ("Longest combo", $"{t.BestCombo} hits"), ("Favourite move", fav)];
             for (int k = 0; k < rows.Length; k++) { Text(Body, new(x + 22, y + 450 + k * 34), rows[k].Item1, 19, Faint, HorizontalAlignment.Left, -1, 4); Text(Bold, new(x + 130, y + 450 + k * 34), rows[k].Item2, rows[k].Item2.Length > 16 ? 15 : 19, Colors.White, HorizontalAlignment.Right, w - 152, 4); }
@@ -398,7 +400,7 @@ public sealed partial class Screens : Control
     void DrawMoves()
     {
         string id = Main.Roster[moveFighter]; var f = Game.Data.Fighters[id];
-        Heading(f.Name, $"{f.Class}     weight {f.Weight:0}     speed {f.Speed:0}     damage {f.Damage:0}");
+        Lettering.Name(this, id, f.Name, new(380, 78), 66, HorizontalAlignment.Center, 840); Heading("", $"{f.Class}     weight {f.Weight:0}     speed {f.Speed:0}     damage {f.Damage:0}");
         if (Pics.Face(id, 0) is { } face) DrawTextureRect(face, new(110, 6, 130, 130), false);
         Button(new(300, 34, 60, 56), "<", () => moveFighter = (moveFighter + 11) % 12); Button(new(1240, 34, 60, 56), ">", () => moveFighter = (moveFighter + 1) % 12);
         for (int i = 0; i < MoveKeys.Length; i++)

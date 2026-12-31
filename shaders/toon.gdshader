@@ -1,28 +1,98 @@
 shader_type spatial;
-render_mode diffuse_toon, specular_disabled;
+// Every surface in the game. The light is the same for everybody, but each fighter is drawn in a style of their own (see Style in Mats.cs).
+render_mode specular_disabled;
+#include "res://shaders/bend.gdshaderinc"
 uniform vec4 colour : source_color = vec4(1.0);
 uniform vec4 colour2 : source_color = vec4(1.0);
 uniform float check = 0.0;   // squares per metre, 0 for plain, below 0 for stripes
 uniform float flash = 0.0;
-varying vec3 p;
+uniform float grain = 0.05;  // how mottled and bumpy the surface is
+uniform float fine = 7.0;    // size of the grain, in bumps per metre
+uniform float gloss = 0.22;
+uniform float rim = 1.0;     // how much edge light it catches; scenery gets next to none, or flat ground would shine
+uniform int style = 0;       // 0 plain, 1 comic, 2 anime, 3 old console, 4 metal and enamel, 5 lifelike, 6 knitted, 7 pen and ink, 8 fur, 9 watercolour, 10 oils, 11 clay
+uniform float pattern = 1.0; // how strongly the style's own texture shows
+uniform float metal = 0.0;
+varying vec3 p; varying vec3 mn; varying float lift;
 void vertex() {
 	// Measured in metres, so the pattern is the same size on stretched parts
-	p = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	vec3 size = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz)); p = at_rest(VERTEX, size, UV, UV2); bend_limb(VERTEX, NORMAL); mn = NORMAL / size;
+	if (style == 3) { mn = normalize(mn); mn = normalize(round(mn * 1.9) / 1.9 + mn * 0.05); }
 }
+float hash(vec3 q) { q = fract(q * 0.3183099 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
+float noise(vec3 x) {
+	vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float half_bayer(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+float bayer(vec2 a) { return half_bayer(0.5 * a) * 0.25 + half_bayer(a); }
 void fragment() {
-	vec3 c = colour.rgb * COLOR.rgb;     // models from Blender carry their own painted colours
+	vec3 c = colour.rgb * COLOR.rgb;     // models from Blender and sculpted shapes carry their own painted colours
 	if (check > 0.0) {
 		float a = step(0.5, fract(p.y * check)), b = step(0.5, fract((p.x + p.z) * check));
 		c = mix(c, colour2.rgb, (a + b) * 0.5);
 	}
 	if (check < 0.0) c = mix(c, colour2.rgb, step(0.72, fract((p.z + p.x * 0.4) * -check)) * step(0.35, fract((p.z + p.x * 0.4) * -check * 0.25)));    // stripes
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	float bump = 0.0, amount = 0.0; ROUGHNESS = 1.0; lift = 0.0;
+	if (style == 6) {
+		// Rows of V-shaped stitches round the body, and wool that isn't quite even
+		float u = atan(p.z, p.x) * 3.1831 * 1.6, h = abs(fract(u) - 0.5), v = fract(p.y * 30.0 + h * 1.1), yarn = sin(3.14159 * v); yarn *= smoothstep(0.0, 0.14, 0.5 - h) * smoothstep(0.0, 0.10, h);
+		float fuzz = noise(p * 90.0); bump = mix(fuzz * 0.4, yarn + fuzz * 0.3, pattern); amount = 0.006; c *= mix(0.94 + 0.12 * fuzz, 0.62 + 0.46 * yarn + 0.10 * fuzz, pattern);
+	} else if (style == 10) {
+		// Brush strokes that follow the form
+		float a = noise(p * vec3(7.0, 34.0, 7.0) + noise(p * 6.0) * 3.0), b = noise(p * vec3(26.0, 6.0, 26.0) + 4.0); bump = a * 0.6 + b * 0.4; amount = 0.0065; float warm = noise(p * 5.0 + 11.0) - 0.5;
+		c *= 0.86 + 0.28 * bump; c += c * vec3(0.16, 0.02, -0.14) * warm;
+	} else if (style == 11) {
+		// Thumbed clay: soft dents, large and small
+		float dent = noise(p * 8.0), small = noise(p * 21.0); bump = dent * 0.8 + small * 0.2; amount = 0.022; c *= 0.93 + 0.14 * dent; ROUGHNESS = 0.5; SPECULAR = 0.4;
+	} else if (style == 9) {
+		// Pigment that has pooled and dried
+		float a = noise(p * 6.0) * 0.6 + noise(p * 17.0) * 0.4, e = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0); c = mix(c, mix(c * c * 1.05, vec3(1.0, 0.97, 0.90), 0.25), smoothstep(0.35, 0.75, a) * 0.5); c *= 1.0 - 0.45 * smoothstep(0.55, 0.85, e); c *= 0.95 + 0.10 * noise(vec3(FRAGCOORD.xy * 0.45, 0.0));
+	} else if (style == 8) { float strand = noise(p * vec3(120.0, 26.0, 120.0)); bump = strand; amount = 0.004; c *= 0.55 + 0.45 * strand; }
+	else if (style == 4) {
+		float scratch = smoothstep(0.80, 0.90, noise(p * vec3(6.0, 70.0, 22.0))) * metal, dirt = smoothstep(0.52, 0.80, noise(p * 5.0) * 0.6 + noise(p * 19.0) * 0.4) * metal; c = mix(c, vec3(0.62, 0.64, 0.66), scratch * 0.45); c = mix(c, vec3(0.13, 0.08, 0.05), dirt * 0.55 * pattern);
+		METALLIC = 0.45 * metal * (1.0 - dirt); EMISSION = c * 0.0; ROUGHNESS = mix(0.10, 0.36, metal) + 0.4 * dirt; SPECULAR = 0.6; bump = noise(p * 14.0); amount = 0.003 * metal;
+	} else if (style == 5) { float a = noise(p * 11.0), weave = sin(p.x * 420.0 + p.z * 420.0) * sin(p.y * 420.0); bump = a; amount = 0.012 * pattern; c *= 0.95 + 0.07 * a + 0.03 * weave * pattern; ROUGHNESS = mix(0.8, 0.42, pattern); SPECULAR = 0.35; }
+	else if (style == 3) { NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(mn, 0.0)).xyz); c = floor(sqrt(max(c, vec3(0.0))) * 9.0 + bayer(floor(FRAGCOORD.xy / 2.0)) * 0.9) / 9.0; c *= c; }
+	else if (grain > 0.0) {
+		bump = noise(p * fine) * 0.55 + noise(p * fine * 2.7 + 5.0) * 0.30 + noise(p * fine * 0.31 + 9.0) * 0.15;
+		c *= 1.0 + (bump - 0.5) * grain * 1.2; amount = grain * 0.5 / fine;
+	}
+	if (amount > 0.0) {
+		vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX), r1 = cross(dy, NORMAL), r2 = cross(NORMAL, dx); float det = dot(dx, r1);
+		NORMAL = normalize(abs(det) * NORMAL - (r1 * dFdx(bump) + r2 * dFdy(bump)) * sign(det) * amount);
+	}
+	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = mix(c, vec3(1.0), flash);
-	EMISSION = c * rim * 0.25 + vec3(flash * 0.6);
-	ROUGHNESS = 1.0;
+	EMISSION = c * edge * 0.10 * rim + vec3(flash * 0.6);
+	if (style == 4) EMISSION += c * 0.12 * metal;
+	if (style == 2) EMISSION += c * vec3(0.10, 0.12, 0.20);
+	if (style == 1) EMISSION += c * 0.07;
+	if (style == 7) EMISSION += c * 0.10;
 }
 void light() {
-	float d = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	float s = smoothstep(0.18, 0.26, d) * 0.65 + smoothstep(0.62, 0.72, d) * 0.35;
+	float d = dot(NORMAL, LIGHT), s, shine = gloss * 0.55, tight = mix(10.0, 70.0, gloss), glint = 0.65;
+	if (style == 1 || style == 2 || style == 3 || style == 10) d += (1.0 - pattern) * 0.26;     // faces keep fewer hard shadows
+	if (style == 1) {
+		// Flat ink with a band of printed dots between light and shade
+		s = smoothstep(0.30, 0.33, d); vec2 q = mat2(vec2(0.707, 0.707), vec2(-0.707, 0.707)) * FRAGCOORD.xy / (VIEWPORT_SIZE.y / 200.0); float r = length(fract(q) - 0.5); s = max(s, smoothstep(0.04, 0.0, r - 0.66 * clamp((d + 0.06) / 0.36, 0.0, 1.0)) * step(-0.06, d)); shine = 0.0; glint = 0.0;
+	} else if (style == 2) { s = smoothstep(0.17, 0.20, d) * 0.88 + smoothstep(0.80, 0.82, d) * 0.12; shine = 0.0; glint = 0.0; }
+	else if (style == 3) { float k = clamp(d * 0.9 + 0.12, 0.0, 1.0); s = floor(k * 4.0 + bayer(floor(FRAGCOORD.xy / 2.0))) / 4.0; shine = 0.0; glint = 0.4; }
+	else if (style == 7) {
+		// Shading made of pen strokes, crossed where it is darkest
+		float k = clamp(d * 0.8 + 0.25, 0.0, 1.0); vec2 q = FRAGCOORD.xy / (VIEWPORT_SIZE.y / 900.0); float wob = sin(q.x * 0.05 + q.y * 0.03) * 1.2;
+		float a = abs(fract((q.x + q.y + wob) / 7.0) - 0.5) * 2.0, b = abs(fract((q.x - q.y + wob) / 7.0) - 0.5) * 2.0; s = 1.0;
+		s -= 0.45 * smoothstep(0.10, 0.0, a - (0.44 - k)); s -= 0.35 * smoothstep(0.10, 0.0, b - (0.22 - k)); s *= mix(0.70, 1.0, smoothstep(0.30, 0.42, k)); shine = 0.0; glint = 0.25;
+	} else if (style == 9) { float n = noise(p * 9.0) - 0.5; s = 0.30 + 0.70 * smoothstep(-0.05, 0.42, d + n * 0.45); shine = 0.0; glint = 0.35; }
+	else if (style == 6 || style == 8) { s = smoothstep(-0.35, 1.0, d); shine = 0.02; glint = style == 6 ? 0.22 : 0.9; }
+	else if (style == 4) { s = max(d, 0.0); shine = 1.3; tight = 160.0; glint = 0.9; }
+	else if (style == 5) { s = smoothstep(-0.10, 1.0, d); shine = 0.40 * pattern + 0.04; tight = 34.0; }
+	else if (style == 11) { s = smoothstep(-0.18, 0.95, d); shine = 0.30; tight = 22.0; }
+	else s = mix(smoothstep(-0.12, 0.95, d), smoothstep(0.08, 0.24, d) * 0.85, 0.38);
 	DIFFUSE_LIGHT += s * ATTENUATION * LIGHT_COLOR / PI;
+	float h = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * smoothstep(0.0, 0.5, d);
+	if (style == 2) edge = smoothstep(0.22, 0.27, edge) * 1.1;
+	if (style == 2) glint = 0.45;
+	SPECULAR_LIGHT += (pow(h, tight) * shine * step(0.0, d) + edge * glint * rim) * ATTENUATION * LIGHT_COLOR / PI;
 }

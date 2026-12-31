@@ -52,7 +52,7 @@ public sealed class Match
     public Match(GameData data, MatchRules rules, string stage, string feel, Entrant[] entrants, int seed)
     {
         Rules = rules; Entrants = entrants;
-        World = new World(data.Rules, data.Feels[feel], data.Stages[stage], rules.Teams ? entrants.Select(e => e.Team).ToArray() : null, entrants.Select(e => data.Fighters[e.Fighter]).ToArray())
+        World = new World(data.Rules, data.Feels[feel], data.StageFor(stage, entrants.Length), rules.Teams ? entrants.Select(e => e.Team).ToArray() : null, entrants.Select(e => data.Fighters[e.Fighter]).ToArray())
         { TeamDamage = rules.TeamDamage, Hazards = rules.Hazards, Items = rules.Items, Rng = new Random(seed), ItemDefs = data.Items };
         foreach (var f in World.Fighters) f.Lives = rules.Timed ? -1 : rules.Lives;
         Tallies = entrants.Select(_ => new Tally()).ToArray();

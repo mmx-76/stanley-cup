@@ -88,3 +88,15 @@ Choices made without asking, all easy to change.
 - Luc's coat is a two-tone puffer in that style, without the brand's logo.
 - James follows max's own drawing, badge included. His moves are still the sleepy vampire ones, apart from the thrown hat, which is now the new one.
 - In the photo with several people, Gog was taken to be the one in the middle with glasses.
+
+## M8: the second round of changes
+- "George" was read as Gog, "Aaron" as Arun and "Luke" as Luc.
+- The lettering and all 12 name styles are drawn for this game by `art/fonts.py`. A new fighter needs its own name style too, listed in `data/names.json`.
+- "Larger stages" was read as larger versions of the same three. They are used when three or four are fighting; two still get the normal size. The practice yard has one size.
+- "Easier to hit" was read as easier for Freddy to land. The balls start closer to him, are bigger, and bend up or down a little towards the nearest opponent ahead (`seek`). They do slightly less damage in return, and all fighters were rebalanced afterwards.
+- Art styles were chosen for each fighter without asking. James keeps his drawn design and head; only pen shading was added to his body.
+- Champion Selection flashes are soft and never repeat quickly, so they're comfortable to look at.
+- The shield keeps its size and its rules. Only the look changed.
+- The two controllers in the self-test are simulated. Real Xbox controllers haven't been tried here.
+- The rule test for a pummel landing now asks for more than 0.5% (it was 1%), because balancing took one pummel from 1.1% to 1%.
+- After rebalancing, 57 of 66 pairings are inside 45 to 55%, the same number as before the volleyball change. The full table is in `docs/BALANCE.md`.

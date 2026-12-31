@@ -60,6 +60,24 @@ public static class Tailor
         return new(c * k * rx, 0, s * k * rz);
     }
 
+    /// A body from waist to neck: how deep and how wide it is on the way up.
+    public sealed record Trunk((float, float)[] Deep, (float, float)[] Wide, float Bottom, float Height, float Chest = 0.02f)
+    {
+        public Vector3 At(float a, float v, float fat = 0)
+        {
+            float u = Math.Clamp(v, 0, 1), b = MathF.Abs(MathF.IEEERemainder(a, MathF.Tau)), flare = MathF.Max(0, -v) * 0.12f;
+            float more = fat + flare + Chest * Bump(b, 0.5f, 0.5f) * Bump(u, 0.68f, 0.17f) + Chest * 0.8f * Bump(b, 2.5f, 0.4f) * Bump(u, 0.74f, 0.16f) - Chest * 0.7f * Bump(b, MathF.PI, 0.18f) * Bump(u, 0.5f, 0.3f);
+            var p = Ring(a, Curve(u, Deep) + more, Curve(u, Wide) + more, 2.3f); p.Y = Bottom + v * Height; return p;
+        }
+    }
+    /// Clothes on a body. With an edge they hang open down the front. Folds are the creases at the waist and under the arms.
+    public static MeshInstance3D Wear(Rig r, Material m, Trunk t, float fat = 0, float from = 0, float to = 1, Func<float, float>? edge = null, float folds = 0.005f) => Surface(r.Chest, m, (k, v) =>
+    {
+        float e = edge?.Invoke(v) ?? 0, a = edge == null ? k : Mathf.Lerp(e, MathF.Tau - e, k);
+        float crease = folds * (Bump(v, 0.05f, 0.16f) * MathF.Sin(v * 46 + 1.5f * MathF.Sin(a * 2)) + Bump(v, 0.70f, 0.14f) * MathF.Abs(MathF.Sin(a)) * MathF.Sin(v * 30 + a * 4) + 0.4f * MathF.Sin(a * 5 + v * 9));
+        return t.At(a, v, fat + crease);
+    }, from, to, edge == null ? -MathF.PI : 0, edge == null ? MathF.PI : 1, 72, 56, lid: edge == null);
+
     // ---------------------------------------------------------------- Luc's puffer
 
     public static void Puffer(Rig r, Material main, Material yoke, Material seam, Material trim, Material lining, Material patch)
@@ -94,21 +112,17 @@ public static class Tailor
         Surface(r.Chest, seam, (a, v) => { var p = Collar(a, v); return p + new Vector3(p.X, 0, p.Z).Normalized() * 0.0035f; }, 0.48f, 0.52f, round: 48, rows: 2);
         Surface(r.Chest, lining, (a, v) => { var p = Collar(a, 1); return new(p.X * (1 - 0.32f * v), p.Y - 0.10f * v * v + 0.006f, p.Z * (1 - 0.32f * v)); }, 0, 1, round: 48, rows: 6);
 
+        // Each sleeve is one quilted surface that bends at the elbow
         for (int o = 0; o <= 2; o += 2)
         {
-            void Sleeve(Node3D joint, float len, int n, float r0, float r1, float lift, int darkRolls)
+            const int n = 6; const float lift = 0.085f; float len = r.Upper + r.Fore - 0.015f;
+            Vector3 At(float a, float v)
             {
-                Vector3 At(float a, float v)
-                {
-                    float k = MathF.Abs(MathF.Sin(MathF.PI * v * n)), puff = MathF.Pow(k + 1e-4f, 0.55f), rad = Mathf.Lerp(r0, r1, v) + 0.034f * puff + 0.005f * (1 - k) * MathF.Cos(a * 11 + v * 9);
-                    if (lift > 0) rad *= MathF.Sqrt(MathF.Min(1, 0.25f + v * 5));
-                    return new(MathF.Cos(a) * rad, lift - v * (len + lift), MathF.Sin(a) * rad);
-                }
-                float cut = darkRolls / (float)n; if (cut > 0) Surface(joint, yoke, At, 0, cut, round: 36, rows: 14, lid: true);
-                Surface(joint, main, At, cut, 1, round: 36, rows: 16 * (n - darkRolls), lid: true);
-                for (int i = 1; i < n; i++) Surface(joint, seam, (a, v) => At(a, v) * new Vector3(1.03f, 1, 1.03f), i / (float)n - 0.013f, i / (float)n + 0.013f, round: 36, rows: 2);
+                float k = MathF.Abs(MathF.Sin(MathF.PI * v * n)), puff = MathF.Pow(k + 1e-4f, 0.55f), rad = Mathf.Lerp(0.114f, 0.084f, v) + 0.034f * puff + 0.005f * (1 - k) * MathF.Cos(a * 11 + v * 9) + 0.008f * Bump(v, 0.56f, 0.06f) * Around(a, MathF.PI, 0.6f);
+                rad *= MathF.Sqrt(MathF.Min(1, 0.03f + v * 8)); return new(MathF.Cos(a) * rad, lift - v * (len + lift), MathF.Sin(a) * rad);
             }
-            Sleeve(r.J[o], r.Upper + 0.03f, 3, 0.112f, 0.102f, 0.085f, 1); Sleeve(r.J[o + 1], r.Fore - 0.02f, 2, 0.104f, 0.086f, 0.03f, 0);
+            r.Bends(Surface(r.J[o], yoke, At, 0, 1f / n, round: 40, rows: 16), o); r.Bends(Surface(r.J[o], main, At, 1f / n, 1, round: 40, rows: 80, lid: true), o);
+            for (int i = 1; i < n; i++) r.Bends(Surface(r.J[o], seam, (a, v) => At(a, v) * new Vector3(1.03f, 1, 1.03f), i / (float)n - 0.006f, i / (float)n + 0.006f, round: 40, rows: 2), o);
             Cone(r.J[o + 1], trim, 0, -r.Fore + 0.005f, 0, 0.078f, 0.088f, 0.05f);
         }
     }
@@ -135,7 +149,7 @@ public static class Tailor
         // The shirt is a size too small: shadow lines under the chest, down the middle and between the stomach muscles
         var crease = r.M("a99cb8", 0); void Line(Node3D on, Material m, Func<float, Vector3> path, float w0, Func<Vector3, Vector3> outward)
         {
-            const int n = 14; for (int i = 0; i < n; i++) { Vector3 a = path(i / (float)n), b = path((i + 1) / (float)n), c = (a + b) / 2; float w = w0 * MathF.Sin(MathF.PI * (i + 0.5f) / n) + 0.0025f; c += outward(c) * 0.002f; var d = b - a; var o = Ball(on, m, c.X, c.Y, c.Z, 1, 1, 1); var y = d.Normalized(); var x = outward(c); x = (x - y * x.Dot(y)).Normalized(); o.Transform = new(new Basis(x * w * 0.6f, y * d.Length() * 0.75f, x.Cross(y) * w), c); }
+            var pts = new Vector3[9]; for (int i = 0; i < 9; i++) { var q = path(i / 8f); pts[i] = q - outward(q) * w0 * 0.35f; } Sculptor.Pipe(on, m, pts, t => w0 * 0.75f * MathF.Sin(MathF.PI * Mathf.Lerp(0.04f, 0.96f, t)));
         }
         Vector3 Flat(Vector3 q) => new Vector3(q.X, 0, q.Z).Normalized();
         foreach (int s in new[] { -1, 1 })
@@ -156,50 +170,21 @@ public static class Tailor
             Surface(r.Chest, dark, (t, v) => Coat(s * (0.72f + 0.42f * t), v, 0.007f), 0.085f, 0.13f, 0, 1, 8, 4);     // pocket flaps
         }
         Surface(r.Chest, tie, (a, v) => Coat(a, 0.64f, 0.004f), 0.625f, 0.655f, 0.95f, 1.0f, 2, 2);
-        Surface(r.Chest, tie, (t, v) => { float wide = Curve(v, (0.26f, 0.115f), (0.8f, 0.07f), (0.86f, 0.055f)); return Torso(t * wide, v, 0.040f - 0.012f * t * t, 0.1f) + new Vector3(0.012f, 0, 0); }, 0.28f, 0.86f, -1, 1, 8, 30);
-        Ball(r.Chest, tie, 0.235f, 0.565f, 0, 0.034f, 0.036f, 0.045f);
+        // Black bow tie, and gold studs down the shirt
+        foreach (int k in new[] { -1, 1 }) { Cone(r.Chest, dark, 0.232f, 0.565f, 0.060f * k, 0.052f, 0.020f, 0.085f, -90 * k); }
+        Ball(r.Chest, dark, 0.245f, 0.565f, 0, 0.024f, 0.028f, 0.024f);
+        foreach (float v in new[] { 0.62f, 0.50f, 0.38f, 0.27f }) { var q = Torso(0, v, 0.014f, 0.1f); Ball(r.Chest, gold, q.X, q.Y, 0, 0.012f, 0.015f, 0.015f); }
         var at = Coat(0, 0.13f, 0.012f); Ball(r.Chest, gold, at.X + 0.004f, at.Y, 0, 0.014f, 0.024f, 0.024f);
         // Pocket square, in the same gold as the tie
         var pq = Coat(0.98f, 0.665f, 0.012f); foreach (int k in new[] { -1, 0, 1 }) Cone(r.Chest, tie, pq.X - 0.012f * k, pq.Y + 0.012f, pq.Z + 0.03f * k, 0.022f, 0.002f, 0.06f, 14 * k);
 
         for (int side = 0; side < 2; side++)
         {
-            int o = side * 2; float s = side == 0 ? 1 : -1;
-            // One arm: v runs down it, a = 0 is the front, pi / 2 the outside
-            Vector3 UpperArm(float a, float v, float fat)
-            {
-                float outside = Around(a, MathF.PI / 2 * s, 1.2f), front = Around(a, 0, 0.85f), back = Around(a, MathF.PI, 0.9f);
-                float rad = Curve(v, (0, 0.03f), (0.06f, 0.095f), (0.2f, 0.122f), (0.6f, 0.104f), (1, 0.092f)) + 0.055f * Bump(v, 0.24f, 0.15f) * outside + 0.058f * Bump(v, 0.60f, 0.17f) * front + 0.040f * Bump(v, 0.52f, 0.2f) * back - 0.022f * Bump(v, 0.43f, 0.035f) * outside + fat;
-                return new(MathF.Cos(a) * rad, 0.12f - v * (r.Upper + 0.15f), MathF.Sin(a) * rad);
-            }
-            Vector3 ForeArm(float a, float v, float fat)
-            {
-                float outside = Around(a, MathF.PI / 2 * s, 1.0f), inside = Around(a, 0, 0.9f);
-                float rad = Curve(v, (0, 0.092f), (0.28f, 0.108f), (0.75f, 0.078f), (1, 0.072f)) + 0.036f * Bump(v, 0.26f, 0.18f) * outside + 0.028f * Bump(v, 0.32f, 0.2f) * inside - 0.010f * Bump(v, 0.35f, 0.3f) * Around(a, MathF.PI / 4 * s, 0.14f) + fat;
-                return new(MathF.Cos(a) * rad, 0.02f - v * (r.Fore + 0.02f), MathF.Sin(a) * rad);
-            }
-            Surface(r.J[o], cloth, (a, v) => UpperArm(a, v, 0.012f), 0, 1, round: 40, rows: 36, lid: true); Ball(r.J[o + 1], cloth, 0, 0, 0, 0.106f, 0.10f, 0.106f);
-            foreach (var (from, to, v0, v1) in new[] { (0.55f, 0.62f, 0.40f, 0.86f), (2.35f, 2.2f, 0.36f, 0.88f) }) Line(r.J[o], dark, t => UpperArm(s * Mathf.Lerp(from, to, t), Mathf.Lerp(v0, v1, t), 0.013f), 0.010f, Flat);
-            Line(r.J[o], dark, t => { float a = -0.3f + 2.9f * t; return UpperArm(s * a, 0.40f + 0.07f * MathF.Sin(MathF.PI * t), 0.013f); }, 0.012f, Flat);
-            // Sleeves pushed up over the forearms, white cuffs turned back
-            Surface(r.J[o + 1], fur, (a, v) => ForeArm(a, v, 0), 0, 1, round: 36, rows: 26, lid: true); Surface(r.J[o + 1], cloth, (a, v) => ForeArm(a, v, 0.016f + 0.006f * MathF.Sin(v * 60)), 0, 0.30f, round: 36, rows: 20, lid: true);
-            Surface(r.J[o + 1], shirt, (a, v) => ForeArm(a, v, 0.026f), 0.29f, 0.40f, round: 36, rows: 6, lid: true);
-            Ball(r.J[o + 1], light, 0, -r.Fore - 0.05f, 0, 0.14f, 0.133f, 0.126f);
-
-            // Trousers cut close over the thigh and calf, with a crease
-            int g = 4 + o;
-            Surface(r.J[g], cloth, (a, v) =>
-            {
-                float rad = Curve(v, (0, 0.10f), (0.15f, 0.150f), (0.5f, 0.138f), (1, 0.104f)) + 0.026f * Bump(v, 0.45f, 0.24f) * Around(a, 0.35f * s, 0.7f) + 0.018f * Bump(v, 0.4f, 0.25f) * Around(a, MathF.PI, 0.8f) + 0.010f * Around(a, 0, 0.07f);
-                return new(MathF.Cos(a) * rad, 0.07f - v * (r.Thigh + 0.09f), MathF.Sin(a) * rad);
-            }, 0, 1, round: 40, rows: 24, lid: true);
-            Surface(r.J[g + 1], cloth, (a, v) =>
-            {
-                float rad = Curve(v, (0, 0.104f), (0.3f, 0.106f), (0.8f, 0.094f), (1, 0.104f)) + 0.030f * Bump(v, 0.3f, 0.2f) * Around(a, MathF.PI, 0.9f) + 0.009f * Around(a, 0, 0.08f);
-                return new(MathF.Cos(a) * rad, 0.04f - v * (r.Shin - 0.03f), MathF.Sin(a) * rad);
-            }, 0, 1, round: 40, rows: 24, lid: true);
-            foreach (float a in new[] { 0.75f, -0.25f }) Line(r.J[g], dark, t => { float v = 0.30f + 0.52f * t, rad = Curve(v, (0, 0.10f), (0.15f, 0.150f), (0.5f, 0.138f), (1, 0.104f)) + 0.026f * Bump(v, 0.45f, 0.24f) * Around(a * s, 0.35f * s, 0.7f); return new(MathF.Cos(a * s) * rad, 0.07f - v * (r.Thigh + 0.09f), MathF.Sin(a * s) * rad); }, 0.009f, Flat);
-            Ball(r.J[g + 1], light, 0.19f * 0.35f, -r.Shin + 0.05f, 0, 0.19f, 0.09f, 0.13f);
+            int o = side * 2;
+            // Sleeves pushed up over the forearms, white cuffs turned back, and trousers cut close
+            r.Limb(o, 0.128f, 0.104f, 1, new(1.0f, 2.06f, fur), new(1.22f, 1.37f, shirt, 0.026f), new(0, 1.28f, cloth, 0.013f, 0.011f));
+            r.Fist(r.J[o + 1], light, 0.165f, side == 0 ? -1 : 1, -r.Fore - 0.05f);
+            int g = 4 + o; r.Limb(g, 0.140f, 0.112f, 0.8f, new Sleeve(0, 1.93f, cloth, 0.010f, 0.009f)); r.Shoe(r.J[g + 1], light, null, 0.17f, 0.10f, 0.135f, 0.075f);
         }
     }
 
@@ -236,28 +221,45 @@ public static class Tailor
         for (int side = 0; side < 2; side++)
         {
             int o = side * 2; bool torn = side == 1; var top = r.J[o]; var low = r.J[o + 1];
-            Vector3 Limb(float a, float v, float len, float up, float r0, float r1) { float rad = Mathf.Lerp(r0, r1, v) * MathF.Sqrt(MathF.Min(1, 0.2f + v * 7)); return new(MathF.Cos(a) * rad, up - v * (len + up), MathF.Sin(a) * rad); }
             if (torn)
             {
                 // The coat sleeve is ripped off at the shoulder; the padded yellow sleeve shows underneath
-                Surface(top, padded, (a, v) => { var p = Limb(a, v, r.Upper + 0.02f, 0.05f, 0.074f, 0.068f); float puff = 1 + 0.10f * MathF.Pow(MathF.Abs(MathF.Sin(MathF.PI * v * 3)), 0.6f); return new(p.X * puff, p.Y, p.Z * puff); }, 0, 1, round: 28, rows: 40, lid: true);
-                Surface(low, padded, (a, v) => { var p = Limb(a, v, r.Fore - 0.04f, 0.03f, 0.070f, 0.062f); float puff = 1 + 0.10f * MathF.Pow(MathF.Abs(MathF.Sin(MathF.PI * v * 2)), 0.6f); return new(p.X * puff, p.Y, p.Z * puff); }, 0, 1, round: 28, rows: 28, lid: true);
-                foreach (float y in new[] { 1 / 3f, 2 / 3f }) Surface(top, seam, (a, v) => Limb(a, v, r.Upper + 0.02f, 0.05f, 0.076f, 0.070f), y - 0.008f, y + 0.008f, round: 28, rows: 1); Surface(low, seam, (a, v) => Limb(a, v, r.Fore - 0.04f, 0.03f, 0.073f, 0.065f), 0.49f, 0.51f, round: 28, rows: 1);
+                r.Limb(o, 0.066f, 0.062f, 0, new Sleeve(0, 1.95f, padded, 0.008f, 0.010f));
                 Surface(top, coat, (a, v) => { float rad = 0.100f * MathF.Sqrt(MathF.Min(1, 0.06f + v * 2.6f)); float rag = 0.055f * MathF.Abs(MathF.IEEERemainder(a * 1.11f, 1)) * 2; return new(MathF.Cos(a) * rad, 0.085f - v * (0.16f + rag), MathF.Sin(a) * rad); }, 0, 1, round: 56, rows: 14);
             }
             else
             {
-                Surface(top, coat, (a, v) => Limb(a, v, r.Upper + 0.02f, 0.07f, 0.092f, 0.074f), 0, 1, round: 28, rows: 20, lid: true); Surface(low, coat, (a, v) => Limb(a, v, r.Fore - 0.06f, 0.03f, 0.076f, 0.076f), 0, 1, round: 28, rows: 16, lid: true);
-                Cone(low, coatDark, 0, -r.Fore + 0.07f, 0, 0.090f, 0.094f, 0.09f);
-                Surface(top, glow, (a, v) => { var p = Limb(a, v, r.Upper + 0.02f, 0.07f, 0.096f, 0.078f); return p; }, 0.22f, 0.95f, 1.35f, 1.75f, 3, 14);
+                r.Limb(o, 0.072f, 0.064f, 0.05f, new Sleeve(0, 1.90f, coat, 0.012f, 0.007f), new Sleeve(0.20f, 0.95f, glow, 0.020f, 0.007f, 1.35f, 1.75f)); Cone(low, coatDark, 0, -r.Fore + 0.07f, 0, 0.090f, 0.094f, 0.09f);
             }
             // Gauntlets with turned cuffs
-            Cone(low, glove, 0, -r.Fore + (torn ? 0.045f : 0.015f), 0, 0.074f, 0.098f, torn ? 0.11f : 0.05f); Ball(low, glove, 0.005f, -r.Fore - 0.055f, 0, 0.088f, 0.092f, 0.076f); Ball(low, glove, 0.060f, -r.Fore - 0.035f, 0.035f * (torn ? 1 : -1), 0.028f, 0.045f, 0.028f);
+            Cone(low, glove, 0, -r.Fore + (torn ? 0.045f : 0.015f), 0, 0.074f, 0.098f, torn ? 0.11f : 0.05f); r.Fist(low, glove, 0.112f, torn ? 1 : -1, -r.Fore - 0.055f);
 
-            int g = 4 + o; Surface(r.J[g], trousers, (a, v) => Limb(a, v, r.Thigh + 0.02f, 0.05f, 0.098f, 0.078f), 0, 1, round: 28, rows: 14, lid: true); Surface(r.J[g + 1], trousers, (a, v) => Limb(a, v, r.Shin * 0.5f, 0.04f, 0.080f, 0.080f), 0, 1, round: 28, rows: 10, lid: true);
             // Wide boots with a fat turned-down cuff
-            Cone(r.J[g + 1], boot, 0.005f, -r.Shin * 0.66f, 0, 0.108f, 0.088f, r.Shin * 0.52f); Cone(r.J[g + 1], coatDark, 0, -r.Shin * 0.42f, 0, 0.110f, 0.114f, 0.09f);
-            Ball(r.J[g + 1], boot, 0.075f, -r.Shin + 0.055f, 0, 0.195f, 0.088f, 0.112f);
+            int g = 4 + o; r.Limb(g, 0.084f, 0.070f, 0.1f, new Sleeve(0, 1.6f, trousers, 0.008f, 0.008f)); r.Shoe(r.J[g + 1], boot, null, 0.175f, 0.095f, 0.115f, 0.088f, r.Shin * 0.52f); Cone(r.J[g + 1], coatDark, 0, -r.Shin * 0.42f, 0, 0.114f, 0.120f, 0.09f);
         }
+    }
+
+    // ---------------------------------------------------------------- Arun's long black coat, open over a T-shirt
+
+    public static void Overcoat(Rig r, Material coat, Material edge, Material tee, Material button)
+    {
+        Vector3 Body(float a, float v, float fat)
+        {
+            float rx = Curve(v, (0, 0.185f), (0.35f, 0.190f), (0.72f, 0.195f), (0.90f, 0.150f), (1, 0.095f)), rz = Curve(v, (0, 0.225f), (0.35f, 0.230f), (0.74f, 0.290f), (0.90f, 0.225f), (1, 0.105f));
+            var p = Ring(a, rx + fat, rz + fat, 2.4f); p.Y = -0.08f + v * 0.70f; return p;
+        }
+        Surface(r.Chest, tee, (a, v) => Body(a, v, 0), 0, 1, round: 40, rows: 26, lid: true);
+        float Edge(float v) => 0.30f + 0.30f * MathF.Max(0, v - 0.45f) + 0.55f * MathF.Max(0, -v);
+        Vector3 Coat(float a, float v, float up) => v >= 0 ? Body(a, v, 0.032f + up) : Body(a, 0, 0.032f + up - v * 0.16f) + new Vector3(0, v * 0.70f, 0);
+        Surface(r.Chest, coat, (t, v) => { float e = Edge(v); return Coat(Mathf.Lerp(e, MathF.Tau - e, t), v, 0.004f * MathF.Sin(t * 40) * MathF.Max(0, -v)); }, -0.52f, 0.985f, 0, 1, 80, 48);
+        foreach (int s in new[] { -1, 1 })
+        {
+            float Wide(float v) => 0.52f * Curve(v, (0.42f, 0.02f), (0.72f, 0.9f), (0.77f, 1.05f), (0.785f, 0.6f), (0.97f, 0.8f));
+            Surface(r.Chest, edge, (t, v) => Coat(s * (Edge(v) - 0.03f + t * Wide(v)), v, 0.016f), 0.42f, 0.98f, 0, 1, 8, 40);
+            Surface(r.Chest, edge, (t, v) => Coat(s * (0.75f + 0.40f * t), v, 0.010f), 0.02f, 0.07f, 0, 1, 8, 3);
+            for (int i = 0; i < 3; i++) { float v = 0.36f - i * 0.17f; var p = Coat(s * (Edge(v) + 0.10f), v, 0.010f); Ball(r.Chest, button, p.X, p.Y, p.Z, 0.010f, 0.017f, 0.017f); }
+        }
+        // Collar standing up round the neck
+        Surface(r.Chest, edge, (t, v) => { float a = Mathf.Lerp(0.75f, MathF.Tau - 0.75f, t); var p = Ring(a, 0.125f + 0.03f * v, 0.135f + 0.03f * v, 2.1f); p.Y = 0.575f + 0.115f * v; return p; }, 0, 1, 0, 1, 40, 8);
     }
 }

@@ -225,6 +225,16 @@ public sealed partial class World
         if (falls && !e.Grounded) e.Vel.Y = MathF.Max(e.Vel.Y - Feel.Gravity * d.Heaviness * Fighter.Dt, -Feel.FallSpeed * 1.4f);
         if (d.DropAfter > 0 && e.Age > d.DropAfter) e.Vel.X *= 0.95f;
         if (d.Curve != 0) e.Vel.Y += d.Curve * Fighter.Dt;
+        if (d.Seek > 0)
+        {
+            Fighter? near = null; float best = 7;
+            foreach (var f in Fighters)
+            {
+                float ahead = (f.Pos.X - e.Pos.X) * MathF.Sign(e.Vel.X);
+                if (!Friends(f.Id, e.Owner) && f.State is not (State.Dead or State.Out or State.Respawn) && ahead > -0.2f && ahead < best) { best = ahead; near = f; }
+            }
+            if (near != null) e.Pos.Y += Math.Clamp(near.Pos.Y + near.Def.Height * 0.5f - e.Pos.Y, -d.Seek * Fighter.Dt, d.Seek * Fighter.Dt);
+        }
         if (d.ReturnAfter > 0)
         {
             if (e.Age == d.ReturnAfter) { e.Returning = true; e.Hit.Clear(); }

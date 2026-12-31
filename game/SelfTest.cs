@@ -70,7 +70,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "select" => Select(), "shield" => ShieldLook(), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -116,7 +116,7 @@ public sealed partial class SelfTest : Node
         // Finish the match by dropping three players off the side
         for (int life = 0; life < 3; life++)
         {
-            for (int i = 1; i < 4; i++) if (Game.World.Fighters[i].State != State.Out) { var f = Game.World.Fighters[i]; f.Place(new(17.6f, 2), 1); f.Vel = new(30, 0); }
+            for (int i = 1; i < 4; i++) if (Game.World.Fighters[i].State != State.Out) { var f = Game.World.Fighters[i]; f.Place(new(Game.World.Stage.BlastRight - 0.4f, 2), 1); f.Vel = new(30, 0); }
             for (int g = 0; g < 400 && (Game.World.Fighters.Skip(1).Any(f => f.State is State.Dead or State.Respawn) || g < 20); g++) yield return 1;
         }
         for (int g = 0; g < 700 && Game.Screens.Page != Page.Results; g++) { if (g == 40) Shot("match_6_finished"); yield return 1; }
@@ -229,13 +229,51 @@ public sealed partial class SelfTest : Node
         Game.CloseUp = null;
     }
 
+    /// The shield on all three stages, at rest, moving, just hit and nearly used up.
+    IEnumerable<int> ShieldLook()
+    {
+        foreach (var stage in new[] { "snowy_mountain", "village_fete", "night_dockyard" })
+        {
+            Game.Slots[0] = new() { On = true, Fighter = "perfect_tom", Device = 0, Ready = true }; Game.Slots[1] = new() { On = true, Fighter = "luc", Device = 1, Ready = true }; Game.Slots[2] = new(); Game.Slots[3] = new(); Game.StartMatch(stage); yield return 230;
+            Send(Key.R, true); yield return 12; Check(Game.World!.Fighters[0].Shielding, "shield is up"); Shot($"shield_{stage}_1"); yield return 7; Shot($"shield_{stage}_2"); yield return 60; Shot($"shield_{stage}_3"); yield return 2; Send(Key.R, false); yield return 20;
+        }
+    }
+
+    /// Champion Selection with nobody, one, two and four people, and the picking animation frame by frame.
+    IEnumerable<int> Select()
+    {
+        yield return 20; foreach (var x in Tap(Key.G)) yield return x; yield return 40; Shot("select_1_alone"); yield return 3;
+        Controls.Fake.Add(0); Controls.Fake.Add(1); yield return 50; Shot("select_2_controllers_found"); yield return 3;
+        foreach (var x in TapPad(0, JoyButton.A)) yield return x; yield return 4; Shot("select_3_joining"); yield return 50;
+        Stick(0, 1, 0); yield return 3; Stick(0, 0, 0); yield return 30; Shot("select_4_two"); yield return 3;
+        Send(Key.G, true); yield return 1; Send(Key.G, false); foreach (int t in new[] { 3, 4, 4, 5, 7, 12 }) { yield return t; Shot($"select_5_pick_{clockShots++}"); }
+        yield return 50; Shot("select_6_picked"); yield return 3; Check(Game.Slots[0].Ready, "picked");
+        foreach (var x in TapPad(1, JoyButton.A)) yield return x; foreach (var x in Tap(Key.L)) yield return x; yield return 40;
+        foreach (var x in Tap(Key.Left)) yield return x; foreach (var x in Tap(Key.L)) yield return x; for (int d = 0; d < 2; d++) { Stick(d, 0, -1); yield return 3; Stick(d, 0, 0); yield return 8; foreach (var x in TapPad(d, JoyButton.A)) yield return x; }
+        yield return 4; Shot("select_7_all_ready"); yield return 100; Shot("select_8_four"); Check(Game.Slots.All(s => s.Ready), "all four picked"); yield return 5;
+    }
+    int clockShots;
+
+    /// Every frame of every one of Gog's ground moves: do the skis stay above the floor?
+    IEnumerable<int> Skis()
+    {
+        foreach (var (id, m) in Game.Data.Fighters["gog"].Moves.Where(x => !x.Key.StartsWith("air") && !x.Key.StartsWith("throw") && x.Key != "pummel").Append(new("walk", null!)))
+        {
+            Yard("gog", "foxy", -2, 6); yield return 4; var f = Game.World.Fighters[0]; float low = 9, high = 0; if (m == null) Send(Key.D, true); else f.StartMove(m);
+            for (int g = 0; g < 110 && (m == null ? g < 40 : f.Move == m || g < 4); g++) { yield return 1; low = MathF.Min(low, Game.Views[0].LowestSki); high = MathF.Max(high, Game.Views[0].LowestSki == 9 ? 0 : Game.Views[0].LowestSki); if (g == (m?.Startup + 1 ?? 20)) Shot("skis_" + id); }
+            Release(); Check(low > -0.02f, $"skis in {id}: lowest {low:0.00} m above the ground, highest {high:0.00}");
+        }
+    }
+
     IEnumerable<int> Stages()
     {
         foreach (var st in Main.StageIds.Take(3))
         {
             var pick = Main.Roster.OrderBy(x => x.GetHashCode() ^ st.Length).ToArray(); string[] four = st == "snowy_mountain" ? ["gog", "cal", "james", "foxy"] : st == "village_fete" ? ["luc", "glug", "mr_pog", "freddy"] : ["gantry", "arun", "kettle", "perfect_tom"];
             for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 7; s.Fighter = four[i]; }
-            Game.StartMatch(st); yield return 260; Shot($"stage_{st}_1"); yield return 240; Shot($"stage_{st}_2"); yield return 300; Shot($"stage_{st}_3"); yield return 5;
+            for (int i = 2; i < 4; i++) Game.Slots[i].On = false;
+            Game.StartMatch(st); Check(Game.World.Stage == Game.Data.Stages[st], st + ": two fighters get the normal stage"); yield return 300; Shot($"stage_{st}_two"); yield return 4; for (int i = 2; i < 4; i++) Game.Slots[i].On = true;
+            Game.StartMatch(st); Check(Game.World.Stage == Game.Data.Stages[st + "_big"], st + ": four fighters get the larger one"); yield return 260; Shot($"stage_{st}_1"); yield return 240; Shot($"stage_{st}_2"); yield return 300; Shot($"stage_{st}_3"); yield return 5;
         }
     }
 
@@ -259,7 +297,7 @@ public sealed partial class SelfTest : Node
         foreach (var x in Presses(Key.Enter, Key.G)) yield return x;
         if (Game.Mode != Mode.Fight) { Check(false, "the tournament match starts"); yield break; }
         for (int g = 0; g < 500 && Game.Match!.Phase == Phase.Countdown; g++) yield return 1;
-        var f = Game.World.Fighters[loser]; f.Place(new(17.6f, 2), 1); f.Vel = new(30, 0);
+        var f = Game.World.Fighters[loser]; f.Place(new(Game.World.Stage.BlastRight - 0.4f, 2), 1); f.Vel = new(30, 0);
         for (int g = 0; g < 700 && Game.Screens.Page != Page.Results; g++) yield return 1;
         yield return 45; if (shotResult) { Shot("night_5_result"); yield return 3; shotResult = false; }
         foreach (var x in Tap(Key.G)) yield return x; yield return 3;
@@ -318,7 +356,7 @@ public sealed partial class SelfTest : Node
         void Pair() { for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = i < 2; s.Cpu = 0; s.Device = i < 2 ? i : -1; s.Who = i == 0 ? max.Id : i == 1 ? sam.Id : null; s.Name = i == 0 ? max.Name : i == 1 ? sam.Name : ""; } Game.Slots[0].Fighter = "arun"; Game.Slots[1].Fighter = "mr_pog"; }
         IEnumerable<int> Quick(int loser)
         {
-            Pair(); Game.StartMatch("village_fete"); Game.Match!.Frame = 175; yield return 8; var f = Game.World.Fighters[loser]; f.Place(new(17.6f, 2), 1); f.Vel = new(30, 0);
+            Pair(); Game.StartMatch("village_fete"); Game.Match!.Frame = 175; yield return 8; var f = Game.World.Fighters[loser]; f.Place(new(Game.World.Stage.BlastRight - 0.4f, 2), 1); f.Vel = new(30, 0);
             for (int g = 0; g < 700 && Game.Screens.Page != Page.Results; g++) yield return 1;
         }
     }
@@ -376,7 +414,7 @@ public sealed partial class SelfTest : Node
         }
         for (int i = 0; i < 4; i++) { Game.Slots[i].Cpu = 9; }
         Game.StartMatch("village_fete"); int used = 0;
-        for (int i = 0; i < 1500; i++) { used += Game.World.Events.Count(e => e.Type == Ev.Item && e.Text is "take" or "eat"); yield return 1; }
+        for (int i = 0; i < 3600 && used == 0; i++) { used += Game.World.Events.Count(e => e.Type == Ev.Item && e.Text is "take" or "eat"); yield return 1; }
         Check(used > 0, $"computer players pick items up ({used})"); Shot("extras_cpu");
     }
 

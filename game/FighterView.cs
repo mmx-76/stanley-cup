@@ -15,7 +15,7 @@ public sealed partial class FighterView : Node3D
     readonly Dictionary<string, Node3D?> props = [];
     Node3D? prop;
     Node3D sparkle = null!, stars = null!, rope = null!, loop = null!, snareLoop = null!, bubble = null!, cloud = null!;
-    StandardMaterial3D bubbleMat = null!;
+    ShaderMaterial bubbleMat = null!; float shieldUp, shieldHit; bool wasStunned;
     MeshInstance3D shadow = null!, swoosh = null!;
     ImmediateMesh swooshMesh = null!;
     public Color Tint = Colors.White;
@@ -63,8 +63,8 @@ public sealed partial class FighterView : Node3D
         loop = Mats.Ring(this, ropeMat, default, 0.24f, 0.03f, new(90, 0, 0)); loop.Visible = false;
         snareLoop = Mats.Ring(this, ropeMat, new(0, 0.25f, 0), 0.30f, 0.04f); snareLoop.Visible = false;
 
-        var c = Tint; c.A = 0.42f; bubbleMat = Mats.Flat(c);
-        bubble = Mats.Ball(this, bubbleMat, default, Vector3.One); bubble.Visible = false; ((MeshInstance3D)bubble).CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        bubbleMat = Mats.Bubble(Tint);
+        bubble = Mats.BigBall(this, bubbleMat); bubble.Visible = false; ((MeshInstance3D)bubble).CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         cloud = new Node3D { Visible = false }; AddChild(cloud);
         for (int i = 0; i < 3; i++) Mats.Ball(cloud, Mats.Make(new("ffffff"), 0.02f), new((i - 1) * 0.42f, -0.16f - 0.03f * (i % 2), 0), new(0.4f, 0.17f, 0.34f));
 
@@ -282,6 +282,7 @@ public sealed partial class FighterView : Node3D
         R.Body.Position += new Vector3(pivot * MathF.Sin(a), pivot * (1 - MathF.Cos(a)), 0);
         R.Turn.Rotation = new(0, Mathf.DegToRad(Mathf.Lerp(lastYaw, yaw, k) + p.Spin), 0);
         R.Turn.Scale = new Vector3(1 / MathF.Sqrt(sq), sq, 1 / MathF.Sqrt(sq)) * R.Size;
+        if (R.Skis.Count > 0) KeepSkisUp(at);
         bool striking = attack && F.MoveFrame >= m!.Startup && F.MoveFrame <= m.Startup + m.Active + 1;
         // Blades and poles stretch a little on the strike, like a cartoon smear, so the reach is easy to read
         float blade = R.Stretch && striking && m!.Hits.Count > 0 && m.Swooshes.Count > 0 ? (m.Charge != null ? 1.75f : 1.45f) : 1;
@@ -298,7 +299,13 @@ public sealed partial class FighterView : Node3D
         snareLoop.Visible = F.State == State.Tripped;
         snareLoop.Position = new(-0.5f * F.Facing, 0.28f, 0); snareLoop.RotationDegrees = new(0, 0, 80);
         bubble.Visible = F.Shielding;
-        if (F.Shielding) { float r = F.ShieldRadius; bubble.Position = new(0, F.Def.Height / 2, 0); bubble.Scale = Vector3.One * r * (F.State == State.ShieldStun ? 1.06f : 1); }
+        bool stunned = F.State == State.ShieldStun; if (stunned && !wasStunned) shieldHit = 1; wasStunned = stunned; shieldHit *= 0.88f; shieldUp = F.Shielding ? MathF.Min(1, shieldUp + 0.25f) : 0;
+        if (F.Shielding)
+        {
+            // It never quite holds still, so it's plain that it's up; a hit shakes it harder
+            float r = F.ShieldRadius, by = 0.012f + 0.05f * shieldHit; bubble.Position = new(by * MathF.Sin(time * 61), F.Def.Height / 2 + by * MathF.Sin(time * 47 + 1), 0); bubble.Scale = Vector3.One * r * (0.75f + 0.25f * shieldUp) * (1 + 0.06f * shieldHit);
+            bubbleMat.SetShaderParameter("hit", shieldHit); bubbleMat.SetShaderParameter("up", shieldUp);
+        }
         cloud.Visible = F.State == State.Respawn;
 
         DrawRope();
@@ -310,12 +317,37 @@ public sealed partial class FighterView : Node3D
         foreach (var mat in R.Mats) mat.SetShaderParameter("flash", light);
 
         // The shadow falls on whatever is below: a platform or the main floor
-        float? floor = null; var w = F.World;
-        if (at.X >= w.Stage.Left && at.X <= w.Stage.Right && at.Y > w.Stage.Top - 0.1f) floor = w.Stage.Top;
-        foreach (var pl in w.Platforms) if (w.Solid(pl) && at.X >= pl.Left && at.X <= pl.Right && at.Y > pl.Y - 0.15f && (floor == null || pl.Y > floor)) floor = pl.Y;
+        float? floor = Floor(at);
         shadow.Visible = floor != null && R.Turn.Visible;
         shadow.Position = new(at.X, (floor ?? 0) + 0.014f, 0);
         shadow.Scale = Vector3.One * Math.Clamp(1.1f - (at.Y - (floor ?? 0)) * 0.07f, 0.35f, 1.1f) * (F.Def.Width / 0.42f);
+    }
+
+    /// Skis turn at the ankle to lie flat when they are near the ground, and the whole body rides up if any part of them would still go through it.
+    void KeepSkisUp(System.Numerics.Vector2 at)
+    {
+        LowestSki = 9; if (Floor(at) is not { } floor || at.Y - floor > 2.5f) return;
+        float ground = floor - at.Y, low = 9; var up = GlobalTransform.AffineInverse();
+        foreach (var ski in R.Skis)
+        {
+            ski.Rotation = default; var t = up * ski.GlobalTransform; var x = t.Basis.X.Normalized();
+            float near = Math.Clamp(1.25f - (t.Origin.Y - ground) * 1.6f, 0, 1), pitch = MathF.Atan2(x.Y, new Vector2(x.X, x.Z).Length());
+            if (t.Basis.Y.Y > 0) ski.Rotation = new(0, 0, -pitch * near);
+            t = up * ski.GlobalTransform;
+            foreach (var p in SkiCorners) low = MathF.Min(low, (t * p).Y);
+        }
+        float lift = MathF.Max(0, ground + 0.01f - low); LowestSki = low + lift - ground;
+        R.Body.Position += new Vector3(0, lift / R.Turn.Scale.Y, 0);
+    }
+    static readonly Vector3[] SkiCorners = [new(-0.675f, -0.053f, 0.075f), new(-0.675f, -0.053f, -0.075f), new(0.675f, -0.053f, 0.075f), new(0.675f, -0.053f, -0.075f), new(0.86f, 0.10f, 0.07f), new(0.86f, 0.10f, -0.07f), new(0, -0.053f, 0)];
+    public float LowestSki = 9;      // above the ground, for the self-test
+
+    float? Floor(System.Numerics.Vector2 at)
+    {
+        float? floor = null; var w = F.World;
+        if (at.X >= w.Stage.Left && at.X <= w.Stage.Right && at.Y > w.Stage.Top - 0.1f) floor = w.Stage.Top;
+        foreach (var pl in w.Platforms) if (w.Solid(pl) && at.X >= pl.Left && at.X <= pl.Right && at.Y > pl.Y - 0.15f && (floor == null || pl.Y > floor)) floor = pl.Y;
+        return floor;
     }
 
     /// The far end of whichever hitboxes are out, which is where a prop rides.

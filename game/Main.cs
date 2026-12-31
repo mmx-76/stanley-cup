@@ -22,6 +22,7 @@ public sealed class Settings
 {
     public string Feel { get; set; } = "Balanced";
     public bool SmoothMotion { get; set; }
+    public bool FullLighting { get; set; } = true;
     public float Volume { get; set; } = 0.8f;
     public float Music { get; set; } = 0.6f;
     public bool Timed { get; set; }
@@ -103,6 +104,8 @@ public sealed partial class Main : Node3D
         LoadSaved();
         AddChild(fx = new Fx { Game = this });
         var layer = new CanvasLayer(); AddChild(layer);
+        // Slightly darker corners draw the eye to the fight
+        var corners = new ColorRect { Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/vignette.gdshader") }, MouseFilter = Control.MouseFilterEnum.Ignore }; layer.AddChild(corners); corners.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(Overlay = new Overlay { Game = this });
         layer.AddChild(Screens = new Screens { Game = this });
         layer.AddChild(Ui = new Ui { Game = this });
@@ -114,7 +117,7 @@ public sealed partial class Main : Node3D
 
     void ReadData()
     {
-        Data = GameData.Load(DataDir); Sfx.Know(Data);
+        Data = GameData.Load(DataDir); Sfx.Know(Data); Lettering.Read(DataDir);
         Keys = new Controls(Path.Combine(DataDir, "controls.json"), Path.Combine(SaveDir, "controls.json"));
         Looks = GameData.Read<Dictionary<string, Dictionary<string, Look>>>(Path.Combine(DataDir, "looks.json"));
         books.Clear();
@@ -179,6 +182,7 @@ public sealed partial class Main : Node3D
     }
 
     public void ToggleSmooth() { Prefs.SmoothMotion = !Prefs.SmoothMotion; SaveSettings(); }
+    public void ToggleLighting() { Prefs.FullLighting = !Prefs.FullLighting; stage?.Quality(Prefs.FullLighting); SaveSettings(); }
     public static void ToggleFullScreen() => DisplayServer.WindowSetMode(DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen);
 
     // ---------------------------------------------------------------- starting things
@@ -229,7 +233,7 @@ public sealed partial class Main : Node3D
 
     void ShowWorld(string stageId, Slot[] slots, bool teams)
     {
-        if (stage == null || stage.Id != stageId) { stage?.QueueFree(); AddChild(stage = new StageView()); stage.Build(stageId, Data.Stages[stageId]); }
+        if (stage == null || stage.Id != stageId || stage.Def != World.Stage) { stage?.QueueFree(); AddChild(stage = new StageView()); stage.Build(stageId, World.Stage); stage.Quality(Prefs.FullLighting); }
         StageId = stageId;
         foreach (var v in Views) v.QueueFree();
         Views.Clear(); fx.Clear(); koFrames = endHold = 0;
@@ -419,8 +423,8 @@ public sealed partial class Main : Node3D
         if (lo.X > hi.X) { lo = new(-3, 1); hi = new(3, 2); }
         var mid = (lo + hi) / 2; var size = hi - lo;
         const float aspect = 16f / 9f;
-        float height = Math.Clamp(MathF.Max((size.X + 7.5f) / aspect, size.Y + 5.2f), 7.4f, 24);
-        if (Mode == Mode.Menu) height = 15;
+        float height = Math.Clamp(MathF.Max((size.X + 7.5f) / aspect, size.Y + 5.2f), 7.4f, MathF.Max(24, (s.BlastRight - s.BlastLeft) / aspect));
+        if (Mode == Mode.Menu) height = s.Right > 10 ? 18.5f : 15;
         float dist = height / (2 * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)));
         // The number panels cover the bottom of the picture, so the view sits a little low
         var want = new Vector3(mid.X * 0.9f, MathF.Max(mid.Y * 0.85f + 0.75f - height * 0.035f, -2.5f), dist);
@@ -440,7 +444,7 @@ public sealed partial class Main : Node3D
         time += (float)delta;
         float k = Prefs.SmoothMotion && !Paused && SlowBy == 1 && Screens.Page == Page.None ? (float)Engine.GetPhysicsInterpolationFraction() : 1;
         foreach (var v in Views) v.Draw(k, time);
-        stage?.Follow(World, k);
+        stage?.Follow(World, k); stage?.Focus(Cam.Position.Z);
         fx.DrawEntities(World, k, time);
         var c = lastCam.Lerp(camPos, k);
         var jolt = shake > 0.01f && Mode != Mode.Menu ? new Vector3(MathF.Sin(time * 91) * shake, MathF.Cos(time * 113) * shake, 0) : default;

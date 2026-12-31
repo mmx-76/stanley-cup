@@ -1,0 +1,17 @@
+{
+  // Used by itself when three or four are fighting
+  "name": "Snowy mountain",
+  "left": -12.6, "right": 12.6, "top": 0, "bottom": -3.4,
+  "platforms": [
+    { "left": -9.6, "right": -6.2, "y": 2.5, "model": "ledge" },
+    { "left": 6.2, "right": 9.6, "y": 2.5, "model": "ledge" },
+    { "left": -2.2, "right": 2.2, "y": 2.9, "model": "ledge" },
+    // The chairlift travels right to left for ever
+    { "left": -1.5, "right": 1.5, "y": 5.7, "swingX": -21.5, "swingY": 1.0, "period": 1800, "loop": true, "model": "chair" },
+    { "left": -1.5, "right": 1.5, "y": 5.7, "swingX": -21.5, "swingY": 1.0, "period": 1800, "phase": 0.5, "loop": true, "model": "chair" }
+  ],
+  "blastLeft": -23, "blastRight": 23, "blastTop": 15.5, "blastBottom": -11.5,
+  "spawns": [ -5, 5 ],
+  "respawnHeight": 7,
+  "hazard": { "kind": "avalanche", "warn": 120, "speed": 17, "r": 0.75, "y": 0.6, "hit": { "damage": 12, "angle": 55, "base": 34, "growth": 0.18 } }
+}

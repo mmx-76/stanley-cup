@@ -1,6 +1,6 @@
 # Plays the built game by itself with simulated keys, silently, and saves screenshots and reports to .\build\shots
-# Give part names to run only those: menus keys stages extras sound night training poses0 poses1 poses2 poses3 speed
-param([string[]]$parts = @('menus', 'keys', 'stages', 'extras', 'sound', 'night', 'training', 'poses0', 'poses1', 'poses2', 'poses3', 'speed'))
+# Give part names to run only those: menus keys stages extras sound night training poses0 poses1 poses2 poses3 skis select shield speed
+param([string[]]$parts = @('menus', 'keys', 'stages', 'extras', 'sound', 'night', 'training', 'poses0', 'poses1', 'poses2', 'poses3', 'skis', 'select', 'shield', 'speed'))
 $parts = @($parts -split ',')
 $root = Split-Path $PSScriptRoot -Parent
 $out = "$root\build\shots"

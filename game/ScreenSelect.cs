@@ -22,6 +22,7 @@ public sealed partial class Screens
         marks.Clear();
         foreach (var s in Slots) if (s.On && s.Cpu == 0) s.Ready = false;
         for (int i = 0; i < 4; i++) if (Slots[i].On && Slots[i].Cpu == 0) MarkOf(i);
+        ResetShow();
     }
 
     bool AllReady
@@ -143,77 +144,5 @@ public sealed partial class Screens
         int me = Array.FindIndex(Slots, s => s.On && s.Cpu == 0 && s.Device < 2); if (me < 0) me = Array.FindIndex(Slots, s => s.On && s.Cpu == 0);
         if (me < 0) me = Join(0); if (me < 0) return;
         act(MarkOf(me), me);
-    }
-
-    static Rect2 CellRect(int i) => new(170 + i % Cols * 212, 158 + i / Cols * 168, 200, 156);
-    static Rect2 PanelRect(int i) => new(60 + i * 375, 512, 355, 330);
-
-    void DrawSelect()
-    {
-        Text(Bold, new(0, 62), bout != null ? $"{Cup!.NameOf(bout.A)} against {Cup.NameOf(bout.B)}" : "Champion Selection", 48, Gold, HorizontalAlignment.Center, 1600, 14);
-        var r = Game.Prefs; var bar = new Rect2(330, 84, 940, 50); bool ruled = marks.Values.Any(m => m.Zone == Zone.Rules);
-        Plate(bar, ruled || Over(bar) ? new Color("e0602f") : Card, ruled ? 3 : 0);
-        string rules = $"{(r.Timed ? "Timed" : $"Stock, {r.Lives} {(r.Lives == 1 ? "life" : "lives")}")}   ·   {r.Minutes} minutes   ·   {(TeamsOn ? "Teams" : InTournament ? "One against one" : "Free for all")}" + (TeamsOn && r.TeamDamage ? "   ·   Team damage" : "") + (r.Items ? "   ·   Items" : "") + (r.Hazards ? "   ·   Hazards" : "") + "      (change)";
-        Text(Bold, new(330, 117), rules, 21, Colors.White, HorizontalAlignment.Center, 940, 5);
-        hot.Add((bar, () => { Go(Page.Rules); back.Push(Page.Select); }));
-
-        for (int i = 0; i < 12; i++)
-        {
-            int k = i; var c = CellRect(i); string id = Main.Roster[i]; bool lit = Over(c);
-            Plate(c, lit ? new Color("4a3f6b") : Card);
-            if (Pics.Face(id, 0) is { } face) DrawTextureRectRegion(face, new(c.Position + new Vector2(20, 2), new(160, 122)), new(10, 10, 236, 180));
-            hot.Add((c, () => Click((m, me) => { if (m.Zone != Zone.Grid) { if (m.Target == me) Slots[me].Ready = false; m.Zone = Zone.Grid; } m.Cell = k; Choose(m, me); })));
-        }
-        // Everyone's marker: a coloured frame with a tab, stacked so shared cells stay readable
-        var seen = new int[12];
-        foreach (var m in marks.Values)
-        {
-            if (m.Zone != Zone.Grid) continue;
-            int t = m.Target; int layer = seen[m.Cell]++; var c = CellRect(m.Cell).Grow(-layer * 7); var col = Panel(t);
-            Plate(c, new(0, 0, 0, 0), 6, col); var tab = new Rect2(CellRect(m.Cell).Position + new Vector2(4 + layer * 48, -8), new(Slots[t].Cpu > 0 ? 66 : 44, 28)); Plate(tab, col, 0, null, 6);
-            Text(Bold, tab.Position + new Vector2(0, 21), Slots[t].Cpu > 0 ? "CPU" : $"P{t + 1}", 18, Colors.White, HorizontalAlignment.Center, tab.Size.X, 5);
-        }
-
-        for (int i = 0; i < 12; i++) Text(Bold, CellRect(i).Position + new Vector2(0, 143), Game.Data.Fighters[Main.Roster[i]].Name, 20, Colors.White, HorizontalAlignment.Center, 200, 7);
-        for (int i = 0; i < (InTournament ? 2 : 4); i++) DrawPanel(i);
-        if (AllReady)
-        {
-            var b = new Rect2(-20, 485, 1640, 62); float p = 0.85f + 0.15f * MathF.Sin(clock * 0.12f); DrawRect(b, new Color("e0602f") with { A = 0.96f }); DrawRect(new(-20, 485, 1640, 5), Gold with { A = p }); DrawRect(new(-20, 542, 1640, 5), Gold with { A = p });
-            Text(Bold, new(0, 529), "READY!  Press Enter, Start or attack to choose a stage", 38, Colors.White, HorizontalAlignment.Center, 1600, 12); hot.Add((b, Begin));
-        }
-        Foot("Join: attack (G or L) or A.   Attack picks, special goes back, jump picks at random, grab changes who you are.   Esc leaves.");
-    }
-
-    Color Panel(int i) => TeamsOn ? Overlay.Palette[Slots[i].Team] : Game.SideColours(Slots)[i];
-
-    void DrawPanel(int i)
-    {
-        var s = Slots[i]; var r = PanelRect(i); int k = i;
-        var on = marks.Where(m => m.Value.Zone == Zone.Panels && m.Value.Panel == i).Select(m => SlotOf(m.Key)).Where(x => x >= 0).ToList();
-        Plate(r, s.On ? Card : new Color(0.13f, 0.10f, 0.19f, 0.6f), on.Count > 0 ? 6 : s.On ? 3 : 0, on.Count > 0 ? Overlay.Palette[on[0]] : Panel(i));
-        hot.Add((r, () => Click((m, me) => { m.Panel = k; if (Slots[k] is { On: true, Cpu: 0 } && k != me) return; if (k == me && Slots[me].Ready) { Slots[me].Ready = false; m.Target = me; m.Zone = Zone.Grid; m.Cell = CellOf(Slots[me].Fighter); return; } m.Zone = Zone.Panels; PressPanel(m, me); })));
-        if (!s.On && InTournament)
-        {
-            Text(Bold, r.Position + new Vector2(0, 140), Cup!.NameOf(reserved[i]), 40, Panel(i), HorizontalAlignment.Center, 355); Text(Body, r.Position + new Vector2(0, 190), "Press attack or A to join", 22, Colors.White, HorizontalAlignment.Center, 355); return;
-        }
-        if (!s.On)
-        {
-            Text(Bold, r.Position + new Vector2(0, 150), "+", 90, Faint, HorizontalAlignment.Center, 355); Text(Body, r.Position + new Vector2(0, 205), "Press attack to join", 20, Faint, HorizontalAlignment.Center, 355); Text(Body, r.Position + new Vector2(0, 232), "or pick this box for a computer player", 17, Faint, HorizontalAlignment.Center, 355);
-            return;
-        }
-        var f = Game.Data.Fighters[Shown(i)];
-        DrawTextureRect(stands[i].GetTexture(), new(r.Position + new Vector2(118, 12), new(238, 270)), false, s.Ready ? Colors.White : new(1, 1, 1, 0.75f));
-        Text(Bold, r.Position + new Vector2(18, 44), s.Cpu > 0 ? "CPU" : $"P{i + 1}", 36, Panel(i));
-        if (s.Cpu == 0) { Text(Body, r.Position + new Vector2(18, 70), Controls.DeviceName(s.Device), 15, Colors.White, HorizontalAlignment.Left, 130, 4); DrawName(i, r); }
-        else
-        {
-            Text(Body, r.Position + new Vector2(18, 76), $"Level {s.Cpu}", 20, Colors.White); if (InTournament) Text(Bold, r.Position + new Vector2(18, 110), s.Name, 20, Colors.White);
-            if (!InTournament) Button(new(r.Position + new Vector2(18, 88), new(44, 36)), "-", () => s.Cpu = Math.Max(1, s.Cpu - 1)); if (!InTournament) Button(new(r.Position + new Vector2(68, 88), new(44, 36)), "+", () => s.Cpu = Math.Min(9, s.Cpu + 1));
-            if (!InTournament) Button(new(r.Position + new Vector2(18, 178), new(94, 32)), "Remove", () => { foreach (var m in marks.Values) if (m.Target == k) { m.Target = SlotOf(marks.First(x => x.Value == m).Key); m.Zone = Zone.Panels; } Clear(s); }, null, 16);
-        }
-        if (TeamsOn) Button(new(r.Position + new Vector2(18, 142), new(94, 34)), Overlay.TeamNames[s.Team], () => NextTeam(s), Panel(i).Darkened(0.35f), 17);
-        DrawRect(new(r.Position + new Vector2(3, 272), new(349, 55)), Panel(i).Darkened(0.45f) with { A = 0.9f });
-        Text(Bold, r.Position + new Vector2(14, 308), f.Name, 27, Colors.White); Text(Body, r.Position + new Vector2(200, 306), s.Ready ? f.Class : "choosing...", 17, s.Ready ? Colors.White : Gold, HorizontalAlignment.Right, 140, 4);
-        if (on.Count > 0 && s.Cpu > 0) Text(Body, r.Position + new Vector2(14, 264), "Jump: level   Grab: team   Shield: remove", 13, Colors.White, HorizontalAlignment.Left, -1, 4);
     }
 }

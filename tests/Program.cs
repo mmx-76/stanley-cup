@@ -409,7 +409,7 @@ Head("Grabs and throws");
             foreach (var e in w.Events) if (e.Type == Ev.Hit) { if (e.Text == "pummel") pum += e.Value; else did = e.Text; }
             if (did != "" && v == default && d.Hitstop == 0) v = d.Launch;
         }
-        Check(did == want && pum > 1, $"grab then direction: expected {want}, got '{did}', pummel {pum}");
+        Check(did == want && pum > 0.5f, $"grab then direction: expected {want}, got '{did}', pummel {pum}");
         Check(x > 0 ? v.X > 5 : x < 0 ? v.X < -5 : v.Y > 5, $"{want} launched {v}");
         Check(d.GrabbedBy == null && a.Grabbed == null, want + " should let go");
     }

@@ -2,27 +2,56 @@ using Godot;
 
 namespace StanleyCup;
 
-/// Shared toy-style materials: stepped shading with a dark outline.
+/// How a fighter is drawn. The numbers match "style" in shaders/toon.gdshader.
+public enum Style { Plain, Comic, Anime, Console, Enamel, Lifelike, Knitted, Ink, Fur, Watercolour, Oils, Clay }
+
+/// Shared materials: soft painted shading with a thin dark outline, and lights that don't need a lamp.
 public static class Mats
 {
+    /// The styles, by the number the shader knows them by, with the line each is drawn with: width against the usual, colour, and how uneven it is.
+    static readonly Dictionary<Style, (float width, string colour, float wobble)> inks = new()
+    {
+        [Style.Plain] = (0.55f, "1a121a", 0), [Style.Comic] = (1.35f, "0c0808", 0.35f), [Style.Anime] = (0.62f, "1b2350", 0), [Style.Console] = (0, "000000", 0), [Style.Enamel] = (0, "000000", 0), [Style.Lifelike] = (0, "000000", 0),
+        [Style.Knitted] = (0, "000000", 0), [Style.Ink] = (1.05f, "0d0a18", 0.7f), [Style.Fur] = (0, "000000", 0), [Style.Watercolour] = (0.75f, "5a3320", 0.8f), [Style.Oils] = (0.30f, "3a2414", 0.5f), [Style.Clay] = (0, "000000", 0),
+    };
+    static readonly Shader FurLayer = GD.Load<Shader>("res://shaders/fur.gdshader");
+
+    /// A material in a fighter's own style.
+    public static ShaderMaterial Styled(Style style, Color c, float outline, Color? second, float check, float pattern = 1, float metal = 0)
+    {
+        var (w, ink, wobble) = inks[style]; var m = Make(c, 0, second, check, 0.05f, style == Style.Enamel ? 0.6f : 0.22f); m.SetShaderParameter("style", (int)style); m.SetShaderParameter("pattern", pattern); m.SetShaderParameter("metal", metal);
+        if (outline > 0 && w > 0) { var key = (style, outline); if (!styledLines.TryGetValue(key, out var l)) { l = new ShaderMaterial { Shader = Line }; l.SetShaderParameter("width", outline * w); l.SetShaderParameter("line", new Color(ink)); l.SetShaderParameter("wobble", wobble); styledLines[key] = l; } m.NextPass = l; }
+        return m;
+    }
+    static readonly Dictionary<(Style, float), ShaderMaterial> styledLines = [];
+
+    /// Fur: a skin with layers of hair standing on it. Every layer is added to the list, so they all light up together.
+    public static ShaderMaterial Fur(Color c, float length, List<ShaderMaterial> all, int layers = 9)
+    {
+        var skin = Styled(Style.Fur, c, 0, null, 0); all.Add(skin); var last = skin;
+        for (int i = 1; i <= layers; i++) { var f = new ShaderMaterial { Shader = FurLayer }; f.SetShaderParameter("colour", c); f.SetShaderParameter("layer", i / (float)layers); f.SetShaderParameter("long", length); last.NextPass = f; last = f; all.Add(f); }
+        return skin;
+    }
+
     static readonly Shader Toon = GD.Load<Shader>("res://shaders/toon.gdshader");
     static readonly Shader Line = GD.Load<Shader>("res://shaders/outline.gdshader");
+    static readonly Shader Sheet = new() { Code = Toon.Code.Replace("specular_disabled", "specular_disabled, cull_disabled") }, Shaft = GD.Load<Shader>("res://shaders/beam.gdshader");
     static readonly Dictionary<float, ShaderMaterial> outlines = [];
 
     static ShaderMaterial Outline(float w)
     {
         if (outlines.TryGetValue(w, out var m)) return m;
         m = new ShaderMaterial { Shader = Line };
-        m.SetShaderParameter("width", w);
+        m.SetShaderParameter("width", w * 0.55f);
         return outlines[w] = m;
     }
 
-    public static ShaderMaterial Make(Color c, float outline = 0.022f, Color? second = null, float check = 0)
+    public static ShaderMaterial Make(Color c, float outline = 0.022f, Color? second = null, float check = 0, float grain = 0.05f, float gloss = 0.22f, float fine = 7, bool bothSides = false)
     {
-        var m = new ShaderMaterial { Shader = Toon };
+        var m = new ShaderMaterial { Shader = bothSides ? Sheet : Toon };
         m.SetShaderParameter("colour", c);
         m.SetShaderParameter("colour2", second ?? c);
-        m.SetShaderParameter("check", check);
+        m.SetShaderParameter("check", check); m.SetShaderParameter("grain", grain); m.SetShaderParameter("gloss", gloss); m.SetShaderParameter("fine", fine); m.SetShaderParameter("rim", grain > 0.055f || bothSides ? 0.05f : 1);
         if (outline > 0) m.NextPass = Outline(outline);
         return m;
     }
@@ -37,9 +66,25 @@ public static class Mats
         RenderPriority = front ? 5 : 0,
     };
 
+    /// Bright enough to glow.
+    public static StandardMaterial3D Lamp(string c, float power) => new() { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, AlbedoColor = (new Color(c) * MathF.Pow(power, 1 / 2.2f)) with { A = 1 }, DisableFog = true };
+
+    /// A shaft of light from one place to another.
+    public static MeshInstance3D Beam(Node3D parent, string c, float strength, Vector3 from, Vector3 to, float width, float spread = 0.25f)
+    {
+        var m = new ShaderMaterial { Shader = Shaft }; m.SetShaderParameter("colour", new Color(c) with { A = strength }); m.SetShaderParameter("spread", spread); var d = to - from;
+        var n = new MeshInstance3D { Mesh = new QuadMesh { Size = new(width, d.Length()) }, MaterialOverride = m, Position = (from + to) / 2, Rotation = new(0, 0, MathF.Atan2(d.X, -d.Y)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        parent.AddChild(n); return n;
+    }
+
     static readonly SphereMesh ball = new() { Radius = 1, Height = 2, RadialSegments = 24, Rings = 12 };
 
     static readonly SphereMesh bigBall = new() { Radius = 1, Height = 2, RadialSegments = 96, Rings = 48 };
+
+    static readonly Shader Shield = GD.Load<Shader>("res://shaders/shield.gdshader");
+    /// The shield's skin, in the player's colour.
+    public static ShaderMaterial Bubble(Color c) { var m = new ShaderMaterial { Shader = Shield, RenderPriority = 2 }; m.SetShaderParameter("colour", c); return m; }
+    public static MeshInstance3D BigBall(Node3D parent, Material m) { var n = new MeshInstance3D { Mesh = bigBall, MaterialOverride = m }; parent.AddChild(n); return n; }
 
     public static MeshInstance3D Ball(Node3D parent, Material m, Vector3 pos, Vector3 radii, Vector3 rotDeg = default)
     {

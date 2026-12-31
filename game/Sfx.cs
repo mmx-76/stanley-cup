@@ -47,6 +47,8 @@ public sealed partial class Sfx : Node
         bank["tech"] = Tone(0.18f, t => t < 0.06f ? 900 : 1350, 0.26f, 10);
         bank["ready"] = Tone(0.2f, t => 1100, 0.18f, 14);
         bank["back"] = Make(0.5f, () => t => { float s = 0; float[] f = [523, 659, 784]; for (int i = 0; i < 3; i++) { float q = t - i * 0.08f; if (q > 0) s += MathF.Sin(MathF.Tau * f[i] * q) * MathF.Exp(-q * 8) * 0.22f; } return s; });
+        // Picking a fighter: a rush of air, a slam, and a bright chord hanging over it
+        bank["pick"] = Make(1.3f, () => { float lp = 0, ph = 0; return t => { lp += (0.04f + 0.4f * MathF.Exp(-MathF.Pow((t - 0.20f) * 11, 2))) * (Noise() - lp); float q = t - 0.24f, s = lp * (t < 0.26f ? 1.1f * t / 0.26f : 1.1f * MathF.Exp(-q * 9)); if (q > 0) { ph += (46 + 150 * MathF.Exp(-q * 18)) / Rate; s += 1.1f * MathF.Sin(ph * MathF.Tau) * MathF.Exp(-q * 7); foreach (var f in new[] { 294f, 440, 587, 880 }) s += 0.10f * (MathF.Sin(MathF.Tau * f * q) + 0.4f * MathF.Sin(MathF.Tau * f * 2.003f * q)) * MathF.Exp(-q * 3.2f); } return MathF.Tanh(s * 1.4f) * 0.8f; }; });
         bank["eat"] = Make(0.5f, () => { float lp = 0; return t => { lp += 0.25f * (Noise() - lp); float b = t % 0.16f; return lp * 1.3f * MathF.Exp(-b * 38) + (t > 0.3f ? 0.2f * MathF.Sin(MathF.Tau * (700 + 900 * (t - 0.3f)) * t) * MathF.Exp(-(t - 0.3f) * 14) : 0); }; });
         bank["burst"] = Make(0.7f, () => { float lp = 0, ph = 0; return t => { lp += (0.5f * MathF.Exp(-t * 9) + 0.02f) * (Noise() - lp); ph += (40 + 130 * MathF.Exp(-t * 16)) / Rate; return MathF.Tanh((lp * 2 * MathF.Exp(-t * 6) + MathF.Sin(ph * MathF.Tau) * MathF.Exp(-t * 7)) * 1.5f) * 0.85f; }; });
         bank["spring"] = Tone(0.45f, t => 180 + 900 * t + 70 * MathF.Sin(t * 95), 0.36f, 6);

@@ -39,5 +39,24 @@ static class Feedback
             Go(w, 1, new() { Special = true, X = 1 }); int t = 1; while (f.State == State.Attack && t++ < 200) Go(w, 1);
             check(f.Pos.X - from is > 2 and < 4, $"the rocket sled carries Luc {f.Pos.X - from:0.0} m {(air ? "in the air" : "on the ground")}");
         }
+
+        // Freddy's serve bends towards whoever is in front of it
+        foreach (var (id, _) in data.Fighters)
+        {
+            var w = new World(data.Rules, data.Feels["balanced"], data.Stages["practice_yard"], data.Fighters["freddy"], data.Fighters[id]); w.Fighters[0].Place(new(-3, 0), 1); w.Fighters[1].Place(new(1.5f, 0), -1);
+            Go(w, 1, new() { Special = true }); Go(w, 110); check(w.Fighters[1].Damage > 0, $"Freddy's serve hits {id} standing 4.5 m away");
+        }
+
+        // Four computer players still find the items, on the normal stages and on the larger ones
+        foreach (var st in new[] { "snowy_mountain", "village_fete", "night_dockyard", "snowy_mountain_big", "village_fete_big", "night_dockyard_big" })
+        {
+            int taken = 0, dropped = 0;
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var m = new Match(data, new() { Items = true }, st, "balanced", new[] { "cal", "luc", "arun", "freddy" }.Select((f, i) => new Entrant { Fighter = f, Name = $"{i}", Team = i, Cpu = 9 }).ToArray(), seed);
+                for (int k = 0; k < 3600 && !m.Done; k++) { int had = m.World.Drops.Count; m.Step([]); if (m.World.Drops.Count > had) dropped++; taken += m.World.Events.Count(e => e.Type == Ev.Item && e.Text is "take" or "eat"); }
+            }
+            Console.WriteLine($"  {st}: {taken} taken of {dropped}"); check(taken >= 3, $"{st}: {taken} of about {dropped} items picked up in six matches of up to a minute");
+        }
     }
 }

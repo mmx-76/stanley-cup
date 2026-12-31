@@ -6,24 +6,37 @@ namespace StanleyCup;
 /// Puffs, sparks, launch trails, KO blasts, and the models for projectiles and traps.
 public sealed partial class Fx : Node3D
 {
-    sealed class Bit { public MeshInstance3D Node = null!; public StandardMaterial3D Mat = null!; public Vector3 Pos, Vel, Size; public float Life, Age, Grow, Drag; public Color C; }
+    sealed class Bit { public MeshInstance3D Node = null!; public StandardMaterial3D Mat = null!; public Vector3 Pos, Vel, Size; public float Life, Age, Grow, Drag; public Color C; public bool Soft; public float Seed, Heat; }
     readonly List<Bit> live = [];
-    readonly Stack<Bit> spare = [];
+    readonly Stack<Bit> spare = [], clouds = [];     // solid drops and sparks, and billows of smoke
+    public static readonly StringName Tint = "tint", Stage = "state"; static readonly QuadMesh Sheet = new() { Size = new(2, 2) }; static readonly ShaderMaterial Smoke = new() { Shader = GD.Load<Shader>("res://shaders/smoke.gdshader") };
     readonly Dictionary<Entity, Node3D> models = [];
     readonly Random rng = new(1);
+
+    /// One billow of smoke. Tint is its colour; Stage holds its age from 0 to 1, a random number, and how hot it is.
+    public static MeshInstance3D Billow(Node3D on) { var n = new MeshInstance3D { Mesh = Sheet, MaterialOverride = Smoke, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin = 1 }; on.AddChild(n); return n; }
+    /// Sparks and streaks taper to a point at both ends.
+    static readonly ArrayMesh Spark = Streak(); static ArrayMesh Streak() { var m = new ArrayMesh(); Sculptor.Pipe(m, [new(-1, 0, 0), new(-0.3f, 0, 0), new(0.3f, 0, 0), new(1, 0, 0)], t => 0.004f + MathF.Pow(MathF.Max(0, MathF.Sin(MathF.PI * MathF.Pow(t, 0.8f))), 1.6f), rings: 14, round: 8); return m; }
+    static Mesh? round;
 
     float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
 
     void Add(Vector3 pos, Vector3 vel, Vector3 size, float life, Color c, float grow = 0, float drag = 0.9f, Vector3 rot = default)
     {
         if (live.Count > 500) return;
-        if (!spare.TryPop(out var b))
+        bool soft = size.X == size.Y && size.Y == size.Z && size.X > 0.085f;
+        if (!(soft ? clouds : spare).TryPop(out var b) && soft)
+        {
+            b = new Bit { Soft = true, Node = Billow(this) };
+        }
+        else if (b == null)
         {
             b = new Bit { Mat = Mats.Flat(new(1, 1, 1, 0.99f)) };
             b.Node = Mats.Ball(this, b.Mat, default, Vector3.One);
             b.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         }
-        b.Pos = pos; b.Vel = vel; b.Size = size; b.Life = life; b.Age = 0; b.Grow = grow; b.Drag = drag; b.C = c;
+        if (!soft) { round ??= b.Node.Mesh; b.Node.Mesh = size.X > size.Y * 1.8f ? Spark : round; }
+        b!.Seed = R(0, 1); b.Heat = c.R > 0.95f && c.B < 0.55f ? 1 : 0; b.Pos = pos; b.Vel = vel; b.Size = size; b.Life = life; b.Age = 0; b.Grow = grow; b.Drag = drag; b.C = c;
         b.Node.RotationDegrees = rot; b.Node.Visible = true;
         live.Add(b);
         Place(b);
@@ -33,6 +46,10 @@ public sealed partial class Fx : Node3D
     {
         float t = b.Age / b.Life;
         b.Node.Position = b.Pos;
+        if (b.Soft)
+        {
+            b.Node.Scale = b.Size * 2.1f * (0.75f + (b.Grow > 0 ? b.Grow : 0.45f) * t); b.Node.SetInstanceShaderParameter(Tint, b.C with { A = MathF.Min(1, b.C.A) }); b.Node.SetInstanceShaderParameter(Stage, new Vector4(t, b.Seed, b.Heat, 0)); return;
+        }
         b.Node.Scale = b.Size * MathF.Max(0.02f, b.Grow > 0 ? 1 + b.Grow * t : 1 - t * t);
         var c = b.C; c.A *= 1 - t * t; b.Mat.AlbedoColor = c;
     }
@@ -106,7 +123,7 @@ public sealed partial class Fx : Node3D
         {
             var b = live[i];
             b.Age++;
-            if (b.Age >= b.Life) { b.Node.Visible = false; spare.Push(b); live.RemoveAt(i); continue; }
+            if (b.Age >= b.Life) { b.Node.Visible = false; (b.Soft ? clouds : spare).Push(b); live.RemoveAt(i); continue; }
             b.Pos += b.Vel / 60; b.Vel *= b.Drag;
             Place(b);
         }
@@ -207,5 +224,5 @@ public sealed partial class Fx : Node3D
     public List<Color> Colours = [];     // each fighter's own effect colour
     Color Own(int i) => i >= 0 && i < Colours.Count ? Colours[i] : Colors.White;
 
-    public void Clear() { ClearExtras(); foreach (var n in models.Values) n.QueueFree(); models.Clear(); foreach (var b in live) { b.Node.Visible = false; spare.Push(b); } live.Clear(); }
+    public void Clear() { ClearExtras(); foreach (var n in models.Values) n.QueueFree(); models.Clear(); foreach (var b in live) { b.Node.Visible = false; (b.Soft ? clouds : spare).Push(b); } live.Clear(); }
 }

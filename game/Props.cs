@@ -18,7 +18,7 @@ public static class Props
         {
             // ------------------------------------------------ projectiles
             case "volleyball": case "spike_ball":
-                Ball(n, M("fff6dc"), 0, 0, 0, 0.24f, 0.24f, 0.24f); foreach (float a in new[] { 0f, 60, 120 }) Ring(n, M("2f6fd0", 0), 0, 0, 0, 0.232f, 0.022f, a, 0, a * 0.7f); break;
+                Ball(n, M("fff6dc"), 0, 0, 0, 0.32f, 0.32f, 0.32f); foreach (float a in new[] { 0f, 60, 120 }) Ring(n, M("2f6fd0", 0), 0, 0, 0, 0.310f, 0.028f, a, 0, a * 0.7f); break;
             case "tennis_ball": Ball(n, M("cdf23a"), 0, 0, 0, 0.19f, 0.19f, 0.19f); Ring(n, M("ffffff", 0), 0.05f, 0, 0, 0.175f, 0.014f, 90, 0, 60); break;
             case "hairball":
                 Ball(n, M("5a4c6e"), 0, 0, 0, 0.24f, 0.22f, 0.24f);

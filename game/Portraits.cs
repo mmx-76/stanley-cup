@@ -13,13 +13,15 @@ public sealed partial class Stand : SubViewport
     public int Skin = -1;
     float time;
 
-    public Stand() : this(new(300, 340)) { }
+    public Stand() : this(new(700, 460)) { }
     public Stand(Vector2I size)
     {
         Size = size; OwnWorld3D = true; TransparentBg = true; Msaa3D = Msaa.Msaa4X; RenderTargetUpdateMode = UpdateMode.Disabled;
         AddChild(cam);
-        AddChild(new DirectionalLight3D { RotationDegrees = new(-42, -28, 0), LightEnergy = 1, LightColor = new("fff4dc") });
-        cam.Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new(0, 0, 0, 0), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new("c8d8f0"), AmbientLightEnergy = 0.6f };
+        // Lit like a portrait: a warm main light, a cool one filling the shadows and a bright edge from behind
+        AddChild(new DirectionalLight3D { RotationDegrees = new(-38, -42, 0), LightEnergy = 1.35f, LightColor = new("fff0d8"), ShadowEnabled = true, DirectionalShadowMaxDistance = 20 });
+        AddChild(new DirectionalLight3D { RotationDegrees = new(-24, 152, 0), LightEnergy = 1.5f, LightColor = new("9ecbff") }); AddChild(new DirectionalLight3D { RotationDegrees = new(-15, -150, 0), LightEnergy = 0.7f, LightColor = new("ffb27a") });
+        cam.Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new(0, 0, 0, 0), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new("aebfe6"), AmbientLightEnergy = 0.42f, TonemapMode = Godot.Environment.ToneMapper.Filmic, TonemapWhite = 3 };
     }
 
     public void Put(Main game, string id, int skin)
@@ -29,8 +31,19 @@ public sealed partial class Stand : SubViewport
         rig = Models.Build(id, skin); AddChild(rig.Turn); rig.Turn.Scale = Vector3.One * rig.Size; rig.Turn.RotationDegrees = new(0, -52, 0);
         book = game.Book(id); cur = book[Pose];
         float h = game.Data.Fighters[id].Height + (id is "gantry" or "james" ? 0.45f : 0.1f);
-        float d = MathF.Max(h, 2.0f) * 2.75f; cam.Position = new(0, h * 0.62f, d); cam.LookAtFromPosition(cam.Position, new(0, h * 0.5f, 0));
+        tall = h; Frame(1); show = 999;
     }
+
+    /// The whole fighter at 1, closing in on the face towards 0.
+    void Frame(float k)
+    {
+        float d = MathF.Max(tall, 2.0f) * 2.75f, y = Id is "glug" or "kettle" ? tall * 0.5f : tall * 0.78f; var near = new Vector3(0.35f, y + 0.1f, 3.0f);
+        cam.LookAtFromPosition(near.Lerp(new(0, tall * 0.62f, d), k), new Vector3(0, y, 0).Lerp(new(0, tall * 0.5f, 0), k));
+    }
+
+    /// Picked: the camera starts on their face and pulls back while they spin, strike and settle into their winning pose.
+    public void Flourish() => show = 0;
+    int show = 999; float tall = 2;
 
     Pose? lift; Node3D? cup; float baseY;
 
@@ -60,9 +73,15 @@ public sealed partial class Stand : SubViewport
         p.Squat += 3 + 3 * b; p.A[0].X += 5 * b;
         if (Pose is "win" or "clap") p.Squat += 4 * MathF.Abs(b);
         if (lift != null) { p.Y += 0.12f * MathF.Abs(MathF.Sin(time * 4)); if (cup != null) { cup.Position = new(0, baseY + 0.12f * MathF.Abs(MathF.Sin(time * 4)), 0.1f); cup.RotationDegrees = new(0, 9 * MathF.Sin(time * 1.7f), 4 * MathF.Sin(time * 2.3f)); } }
-        cur = StanleyCup.Pose.Lerp(cur, p, 0.2f);
+        bool wind = show < 14, hit = show is >= 14 and < 40;
+        if (show < 999)
+        {
+            var m = book.Move("smash_side"); if (m != null && (wind || hit)) { p = (wind ? m.Windup : m.Strike).Copy(); p.X = 0; }
+            float back = Math.Clamp((show - 8) / 16f, 0, 1); back = 1 + 2.2f * MathF.Pow(back - 1, 3) + 1.2f * MathF.Pow(back - 1, 2); Frame(show < 8 ? 0.02f * show : back); float turn = Math.Clamp((show - 6) / 22f, 0, 1); rig.Turn.RotationDegrees = new(0, -52 - 360 * (1 - MathF.Pow(1 - turn, 3)), 0); if (++show > 70) { show = 999; Frame(1); rig.Turn.RotationDegrees = new(0, -52, 0); }
+        }
+        cur = StanleyCup.Pose.Lerp(cur, p, hit ? 0.5f : 0.2f);
         rig.Show(cur, true);
-        foreach (var x in rig.Extras) x(new(time, dt, default, true, false, false, "", Core.State.Idle));
+        foreach (var x in rig.Extras) x(new(time, dt, default, true, hit, wind, wind || hit ? "smash_side" : "", Core.State.Idle));
     }
 }
 
@@ -84,15 +103,16 @@ public sealed partial class Portraits : Node
         return null;
     }
 
-    public Texture2D? Stage(string id)
+    public Texture2D? Stage(string id, int fighters)
     {
-        if (done.TryGetValue(id, out var t)) return t;
-        done[id] = null;
+        var def = Game.Data.StageFor(id, fighters); string key = def.Right > 10 ? id + "_big" : id;
+        if (done.TryGetValue(key, out var t)) return t;
+        done[key] = null;
         var v = new SubViewport { Size = new(640, 360), OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X }; AddChild(v);
-        var st = new StageView(); v.AddChild(st); st.Build(id, Game.Data.Stages[id]);
-        st.Follow(new Core.World(Game.Data.Rules, Game.Feel, Game.Data.Stages[id]), 1);
-        var c = new Camera3D { Fov = 36, Current = true }; v.AddChild(c); c.LookAtFromPosition(new(0, 2.6f, 24), new(0, 1.8f, 0));
-        v.RenderTargetUpdateMode = SubViewport.UpdateMode.Always; busy.Add((id, v, 3));
+        var st = new StageView(); v.AddChild(st); st.Build(id, def);
+        st.Follow(new Core.World(Game.Data.Rules, Game.Feel, def), 1);
+        var c = new Camera3D { Fov = 36, Current = true }; v.AddChild(c); c.LookAtFromPosition(new(0, 2.6f, def.Right > 10 ? 33 : 25), new(0, 1.8f, 0));
+        v.RenderTargetUpdateMode = SubViewport.UpdateMode.Always; busy.Add((key, v, 3));
         return null;
     }
 

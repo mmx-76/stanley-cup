@@ -110,13 +110,33 @@ class Face:
 # ------------------------------------------------------------------ a head
 
 def skull(p):
-    w, jaw, long = p.get("wide", 1), p.get("jaw", 1), p.get("long", 0); n = p.get("nose", {}); nl, nw, nd = n.get("len", 1), n.get("wide", 1), n.get("down", 0)
-    parts = [blob((-0.025, 0.255, 0), (0.205, 0.205, 0.182 * w)), blob((0.045, 0.145, 0), (0.150, 0.195, 0.146 * w)),
-             blob((0.062, 0.018 - long, 0), (0.118, 0.075, 0.112 * jaw * w)), blob((0.142, -0.022 - long, 0), (0.046 + 0.01 * p.get("chin", 0), 0.040, 0.052 * jaw))]
+    w, long = p.get("wide", 1), p.get("long", 0); n = p.get("nose", {}); nl, nw, nd = n.get("len", 1), n.get("wide", 1), n.get("down", 0)
+    chin, jaw_y, square = p.get("chin", 0), p.get("jaw_y", 0.03) - long * 0.7, p.get("square", 2.3)
+    # The face is one smooth surface from the chin to the forehead. "face" gives its half widths: chin, jaw corner, mouth, cheekbone, temple
+    c, j, m, k, t = p["face"]; low = -0.060 - long
+    wide = [(low, c * 0.55), (low + 0.022, c), (jaw_y, j), (0.075, m), (0.150, k), (0.230, t), (0.335, t * 0.93)]
+    front = [(low, 0.128), (low + 0.018, 0.168 + 0.010 * chin), (low + 0.042, 0.176 + 0.010 * chin), (0.012 - long * 0.5, 0.171), (0.055, 0.184), (0.130, 0.190), (0.200, 0.187), (0.290, 0.182), (0.335, 0.165)]
+    rear = [(low, 0.060), (low + 0.03, 0.020), (jaw_y, -0.050), (0.110, -0.100), (0.335, -0.130)]
+    def along(keys, y):
+        """A smooth curve through the keys that never overshoots them."""
+        if y <= keys[0][0]: return keys[0][1]
+        for (y0, v0), (y1, v1) in zip(keys, keys[1:]):
+            if y <= y1:
+                n = keys.index((y1, v1)); slope = (v1 - v0) / (y1 - y0); before = (v0 - keys[n - 2][1]) / (y0 - keys[n - 2][0]) if n > 1 else slope; after = (keys[n + 1][1] - v1) / (keys[n + 1][0] - y1) if n + 1 < len(keys) else slope
+                a = 2 * before * slope / (before + slope) if before * slope > 0 else 0; b = 2 * after * slope / (after + slope) if after * slope > 0 else 0; u, h = (y - y0) / (y1 - y0), y1 - y0
+                return (2 * u ** 3 - 3 * u * u + 1) * v0 + (u ** 3 - 2 * u * u + u) * h * a + (3 * u * u - 2 * u ** 3) * v1 + (u ** 3 - u * u) * h * b
+        return keys[-1][1]
+    verts, faces, n, rows = [], [], 64, 48
+    for a in range(rows + 1):
+        y = low + (0.335 - low) * a / rows; w2, f2, b2 = along(wide, y), along(front, y), along(rear, y); mid, half = (f2 + b2) / 2, (f2 - b2) / 2; e = 2 / (square + (2.1 - square) * max(0, min(1, (y - 0.08) / 0.12)))
+        for i in range(n): g = math.tau * i / n; x, z = math.cos(g), math.sin(g); verts.append(V((mid + half * math.copysign(abs(x) ** e, x), y, w2 * math.copysign(abs(z) ** e, z))))
+    for a in range(rows):
+        for i in range(n): faces.append((a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i))
+    faces += [tuple(range(n))[::-1], tuple(range(rows * n, rows * n + n))]
+    parts = [blob((-0.025, 0.255, 0), (0.205, 0.205, 0.182 * w)), (verts, faces)]
     for s in (-1, 1):
-        parts += [blob((0.118, 0.128, 0.088 * s * w), (0.062, 0.046, 0.052)), blob((0.146, 0.258, 0.058 * s), (0.048, 0.024 + 0.006 * p.get("ridge", 0), 0.066)),
-                  blob((-0.035, 0.03 - long * 0.7, 0.088 * s * jaw * w), (0.07, 0.075, 0.032))]
-        e = p.get("ears", 1); parts += [blob((-0.022, 0.165, (0.180 * w + 0.022 * e) * s), (0.040, 0.062, 0.020), (0, (24 + 12 * e) * s, -8)), blob((-0.012, 0.118, (0.175 * w + 0.014 * e) * s), (0.024, 0.024, 0.016))]
+        parts.append(blob((0.140, 0.254, 0.054 * s), (0.044, 0.018 + 0.006 * p.get("ridge", 0), 0.062)))
+        e = p.get("ears", 1); parts += [blob((-0.022, 0.165, (0.180 * w + 0.022 * e) * s), (0.040, 0.062, 0.020), (0, (24 + 12 * e) * s, -8)), blob((-0.012, 0.124, (0.170 * w + 0.014 * e) * s), (0.020, 0.024, 0.014))]
         parts.append(blob((0.184 + 0.010 * nl, 0.115 - nd, 0.022 * s * nw), (0.022, 0.016, 0.017)))
     top, tip = V((0.186, 0.232, 0)), V((0.190 + 0.021 * nl, 0.127 - nd, 0)); parts.append(tube([top.lerp(tip, t) for t in (0, .25, .5, .75, 1)], [0.014, 0.016, 0.0185 * nw, 0.0225 * nw, 0.0245 * nw], n=16)); parts.append(blob(tip, (0.026, 0.0235, 0.0265 * nw)))
     o = weld("skin", parts, 0.0065, 7, 0); eye = p["eye"]
@@ -387,38 +407,38 @@ def james_extra(p, f):
 
 PEOPLE = {
     "james": dict(iris="0d0a12", lidcolour="0b090f", extra=james_extra,
-        skin="dcaa7a", rosy="d2986a", stubble="c4925f", lip="b97a55", shadow=0, wide=0.96, jaw=0.80, long=0.012, chin=0.4, ears=1.7, eye=(0.146, 0.205, 0.074), eye_size=0.046, lid=0.52, nose=dict(len=0.95, wide=1.0),
+        skin="dcaa7a", rosy="d2986a", stubble="c4925f", lip="b97a55", shadow=0, wide=0.96, long=0.012, face=(0.04, 0.098, 0.12, 0.146, 0.156), square=2.2, jaw_y=0.03, chin=0.4, ears=1.7, eye=(0.146, 0.205, 0.074), eye_size=0.046, lid=0.52, nose=dict(len=0.95, wide=1.0),
         brow=dict(colour="0b090f", y=0.250, arch=0.0, thick=0.006), mouth=dict(wide=0.020, curve=-0.001, lips=0.05, y=0.046),
         hair=dict(dark="2b170d", light="5d3820", seed=6, line=[(0, 0.345), (40, 0.33), (62, 0.27), (74, 0.20), (100, 0.20), (125, 0.10), (180, 0.02)], faces=14000, locks=[
             dict(n=9, a=(78, 104), y=(0.24, 0.30), r=0.050, len=0.36, lift=0.02, free=True, flat=0.55, flow=lambda q, s, t: (-0.10, -1.0 + 0.35 * t, (0.15 + 1.2 * t) * math.copysign(1, s.z)), messy=0.10), dict(n=12, a=(104, 180), y=(0.20, 0.32), r=0.055, len=0.34, lift=0.02, free=True, flat=0.6, flow=lambda q, s, t: (-0.25 - 0.8 * t, -1.0 + 0.3 * t, 0.9 * t * math.copysign(1, s.z)), messy=0.12), dict(n=6, a=(70, 80), y=(0.27, 0.31), r=0.026, len=0.20, lift=0.012, flow=lambda q, s, t: (0.15, -1, 0.25 * math.copysign(1, s.z)), messy=0.08)])),
     "perfect_tom": dict(iris="6f8a86",
-        skin="f3bd9b", rosy="ee8a78", stubble="d9a489", lip="d97a74", shadow=0.12, wide=1.02, jaw=1.06, chin=0.5, ears=1.5, eye=(0.146, 0.200, 0.074), eye_size=0.045, lid=0.36, nose=dict(len=0.95, wide=1.12),
-        brow=dict(colour="8a6242", y=0.254, arch=0.010, thick=0.0085), mouth=dict(wide=0.065, curve=0.015, tilt=0.004, lips=0.95),
-        hair=dict(dark="4a3020", light="8f6442", seed=4, line=[(0, 0.335), (35, 0.325), (62, 0.27), (74, 0.20), (100, 0.215), (125, 0.12), (180, 0.03)], locks=[
+        skin="f3bd9b", rosy="ee8a78", stubble="d9a489", lip="d97a74", shadow=0.12, wide=1.02, long=0.0, face=(0.06, 0.122, 0.138, 0.154, 0.162), square=2.4, jaw_y=0.022, chin=0.5, ears=1.5, eye=(0.146, 0.200, 0.074), eye_size=0.045, lid=0.36, nose=dict(len=0.95, wide=1.12),
+        brow=dict(colour="a87c48", y=0.254, arch=0.010, thick=0.0085), mouth=dict(wide=0.065, curve=0.015, tilt=0.004, lips=0.95),
+        hair=dict(dark="8a6338", light="d6aa68", seed=4, line=[(0, 0.335), (35, 0.325), (62, 0.27), (74, 0.20), (100, 0.215), (125, 0.12), (180, 0.03)], locks=[
             dict(n=70, a=(0, 62), y=(0.40, 0.455), r=0.017, len=0.21, lift=0.026, flow=fringe(0.22), messy=0.22), dict(n=46, a=(60, 180), y=(0.36, 0.455), r=0.017, len=0.15, lift=0.020, flow=lambda q, s, t: (0.25, -0.5, 0.5 * s.z / 0.1), messy=0.35), dict(n=60, a=(80, 180), y=(0.16, 0.36), r=0.011, len=0.09, lift=0.006, flow=sides, messy=0.1)])),
     "luc": dict(iris="6d8794",
-        skin="f1bd9c", rosy="ec9180", stubble="c79a78", lip="d47f78", shadow=0.30, wide=0.97, jaw=0.96, long=0.012, ears=1.0, eye=(0.146, 0.198, 0.072), eye_size=0.044, lid=0.26, nose=dict(len=1.25, wide=1.05, down=0.004),
+        skin="f1bd9c", rosy="ec9180", stubble="c79a78", lip="d47f78", shadow=0.30, wide=0.97, long=0.014, face=(0.048, 0.104, 0.122, 0.144, 0.154), square=2.25, jaw_y=0.032, ears=1.0, eye=(0.146, 0.198, 0.072), eye_size=0.044, lid=0.26, nose=dict(len=1.25, wide=1.05, down=0.004),
         brow=dict(colour="8b6239", y=0.253, arch=0.012, thick=0.0075), mouth=dict(wide=0.074, curve=0.020, teeth=0.026, lips=0.8, y=0.044),
         tache=dict(dark="8a6238", light="c79a60", wide=0.066, y=0.082, thick=0.0075),
         hair=dict(dark="5b3b22", light="b07f4c", seed=8, line=[(0, 0.375), (30, 0.355), (55, 0.30), (72, 0.20), (100, 0.20), (125, 0.10), (180, 0.02)], faces=17000, locks=[
             dict(n=58, a=(5, 60), y=(0.42, 0.458), r=0.016, len=0.36, lift=0.040, flow=curtain(), messy=0.05), dict(n=70, a=(50, 150), y=(0.36, 0.45), r=0.016, len=0.27, lift=0.030, flow=lambda q, s, t: (-0.30, -1, 0.75 * (1 - t) * math.copysign(1, s.z)), messy=0.06), dict(n=50, a=(120, 180), y=(0.18, 0.42), r=0.015, len=0.20, lift=0.016, flow=nape, messy=0.08)])),
     "cal": dict(iris="7a94a0",
-        skin="f0b797", rosy="e98a7c", stubble="b98d76", lip="d4767a", shadow=0.38, wide=0.98, jaw=1.08, long=0.010, chin=1, ridge=1, ears=0.9, eye=(0.146, 0.198, 0.074), eye_size=0.045, lid=0.40, nose=dict(len=1.0, wide=1.02),
+        skin="f0b797", rosy="e98a7c", stubble="b98d76", lip="d4767a", shadow=0.38, wide=0.98, long=0.022, face=(0.07, 0.134, 0.14, 0.148, 0.156), square=2.8, jaw_y=0.012, chin=1, ridge=1, ears=0.9, eye=(0.146, 0.198, 0.074), eye_size=0.045, lid=0.40, nose=dict(len=1.0, wide=1.02),
         brow=dict(colour="35221b", y=0.250, arch=0.007, thick=0.0125, slant=0.006), mouth=dict(wide=0.060, curve=0.004, lips=1.35, y=0.046),
         hair=dict(dark="24160f", light="5e3f2c", seed=12, line=[(0, 0.345), (35, 0.33), (60, 0.27), (74, 0.19), (100, 0.20), (125, 0.11), (180, 0.03)], faces=17000, locks=[
             dict(n=64, a=(0, 75), y=(0.40, 0.456), r=0.0165, len=0.225, lift=0.044, flow=lambda q, s, t: (0.9 * (0.3 + crown(q)), -0.10 - 0.9 * (q.x > 0.11), 2.1 * (s.z + 0.02) / 0.12 * (0.35 + t)), messy=0.30, wave=0.25), dict(n=60, a=(65, 180), y=(0.33, 0.455), r=0.018, len=0.19, lift=0.034, flow=lambda q, s, t: (0.12, -0.8, 0.6 * math.copysign(1, s.z)), messy=0.28, wave=0.2), dict(n=50, a=(80, 180), y=(0.15, 0.34), r=0.013, len=0.12, lift=0.010, flow=sides, messy=0.14)])),
     "freddy": dict(iris="6a5136",
-        skin="f2be9c", rosy="ea9582", stubble="d5a88c", lip="d98481", shadow=0.08, wide=0.94, jaw=0.94, long=0.006, ears=1.35, eye=(0.146, 0.200, 0.071), eye_size=0.044, lid=0.34, nose=dict(len=0.95, wide=0.95),
+        skin="f2be9c", rosy="ea9582", stubble="d5a88c", lip="d98481", shadow=0.08, wide=0.94, long=0.01, face=(0.044, 0.098, 0.126, 0.154, 0.158), square=2.1, jaw_y=0.042, ears=1.35, eye=(0.146, 0.200, 0.071), eye_size=0.044, lid=0.34, nose=dict(len=0.95, wide=0.95),
         brow=dict(colour="3c281c", y=0.253, arch=0.006, thick=0.0115), mouth=dict(wide=0.067, curve=0.016, teeth=0.018, lips=0.9, y=0.047), studs=[(0.106, 0.258), (0.118, 0.249), (-0.012, 0.103, 0.186), (-0.012, 0.103, -0.186)],
         hair=dict(dark="4d3322", light="9c7049", seed=21, line=[(0, 0.335), (40, 0.325), (62, 0.27), (74, 0.19), (100, 0.20), (125, 0.11), (180, 0.03)], locks=[
             dict(n=80, a=(0, 68), y=(0.40, 0.456), r=0.0145, len=0.195, lift=0.024, flow=fringe(0.0, 1.15), messy=0.12), dict(n=54, a=(60, 180), y=(0.34, 0.455), r=0.016, len=0.18, lift=0.022, flow=lambda q, s, t: (0.15, -0.8, 0.5 * math.copysign(1, s.z)), messy=0.15), dict(n=50, a=(80, 180), y=(0.15, 0.34), r=0.012, len=0.11, lift=0.008, flow=sides, messy=0.1)])),
     "arun": dict(iris="4a2d1b",
-        skin="d79f72", rosy="c67a5c", stubble="a5724f", lip="bb6660", shadow=0.12, wide=0.99, jaw=1.0, long=0.004, ears=0.9, eye=(0.146, 0.200, 0.075), eye_size=0.045, lid=0.30, nose=dict(len=1.12, wide=1.22, down=0.003),
+        skin="dfae84", rosy="d48a6c", stubble="a5724f", lip="bb6660", shadow=0.12, wide=0.99, long=0.024, face=(0.054, 0.108, 0.126, 0.142, 0.15), square=2.25, jaw_y=0.026, ears=0.9, eye=(0.146, 0.200, 0.075), eye_size=0.045, lid=0.30, nose=dict(len=1.12, wide=1.22, down=0.003),
         brow=dict(colour="1c1412", y=0.253, arch=0.009, thick=0.0120), mouth=dict(wide=0.078, curve=0.021, teeth=0.025, lips=1.05, y=0.046),
-        hair=dict(dark="0d0a0c", light="3a2d2e", seed=30, line=[(0, 0.372), (30, 0.355), (55, 0.30), (72, 0.20), (100, 0.18), (125, 0.08), (180, 0.0)], faces=18000, locks=[
-            dict(n=52, a=(8, 62), y=(0.42, 0.458), r=0.0145, len=0.38, lift=0.042, flow=curtain(0.95), messy=0.10, wave=0.75, turns=11), dict(n=66, a=(50, 180), y=(0.32, 0.455), r=0.0155, len=0.27, lift=0.036, flow=lambda q, s, t: (-0.10, -1, 0.6 * (1 - t) * math.copysign(1, s.z)), messy=0.12, wave=0.7, turns=11), dict(n=46, a=(95, 180), y=(0.12, 0.36), r=0.014, len=0.20, lift=0.018, flow=nape, messy=0.1, wave=0.6, turns=9)])),
+        hair=dict(dark="0d0a0c", light="3a2d2e", seed=30, line=[(0, 0.360), (30, 0.345), (55, 0.29), (72, 0.20), (100, 0.20), (125, 0.10), (180, 0.02)], faces=18000, locks=[
+            dict(n=60, a=(0, 70), y=(0.40, 0.458), r=0.0135, len=0.20, lift=0.050, flow=lambda q, s, t: (0.8 * (0.3 + crown(q)), -0.3 - 0.5 * (q.x > 0.12), 2.2 * (s.z + 0.015) / 0.12), messy=0.22, wave=1.0, turns=14), dict(n=13, a=(0, 40), y=(0.40, 0.43), r=0.0085, len=0.25, lift=0.040, flow=lambda q, s, t: (0.6 * crown(q), -1, 1.1 * s.z / 0.12), messy=0.12, wave=0.9, turns=13), dict(n=64, a=(60, 180), y=(0.33, 0.455), r=0.0145, len=0.17, lift=0.036, flow=lambda q, s, t: (0.0, -0.8, 0.6 * math.copysign(1, s.z)), messy=0.2, wave=1.0, turns=14), dict(n=50, a=(82, 180), y=(0.14, 0.34), r=0.012, len=0.11, lift=0.010, flow=sides, messy=0.15, wave=0.4, turns=9)])),
     "gog": dict(iris="7d939c",
-        skin="f3bfa0", rosy="ea8877", stubble="dba98d", lip="d9807c", shadow=0.05, wide=0.98, jaw=1.0, chin=0.3, ears=1.3, eye=(0.146, 0.200, 0.073), eye_size=0.043, lid=0.36, nose=dict(len=0.92, wide=1.12),
+        skin="f3bfa0", rosy="ea8877", stubble="dba98d", lip="d9807c", shadow=0.05, wide=0.98, long=0.016, face=(0.066, 0.124, 0.142, 0.156, 0.158), square=2.05, jaw_y=0.012, chin=0.3, ears=1.3, eye=(0.146, 0.200, 0.073), eye_size=0.043, lid=0.36, nose=dict(len=0.92, wide=1.12),
         brow=dict(colour="7c5a3e", y=0.262, arch=0.011, thick=0.0085), mouth=dict(wide=0.067, curve=0.019, teeth=0.019, lips=0.9, y=0.046), glasses=dict(at=(0.232, 0.203, 0.074), r=0.058, colour="cfd6da"),
         hair=dict(dark="4b3222", light="a07650", seed=41, line=[(0, 0.345), (35, 0.33), (60, 0.27), (74, 0.19), (100, 0.20), (125, 0.10), (180, 0.02)], faces=19000, locks=[
             dict(n=70, a=(0, 75), y=(0.40, 0.456), r=0.0165, len=0.25, lift=0.044, flow=fringe(0.0, 0.8), messy=0.22, wave=1.25, turns=17), dict(n=80, a=(60, 180), y=(0.30, 0.455), r=0.0165, len=0.20, lift=0.040, flow=lambda q, s, t: (0.08, -0.8, 0.6 * math.copysign(1, s.z)), messy=0.25, wave=1.2, turns=17), dict(n=46, a=(82, 180), y=(0.13, 0.32), r=0.013, len=0.12, lift=0.014, flow=sides, messy=0.2, wave=0.8, turns=12)])),
