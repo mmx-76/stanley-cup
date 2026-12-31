@@ -1,9 +1,9 @@
 {
   "name": "Mr. Pog",
   "class": "Heavy",
-  "weight": 111.6,
-  "speed": 88.9,
-  "damage": 108.9,
+  "weight": 100.4,
+  "speed": 97.8,
+  "damage": 102.6,
   "fallSpeed": 108,
   "jump": 98,
   "height": 2.25,
@@ -17,7 +17,7 @@
       "recovery": 12,
       "next": "jab2",
       "nextFrom": 8,
-      "hits": [{"x": 0.336, "y": 1.377, "x2": 0.896, "y2": 1.377, "r": 0.358, "damage": 2.7, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.336, "y": 1.377, "x2": 0.896, "y2": 1.377, "r": 0.358, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.35, "r": 1.1, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
@@ -27,7 +27,7 @@
       "recovery": 12,
       "next": "jab3",
       "nextFrom": 8,
-      "hits": [{"x": 0.336, "y": 1.377, "x2": 0.896, "y2": 1.377, "r": 0.358, "damage": 2.7, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.336, "y": 1.377, "x2": 0.896, "y2": 1.377, "r": 0.358, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.35, "r": 1.1, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
@@ -35,34 +35,34 @@
       "startup": 5,
       "active": 3,
       "recovery": 19,
-      "hits": [{"x": 0.336, "y": 1.377, "x2": 1.064, "y2": 1.377, "r": 0.358, "damage": 3.5, "angle": 42, "base": 17, "growth": 0.22}],
+      "hits": [{"x": 0.336, "y": 1.377, "x2": 1.064, "y2": 1.377, "r": 0.358, "damage": 3.9, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.35, "r": 1.25, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {
       "name": "Shoulder of Fur",
       "startup": 8,
       "active": 6,
-      "recovery": 19,
+      "recovery": 17,
       "motion": [{"from": 1, "to": 14, "vx": 8.5}],
-      "hits": [{"x": 0.224, "y": 0.75, "x2": 1.176, "y2": 0.75, "r": 0.426, "damage": 8, "angle": 50, "base": 17.0, "growth": 0.286}],
+      "hits": [{"x": 0.224, "y": 0.75, "x2": 1.176, "y2": 0.75, "r": 0.426, "damage": 9, "angle": 50, "base": 17.0, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.79, "r": 1.4, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
       "name": "Claw Swipe",
       "startup": 10,
       "active": 4,
-      "recovery": 18,
-      "hits": [{"x": 0.336, "y": 1.254, "x2": 1.389, "y2": 1.254, "r": 0.403, "damage": 8, "angle": 38, "base": 13.0, "growth": 0.39}],
+      "recovery": 17,
+      "hits": [{"x": 0.336, "y": 1.254, "x2": 1.389, "y2": 1.254, "r": 0.403, "damage": 9, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 1.24, "r": 1.6, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
       "name": "Curtain Climber",
       "startup": 10,
       "active": 4,
-      "recovery": 18,
+      "recovery": 17,
       "hits": [
-        {"from": 0, "to": 1, "x": 0.616, "y": 0.996, "x2": 0.672, "y2": 2.262, "r": 0.47, "damage": 4, "angle": 85, "base": 9, "growth": 0, "group": 0},
-        {"from": 0, "to": 1, "x": -0.504, "y": 2.34, "x2": 0.56, "y2": 2.34, "r": 0.47, "damage": 4, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 0, "to": 1, "x": 0.616, "y": 0.996, "x2": 0.672, "y2": 2.262, "r": 0.47, "damage": 4.5, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 0, "to": 1, "x": -0.504, "y": 2.34, "x2": 0.56, "y2": 2.34, "r": 0.47, "damage": 4.5, "angle": 85, "base": 9, "growth": 0, "group": 0},
         {
           "from": 2,
           "to": 3,
@@ -71,7 +71,7 @@
           "x2": 0.672,
           "y2": 2.262,
           "r": 0.47,
-          "damage": 4,
+          "damage": 4.5,
           "angle": 88,
           "base": 16.0,
           "growth": 0.28,
@@ -85,7 +85,7 @@
           "x2": 0.56,
           "y2": 2.34,
           "r": 0.47,
-          "damage": 4,
+          "damage": 4.5,
           "angle": 88,
           "base": 16.0,
           "growth": 0.28,
@@ -98,17 +98,17 @@
       "name": "Tail Sweep",
       "startup": 10,
       "active": 4,
-      "recovery": 17,
-      "hits": [{"x": 0.336, "y": 0.145, "x2": 1.702, "y2": 0.145, "r": 0.314, "damage": 8, "angle": 40, "effect": "trip", "effectFrames": 30}],
+      "recovery": 16,
+      "hits": [{"x": 0.336, "y": 0.145, "x2": 1.702, "y2": 0.145, "r": 0.314, "damage": 9, "angle": 40, "effect": "trip", "effectFrames": 30}],
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.8, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
       "name": "Pounce",
       "startup": 21,
       "active": 4,
-      "recovery": 31,
+      "recovery": 29,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.294, "knockback": 1.15},
-      "hits": [{"x": -0.214, "y": 0.777, "x2": 1.659, "y2": 0.777, "r": 0.449, "damage": 20.4, "angle": 40, "base": 8.8, "growth": 0.522}],
+      "hits": [{"x": -0.214, "y": 0.777, "x2": 1.659, "y2": 0.777, "r": 0.449, "damage": 23.6, "angle": 40, "base": 8.8, "growth": 0.524}],
       "motion": [{"from": 18, "to": 25, "vx": 6}],
       "swooshes": [{"x": 0.1, "y": 0.8, "r": 1.9, "fromAngle": 24, "toAngle": -16}]
     },
@@ -116,12 +116,12 @@
       "name": "Mane Event",
       "startup": 21,
       "active": 4,
-      "recovery": 31,
+      "recovery": 29,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
-        {"x": 0.589, "y": 1.002, "x2": 0.642, "y2": 2.211, "r": 0.535, "damage": 17.7, "angle": 90, "base": 8.8, "growth": 0.407},
-        {"x": -0.482, "y": 2.382, "x2": 0.535, "y2": 2.382, "r": 0.535, "damage": 17.7, "angle": 90, "base": 8.8, "growth": 0.407},
-        {"x": 0, "y": 2.329, "x2": 0, "y2": 3.153, "r": 0.535, "damage": 17.7, "angle": 90, "base": 8.8, "growth": 0.407}
+        {"x": 0.589, "y": 1.002, "x2": 0.642, "y2": 2.211, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.408},
+        {"x": -0.482, "y": 2.382, "x2": 0.535, "y2": 2.382, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.408},
+        {"x": 0, "y": 2.329, "x2": 0, "y2": 3.153, "r": 0.535, "damage": 19.2, "angle": 90, "base": 8.8, "growth": 0.408}
       ],
       "swooshes": [{"x": 0, "y": 1.12, "r": 2.4, "fromAngle": -10, "toAngle": 150}]
     },
@@ -129,7 +129,7 @@
       "name": "Sharpen Claws",
       "startup": 21,
       "active": 4,
-      "recovery": 33,
+      "recovery": 30,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [
         {
@@ -140,7 +140,7 @@
           "x2": 1.391,
           "y2": 0.296,
           "r": 0.428,
-          "damage": 9,
+          "damage": 9.4,
           "angle": 60,
           "base": 5,
           "growth": 0,
@@ -155,7 +155,7 @@
           "x2": -1.391,
           "y2": 0.296,
           "r": 0.428,
-          "damage": 9,
+          "damage": 9.4,
           "angle": 60,
           "base": 5,
           "growth": 0,
@@ -170,10 +170,10 @@
           "x2": 1.391,
           "y2": 0.296,
           "r": 0.428,
-          "damage": 9,
+          "damage": 9.4,
           "angle": 35,
           "base": 8.8,
-          "growth": 0.468,
+          "growth": 0.469,
           "away": true,
           "group": 1
         },
@@ -185,10 +185,10 @@
           "x2": -1.391,
           "y2": 0.296,
           "r": 0.428,
-          "damage": 9,
+          "damage": 9.4,
           "angle": 35,
           "base": 8.8,
-          "growth": 0.468,
+          "growth": 0.469,
           "away": true,
           "group": 1
         }
@@ -199,8 +199,8 @@
       "name": "Fur Tornado",
       "startup": 8,
       "active": 10,
-      "recovery": 15,
-      "hits": [{"x": -0.84, "y": 1.119, "x2": 0.84, "y2": 1.119, "r": 0.538, "damage": 8.7, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
+      "recovery": 14,
+      "hits": [{"x": -0.84, "y": 1.119, "x2": 0.84, "y2": 1.119, "r": 0.538, "damage": 9, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 1.12, "r": 1.3, "fromAngle": 170, "toAngle": -150}],
       "landLag": 7
     },
@@ -208,8 +208,8 @@
       "name": "Diagonal Slash",
       "startup": 8,
       "active": 4,
-      "recovery": 19,
-      "hits": [{"x": 0.448, "y": 1.758, "x2": 1.254, "y2": 0.996, "r": 0.448, "damage": 9.8, "angle": 45, "base": 13.0, "growth": 0.364}],
+      "recovery": 17,
+      "hits": [{"x": 0.448, "y": 1.758, "x2": 1.254, "y2": 0.996, "r": 0.448, "damage": 10.2, "angle": 45, "base": 13.0, "growth": 0.364}],
       "swooshes": [{"x": 0.1, "y": 1.24, "r": 1.5, "fromAngle": 100, "toAngle": -45}],
       "landLag": 9
     },
@@ -217,8 +217,8 @@
       "name": "Tail Lash",
       "startup": 9,
       "active": 4,
-      "recovery": 19,
-      "hits": [{"x": -0.392, "y": 1.254, "x2": -1.613, "y2": 1.254, "r": 0.403, "damage": 7.7, "angle": 142, "base": 13.0, "growth": 0.403}],
+      "recovery": 17,
+      "hits": [{"x": -0.392, "y": 1.254, "x2": -1.613, "y2": 1.254, "r": 0.403, "damage": 8.4, "angle": 142, "base": 13.0, "growth": 0.403}],
       "swooshes": [{"x": -0.1, "y": 1.24, "r": 1.8, "fromAngle": 200, "toAngle": 165}],
       "landLag": 9
     },
@@ -226,8 +226,8 @@
       "name": "Bat the String",
       "startup": 7,
       "active": 4,
-      "recovery": 17,
-      "hits": [{"x": -0.672, "y": 2.497, "x2": 0.728, "y2": 2.497, "r": 0.47, "damage": 6.8, "angle": 80, "base": 16.0, "growth": 0.27}],
+      "recovery": 16,
+      "hits": [{"x": -0.672, "y": 2.497, "x2": 0.728, "y2": 2.497, "r": 0.47, "damage": 7.4, "angle": 80, "base": 16.0, "growth": 0.27}],
       "swooshes": [{"x": 0, "y": 1.24, "r": 1.5, "fromAngle": 15, "toAngle": 160}],
       "landLag": 9
     },
@@ -235,8 +235,8 @@
       "name": "Four Paws Down",
       "startup": 12,
       "active": 5,
-      "recovery": 23,
-      "hits": [{"x": 0.112, "y": 0.615, "x2": 0.168, "y2": -0.012, "r": 0.426, "damage": 8.7, "angle": 285, "base": 12.0, "growth": 0.3}],
+      "recovery": 21,
+      "hits": [{"x": 0.112, "y": 0.615, "x2": 0.168, "y2": -0.012, "r": 0.426, "damage": 9.4, "angle": 285, "base": 12.0, "growth": 0.3}],
       "swooshes": [{"x": 0.1, "y": 1.12, "r": 1.6, "fromAngle": -65, "toAngle": -100}],
       "landLag": 14
     },
@@ -247,7 +247,7 @@
       "recovery": 28,
       "hits": [{"x": 0.4, "y": 1.12, "x2": 0.88, "y2": 1.12, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Knead", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 0.9}]},
+    "pummel": {"name": "Knead", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 0.8}]},
     "throw_forward": {
       "name": "Off the Shelf",
       "startup": 7,
@@ -255,7 +255,7 @@
       "recovery": 18,
       "holdX": 1.39,
       "holdY": 0.5,
-      "hits": [{"damage": 6, "angle": 40, "base": 19.0, "growth": 0.208}]
+      "hits": [{"damage": 5.2, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Bored Toss",
@@ -264,7 +264,7 @@
       "recovery": 20,
       "holdX": -1.39,
       "holdY": 0.6,
-      "hits": [{"damage": 6.9, "angle": 140, "base": 18.0, "growth": 0.267}]
+      "hits": [{"damage": 6, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Cat Flap",
@@ -273,7 +273,7 @@
       "recovery": 20,
       "holdX": 0.2,
       "holdY": 2.14,
-      "hits": [{"damage": 6, "angle": 88, "base": 19.0, "growth": 0.192}]
+      "hits": [{"damage": 5.2, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Loaf",
@@ -282,30 +282,30 @@
       "recovery": 20,
       "holdX": 0.99,
       "holdY": 0.05,
-      "hits": [{"damage": 6, "angle": 70, "base": 19.0, "growth": 0.112}]
+      "hits": [{"damage": 5.2, "angle": 70, "base": 19.0, "growth": 0.112}]
     },
-    "special_neutral": {"name": "Hairball", "startup": 20, "active": 1, "recovery": 24, "spawn": "hairball"},
+    "special_neutral": {"name": "Hairball", "startup": 20, "active": 1, "recovery": 22, "spawn": "hairball"},
     "special_side": {
       "name": "Pounce Grab",
       "startup": 17,
       "active": 12,
-      "recovery": 30,
+      "recovery": 28,
       "motion": [{"from": 8, "to": 29, "vx": 7.9}, {"from": 8, "to": 10, "vy": 5}],
-      "hits": [{"x": 0.428, "y": 1.12, "x2": 0.963, "y2": 1.12, "r": 0.482, "damage": 8.2, "angle": 45, "base": 18.0, "growth": 0.27, "unblockable": true}]
+      "hits": [{"x": 0.428, "y": 1.12, "x2": 0.963, "y2": 1.12, "r": 0.482, "damage": 7.3, "angle": 45, "base": 18.0, "growth": 0.27, "unblockable": true}]
     },
     "special_up": {
       "name": "Curtain Dash",
       "startup": 8,
       "active": 18,
-      "recovery": 22,
+      "recovery": 20,
       "landLag": 14,
       "helpless": true,
       "oncePerAir": true,
       "motion": [{"from": 1, "to": 8, "vx": 0, "vy": 0}],
       "aim": {"from": 9, "to": 26, "speed": 11.4, "tilt": 30},
       "hits": [
-        {"from": 0, "to": 5, "x": 0, "y": 1.12, "x2": 0.268, "y2": 2.382, "r": 0.535, "damage": 1.8, "angle": 85, "base": 9, "growth": 0, "group": 0},
-        {"from": 6, "to": 11, "x": 0, "y": 1.12, "x2": 0.268, "y2": 2.382, "r": 0.535, "damage": 1.8, "angle": 85, "base": 9, "growth": 0, "group": 1},
+        {"from": 0, "to": 5, "x": 0, "y": 1.12, "x2": 0.268, "y2": 2.382, "r": 0.535, "damage": 1.7, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 6, "to": 11, "x": 0, "y": 1.12, "x2": 0.268, "y2": 2.382, "r": 0.535, "damage": 1.7, "angle": 85, "base": 9, "growth": 0, "group": 1},
         {
           "from": 12,
           "to": 17,
@@ -314,7 +314,7 @@
           "x2": 0.268,
           "y2": 2.382,
           "r": 0.535,
-          "damage": 3.7,
+          "damage": 3.4,
           "angle": 85,
           "base": 18.0,
           "growth": 0.22,
@@ -326,8 +326,8 @@
       "name": "Arched Back",
       "startup": 11,
       "active": 8,
-      "recovery": 26,
-      "hits": [{"x": -1.284, "y": 0.991, "x2": 1.284, "y2": 0.991, "r": 0.696, "damage": 6.8, "angle": 50, "base": 21.0, "growth": 0.24, "away": true}]
+      "recovery": 24,
+      "hits": [{"x": -1.284, "y": 0.991, "x2": 1.284, "y2": 0.991, "r": 0.696, "damage": 7.6, "angle": 50, "base": 21.0, "growth": 0.24, "away": true}]
     },
     "ledge_attack": {
       "name": "Claws First",
@@ -335,7 +335,7 @@
       "active": 4,
       "recovery": 21,
       "invincible": 22,
-      "hits": [{"x": 0.336, "y": 0.537, "x2": 1.456, "y2": 0.537, "r": 0.47, "damage": 7.1, "angle": 45, "base": 18.0, "growth": 0.14}],
+      "hits": [{"x": 0.336, "y": 0.537, "x2": 1.456, "y2": 0.537, "r": 0.47, "damage": 8, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.7, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
@@ -344,7 +344,7 @@
       "active": 8,
       "recovery": 23,
       "invincible": 20,
-      "hits": [{"x": -1.4, "y": 0.257, "x2": 1.4, "y2": 0.257, "r": 0.403, "damage": 6.2, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
+      "hits": [{"x": -1.4, "y": 0.257, "x2": 1.4, "y2": 0.257, "r": 0.403, "damage": 6.9, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.6, "fromAngle": 180, "toAngle": -100}]
     }
   },
@@ -359,7 +359,7 @@
       "heaviness": 0.55,
       "life": 60,
       "vanishOnHit": true,
-      "hit": {"x": 0.0, "y": 0.0, "r": 0.42, "damage": 5.2, "angle": 50, "base": 17.0, "growth": 0.22}
+      "hit": {"x": 0.0, "y": 0.0, "r": 0.42, "damage": 4.9, "angle": 50, "base": 17.0, "growth": 0.22}
     }
   }
 }
