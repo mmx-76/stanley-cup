@@ -81,6 +81,8 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
     public float SpeedMul => Def.Speed / 100f;
     public float FullHop => Feel.FullHop * Def.Jump / 100f;
     public float TopFall => Feel.FallSpeed * Def.FallSpeed / 100f;
+    /// Slower once you are below the stage, so there is time to get back.
+    public float FallLimit => FastFalling ? TopFall * R.FastFall : Pos.Y < W.Stage.Top ? TopFall * R.OffstageFall : TopFall;
     public float AirMax => R.AirSpeed * SpeedMul;
     public bool OnGroundState => State is State.Idle or State.Walk or State.Dash or State.Run or State.Crouch;
     public bool Actionable => OnGroundState || State == State.Air;
@@ -602,7 +604,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         if (Grounded) Vel.Y = 0;
         else if (!VerticalHeld && TetherTo == null)
         {
-            float top = FastFalling ? TopFall * R.FastFall : TopFall;
+            float top = FallLimit;
             Vel.Y = MathF.Max(Vel.Y - Feel.Gravity * Dt, MathF.Min(-top, Vel.Y < -top ? Vel.Y + 60 * Dt : -top));
         }
         else vy0 = Vel.Y;

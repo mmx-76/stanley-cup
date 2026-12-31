@@ -7,6 +7,8 @@ public sealed class SongDef
 {
     public float Bpm { get; set; } = 120;
     public int Beats { get; set; } = 4;
+    public float Reverb { get; set; }          // 0 for a dry room, about 0.4 for a big hall
+    public float Gain { get; set; } = 1.15f;
     public List<TrackDef> Tracks { get; set; } = [];
 }
 
@@ -19,6 +21,8 @@ public sealed class TrackDef
     public string? Chords { get; set; }
     public string? Rhythm { get; set; }
     public string? Drums { get; set; }
+    public float Step { get; set; } = 0.5f;     // beats for each drum mark
+    public string? Accent { get; set; }         // same length as the rhythm: x marks are played louder
     public int Octave { get; set; } = 4;
 }
 
@@ -75,7 +79,7 @@ public sealed partial class Music : Node
 
     public static byte[] Render(SongDef s)
     {
-        float beat = 60 / s.Bpm; var notes = new List<(TrackDef t, float at, float len, int note)>(); int bars = 0;
+        float beat = 60 / s.Bpm; var notes = new List<(TrackDef t, float at, float len, int note, float loud)>(); int bars = 0;
         foreach (var t in s.Tracks)
         {
             if (t.Notes != null)
@@ -87,48 +91,68 @@ public sealed partial class Music : Node
                     foreach (var tok in split[k].Split(' ', StringSplitOptions.RemoveEmptyEntries))
                     {
                         var p = tok.Split('/'); float len = p.Length > 1 ? float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture) : 1;
-                        if (p[0] != ".") { int n = Letter(p[0], out var oct); notes.Add((t, k * s.Beats + at, len * 0.94f, n + 12 * int.Parse(oct))); }
+                        if (p[0] != ".") { int n = Letter(p[0], out var oct); notes.Add((t, k * s.Beats + at, len * 0.94f, n + 12 * int.Parse(oct), 1)); }
                         at += len;
                     }
                     if (MathF.Abs(at - s.Beats) > 0.01f) throw new InvalidDataException($"{t.Inst}: bar {k + 1} is {at} beats long, not {s.Beats}");
                 }
                 bars = Math.Max(bars, split.Length);
             }
+            if (t.Drums != null && t.Drums.Contains('|')) bars = Math.Max(bars, t.Drums.Split('|').Length);
             if (t.Chords != null)
             {
                 var ch = t.Chords.Split(' ', StringSplitOptions.RemoveEmptyEntries); bars = Math.Max(bars, ch.Length); float step = s.Beats / (float)t.Rhythm!.Length;
                 for (int k = 0; k < ch.Length; k++)
                 {
+                    if (ch[k] == ".") continue;
                     int root = Letter(ch[k], out var kind) + 12 * t.Octave; int[] tones = [root, root + (kind == "m" ? 3 : 4), root + 7];
                     for (int i = 0; i < t.Rhythm.Length; i++)
-                        foreach (int n in t.Rhythm[i] switch { 'x' => tones, 'R' or '1' => [tones[0]], '3' => [tones[1]], '5' => [tones[2]], _ => Array.Empty<int>() })
-                            notes.Add((t, k * s.Beats + i * step, step * (t.Inst == "bass" ? 1.6f : 0.9f), n));
+                        foreach (int n in t.Rhythm[i] switch { 'x' => tones, 'R' or '1' => [tones[0]], '3' => [tones[1]], '5' => [tones[2]], '8' => [root + 12], _ => Array.Empty<int>() })
+                            notes.Add((t, k * s.Beats + i * step, (Held(t.Inst) ? Until(t.Rhythm, i) : t.Inst == "bass" ? 1.6f : 0.9f) * step, n, t.Accent == null || t.Accent[i % t.Accent.Length] == 'x' ? 1 : 0.5f));
                 }
             }
         }
         int size = (int)(bars * s.Beats * beat * Rate); var l = new float[size]; var r = new float[size];
-        void Lay(TrackDef t, float at, float len, Func<float, float> f)
+        void Lay(TrackDef t, float at, float len, Func<float, float> f, float loud = 1, float side = 0)
         {
-            int from = (int)(at * beat * Rate), n = (int)(len * Rate); float gl = t.Vol * MathF.Min(1, 1 - t.Pan), gr = t.Vol * MathF.Min(1, 1 + t.Pan);
+            float pan = Math.Clamp(t.Pan + side, -1, 1);
+            int from = (int)(at * beat * Rate), n = (int)(len * Rate); float gl = loud * t.Vol * MathF.Min(1, 1 - pan), gr = loud * t.Vol * MathF.Min(1, 1 + pan);
             for (int i = 0; i < n; i++) { float v = f(i / (float)Rate) * MathF.Min(1, (n - i) / 300f); int k = (from + i) % size; l[k] += v * gl; r[k] += v * gr; }
         }
-        foreach (var (t, at, len, note) in notes) { float sec = len * beat, f = Hz(note); Lay(t, at, sec + Tail(t.Inst), Voice(t.Inst, f, sec)); }
+        foreach (var (t, at, len, note, loud) in notes)
+        {
+            float sec = len * beat, f = Hz(note);
+            // Groups of players sit across the stage: two different halves, left and right
+            if (Orchestra.Tail(t.Inst) is float tail) { if (t.Inst == "low") { Lay(t, at, sec + tail, Orchestra.Voice(t.Inst, f, sec, note * 31 + (int)(at * 16)), loud); continue; } for (int h = 0; h < 2; h++) Lay(t, at, sec + tail, Orchestra.Voice(t.Inst, f, sec, note * 31 + (int)(at * 16) * 7 + h), loud * 0.7f, h == 0 ? -0.55f : 0.55f); continue; }
+            Lay(t, at, sec + Tail(t.Inst), Voice(t.Inst, f, sec), loud);
+        }
         foreach (var t in s.Tracks)
             if (t.Drums != null)
             {
-                int per = s.Beats * 2, total = bars * per;     // one mark every half beat
-                for (int i = 0; i < total; i++) { char c = t.Drums[i % t.Drums.Length]; if (Drum(c) is { } d) Lay(t, i * 0.5f, c == 'h' ? 0.06f : 0.24f, d); }
+                var pat = t.Drums.Split('|', StringSplitOptions.TrimEntries); int per = (int)MathF.Round(s.Beats / t.Step); string all = string.Concat(pat);
+                if (pat.Length > 1) for (int k = 0; k < pat.Length; k++) if (pat[k].Length != per) throw new InvalidDataException($"{t.Inst}: bar {k + 1} has {pat[k].Length} marks, not {per}");
+                for (int i = 0; i < bars * per; i++)
+                {
+                    char c = all[i % all.Length];
+                    if (Orchestra.Drum(c, i, s.Beats * beat) is var (big, sec)) Lay(t, i * t.Step, sec, big);
+                    else if (Drum(c) is { } d) Lay(t, i * t.Step, c == 'h' ? 0.06f : 0.24f, d);
+                }
             }
+        if (s.Reverb > 0) Orchestra.Hall(l, r, s.Reverb);
         // A short echo that also wraps round the loop, then a soft limit
-        int e1 = (int)(beat * 0.75f * Rate); var data = new byte[size * 4];
+        int e1 = (int)(beat * 0.75f * Rate); float echo = s.Reverb > 0 ? 0 : 0.16f; var data = new byte[size * 4];
         for (int i = 0; i < size; i++)
         {
             int k = (i - e1 + size) % size;
-            short a = (short)(MathF.Tanh((l[i] + r[k] * 0.16f) * 1.15f) * 30000), b = (short)(MathF.Tanh((r[i] + l[k] * 0.16f) * 1.15f) * 30000);
+            short a = (short)(MathF.Tanh((l[i] + r[k] * echo) * s.Gain) * 30000), b = (short)(MathF.Tanh((r[i] + l[k] * echo) * s.Gain) * 30000);
             data[i * 4] = (byte)a; data[i * 4 + 1] = (byte)(a >> 8); data[i * 4 + 2] = (byte)b; data[i * 4 + 3] = (byte)(b >> 8);
         }
         return data;
     }
+
+    static bool Held(string inst) => inst is "strings" or "choir" or "horns" or "low";
+    /// How many steps until the next mark, so held chords join up.
+    static float Until(string rhythm, int i) { int n = 1; while (i + n < rhythm.Length && rhythm[i + n] is '.' or '-') n++; return n * 0.98f; }
 
     static float Tail(string inst) => inst switch { "bell" => 0.9f, "pluck" => 0.25f, "bass" => 0.08f, _ => 0.07f };
 

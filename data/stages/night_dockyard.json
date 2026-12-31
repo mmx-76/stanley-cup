@@ -7,7 +7,7 @@
     { "left": 2.8, "right": 5.8, "y": 2.3, "swingY": 0.5, "period": 420, "phase": 0.5, "model": "container" },
     { "left": -1.6, "right": 1.6, "y": 5.0, "swingX": 3.2, "period": 720, "model": "container" }
   ],
-  "blastLeft": -18, "blastRight": 18, "blastTop": 14.5, "blastBottom": -9,
+  "blastLeft": -18, "blastRight": 18, "blastTop": 14.5, "blastBottom": -11,
   "spawns": [ -4, 4 ],
   "respawnHeight": 6.8,
   // A crane hook swings through once its lamp has flashed. For the hook, speed is how many frames the swing takes.

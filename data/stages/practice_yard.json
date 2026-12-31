@@ -3,7 +3,7 @@
   "left": -8, "right": 8, "top": 0, "bottom": -2.6,
   // Off by default. The feel panel can switch these on.
   "platforms": [ { "left": -5.6, "right": -2.4, "y": 2.6, "optional": true }, { "left": 2.4, "right": 5.6, "y": 2.6, "optional": true } ],
-  "blastLeft": -18, "blastRight": 18, "blastTop": 14, "blastBottom": -9,
+  "blastLeft": -18, "blastRight": 18, "blastTop": 14, "blastBottom": -11,
   "spawns": [ -3, 3 ],
   "respawnHeight": 4.5
 }

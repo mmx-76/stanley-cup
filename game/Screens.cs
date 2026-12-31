@@ -21,7 +21,7 @@ public sealed partial class Screens : Control
     readonly List<(Rect2 r, Action act)> hot = [];
     readonly Stand[] stands = new Stand[4];
     readonly Stack<Page> back = new();
-    Vector2 mouse; bool mouseUsed;
+    Vector2 mouse; bool mouseUsed; Vector2I? rest;
     int index, clock, opened;
     string note = ""; int noteLeft;
 
@@ -115,7 +115,9 @@ public sealed partial class Screens : Control
         if (Page == Page.None || Game.Ui.Blocking) return;
         if (e is InputEventMouseMotion m)
         {
-            mouse = ToPage(m.Position); mouseUsed = true;
+            // The window opening or a picture changing under a resting mouse is not somebody moving it
+            var at = DisplayServer.MouseGetPosition(); if (rest == null || ((Vector2)rest.Value).DistanceTo(at) < 3) { rest ??= at; return; }
+            rest = at; mouse = ToPage(m.Position); mouseUsed = true;
             if (items.Count > 0) for (int i = 0; i < items.Count; i++) if (i >= top && (!Sided || i < top + Fits) && ItemRect(i).HasPoint(mouse)) index = i;
         }
         if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } b)

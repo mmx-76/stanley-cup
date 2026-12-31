@@ -1,0 +1,43 @@
+using System.Numerics;
+using StanleyCup.Core;
+
+/// What the first playtest asked for.
+static class Feedback
+{
+    public static void Run(GameData data, Action<bool, string> check, Action<string> head)
+    {
+        head("Changes from the first playtest");
+        World Make(string who, string stage = "practice_yard") => new(data.Rules, data.Feels["balanced"], data.Stages[stage], data.Fighters[who], data.Fighters["cal"]);
+        static void Go(World w, int n, InputFrame i = default) { for (int k = 0; k < n; k++) w.Step([i, default]); }
+
+        // Dropping off the edge and pressing nothing
+        foreach (var (id, _) in data.Fighters)
+        {
+            var w = Make(id); var f = w.Fighters[0]; f.Place(new(w.Stage.Right + 2, -0.01f), 1); int t = 0;
+            while (f.Falls == 0 && t < 600) { Go(w, 1); t++; }
+            check(t is >= 100 and <= 165, $"{id}: {t / 60f:0.00} s from stage level to the bottom (it was about 1)");
+            w = Make(id); f = w.Fighters[0]; f.Place(new(w.Stage.Right + 2, 6), 1); f.Vel.Y = -f.TopFall; Go(w, 10);
+            check(MathF.Abs(f.Vel.Y + f.TopFall) < 0.01f, $"{id}: falls at the usual speed above the stage");
+        }
+        {
+            var w = Make("cal"); var f = w.Fighters[0]; f.Place(new(w.Stage.Right + 2, -0.5f), 1); Go(w, 30); Go(w, 2, new() { Y = -1 });
+            check(f.FastFalling && f.Vel.Y < -f.TopFall, "you can still fast-fall below the stage");
+        }
+
+        // The stag
+        {
+            var w = Make("perfect_tom"); var f = w.Fighters[0]; w.Fighters[1].Place(new(-7.5f, 0), 1); f.Place(new(-5, 0), 1);
+            Go(w, 1, new() { Special = true, X = 1 }); float far = -99; for (int i = 0; i < 200; i++) { Go(w, 1); foreach (var e in w.Entities) far = MathF.Max(far, e.Pos.X); }
+            check(far + 5 is > 6 and < 8.5f, $"the stag stops {far + 5:0.0} m ahead of Tom"); check(w.Entities.Count == 0, "and then it's gone");
+            check(far < w.Stage.Right - 2, "it no longer crosses the whole stage");
+        }
+
+        // The rocket sled
+        foreach (bool air in new[] { false, true })
+        {
+            var w = Make("luc"); var f = w.Fighters[0]; w.Fighters[1].Place(new(-7.5f, 0), 1); f.Place(new(-5, air ? 7 : 0), 1); float from = f.Pos.X;
+            Go(w, 1, new() { Special = true, X = 1 }); int t = 1; while (f.State == State.Attack && t++ < 200) Go(w, 1);
+            check(f.Pos.X - from is > 2 and < 4, $"the rocket sled carries Luc {f.Pos.X - from:0.0} m {(air ? "in the air" : "on the ground")}");
+        }
+    }
+}

@@ -31,7 +31,7 @@ public static class Props
             case "bottle_rocket":
                 Tube(n, M("6bd08a"), 0, 0, 0, 0.10f, 0.46f, 0, 0, 90); Cone(n, M("e2402f"), 0.30f, 0, 0, 0.10f, 0.01f, 0.2f, 0, 0, -90); foreach (int s in new[] { -1, 1 }) Box(n, M("ffffff"), -0.2f, 0.1f * s, 0, 0.16f, 0.12f, 0.03f, 0, 0, 20 * s);
                 Cone(n, M("ffb52e", 0), -0.36f, 0, 0, 0.08f, 0.01f, 0.28f, 0, 0, 90).Name = "flame"; break;
-            case "top_hat": Cone(n, M("2a2338"), 0, -0.08f, 0, 0.30f, 0.30f, 0.05f); Cone(n, M("2a2338"), 0, 0.09f, 0, 0.18f, 0.21f, 0.32f); Cone(n, M("a83a6a"), 0, -0.02f, 0, 0.19f, 0.195f, 0.08f); Wings(n, 0.22f, 0.1f); break;
+            case "top_hat": { var hat = new Rig(0); hat.Sculpt("james", 0, 0, 0.01f); var piece = hat.Hat!; hat.Head.RemoveChild(piece); hat.Turn.Free(); n.AddChild(piece); piece.Position = new(0, -0.42f, 0); } break;
             case "bat": Bat(n, 1); break;
             case "bats": for (int i = 0; i < 3; i++) { var b = new Node3D { Position = new(i * 0.4f - 0.4f, MathF.Sin(i * 2.4f) * 0.25f, 0.1f * i) }; n.AddChild(b); Bat(b, 0.8f); } break;
             case "saucer": Cone(n, M("ffffff"), 0, 0, 0, 0.17f, 0.34f, 0.09f); Ring(n, M("4aa8c9"), 0, 0.045f, 0, 0.32f, 0.025f); Cone(n, M("4aa8c9", 0), 0, 0.05f, 0, 0.12f, 0.12f, 0.01f); break;

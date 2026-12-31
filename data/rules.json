@@ -11,6 +11,7 @@
   "airAccel": 48,
   "airFriction": 9,
   "jumpCarry": 1.0,      // share of ground speed kept when you jump
+  "offstageFall": 0.62,   // top fall speed below the level of the stage, as a share of normal, for more time to get back. Fast-falling ignores it
   "fastFall": 1.6,       // times the normal top fall speed
   "doubleJump": 0.9,     // height, as a share of the full hop
 

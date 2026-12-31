@@ -148,7 +148,7 @@
 
   "projectiles": {
     "stag": {
-      "model": "stag", "x": -1.6, "y": 0, "speed": 13, "gravity": true, "life": 95,
+      "model": "stag", "x": -1.6, "y": 0, "speed": 13, "gravity": true, "life": 42,
       "hit": { "x": 0.2, "y": 0.9, "x2": 1.1, "y2": 1.2, "r": 0.45, "damage": 9, "angle": 52, "base": 18, "growth": 0.28 }
     },
     "snare": {

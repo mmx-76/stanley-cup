@@ -16,6 +16,8 @@ public sealed class Rig
     public readonly List<Action<Motion>> Extras = [];
     public Node3D Eyes = new(), Shut = new(), MouthOpen = new(), MouthShut = new();
     public Node3D[] Brows = [];
+    static readonly Dictionary<string, PackedScene> Heads = [];     // kept, so nothing is read from disk in a match
+    public Node3D? Hat;                  // from the Blender model, if it wears one
     public bool Blink, Worn;             // eyes shut for a moment; looking worried at high damage
     public float BrowRest = -6;
     public bool Stretch = true;          // hand props lengthen on a strike, like a cartoon smear
@@ -128,6 +130,25 @@ public sealed class Rig
         if (teeth) Ball(MouthShut, white, x + 0.009f, y + 0.004f, 0, 0.019f, w * 0.3f, w * 0.82f);
         Ball(MouthOpen, red, x - 0.004f, y + 0.01f, 0, 0.035f, w * 0.75f, w * 0.8f);
         if (teeth) Ball(MouthOpen, white, x + 0.009f, y + w * 0.45f, 0, 0.026f, w * 0.2f, w * 0.62f);
+    }
+
+    /// A head made in Blender (art/heads.py), in named pieces so that it can still blink, frown and shout.
+    public void Sculpt(string id, float mouthX, float mouthY, float mouthW)
+    {
+        Mouth(mouthX, mouthY, mouthW); foreach (var n in MouthShut.GetChildren()) { MouthShut.RemoveChild(n); n.Free(); }
+        var line = M("ffffff", 0.013f); var plain = M("ffffff", 0); Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * 1.2f;
+        if (!Heads.TryGetValue(id, out var packed)) Heads[id] = packed = GD.Load<PackedScene>($"res://models/{id}.glb"); var scene = packed.Instantiate();
+        foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
+        {
+            string name = piece.Name; bool big = name.StartsWith("skin") || name.StartsWith("hair") || name.StartsWith("hat");
+            var to = name.StartsWith("mouth") ? MouthShut : name.StartsWith("lids") ? Eyes : name.StartsWith("shut") ? Shut : Head;
+            piece.GetParent().RemoveChild(piece); piece.Owner = null; to.AddChild(piece); piece.MaterialOverride = big ? line : plain;
+            piece.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; if (name.StartsWith("hat")) Hat = piece;
+            if (name.StartsWith("brow_r")) Brows[0] = piece; else if (name.StartsWith("brow_l")) Brows[1] = piece;
+        }
+        scene.Free();
+        // Noses and fringes would throw blotchy shadows over the face, so a plain shape inside the head casts the shadow on the ground
+        foreach (var (x, y, rx, ry, rz) in new[] { (-0.03f, 0.27f, 0.17f, 0.17f, 0.15f), (0.03f, 0.12f, 0.10f, 0.16f, 0.09f) }) Ball(Head, plain, x, y, 0, rx, ry, rz).CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
     }
 
     /// Something that swings behind the movement: a tail, a belly, a hood.

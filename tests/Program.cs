@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using StanleyCup.Core;
 
 // Plays the real fight rules without graphics. Run with: scripts\test.ps1
@@ -515,6 +515,7 @@ Head("Random play");
 
 Extras.Run(data, Check);
 Nights.Run(data, Check);
+Feedback.Run(data, Check, Head);
 Training.Run(data, Check);
 
 Console.WriteLine($"\n{passed} checks passed, {failures.Count} failed.");

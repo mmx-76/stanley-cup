@@ -19,7 +19,7 @@ public static class Models
     static Rig Tom(int skin)
     {
         var r = new Rig(skin);
-        var flesh = r.M("f2b98f"); var hair = r.M("ffd23f"); var shirt = r.Cloth("d8392f", 0.022f, "fff3e4", 9); var gilet = r.Cloth("5d6b2f"); var trousers = r.M("6d5138");
+        var flesh = r.M("f3bd9b"); var hair = r.M("ffd23f"); var shirt = r.Cloth("f7f0d6", 0.022f, "7fa0d2", -10); var gilet = r.Cloth("5d6b2f"); var trousers = r.M("6d5138");
         var boot = r.M("4a2f1f"); var mud = r.M("8a6a3f", 0); var steel = r.M("9fb6cc"); var edge = r.M("ffffff", 0); var dark = r.M("3a2a22", 0.012f); var belt = r.M("3b2a1c"); var blush = r.M("f58a7c", 0);
         r.Joints(0.12f, 0.03f, 0.72f, 0.50f, 0.37f, 0.125f);
         Ball(r.Hips, trousers, 0, 0.02f, 0, 0.21f, 0.18f, 0.25f);
@@ -34,12 +34,7 @@ public static class Models
         }
         Mats.Capsule(r.Chest, gilet, new(-0.02f, 0.62f, 0), 0.06f, 0.2f, new(90, 0, 0), new(2.0f, 1.25f, 1f));
         Tube(r.Chest, flesh, 0.02f, 0.66f, 0, 0.10f, 0.26f);
-        var h = r.Head;
-        Ball(h, flesh, 0, 0.20f, 0, 0.245f, 0.27f, 0.235f); Ball(h, flesh, 0.06f, 0.05f, 0, 0.185f, 0.125f, 0.18f); Ball(h, flesh, 0.245f, 0.16f, 0, 0.055f, 0.05f, 0.045f);
-        foreach (int s in Both) { Ball(h, flesh, -0.01f, 0.16f, 0.235f * s, 0.04f, 0.065f, 0.035f); Ball(h, blush, 0.185f, 0.105f, 0.135f * s, 0.03f, 0.042f, 0.05f, 0, -35 * s); }
-        r.EyePair(0.205f, 0.235f, 0.095f, 0.05f, "2f7fd6", "d9a520"); r.Mouth(0.219f, 0.030f, 0.088f);
-        // Immaculate hair: a big swept quiff
-        Ball(h, hair, -0.055f, 0.285f, 0, 0.225f, 0.215f, 0.25f); Ball(h, hair, 0.06f, 0.46f, 0.02f, 0.20f, 0.105f, 0.20f, 0, 0, 14); Ball(h, hair, 0.17f, 0.50f, 0.03f, 0.12f, 0.09f, 0.16f, 0, 0, 30); Ball(h, hair, -0.10f, 0.42f, -0.02f, 0.17f, 0.10f, 0.19f, 0, 0, -20);
+        r.Sculpt("perfect_tom", 0.19f, 0.045f, 0.075f);
         r.Arms(shirt, flesh, flesh, 0.098f, 0.08f, 0.105f, true);
         foreach (int k in new[] { 10, 11 })
         {
@@ -56,7 +51,7 @@ public static class Models
     static Rig Cal(int skin)
     {
         var r = new Rig(skin) { Thigh = 0.50f, Shin = 0.52f, Upper = 0.42f, Fore = 0.40f, Size = 0.92f, Stars = 2.5f, Swoosh = new(1, 0.72f, 0.2f), Stretch = false };
-        var flesh = r.M("f0b08a"); var shirt = r.Cloth("2f8f5b"); var trim = r.M("f4efe2"); var jeans = r.M("3d5a8c"); var shoe = r.M("efe9dc"); var hair = r.M("7a4b2a"); var blush = r.M("ee7466", 0); var stub = r.M("cf9a7c", 0);
+        var flesh = r.M("f0b797"); var shirt = r.Cloth("2f8f5b"); var trim = r.M("f4efe2"); var jeans = r.M("3d5a8c"); var shoe = r.M("efe9dc"); var hair = r.M("7a4b2a"); var blush = r.M("ee7466", 0); var stub = r.M("cf9a7c", 0);
         r.Joints(0.10f, 0.02f, 0.86f, 0.66f, 0.29f, 0.12f);
         Ball(r.Hips, jeans, -0.02f, 0.0f, 0, 0.21f, 0.17f, 0.22f);
         Ball(r.Chest, shirt, -0.03f, 0.52f, 0, 0.19f, 0.27f, 0.28f);
@@ -74,11 +69,7 @@ public static class Models
             n.Position = new(0.10f + x * 0.12f, 0.20f + y * 0.16f, 0); n.RotationDegrees = new(0, 0, x * 18);
         });
         Tube(r.Chest, flesh, 0, 0.80f, 0, 0.085f, 0.28f);
-        var h = r.Head;
-        Ball(h, flesh, 0, 0.19f, 0, 0.21f, 0.25f, 0.20f); Ball(h, flesh, 0.05f, 0.05f, 0, 0.18f, 0.14f, 0.18f); Ball(h, stub, 0.075f, 0.03f, 0, 0.165f, 0.115f, 0.165f); Ball(h, blush, 0.235f, 0.15f, 0, 0.075f, 0.065f, 0.062f);
-        foreach (int s in Both) { Ball(h, flesh, -0.01f, 0.16f, 0.20f * s, 0.04f, 0.07f, 0.035f); Ball(h, blush, 0.165f, 0.11f, 0.12f * s, 0.03f, 0.045f, 0.05f, 0, -35 * s); }
-        r.EyePair(0.175f, 0.235f, 0.08f, 0.045f, "6b8f3a", "6b4024", 1.0f); r.Mouth(0.225f, 0.035f, 0.075f);
-        Ball(h, hair, -0.06f, 0.29f, 0, 0.18f, 0.18f, 0.205f); foreach (float z in new[] { -0.09f, 0, 0.09f }) Ball(h, hair, 0.04f, 0.42f, z, 0.11f, 0.05f, 0.05f, 0, 0, 24);
+        r.Sculpt("cal", 0.19f, 0.045f, 0.075f);
         r.Arms(shirt, flesh, flesh, 0.062f, 0.052f, 0.085f);
         // A pint in the right hand
         var pint = r.J[10]; var glass = r.M("d98e1f", 0.014f); var foam = r.M("fff8e6", 0.012f);
@@ -129,17 +120,13 @@ public static class Models
     static Rig Freddy(int skin)
     {
         var r = new Rig(skin) { Thigh = 0.54f, Shin = 0.54f, Upper = 0.40f, Fore = 0.38f, Size = 0.865f, Stars = 2.35f, Swoosh = new(0.35f, 0.8f, 1), Stretch = false };
-        var flesh = r.M("eab28a"); var hair = r.M("6a4326"); var top = r.Cloth("1f6fd0"); var trim = r.M("ffffff"); var shorts = r.M("1d2748"); var pad = r.M("f3f3f3"); var sock = r.M("ffffff"); var shoe = r.Cloth("ff7a2f"); var blush = r.M("f0907c", 0);
+        var flesh = r.M("f2be9c"); var hair = r.M("6a4326"); var top = r.Cloth("1f6fd0"); var trim = r.M("ffffff"); var shorts = r.M("1d2748"); var pad = r.M("f3f3f3"); var sock = r.M("ffffff"); var shoe = r.Cloth("ff7a2f"); var blush = r.M("f0907c", 0);
         r.Joints(0.11f, 0.02f, 0.78f, 0.58f, 0.27f, 0.11f);
         Ball(r.Hips, shorts, 0, 0.0f, 0, 0.18f, 0.17f, 0.21f);
         Ball(r.Chest, top, 0, 0.18f, 0, 0.165f, 0.26f, 0.195f); Ball(r.Chest, top, 0.01f, 0.45f, 0, 0.19f, 0.22f, 0.265f);
         Box(r.Chest, trim, 0.185f, 0.40f, 0.04f, 0.02f, 0.17f, 0.05f, 0, 0, 0); Box(r.Chest, trim, 0.185f, 0.40f, -0.05f, 0.02f, 0.17f, 0.05f);
         Tube(r.Chest, flesh, 0.01f, 0.72f, 0, 0.082f, 0.30f);
-        var h = r.Head;
-        Ball(h, flesh, 0, 0.20f, 0, 0.205f, 0.25f, 0.20f); Ball(h, flesh, 0.045f, 0.07f, 0, 0.16f, 0.12f, 0.145f); Ball(h, flesh, 0.21f, 0.17f, 0, 0.05f, 0.045f, 0.038f);
-        foreach (int s in Both) { Ball(h, flesh, -0.01f, 0.17f, 0.20f * s, 0.035f, 0.06f, 0.03f); Ball(h, blush, 0.155f, 0.12f, 0.115f * s, 0.025f, 0.035f, 0.045f, 0, -35 * s); }
-        r.EyePair(0.17f, 0.235f, 0.08f, 0.045f, "4f7a3a", "5a381f"); r.Mouth(0.19f, 0.045f, 0.068f);
-        Ball(h, hair, -0.035f, 0.285f, 0, 0.20f, 0.19f, 0.212f); Ball(h, hair, 0.05f, 0.40f, 0, 0.145f, 0.06f, 0.165f, 0, 0, 10);   // cropped close
+        r.Sculpt("freddy", 0.19f, 0.045f, 0.07f);
         r.Arms(top, flesh, flesh, 0.066f, 0.058f, 0.09f);
         foreach (int o in new[] { 0, 2 }) { Tube(r.J[o], flesh, 0, -r.Upper / 2 - 0.05f, 0, 0.069f, r.Upper - 0.05f); Tube(r.J[o + 1], trim, 0, -r.Fore + 0.03f, 0, 0.066f, 0.14f); }
         r.LegPair(flesh, flesh, shoe, 0.082f, 0.066f, 0.19f, 0.08f, 0.10f);
@@ -152,19 +139,14 @@ public static class Models
     static Rig Pog(int skin)
     {
         var r = new Rig(skin) { Thigh = 0.40f, Shin = 0.42f, Upper = 0.38f, Fore = 0.36f, Size = 0.98f, Stars = 2.4f, Swoosh = new(0.72f, 0.45f, 1), Stretch = false };
-        var fur = r.M("2f2b38"); var light = r.M("494357"); var mane = r.M("3d3749"); var knit = r.Cloth("9b59c9", 0.022f, "f0c84b", 14); var pink = r.M("e58f9c", 0); var claw = r.M("f7f2e4", 0.008f); var button = r.M("ffd86b", 0.008f);
+        var fur = r.M("2f2b38"); var light = r.M("494357"); var mane = r.M("3d3749"); var pink = r.M("e58f9c", 0); var claw = r.M("f7f2e4", 0.008f);
+        var cloth = r.Cloth("7d3fb0", 0.016f); var dark = r.Cloth("5b2a86", 0.006f); var lapel = r.Cloth("54267c", 0.008f); var shirt = r.M("f6f1ea", 0.008f); var gold = r.M("ffc936", 0.008f);
         r.Joints(0.12f, 0.09f, 0.70f, 0.52f, 0.42f, 0.15f);
-        Ball(r.Hips, fur, 0, 0.03f, 0, 0.23f, 0.19f, 0.25f);
-        Ball(r.Chest, fur, 0, 0.17f, 0, 0.235f, 0.26f, 0.29f); Ball(r.Chest, fur, 0.02f, 0.44f, 0, 0.295f, 0.27f, 0.44f);
-        // The waistcoat stops well short of meeting
-        foreach (int s in Both)
-        {
-            Ball(r.Chest, knit, -0.005f, 0.36f, 0.22f * s, 0.295f, 0.22f, 0.225f, 0, 10 * s); Ball(r.Chest, light, 0.255f, 0.48f, 0.13f * s, 0.075f, 0.11f, 0.14f);
-            Ball(r.Chest, button, 0.275f, 0.30f, 0.16f * s, 0.015f, 0.025f, 0.025f);
-        }
-        // Mane
-        for (int i = 0; i < 12; i++) { float a = i * MathF.Tau / 12; Cone(r.Chest, i % 2 == 0 ? mane : fur, 0.03f + MathF.Cos(a) * 0.17f, 0.66f, MathF.Sin(a) * 0.24f, 0.12f, 0.02f, 0.34f, MathF.Sin(a) * 118, 0, -MathF.Cos(a) * 118); }
-        Ball(r.Chest, mane, 0.12f, 0.58f, 0, 0.21f, 0.20f, 0.24f); Cone(r.Chest, light, 0.27f, 0.48f, 0, 0.12f, 0.01f, 0.24f, 180, 0, -14);
+        Ball(r.Hips, cloth, 0, 0.03f, 0, 0.225f, 0.18f, 0.25f);
+        Tailor.Suit(r, cloth, dark, lapel, shirt, gold, gold, fur, light);
+        // Mane, sitting on the collar
+        for (int i = 0; i < 12; i++) { float a = i * MathF.Tau / 12, f = MathF.Max(0, MathF.Cos(a)); Cone(r.Chest, i % 2 == 0 ? mane : fur, 0.03f + MathF.Cos(a) * 0.14f, 0.68f + 0.03f * f, MathF.Sin(a) * 0.21f, 0.11f, 0.02f, 0.30f - 0.08f * f, MathF.Sin(a) * 112, 0, -MathF.Cos(a) * 112); }
+        Ball(r.Chest, mane, 0.07f, 0.64f, 0, 0.18f, 0.12f, 0.21f);
         var h = r.Head;
         Ball(h, fur, 0, 0.22f, 0, 0.26f, 0.25f, 0.27f);
         foreach (int s in Both)
@@ -175,10 +157,8 @@ public static class Models
             foreach (int k in Both) Box(h, claw, 0.27f, 0.12f + 0.025f * k, 0.21f * s, 0.008f, 0.008f, 0.24f, 8 * k * s, -24 * s);
         }
         Ball(h, pink, 0.30f, 0.165f, 0, 0.03f, 0.025f, 0.035f);
-        r.EyePair(0.205f, 0.27f, 0.11f, 0.058f, "b9e02f", "1c1824", 0.95f); r.BrowRest = 12; r.Mouth(0.275f, 0.055f, 0.055f);
-        r.Arms(fur, fur, light, 0.135f, 0.125f, 0.14f); foreach (int o in new[] { 0, 2 }) Ball(r.J[o], light, 0.035f, -0.17f, 0, 0.115f, 0.13f, 0.12f);
+        r.EyePair(0.205f, 0.27f, 0.11f, 0.058f, "ffc400", "1c1824", 0.95f); r.BrowRest = 12; r.Mouth(0.275f, 0.055f, 0.055f);
         foreach (int k in new[] { 10, 11 }) for (int i = -1; i <= 1; i++) Cone(r.J[k], claw, 0.05f, -0.13f, i * 0.06f, 0.024f, 0.002f, 0.15f, 180, 0, 16);
-        r.LegPair(fur, fur, light, 0.145f, 0.105f, 0.19f, 0.09f, 0.13f);
         var tail = Group(r.Hips, -0.18f, 0.02f, 0); var links = new Node3D[7]; Node3D at = tail;
         for (int i = 0; i < 7; i++) { links[i] = at = Group(at, i == 0 ? 0 : -0.13f, 0, 0); float w = 0.10f + 0.09f * MathF.Sin(MathF.PI * (i + 1) / 8f); Ball(at, i % 2 == 0 ? fur : mane, -0.06f, 0, 0, 0.13f, w, w); }
         r.Springy(tail, 90, 5, (_, x, y, m) =>
@@ -261,27 +241,16 @@ public static class Models
     static Rig Gog(int skin)
     {
         var r = new Rig(skin) { Thigh = 0.42f, Shin = 0.44f, Upper = 0.33f, Fore = 0.31f, Size = 0.86f, Stars = 2.25f, Swoosh = new(0.55f, 0.88f, 1), Stretch = true };
-        var flesh = r.M("f4c3a0"); var hair = r.M("f6cf52"); var jacket = r.Cloth("19a7a0"); var panel = r.Cloth("ff8a3d"); var salop = r.M("2c3350"); var boot = r.M("e9edf2"); var clip = r.Cloth("ff8a3d", 0.012f); var glove = r.M("2c3350"); var ski = r.Cloth("e83f6f"); var skiTop = r.M("ffffff", 0); var pole = r.M("5b6677", 0.012f); var frame = r.M("20242e", 0.008f); var lens = r.M("7fd8ff", 0.012f); var strap = r.Cloth("e83f6f"); var blush = r.M("f3897d", 0);
+        var flesh = r.M("f3bfa0"); var hair = r.M("f6cf52"); var jacket = r.Cloth("19a7a0"); var panel = r.Cloth("ff8a3d"); var salop = r.M("2c3350"); var boot = r.M("e9edf2"); var clip = r.Cloth("ff8a3d", 0.012f); var glove = r.M("2c3350"); var ski = r.Cloth("e83f6f"); var skiTop = r.M("ffffff", 0); var pole = r.M("5b6677", 0.012f); var frame = r.M("20242e", 0.008f); var lens = r.M("7fd8ff", 0.012f); var strap = r.Cloth("e83f6f"); var blush = r.M("f3897d", 0);
         r.Joints(0.12f, 0.03f, 0.74f, 0.52f, 0.36f, 0.14f);
         Ball(r.Hips, salop, 0, 0.0f, 0, 0.21f, 0.18f, 0.25f);
         // Baggy ski jacket
         Ball(r.Chest, jacket, 0, 0.12f, 0, 0.27f, 0.24f, 0.32f); Ball(r.Chest, jacket, 0.01f, 0.40f, 0, 0.255f, 0.26f, 0.355f); Ball(r.Chest, panel, 0.005f, 0.52f, 0, 0.245f, 0.15f, 0.345f);
         Box(r.Chest, salop, 0.262f, 0.28f, 0, 0.02f, 0.52f, 0.03f, 0, 0, 3); Mats.Capsule(r.Chest, jacket, new(0, 0.66f, 0), 0.07f, 0.2f, new(90, 0, 0), new(2.0f, 1.3f, 1.15f));
         Tube(r.Chest, flesh, 0.02f, 0.68f, 0, 0.09f, 0.24f);
-        var h = r.Head;
-        Ball(h, flesh, 0, 0.20f, 0, 0.23f, 0.255f, 0.225f); Ball(h, flesh, 0.05f, 0.06f, 0, 0.17f, 0.12f, 0.165f); Ball(h, flesh, 0.235f, 0.155f, 0, 0.05f, 0.045f, 0.042f);
-        foreach (int s in Both) { Ball(h, blush, 0.18f, 0.11f, 0.13f * s, 0.028f, 0.04f, 0.05f, 0, -35 * s); Ring(h, frame, 0.252f, 0.225f, 0.095f * s, 0.075f, 0.011f, 0, -14 * s, 90); Box(h, frame, 0.12f, 0.235f, 0.222f * s, 0.26f, 0.018f, 0.012f); }
-        Box(h, frame, 0.268f, 0.23f, 0, 0.014f, 0.016f, 0.05f);
-        r.EyePair(0.19f, 0.225f, 0.09f, 0.045f, "3a7fc4", "d3a52e"); r.Mouth(0.208f, 0.04f, 0.08f);
-        // Loose blond curls, no hat
-        for (int i = 0; i < 26; i++)
-        {
-            float a = i * 2.4f, y = 1 - i / 26f * 1.25f, w = MathF.Sqrt(MathF.Max(0, 1 - y * y));
-            float x = MathF.Cos(a) * w; if (x > 0.35f && y < 0.55f) continue;
-            Ball(h, hair, -0.03f + x * 0.225f, 0.27f + y * 0.215f, MathF.Sin(a) * w * 0.235f, 0.088f, 0.082f, 0.088f);
-        }
+        var h = r.Head; r.Sculpt("gog", 0.19f, 0.045f, 0.075f);
         // Goggles pushed up on top of the head
-        Mats.Ring(h, strap, new(-0.01f, 0.40f, 0), 0.225f, 0.028f, new(0, 0, 22)); Ball(h, lens, 0.165f, 0.475f, 0, 0.055f, 0.085f, 0.185f, 0, 0, 28); Ball(h, frame, 0.150f, 0.470f, 0, 0.052f, 0.10f, 0.20f, 0, 0, 28);
+        Mats.Ring(h, strap, new(-0.02f, 0.395f, 0), 0.232f, 0.026f, new(0, 0, 24)); Ball(h, lens, 0.150f, 0.495f, 0, 0.055f, 0.080f, 0.165f, 0, 0, 34); Ball(h, frame, 0.135f, 0.490f, 0, 0.052f, 0.095f, 0.18f, 0, 0, 34);
         r.Arms(jacket, jacket, glove, 0.115f, 0.105f, 0.10f);
         foreach (int k in new[] { 10, 11 }) { Cone(r.J[k], pole, 0, -0.42f, 0, 0.014f, 0.018f, 1.0f); Cone(r.J[k], clip, 0, -0.80f, 0, 0.075f, 0.02f, 0.03f); Cone(r.J[k], pole, 0, -0.95f, 0, 0.002f, 0.014f, 0.08f); Tube(r.J[k], glove, 0, 0.05f, 0, 0.03f, 0.14f); }
         r.LegPair(salop, salop, boot, 0.13f, 0.12f, 0.17f, 0.10f, 0.12f);
@@ -298,7 +267,7 @@ public static class Models
     static Rig Arun(int skin)
     {
         var r = new Rig(skin) { Thigh = 0.38f, Shin = 0.40f, Upper = 0.31f, Fore = 0.29f, Size = 0.82f, Stars = 2.15f, Swoosh = new(0.2f, 1, 0.75f), Stretch = false };
-        var flesh = r.M("a5672f"); var hair = r.M("1d181c"); var hood = r.Cloth("5b55d6"); var tee = r.M("e8e8ee"); var jeans = r.M("39425a"); var shoe = r.M("f4f4f6"); var sole = r.Cloth("5b55d6", 0.012f); var pack = r.Cloth("2f9e6e"); var packD = r.M("26313a"); var metal = r.M("c3cad4", 0.014f); var screen = r.M("49f0c2", 0); var key = r.M("30343d", 0); var blush = r.M("c0663f", 0);
+        var flesh = r.M("cf9465"); var hair = r.M("1d181c"); var hood = r.Cloth("5b55d6"); var tee = r.M("e8e8ee"); var jeans = r.M("39425a"); var shoe = r.M("f4f4f6"); var sole = r.Cloth("5b55d6", 0.012f); var pack = r.Cloth("2f9e6e"); var packD = r.M("26313a"); var metal = r.M("c3cad4", 0.014f); var screen = r.M("49f0c2", 0); var key = r.M("30343d", 0); var blush = r.M("c0663f", 0);
         r.Joints(0.11f, 0.03f, 0.70f, 0.49f, 0.31f, 0.12f);
         Ball(r.Hips, jeans, 0, 0, 0, 0.19f, 0.17f, 0.22f);
         Ball(r.Chest, hood, 0, 0.14f, 0, 0.215f, 0.22f, 0.255f); Ball(r.Chest, hood, 0.01f, 0.38f, 0, 0.215f, 0.24f, 0.30f); Ball(r.Chest, tee, 0.14f, 0.55f, 0, 0.09f, 0.08f, 0.10f);
@@ -309,15 +278,7 @@ public static class Models
         var bag = Group(r.Chest, -0.26f, 0.30f, 0); Ball(bag, pack, -0.06f, 0.0f, 0, 0.23f, 0.32f, 0.27f); Ball(bag, pack, -0.20f, -0.08f, 0, 0.12f, 0.16f, 0.20f); Box(bag, packD, -0.05f, 0.27f, 0, 0.16f, 0.05f, 0.22f); Box(bag, metal, -0.02f, 0.36f, 0.06f, 0.05f, 0.20f, 0.12f, 14); for (int i = 0; i < 4; i++) Tube(bag, i % 2 == 0 ? screen : packD, -0.12f, -0.22f - i * 0.03f, -0.12f + i * 0.08f, 0.015f, 0.26f, 0, 0, 12 - i * 6);
         foreach (int s in Both) Box(r.Chest, packD, 0.10f, 0.42f, 0.18f * s, 0.24f, 0.28f, 0.05f, 0, 0, -8);
         r.Springy(bag, 140, 8, (n, x, y, m) => { n.RotationDegrees = new(0, m.Move == "air_back" && m.Striking ? 40 : 0, x * 14 + y * 10); });
-        var h = r.Head;
-        Ball(h, flesh, 0, 0.20f, 0, 0.23f, 0.25f, 0.225f); Ball(h, flesh, 0.05f, 0.07f, 0, 0.165f, 0.12f, 0.16f); Ball(h, flesh, 0.235f, 0.16f, 0, 0.05f, 0.045f, 0.042f);
-        foreach (int s in Both) { Ball(h, flesh, -0.01f, 0.17f, 0.225f * s, 0.035f, 0.06f, 0.03f); Ball(h, blush, 0.18f, 0.11f, 0.13f * s, 0.025f, 0.035f, 0.045f, 0, -35 * s); }
-        r.EyePair(0.19f, 0.225f, 0.09f, 0.052f, "3a2413", "1d181c", 1.3f); r.Mouth(0.208f, 0.045f, 0.075f);
-        // Wolf cut: choppy layers on top, longer at the neck
-        Ball(h, hair, -0.05f, 0.30f, 0, 0.225f, 0.215f, 0.25f);
-        for (int i = 0; i < 9; i++) { float z = -0.2f + i * 0.05f; Cone(h, hair, 0.13f + 0.02f * (i % 2), 0.41f, z, 0.062f, 0.004f, 0.24f, z * 60, 0, -128 - 9 * (i % 3)); }
-        for (int i = 0; i < 9; i++) { float a = Mathf.DegToRad(100 + i * 20); Cone(h, hair, MathF.Cos(a) * 0.20f, 0.07f, MathF.Sin(a) * 0.225f, 0.088f, 0.006f, 0.42f, 180 + MathF.Sin(a) * 18, 0, -MathF.Cos(a) * 22); }
-        for (int i = 0; i < 7; i++) { float a = i * MathF.Tau / 7; Cone(h, hair, -0.05f + MathF.Cos(a) * 0.09f, 0.48f, MathF.Sin(a) * 0.10f, 0.08f, 0.004f, 0.17f, MathF.Sin(a) * 60, 0, -MathF.Cos(a) * 60); }
+        r.Sculpt("arun", 0.19f, 0.045f, 0.075f);
         r.Arms(hood, hood, flesh, 0.088f, 0.080f, 0.085f);
         // The laptop, always open
         var lap = r.J[11]; Box(lap, metal, 0.03f, -0.10f, 0, 0.035f, 0.30f, 0.42f); Box(lap, key, 0.052f, -0.10f, 0, 0.006f, 0.22f, 0.36f); var lid = Group(lap, 0.03f, 0.05f, 0); lid.RotationDegrees = new(0, 0, -70); Box(lid, metal, 0, 0.15f, 0, 0.025f, 0.30f, 0.42f); var glow = Box(lid, screen, 0.016f, 0.15f, 0, 0.006f, 0.25f, 0.37f); glow.Name = "screen";
@@ -331,22 +292,16 @@ public static class Models
     static Rig Luc(int skin)
     {
         var r = new Rig(skin) { Thigh = 0.41f, Shin = 0.43f, Upper = 0.32f, Fore = 0.30f, Size = 0.84f, Stars = 2.25f, Swoosh = new(1, 0.5f, 0.15f), Stretch = false };
-        var flesh = r.M("eeb48c"); var hair = r.M("4a2f20"); var coat = r.Cloth("dc2f2f"); var coat2 = r.Cloth("c42626"); var linen = r.M("5f8fd6"); var shoe = r.M("7a4d2c"); var cap = r.M("2456b8"); var peak = r.M("1b418c"); var glove = r.M("3b3f4a"); var metal = r.M("cfd6de"); var fire = r.M("ffb52e", 0); var badge = r.M("ffffff", 0); var blush = r.M("f0907c", 0);
+        var flesh = r.M("f1bd9c"); var hair = r.M("4a2f20"); var coat = r.Cloth("dc2f2f"); var seam = r.Cloth("8e1719", 0); var yoke = r.M("23252d"); var trim = r.M("15161b", 0.01f); var linen = r.M("5f8fd6"); var shoe = r.M("7a4d2c"); var cap = r.M("2456b8"); var peak = r.M("1b418c"); var glove = r.M("3b3f4a"); var metal = r.M("cfd6de"); var fire = r.M("ffb52e", 0); var badge = r.M("ffffff", 0); var blush = r.M("f0907c", 0);
         r.Joints(0.12f, 0.03f, 0.74f, 0.51f, 0.38f, 0.125f);
         Ball(r.Hips, linen, 0, 0, 0, 0.20f, 0.17f, 0.23f);
-        // Puffy coat in fat quilted rings
-        for (int i = 0; i < 4; i++) Ball(r.Chest, i % 2 == 0 ? coat : coat2, 0, 0.06f + i * 0.145f, 0, 0.285f - i * 0.012f, 0.115f, 0.35f - MathF.Abs(i - 1.5f) * 0.012f);
-        Mats.Capsule(r.Chest, coat, new(0, 0.64f, 0), 0.09f, 0.2f, new(90, 0, 0), new(1.8f, 1.1f, 1.25f)); Box(r.Chest, glove, 0.275f, 0.30f, 0, 0.02f, 0.50f, 0.025f); Ball(r.Chest, badge, 0.26f, 0.44f, 0.15f, 0.02f, 0.05f, 0.05f);
+        Tailor.Puffer(r, coat, yoke, seam, trim, r.M("3a3d48", 0), badge);
         Tube(r.Chest, flesh, 0.02f, 0.68f, 0, 0.09f, 0.22f);
         // A small booster on the back
-        var boost = Group(r.Chest, -0.31f, 0.28f, 0); Tube(boost, metal, 0, 0.06f, 0, 0.10f, 0.42f); Cone(boost, r.Cloth("dc2f2f"), 0, 0.32f, 0, 0.10f, 0.01f, 0.16f); Cone(boost, glove, 0, -0.19f, 0, 0.11f, 0.07f, 0.12f);
+        var boost = Group(r.Chest, -0.40f, 0.26f, 0); Tube(boost, metal, 0, 0.06f, 0, 0.10f, 0.42f); Cone(boost, r.Cloth("dc2f2f"), 0, 0.32f, 0, 0.10f, 0.01f, 0.16f); Cone(boost, glove, 0, -0.19f, 0, 0.11f, 0.07f, 0.12f);
         var flame = Cone(boost, fire, 0, -0.42f, 0, 0.005f, 0.085f, 0.40f); r.Extras.Add(m => { flame.Visible = m.Striking && m.Move is "special_up" or "special_side" or "dash_attack" or "smash_side" && m.Striking; flame.Scale = new(1, 0.8f + 0.4f * MathF.Abs(MathF.Sin(m.Time * 50)), 1); });
-        var h = r.Head;
-        Ball(h, flesh, 0, 0.20f, 0, 0.23f, 0.25f, 0.225f); Ball(h, flesh, 0.05f, 0.06f, 0, 0.17f, 0.125f, 0.165f); Ball(h, flesh, 0.24f, 0.155f, 0, 0.055f, 0.05f, 0.045f);
-        foreach (int s in Both) { Ball(h, flesh, -0.01f, 0.16f, 0.225f * s, 0.035f, 0.06f, 0.03f); Ball(h, blush, 0.18f, 0.11f, 0.13f * s, 0.025f, 0.035f, 0.045f, 0, -35 * s); Ball(h, hair, -0.05f, 0.21f, 0.19f * s, 0.12f, 0.13f, 0.06f); }
-        r.EyePair(0.19f, 0.225f, 0.088f, 0.048f, "5a7d9a", "3f281b"); r.Mouth(0.21f, 0.04f, 0.08f); Ball(h, hair, -0.12f, 0.17f, 0, 0.14f, 0.15f, 0.19f);
-        Ball(h, cap, -0.01f, 0.345f, 0, 0.25f, 0.17f, 0.25f); Ball(h, peak, 0.24f, 0.315f, 0, 0.17f, 0.025f, 0.17f, 0, 0, -8); Ball(h, badge, 0.205f, 0.41f, 0, 0.03f, 0.05f, 0.05f, 0, 0, 30); Ball(h, peak, -0.01f, 0.515f, 0, 0.03f, 0.02f, 0.03f);
-        r.Arms(coat, coat2, glove, 0.128f, 0.112f, 0.105f);
+        r.Sculpt("luc", 0.19f, 0.04f, 0.075f);
+        foreach (int o in new[] { 1, 3 }) Ball(r.J[o], glove, 0, -r.Fore - 0.05f, 0, 0.105f, 0.10f, 0.095f);
         foreach (int k in new[] { 10, 11 }) { Ball(r.J[k], metal, 0.05f, -0.03f, 0, 0.06f, 0.06f, 0.085f); }
         r.LegPair(linen, linen, shoe, 0.115f, 0.108f, 0.18f, 0.085f, 0.11f);
         return r;
@@ -357,30 +312,11 @@ public static class Models
     static Rig James(int skin)
     {
         var r = new Rig(skin) { Thigh = 0.52f, Shin = 0.52f, Upper = 0.40f, Fore = 0.40f, Size = 0.80f, Stars = 2.6f, Swoosh = new(0.62f, 0.5f, 1), Stretch = false };
-        var flesh = r.M("cfd6e6"); var py = r.Cloth("5d74c8", 0.022f, "f3f1ff", 7); var hair = r.M("211b2c"); var hat = r.M("2a2338"); var band = r.Cloth("a83a6a"); var wing = r.M("4a3a63"); var slip = r.Cloth("a83a6a"); var fang = r.M("ffffff", 0); var bag = r.M("9a9bc0", 0); var button = r.M("ffffff", 0);
-        r.Joints(0.11f, 0.04f, 0.78f, 0.58f, 0.25f, 0.10f);
-        Ball(r.Hips, py, 0, 0, 0, 0.165f, 0.16f, 0.19f);
-        Ball(r.Chest, py, 0, 0.16f, 0, 0.165f, 0.27f, 0.20f); Ball(r.Chest, py, 0, 0.44f, 0, 0.175f, 0.22f, 0.245f); for (int i = 0; i < 3; i++) Ball(r.Chest, button, 0.175f, 0.18f + i * 0.15f, 0, 0.012f, 0.02f, 0.02f);
-        foreach (int s in Both) Box(r.Chest, py, 0.13f, 0.58f, 0.075f * s, 0.06f, 0.10f, 0.13f, 24 * s, 0, 20); Tube(r.Chest, flesh, 0.01f, 0.72f, 0, 0.07f, 0.30f);
-        var h = r.Head;
-        Ball(h, flesh, 0, 0.21f, 0, 0.195f, 0.265f, 0.19f); Ball(h, flesh, 0.04f, 0.05f, 0, 0.14f, 0.12f, 0.12f); Ball(h, flesh, 0.205f, 0.17f, 0, 0.05f, 0.06f, 0.032f, 0, 0, 14);
-        foreach (int s in Both) { Cone(h, flesh, -0.02f, 0.21f, 0.22f * s, 0.05f, 0.004f, 0.17f, 60 * s); Ball(h, bag, 0.165f, 0.165f, 0.08f * s, 0.02f, 0.022f, 0.045f); Cone(h, hair, 0.02f, 0.22f, 0.18f * s, 0.045f, 0.004f, 0.18f, 180); }
-        r.EyePair(0.16f, 0.235f, 0.08f, 0.05f, "a8324a", "211b2c", 0.85f); r.BrowRest = -14;
-        // Heavy eyelids
-        foreach (int s in Both) Ball(r.Eyes, flesh, 0.17f, 0.268f, 0.08f * s, 0.047f, 0.036f, 0.056f, 0, -20 * s, -8);
-        r.Mouth(0.172f, 0.045f, 0.05f, false); foreach (int s in Both) { Cone(r.MouthShut, fang, 0.188f, 0.022f, 0.03f * s, 0.012f, 0.001f, 0.045f, 180); Cone(r.MouthOpen, fang, 0.195f, 0.06f, 0.028f * s, 0.013f, 0.001f, 0.05f, 180); }
-        Ball(h, hair, -0.045f, 0.32f, 0, 0.18f, 0.18f, 0.195f); Cone(h, hair, 0.12f, 0.40f, 0, 0.07f, 0.004f, 0.16f, 180, 0, 20);
-        // Crooked top hat with bat wings
-        var top = Group(h, -0.02f, 0.45f, 0); top.RotationDegrees = new(-12, 0, 12); Cone(top, hat, 0, 0, 0, 0.30f, 0.30f, 0.035f); Cone(top, hat, 0, 0.19f, 0, 0.185f, 0.215f, 0.36f); Cone(top, band, 0, 0.06f, 0, 0.192f, 0.196f, 0.08f);
-        foreach (int s in Both)
-        {
-            var w = Group(top, 0, 0.17f, 0.18f * s);
-            for (int i = 0; i < 3; i++) Cone(w, wing, 0, 0.05f - i * 0.05f, (0.08f + i * 0.085f) * s, 0.075f, 0.005f, 0.19f - i * 0.02f, (70 + i * 16) * s); Ball(w, wing, 0, 0.09f, 0.14f * s, 0.018f, 0.025f, 0.15f, -20 * s);
-            r.Extras.Add(m => w.RotationDegrees = new((m.Move is "smash_up" or "air_up" or "special_up" && m.Striking ? -55 : MathF.Sin(m.Time * (m.Ground ? 3 : 16)) * (m.Ground ? 8 : 34)) * s, 0, 0));
-        }
-        r.Extras.Add(m => top.Visible = !(m.Move == "special_neutral" && m.Striking));
-        r.Arms(py, py, flesh, 0.068f, 0.075f, 0.075f); foreach (int o in new[] { 1, 3 }) Cone(r.J[o], py, 0, -r.Fore + 0.02f, 0, 0.125f, 0.075f, 0.20f);   // long sleeves
-        r.LegPair(py, py, slip, 0.08f, 0.078f, 0.19f, 0.08f, 0.10f); foreach (int k in new[] { 5, 7 }) foreach (int s in Both) Cone(r.J[k], slip, 0.16f, -r.Shin + 0.13f, 0.045f * s, 0.03f, 0.004f, 0.09f);
+        r.Joints(0.11f, 0.04f, 0.74f, 0.55f, 0.25f, 0.10f);
+        var coat = r.Cloth("2a2358", 0.018f); var trousers = r.M("4f5f55"); Ball(r.Hips, trousers, 0, 0, 0, 0.150f, 0.15f, 0.182f); Tube(r.Chest, r.M("dcaa7a"), 0.01f, 0.68f, 0, 0.066f, 0.28f);
+        Tailor.Outlaw(r, coat, r.Cloth("1d1840", 0.010f), r.Cloth("5a0f5c", 0.012f), r.M("dba8ee", 0.008f), r.M("ffffff", 0), r.M("0f1022", 0.010f), r.M("ffb400", 0.008f), r.M("ffb400", 0.018f), r.M("26123a", 0), r.M("4d0f55", 0.016f), trousers, r.Cloth("241d4c", 0.018f), r.M("6e3509", 0.014f), r.M("c99657", 0.008f), r.M("12f0e6", 0));
+        r.Sculpt("james", 0.165f, 0.045f, 0.055f);
+        r.Extras.Add(m => r.Hat!.Visible = !(m.Move == "special_neutral" && m.Striking));
         return r;
     }
 

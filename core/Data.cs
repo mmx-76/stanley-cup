@@ -216,6 +216,7 @@ public sealed class RulesDef
     public float AirAccel { get; set; }
     public float AirFriction { get; set; }
     public float JumpCarry { get; set; }
+    public float OffstageFall { get; set; } = 1;
     public float FastFall { get; set; }
     public float DoubleJump { get; set; }
     // Timing

@@ -2,7 +2,7 @@
 
 4,000 matches for each of the 66 pairings (264,000 in all), level 9 computer players, Stock with 3 lives, spread evenly over the three stages, sides swapped, items and hazards off. Made by `scripts\balance.ps1`.
 
-**50 of 66 pairings are inside 45 to 55%.** With this many matches a rate is accurate to about ±1.5 points.
+**57 of 66 pairings are inside 45 to 55%.** With this many matches a rate is accurate to about ±1.5 points.
 
 Computer players show whether the numbers are fair for *them*. They space, combo and recover less cleverly than people, so friends may find different favourites.
 
@@ -10,18 +10,18 @@ Computer players show whether the numbers are fair for *them*. They space, combo
 
 | Fighter | Class | Wins | Best against | Hardest against | Weight | Speed | Damage |
 |---|---|---|---|---|---|---|---|
-| Mr. Pog | Heavy | 52.5% | James 57% | Kettle 47% | 111.6 | 86.5 | 110.8 |
-| Foxy | Nimble | 50.2% | Arun 57% | Cal (Bulk) 44% | 75.4 | 146.1 | 83.5 |
-| Gog | All-rounder | 50.2% | Luc 54% | Perfect Tom 46% | 92.8 | 97.8 | 105 |
-| Kettle | Ranged | 50.1% | Freddy 54% | Perfect Tom 45% | 97.5 | 82 | 96 |
-| Arun | Nimble | 50.1% | Perfect Tom 56% | Foxy 43% | 83.4 | 128.5 | 86 |
-| Freddy | Ranged | 49.9% | Gantry 58% | Glug 44% | 103.4 | 108.9 | 97.4 |
-| Perfect Tom | All-rounder | 49.8% | Kettle 55% | Glug 43% | 91.8 | 90 | 93.4 |
-| Glug | All-rounder | 49.6% | Perfect Tom 57% | Mr. Pog 44% | 101.4 | 90.1 | 101.6 |
-| Luc | Nimble | 49.5% | Arun 55% | Cal (Bulk) 43% | 90.7 | 120 | 83.5 |
-| Cal (Bulk) | Heavy | 49.4% | Luc 57% | Gantry 40% | 121.5 | 71.4 | 118.2 |
-| Gantry | Heavy | 49.3% | Cal (Bulk) 60% | James 41% | 144.5 | 74.8 | 134.7 |
-| James | Ranged | 49.3% | Gantry 59% | Mr. Pog 43% | 93.5 | 96.3 | 89.8 |
+| Mr. Pog | Heavy | 50.2% | Luc 54% | Kettle 45% | 111.6 | 88.1 | 108.9 |
+| Perfect Tom | All-rounder | 50.1% | James 55% | Arun 43% | 91.9 | 90 | 91.8 |
+| Foxy | Nimble | 50.1% | Arun 55% | James 45% | 74.2 | 147.3 | 83.6 |
+| Arun | Nimble | 50.1% | Perfect Tom 57% | Foxy 45% | 83 | 129.5 | 84.7 |
+| Glug | All-rounder | 50.1% | Freddy 55% | Mr. Pog 46% | 100.2 | 87.9 | 100.8 |
+| Gog | All-rounder | 50.0% | Kettle 55% | Arun 46% | 91.8 | 99.2 | 104.5 |
+| Gantry | Heavy | 50.0% | Cal (Bulk) 61% | James 43% | 147 | 74.8 | 136.5 |
+| Luc | Nimble | 50.0% | Arun 55% | Mr. Pog 46% | 92.2 | 119.3 | 83.1 |
+| Freddy | Ranged | 50.0% | Gantry 56% | Glug 45% | 103.4 | 108.9 | 97.9 |
+| Kettle | Ranged | 49.9% | Mr. Pog 55% | Gog 45% | 97.4 | 82.1 | 96.7 |
+| Cal (Bulk) | Heavy | 49.7% | James 55% | Gantry 39% | 121.5 | 70.6 | 114.8 |
+| James | Ranged | 49.7% | Gantry 57% | Cal (Bulk) 45% | 92.5 | 96 | 88.9 |
 
 ## Every pairing
 
@@ -29,44 +29,38 @@ The row's win rate against the column.
 
 | | Arun | Cal (Bulk) | Foxy | Freddy | Gantry | Glug | Gog | James | Kettle | Luc | Mr. Pog | Perfect Tom |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Arun** |  | 52 | **43** | 53 | 51 | 48 | 53 | 51 | 51 | 45 | 48 | **56** |
-| **Cal (Bulk)** | 48 |  | **56** | **44** | **40** | 55 | 50 | 53 | 48 | **57** | **44** | 48 |
-| **Foxy** | **57** | **44** |  | **56** | 54 | 49 | 52 | **45** | 52 | 48 | 46 | 50 |
-| **Freddy** | 47 | **56** | **44** |  | **58** | **44** | 47 | 54 | 46 | 49 | 51 | 53 |
-| **Gantry** | 49 | **60** | 46 | **42** |  | **56** | 52 | **41** | 48 | 51 | 52 | 47 |
-| **Glug** | 52 | 45 | 51 | **56** | **45** |  | 48 | 52 | 47 | 50 | **44** | **57** |
-| **Gog** | 47 | 50 | 48 | 53 | 48 | 52 |  | 52 | 53 | 54 | 50 | 46 |
-| **James** | 49 | 47 | **55** | 46 | **59** | 48 | 48 |  | 52 | 50 | **43** | 46 |
-| **Kettle** | 49 | 52 | 48 | 54 | 52 | 53 | 47 | 48 |  | 49 | 53 | 45 |
-| **Luc** | 55 | **43** | 52 | 51 | 49 | 50 | 46 | 50 | 51 |  | 45 | 52 |
-| **Mr. Pog** | 52 | **56** | 54 | 49 | 48 | **56** | 50 | **57** | 47 | 55 |  | 53 |
-| **Perfect Tom** | **44** | 52 | 50 | 47 | 53 | **43** | 54 | 54 | 55 | 48 | 47 |  |
+| **Arun** |  | 51 | **45** | 51 | 50 | 47 | 54 | 49 | 51 | **45** | 51 | **57** |
+| **Cal (Bulk)** | 49 |  | 53 | 48 | **39** | 54 | 51 | **55** | 49 | 52 | 48 | 48 |
+| **Foxy** | **55** | 47 |  | 55 | 50 | 52 | 52 | 45 | 53 | 46 | 47 | 49 |
+| **Freddy** | 49 | 52 | 45 |  | **56** | **45** | 49 | 54 | 49 | 45 | 53 | 53 |
+| **Gantry** | 50 | **61** | 50 | **45** |  | 52 | 51 | **43** | 48 | 49 | 54 | 48 |
+| **Glug** | 53 | 46 | 48 | **55** | 48 |  | 48 | 53 | 46 | 54 | 46 | 54 |
+| **Gog** | 46 | 49 | 48 | 51 | 49 | 52 |  | 51 | 55 | 53 | 51 | 47 |
+| **James** | 51 | **45** | 55 | 46 | **57** | 47 | 49 |  | 53 | 50 | 49 | **45** |
+| **Kettle** | 49 | 51 | 47 | 51 | 52 | 54 | 45 | 48 |  | 52 | 55 | 45 |
+| **Luc** | **55** | 48 | 54 | 55 | 51 | 46 | 47 | 50 | 48 |  | 46 | 51 |
+| **Mr. Pog** | 49 | 52 | 53 | 47 | 46 | 54 | 49 | 51 | 45 | 54 |  | 51 |
+| **Perfect Tom** | **43** | 52 | 51 | 47 | 52 | 46 | 53 | **55** | 55 | 49 | 49 |  |
 
 ## Pairings outside the target
 
-- Gantry beats Cal (Bulk) 60.3% of the time. Most of it comes from Wrecking Ball (21% of the damage) and Piledriver (17% of the damage).
-- James beats Gantry 58.5% of the time. Most of it comes from Bat Hat (20% of the damage) and Pillow Swing (20% of the damage).
-- Freddy beats Gantry 58.3% of the time. Most of it comes from Net Leap (19% of the damage) and Two-handed Block (17% of the damage).
-- Foxy beats Arun 57.5% of the time. Most of it comes from Big Fetch (23% of the damage) and Howl (21% of the damage).
-- Cal (Bulk) beats Luc 56.7% of the time. Most of it comes from Last Orders (20% of the damage) and Belly Trampoline (18% of the damage).
-- Mr. Pog beats James 56.6% of the time. Most of it comes from Heavy Paws (20% of the damage) and Mane Event (19% of the damage).
-- Glug beats Perfect Tom 56.6% of the time. Most of it comes from Bucket Slam (25% of the damage) and Paint Geyser (15% of the damage).
-- Mr. Pog beats Cal (Bulk) 56.4% of the time. Most of it comes from Heavy Paws (25% of the damage) and Mane Event (18% of the damage).
-- Glug beats Freddy 56.3% of the time. Most of it comes from Bucket Slam (25% of the damage) and Paint Geyser (20% of the damage).
-- Cal (Bulk) beats Foxy 56.1% of the time. Most of it comes from Last Orders (20% of the damage) and Belly Trampoline (15% of the damage).
-- Mr. Pog beats Glug 55.9% of the time. Most of it comes from Heavy Paws (24% of the damage) and Mane Event (17% of the damage).
-- Foxy beats Freddy 55.8% of the time. Most of it comes from Big Fetch (23% of the damage) and Howl (23% of the damage).
-- Freddy beats Cal (Bulk) 55.8% of the time. Most of it comes from Net Leap (18% of the damage) and Two-handed Block (17% of the damage).
-- Arun beats Perfect Tom 55.7% of the time. Most of it comes from Server Stack (24% of the damage) and Giant Cursor (21% of the damage).
-- Gantry beats Glug 55.5% of the time. Most of it comes from Wrecking Ball (19% of the damage) and Piledriver (17% of the damage).
-- James beats Foxy 55.4% of the time. Most of it comes from Dead Weight (20% of the damage) and Bat Hat (17% of the damage).
+- Gantry beats Cal (Bulk) 61.1% of the time. Most of it comes from Wrecking Ball (21% of the damage) and Piledriver (19% of the damage).
+- James beats Gantry 57.3% of the time. Most of it comes from Bat Hat (20% of the damage) and Pillow Swing (20% of the damage).
+- Arun beats Perfect Tom 56.8% of the time. Most of it comes from Server Stack (24% of the damage) and Giant Cursor (21% of the damage).
+- Freddy beats Gantry 55.5% of the time. Most of it comes from Two-handed Block (18% of the damage) and Net Leap (18% of the damage).
+- Glug beats Freddy 55.4% of the time. Most of it comes from Bucket Slam (26% of the damage) and Paint Geyser (18% of the damage).
+- Cal (Bulk) beats James 55.4% of the time. Most of it comes from Last Orders (23% of the damage) and Belly Trampoline (21% of the damage).
+- Foxy beats Arun 55.2% of the time. Most of it comes from Big Fetch (24% of the damage) and Howl (19% of the damage).
+- Perfect Tom beats James 55.1% of the time. Most of it comes from Crossed-knives uppercut (17% of the damage) and Crossed-knives slash (16% of the damage).
+- Luc beats Arun 55.0% of the time. Most of it comes from Lift-off (24% of the damage) and Main Engine (17% of the damage).
 
 ## Moves
 
-- **Dominant:** Arun, Giant Cursor takes 47% of their KOs
-- **Dominant:** Glug, Bucket Slam takes 46% of their KOs
+- **Dominant:** Arun, Giant Cursor takes 48% of their KOs
+- **Dominant:** Foxy, Big Fetch takes 47% of their KOs
+- **Dominant:** Glug, Bucket Slam takes 49% of their KOs
 - **Dominant:** James, Pillow Swing takes 47% of their KOs
-- **Dominant:** Kettle, Full Boil takes 46% of their KOs
+- **Dominant:** Kettle, Full Boil takes 47% of their KOs
 
 ## Combos
 
@@ -74,25 +68,22 @@ Hits landed in a row without the target getting a chance to act. An infinite wou
 
 | Fighter | Longest seen | Matches with 8 or more | Most damage in one combo |
 |---|---|---|---|
-| Arun | 6 hits | 0.0% | 22% |
-| Cal (Bulk) | 6 hits | 0.0% | 35% |
+| Arun | 6 hits | 0.0% | 21% |
+| Cal (Bulk) | 6 hits | 0.0% | 34% |
 | Foxy | 6 hits | 0.0% | 22% |
 | Freddy | 6 hits | 0.0% | 25% |
-| Gantry | 6 hits | 0.0% | 37% |
-| Glug | 6 hits | 0.0% | 19% |
-| Gog | 6 hits | 0.0% | 29% |
-| James | 6 hits | 0.0% | 22% |
-| Kettle | 6 hits | 0.0% | 32% |
+| Gantry | 6 hits | 0.0% | 39% |
+| Glug | 6 hits | 0.0% | 25% |
+| Gog | 6 hits | 0.0% | 28% |
+| James | 6 hits | 0.0% | 28% |
+| Kettle | 7 hits | 0.0% | 33% |
 | Luc | 6 hits | 0.0% | 19% |
-| Mr. Pog | 6 hits | 0.0% | 32% |
+| Mr. Pog | 6 hits | 0.0% | 33% |
 | Perfect Tom | 7 hits | 0.0% | 33% |
 
 ## Matches
 
-Average length 2.1 minutes. 0.00% went to the clock. 0.2% of lives were lost without being hit off.
+Average length 2.1 minutes. 0.00% went to the clock. 0.1% of lives were lost without being hit off.
 
 Win rate by stage, for whoever strays furthest from their usual:
 
-- Gantry on French village fête: 53% (usually 49%)
-- Kettle on French village fête: 55% (usually 50%)
-- Mr. Pog on French village fête: 46% (usually 52%)

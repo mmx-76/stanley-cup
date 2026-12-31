@@ -77,3 +77,14 @@ Choices made without asking, all easy to change.
 - Guests can win the cup, but nothing is saved for them.
 - Only one tournament is kept at a time. Drawing a new one over an unfinished one needs a second press, and so does removing a player.
 - Two players with the same colour: the first keeps it, the other gets a free one for that match.
+
+## M7: changes from the first playtest
+- Below the level of the stage, top falling speed is 62% of normal for everyone, and the bottom edge is 2 m lower on all stages. Holding down for a fast fall ignores this. Both numbers are in `data` (`offstageFall`, `blastBottom`).
+- Perfect Tom's stag lasts 42 frames, about 7 m from where he stands. Luc's Rocket Sled travels 2 to 4 m and has less damage and launch.
+- 57 of 66 pairings are inside 45 to 55% after rebalancing. The worst is still Gantry against Cal at 61%.
+- "Loading music" was read as the menu music. It has been measured, but nobody has listened to it.
+- Heads for Tom, Luc, Cal, Freddy, Arun, Gog and James are made in Blender by `art/heads.py`. They are cartoon likenesses made by eye from the photos. The photos themselves are not in the project or the game.
+- Hair, faces and skin follow the photos. Costumes stay as they were, except Tom's shirt, which is now cream with blue stripes. Luc's cap was taken off so his hair shows.
+- Luc's coat is a two-tone puffer in that style, without the brand's logo.
+- James follows max's own drawing, badge included. His moves are still the sleepy vampire ones, apart from the thrown hat, which is now the new one.
+- In the photo with several people, Gog was taken to be the one in the middle with glasses.
