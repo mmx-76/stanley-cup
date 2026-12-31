@@ -196,6 +196,15 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         Set(Grounded ? State.Idle : helpless ? State.Helpless : State.Air);
     }
 
+    /// Gliding down after a recovery move: attack or special lets go and attacks. The climb can't be cut short.
+    bool DropGlide()
+    {
+        if (Vel.Y > 0 || bufAct == 0 || !Def.Moves.TryGetValue("special_up", out var up) || up.Glide >= 1) return false;
+        if (bufSpecial && DirOf(bufX, bufY) == "up") return false;   // the recovery is spent, so mashing it keeps the glide
+        Set(State.Air);
+        return TryAct();
+    }
+
     // ---------------------------------------------------------------- one frame
 
     public void Step(in InputFrame input)
@@ -231,7 +240,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
                 if (!TryDefend() && !TryAct()) AirControl(1);
                 if (Coyote > 0) Coyote--;
                 break;
-            case State.Helpless: AirControl(0.8f); break;
+            case State.Helpless: if (!DropGlide()) AirControl(0.8f); break;
             case State.Landing:
                 Friction(1);
                 if (Frame > R.LandFrames && Frame > EffectLeft) { Set(State.Idle); GroundControl(); }
