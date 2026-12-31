@@ -39,7 +39,8 @@ public sealed partial class Stand : SubViewport
     void Frame(float k)
     {
         float d = MathF.Max(tall, 2.0f) * 2.75f, y = Id == "glug" ? tall * 0.5f : Id == "zogggy" ? tall * 0.66f : tall * 0.78f; var near = new Vector3(0.35f, y + 0.1f, 3.0f);
-        cam.LookAtFromPosition(near.Lerp(new(0, tall * 0.62f, d), k), new Vector3(0, y, 0).Lerp(new(0, tall * 0.5f, 0), k));
+        float low = Id == "bonk" ? 0.44f : 0;     // Bonk stands higher in the picture, so the bat at his side shows above his tags
+        cam.LookAtFromPosition(near.Lerp(new(0, tall * 0.62f - low, d), k), new Vector3(0, y, 0).Lerp(new(0, tall * 0.5f - low, 0), k));
     }
 
     /// Picked: the camera starts on their face and pulls back while they spin, strike and settle into their winning pose.
@@ -77,6 +78,7 @@ public sealed partial class Stand : SubViewport
         if (!dances) { p.Squat += 3 + 3 * b; p.A[0].X += 5 * b; }
         if (Pose is "win" or "clap") p.Squat += 4 * MathF.Abs(b);
         if (lift != null) { p.Y += 0.12f * MathF.Abs(MathF.Sin(time * 4)); if (cup != null) { cup.Position = new(0, baseY + 0.12f * MathF.Abs(MathF.Sin(time * 4)), 0.1f); cup.RotationDegrees = new(0, 9 * MathF.Sin(time * 1.7f), 4 * MathF.Sin(time * 2.3f)); } }
+        if (Id == "bonk" && !dances && lift == null) { p.A[0].Y += 14; p.A[10].X -= Pose == "win" ? 16 : 4; }      // held out a little, where it can be seen
         bool wind = show < 14, hit = show is >= 14 and < 40;
         if (show < 999)
         {

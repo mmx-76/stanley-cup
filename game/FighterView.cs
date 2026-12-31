@@ -137,6 +137,7 @@ public sealed partial class FighterView : Node3D
                 p.A[0] = new(10 - 55 * k * s, 12, 0); p.A[1] = new(80, 0, 0);
                 p.A[2] = new(10 + 55 * k * s, -12, 0); p.A[3] = new(80, 0, 0);
                 p.A[8] = new(-10 - 16 * k, 0, 16 * k * s); p.A[9] = new(12 * k, 0, -12 * k * s);
+                if (F.Def.Name == "Bonk") p.A[10] = default;      // the bat swings with the arm when he runs
                 p.Squat = 8; p.Y = 0.05f * MathF.Abs(c) * k;
                 if (F.State == State.Dash && F.Frame < 6) { p.A[8] = new(-38, 0, 0); p.Squat = 22; }
                 return p;

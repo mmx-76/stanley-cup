@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -497,6 +497,21 @@ public sealed partial class SelfTest : Node
             }
             Check(Game.ClipCount > 0 && Game.ClipsHonest, $"{Game.ClipCount} knockouts replay exactly as they happened"); Check(clips >= Game.ClipCount, $"all of them were shown ({clips})"); Check(Game.Screens.Page == Page.Results, "the results follow by themselves"); GD.Print($"      opening {opening:0} ms, then the longest frame {worst:0} ms");
             yield return 40; if (n == 1) { Shot("finish_results"); yield return 3; } Game.ToMenu(); yield return 5;
+        }
+    }
+
+    /// Bonk's bat has to stay clear of his face: choosing, ready, standing, walking and running, in both looks.
+    IEnumerable<int> Bat()
+    {
+        Game.Screens.Go(Page.Select, true); yield return 10; var s = Game.Slots[0];
+        foreach (bool alt in new[] { false, true }) foreach (bool ready in new[] { false, true }) { s.On = true; s.Fighter = "bonk"; s.Alt = alt; s.Ready = ready; yield return 100; Shot($"bat_{(alt ? "stump" : "main")}_{(ready ? "ready" : "choosing")}"); yield return 3; }
+        foreach (bool alt in new[] { false, true })
+        {
+            s.Alt = alt; Yard("bonk", "perfect_tom", 0, 8); Game.Ui.Hide(); Game.Overlay.Hide(); var f = Game.World.Fighters[0];
+            Game.CloseUp = (new(0, 1.7f, 6.4f), new(0, 1.3f, 0)); yield return 60; Shot($"bat_{(alt ? "stump" : "main")}_stand"); yield return 3;
+            Game.CloseUp = (new(5.6f, 1.7f, 3.0f), new(0, 1.3f, 0)); yield return 10; Shot($"bat_{(alt ? "stump" : "main")}_stand_front"); yield return 3; Game.CloseUp = (new(0.4f, 2.0f, 8.5f), new(0.4f, 1.3f, 0));
+            for (int i = 0; i < 4; i++) { f.Place(new(-1.5f, 0), 1); Send(Key.D, true); yield return 14 + i * 5; Shot($"bat_{(alt ? "stump" : "main")}_run_{i}"); yield return 2; Send(Key.D, false); yield return 20; }
+            Game.CloseUp = null;
         }
     }
 

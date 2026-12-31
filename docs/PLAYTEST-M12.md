@@ -19,3 +19,5 @@ Double-click **TRY THE NEW LOOK.bat** instead of the game. Only Perfect Tom and 
 - **His jabs, tilts and air attacks** draw steel slashes along the real hit area, instead of the white flash. Too much, too little?
 - **Everyone's light attacks** (new in M12b): Ajay's curls and foam, Arun's code and charger cable, Bonk's wood, Cal's lager, Foxy's claws and teeth, Freddy's court lines, Glug's paint, Gog's powder snow, James's cape and bats, Luc's flames, Mr. Pog's claws and tail, Zogggy's fizz and rifle. Which ones feel weak, or hide too much of the fight?
 - **The fête**: light, cloth, stone, leaves. Can you still follow everybody easily in a four-player fight?
+
+- **Bonk's bat**: he now holds it by his side when you choose him and when he stands still, in both looks.
