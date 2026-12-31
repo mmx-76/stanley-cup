@@ -569,6 +569,32 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         Hitstun = (int)MathF.Round((R.HitstunBase + speed * R.HitstunPerSpeed) * Feel.Hitstun);
         Tumbling = speed >= R.TumbleSpeed;
         Set(State.Hitstun);
+        if (attacker >= 0 && attacker != Id && Doomed()) W.Emit(Ev.Finisher, Pos + new Vector2(0, Def.Height / 2), Id, MathF.Atan2(pendingLaunch.Y, pendingLaunch.X), "", attacker);
+    }
+
+    /// Whether the launch that is about to start is sure to be a KO: out of bounds before they can act, however they steer.
+    bool Doomed()
+    {
+        foreach (int steer in new[] { 0, -1, 1 }) if (!FliesOut(steer * R.SteerDegrees * MathF.PI / 180)) return false;
+        return true;
+    }
+
+    bool FliesOut(float turn)
+    {
+        var s = W.Stage; var v = pendingLaunch; var p = Pos; float fall = 0;
+        v = new Vector2(v.X * MathF.Cos(turn) - v.Y * MathF.Sin(turn), v.X * MathF.Sin(turn) + v.Y * MathF.Cos(turn));
+        if (Grounded && v.Y < 0) v.Y *= -0.8f;
+        for (int i = 1; i < Hitstun; i++)
+        {
+            var was = p; float before = fall;
+            fall = MathF.Max(fall - Feel.Gravity * Dt, -(p.Y < s.Top ? TopFall * R.OffstageFall : TopFall));
+            p += new Vector2(v.X, (before + fall) / 2 + v.Y) * Dt; v *= R.LaunchDecay;
+            float mid = p.Y + Def.Height / 2;
+            if (p.X <= s.BlastLeft || p.X >= s.BlastRight || mid <= s.BlastBottom || mid > s.BlastTop) return true;
+            if (p.Y < s.Top && p.Y + Def.Height > s.Bottom && p.X > s.Left && p.X < s.Right) return false;     // stopped by the stage
+            if (p.Y <= was.Y) foreach (var f in W.Platforms) if (W.Solid(f) && was.Y >= f.Y && p.Y <= f.Y && p.X >= f.Left && p.X <= f.Right) return false;
+        }
+        return false;
     }
 
     void ReleaseLaunch()

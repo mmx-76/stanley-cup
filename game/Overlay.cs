@@ -68,6 +68,7 @@ public sealed partial class Overlay : Control
     {
         var w = Game.World;
         if (w == null || Game.Mode == Mode.Menu || Game.Screens.HideHud) return;
+        if (Game.Finisher.Wash > 0) DrawRect(new(Vector2.Zero, Size), Game.Finisher.Colour.Lightened(0.35f) with { A = Game.Finisher.Wash });
         if (Game.ShowBoxes) DrawBoxes(w);
         Pops?.Draw(this, P, Size);
         var m = Game.Match;
