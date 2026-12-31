@@ -9,6 +9,7 @@ uniform float flash = 0.0; uniform vec3 flash_tint = vec3(1.0);
 uniform float grain = 0.05;  // how mottled and bumpy the surface is
 uniform float fine = 7.0;    // size of the grain, in bumps per metre
 uniform float gloss = 0.22;
+global uniform float painted_light;     // turned down on stages whose light is made for the rebuilt look
 uniform float rim = 1.0;     // how much edge light it catches; scenery gets next to none, or flat ground would shine
 uniform int style = 0;       // 0 plain, 1 comic, 2 anime, 3 old console, 4 metal and enamel, 5 lifelike, 6 knitted, 7 pen and ink, 8 fur, 9 watercolour, 10 oils, 11 clay, 12 sticker
 uniform float pattern = 1.0; // how strongly the style's own texture shows
@@ -92,9 +93,9 @@ void light() {
 	else if (style == 12) { s = 0.46 + 0.42 * smoothstep(0.20, 0.24, d + (1.0 - pattern) * 0.2); shine = 0.0; glint = 0.0; s += 0.12 * smoothstep(0.90, 0.92, d); }     // flat print, one soft step of shade and a gloss patch
 	else if (style == 11) { s = smoothstep(-0.18, 0.95, d); shine = 0.30; tight = 22.0; }
 	else s = mix(smoothstep(-0.12, 0.95, d), smoothstep(0.08, 0.24, d) * 0.85, 0.38);
-	DIFFUSE_LIGHT += s * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += s * painted_light * ATTENUATION * LIGHT_COLOR / PI;
 	float h = max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * smoothstep(0.0, 0.5, d);
 	if (style == 2) edge = smoothstep(0.22, 0.27, edge) * 1.1;
 	if (style == 2) glint = 0.45;
-	SPECULAR_LIGHT += (pow(h, tight) * shine * step(0.0, d) + edge * glint * rim) * ATTENUATION * LIGHT_COLOR / PI;
+	SPECULAR_LIGHT += (pow(h, tight) * shine * step(0.0, d) + edge * glint * rim) * painted_light * ATTENUATION * LIGHT_COLOR / PI;
 }

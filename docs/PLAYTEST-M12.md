@@ -13,8 +13,9 @@ The new light attack animations and the more detailed look come next, starting w
 
 ## A first look at the new style
 
-Double-click **TRY THE NEW LOOK.bat** instead of the game. Only Perfect Tom and the French Village Fête are rebuilt so far; the other fighters and stages still have the old look.
+Double-click **TRY THE NEW LOOK.bat** instead of the game. Only Perfect Tom and the French Village Fête are rebuilt so far; the other fighters and stages still have the old look. Every fighter has their own light attack effects there.
 
 - **Perfect Tom**: his proportions, face, clothes and knives. Closer to what you had in mind?
 - **His jabs, tilts and air attacks** draw steel slashes along the real hit area, instead of the white flash. Too much, too little?
+- **Everyone's light attacks** (new in M12b): Ajay's curls and foam, Arun's code and charger cable, Bonk's wood, Cal's lager, Foxy's claws and teeth, Freddy's court lines, Glug's paint, Gog's powder snow, James's cape and bats, Luc's flames, Mr. Pog's claws and tail, Zogggy's fizz and rifle. Which ones feel weak, or hide too much of the fight?
 - **The fête**: light, cloth, stone, leaves. Can you still follow everybody easily in a four-player fight?

@@ -35,9 +35,11 @@ public sealed partial class StageView
         Light(new("2a3f78", "7d7fae", "ffb673", "6f6254", "ff7a2c", new(-0.50f, 0.075f, -1), 0.42f, "ffc58c", "5f5478", 0.50f), "ffcf9c", 1.55f, new(-33, -52, 0), "ff7f32", 2.9f, new(-12, 150, 0), "7f8ccf", 0.46f, 46, 240, 0.55f, 0.75f, 0.98f);
         air.TonemapMode = Godot.Environment.ToneMapper.Aces; air.TonemapWhite = 5.5f; air.AdjustmentContrast = 1.02f; air.AdjustmentSaturation = 1.06f;
         air.SsaoRadius = 0.8f; air.SsaoIntensity = 3.2f; air.SsaoPower = 1.6f; air.SsaoLightAffect = 0.15f; air.SsilEnabled = true; air.SsilIntensity = 0.9f; air.SsilRadius = 4; air.GlowHdrThreshold = 1.1f;
-        studio = true;
+        studio = true; dimmed = this; RenderingServer.GlobalShaderParameterSet("painted_light", 0.66f);
     }
-    bool studio;
+    bool studio; static StageView? dimmed;
+    /// The menus and the other stages light the older models as before.
+    public override void _ExitTree() { if (dimmed != this) return; dimmed = null; RenderingServer.GlobalShaderParameterSet("painted_light", 1f); }
 
     // ---------------------------------------------------------------- the green
 

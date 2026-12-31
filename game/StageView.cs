@@ -40,6 +40,7 @@ public sealed partial class StageView : Node3D
     /// front lights the fighters' faces and throws the shadows; back shines from behind the scenery and gives everybody a bright edge.
     void Light(SkyColours sky, string front, float frontPower, Vector3 frontAngle, string back, float backPower, Vector3 backAngle, string shade, float shadePower, float hazeFrom, float hazeTo, float haze, float glow = 0.55f, float exposure = 1)
     {
+        RenderingServer.GlobalShaderParameterSet("painted_light", 1f);
         AddChild(new DirectionalLight3D { RotationDegrees = frontAngle, LightEnergy = frontPower, LightColor = new(front), ShadowEnabled = true, DirectionalShadowMaxDistance = 90, ShadowBlur = 1.6f, LightAngularDistance = 0.6f });
         AddChild(new DirectionalLight3D { RotationDegrees = backAngle, LightEnergy = backPower, LightColor = new(back), LightSpecular = 0.15f });
         var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sky.gdshader") };

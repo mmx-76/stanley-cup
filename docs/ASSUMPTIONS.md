@@ -162,3 +162,5 @@ Choices made without asking, all easy to change.
 - Direction from max's four Deadlock pictures: adult proportions, cut planes, painted layered clothing, one strong light and a hard edge light. Nothing is copied from that game.
 - All textures come from `art/textures.py` and the body from `art/bodies.py`. Nothing was downloaded.
 - In the new look, Perfect Tom's light attacks draw slashes along the hit area, so the white flash is left out for him.
+- Each fighter's light attack effects (`game/StrikeStyles.cs`) are laid along the real hit areas and replace the white flash in the new look only. Smashes and specials keep their old effects for now.
+- The older models are lit about a third less on the rebuilt fête, because its light is made for the rebuilt look and bleached Zogggy and James's hat.
