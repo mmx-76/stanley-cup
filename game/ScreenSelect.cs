@@ -157,11 +157,14 @@ public sealed partial class Screens
         Slots[slot].Ready = false; m.Target = slot; m.Zone = Zone.Grid; m.Cell = CellOf(Slots[slot].Fighter);
     }
 
-    /// The mouse acts for the first person on the keyboard, or joins as them.
-    void Click(Action<Marker, int> act)
+    /// The mouse acts for the first person on the keyboard, and picking a fighter with it makes that place theirs, so a controller that joins later gets its own.
+    /// With only controllers here, picking a fighter joins as somebody new, unless a controller is choosing for a computer player.
+    void Click(Action<Marker, int> act, bool pick = false)
     {
-        int me = Array.FindIndex(Slots, s => s.On && s.Cpu == 0 && s.Device < 2); if (me < 0) me = Array.FindIndex(Slots, s => s.On && s.Cpu == 0);
+        int me = Array.FindIndex(Slots, s => s.On && s.Cpu == 0 && s.Device < 2);
+        if (me < 0) { int pad = Array.FindIndex(Slots, s => s.On && s.Cpu == 0); if (pad >= 0 && (InTournament || !pick || MarkOf(pad).Target != pad)) me = pad; }
         if (me < 0) me = Join(0); if (me < 0) return;
+        Slots[me].Loose = false; Slots[me].Used = true;
         act(MarkOf(me), me);
     }
 }

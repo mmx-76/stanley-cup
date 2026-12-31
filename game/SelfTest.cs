@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -360,6 +360,41 @@ public sealed partial class SelfTest : Node
         Check(Game.Slots[0].Device == 2 && Game.Screens.CellNow(0) != cell, "moving the stick is enough to take player 1's place");
         foreach (var x in TapPad(0, JoyButton.B)) yield return x; Check(Game.Screens.Page == Page.Main, "and B goes back");
         foreach (var x in Tap(Key.G)) yield return x; foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Game.Slots[0].Device == 0 && Game.Slots[1].Device == 2, "a keyboard that chose Fight itself keeps its place");
+    }
+
+    IEnumerable<int> ClickOn(Rect2 r)
+    {
+        Game.Screens.ClickAt(r.GetCenter()); yield return 5;      // a mouse event loses its mark on the way through the window, so this goes straight to the menu
+    }
+
+    /// One person on the keyboard and mouse and a friend on a controller, every way round.
+    IEnumerable<int> Mixed()
+    {
+        yield return 20; string Who() => string.Join(", ", Game.Slots.Where(s => s.On).Select(s => $"{(s.Cpu > 0 ? "CPU" : s.Device < 2 ? "keyboard" : "controller")} {(s.Ready ? "ready" : "choosing")}"));
+        foreach (bool early in new[] { true, false }) foreach (string how in new[] { "mouse", "enter", "left keys", "right keys" })
+        {
+            Game.ToMenu(); foreach (var s in Game.Slots) { s.On = s.Ready = s.Loose = false; s.Cpu = 0; s.Device = -1; } Controls.Fake.Clear(); if (early) Controls.Fake.Add(0); yield return 10; string name = $"{how}, controller {(early ? "there first" : "plugged in later")}";
+            if (how == "mouse") foreach (var x in ClickOn(Game.Screens.FightButton)) yield return x; else foreach (var x in Tap(Key.Enter)) yield return x;
+            Check(Game.Screens.Page == Page.Select, name + ": Champion Selection opens"); yield return 20;
+            if (how is "mouse" or "enter") foreach (var x in ClickOn(Game.Screens.CellAt(2))) yield return x;
+            else { foreach (var x in Tap(how == "left keys" ? Key.D : Key.Right)) yield return x; foreach (var x in Tap(how == "left keys" ? Key.G : Key.L)) yield return x; }
+            Check(Game.Slots[0].Ready && Game.Slots[0].Device < 2, name + ": the keyboard has player 1"); if (!early) Controls.Fake.Add(0); yield return 10; string pick = Game.Slots[0].Fighter;
+            Stick(0, 1, 0); yield return 3; Stick(0, 0, 0); yield return 3; foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Who() == "keyboard ready, controller choosing", $"{name}: the friend joins as player 2 ({Who()})");
+            Stick(0, 1, 0); yield return 3; Stick(0, 0, 0); yield return 3; foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Who() == "keyboard ready, controller ready" && Game.Slots[0].Fighter == pick, $"{name}: and picks their own fighter ({Who()})");
+            if (early && how == "mouse") { yield return 30; Shot("mixed_ready"); yield return 3; }
+            Game.StartMatch("village_fete"); yield return 230; float a = Game.World.Fighters[0].Pos.X, b = Game.World.Fighters[1].Pos.X; Stick(0, -1, 0); yield return 25; Stick(0, 0, 0); yield return 5;
+            Check(Game.World.Fighters[1].Pos.X < b - 0.3f && MathF.Abs(Game.World.Fighters[0].Pos.X - a) < 0.05f, $"{name}: the controller moves only player 2"); a = Game.World.Fighters[0].Pos.X; var k = how == "right keys" ? Key.Right : Key.D; Send(k, true); yield return 25; Send(k, false); yield return 5; Check(Game.World.Fighters[0].Pos.X > a + 0.3f, $"{name}: the keyboard moves player 1");
+        }
+        // The friend is quicker, or opened the game: whoever then uses the mouse is somebody else
+        foreach (bool opened in new[] { false, true })
+        {
+            Game.ToMenu(); foreach (var s in Game.Slots) { s.On = s.Ready = s.Loose = false; s.Cpu = 0; s.Device = -1; } yield return 10; if (opened) foreach (var x in TapPad(0, JoyButton.A)) yield return x; else { foreach (var x in Tap(Key.Enter)) yield return x; foreach (var x in TapPad(0, JoyButton.A)) yield return x; }
+            yield return 5; foreach (var x in ClickOn(Game.Screens.CellAt(3))) yield return x; Check(Who() == "controller choosing, keyboard ready", $"controller first: the mouse picks for player 2 ({Who()})");
+            foreach (var x in TapPad(0, JoyButton.A)) yield return x; Check(Who() == "controller ready, keyboard ready", $"and the controller for player 1 ({Who()})");
+        }
+        // Alone on a controller, the mouse can still set up a computer player
+        Game.ToMenu(); foreach (var s in Game.Slots) { s.On = s.Ready = s.Loose = false; s.Cpu = 0; s.Device = -1; } yield return 10; foreach (var x in TapPad(0, JoyButton.A)) yield return x; yield return 5; foreach (var x in TapPad(0, JoyButton.A)) yield return x;
+        foreach (var x in ClickOn(Game.Screens.PanelAt(1))) yield return x; foreach (var x in ClickOn(Game.Screens.CellAt(4))) yield return x; Check(Who() == "controller ready, CPU ready", $"alone on a controller, the mouse adds a computer player ({Who()})");
     }
 
     /// Three people vote for different stages, then time runs out on two of them. After that, one person changes sides of the keyboard.

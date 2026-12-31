@@ -132,11 +132,17 @@ public sealed partial class Screens : Control
         }
         if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } b)
         {
-            mouse = ToPage(b.Position); mouseUsed = true;
-            for (int i = hot.Count - 1; i >= 0; i--) if (hot[i].r.HasPoint(mouse)) { Ok(); who = -1; hot[i].act(); break; }
+            ClickAt(ToPage(b.Position));
             GetViewport().SetInputAsHandled();
         }
     }
+
+    public void ClickAt(Vector2 at)
+    {
+        mouse = at; mouseUsed = true;
+        for (int i = hot.Count - 1; i >= 0; i--) if (hot[i].r.HasPoint(mouse)) { Ok(); who = -1; hot[i].act(); break; }
+    }
+    public Rect2 FightButton => ItemRect(0);
 
     // ---------------------------------------------------------------- lists
 

@@ -20,6 +20,8 @@ public sealed partial class Screens
     List<int> Waiting => InTournament ? [] : Enumerable.Range(2, 4).Where(d => Controls.Connected(d) && SlotOf(d) < 0).ToList();
 
     static Rect2 CellRect(int i) => new((i < Cols ? 134 : 228) + (i < Cols ? i : i - Cols) * 188, 146 + i / Cols * 156, 180, 146);
+    public Rect2 CellAt(int i) => CellRect(i);
+    public Rect2 PanelAt(int i) => PanelRect(i);
     Rect2 PanelRect(int i)
     {
         float gap = 16, room = 1500 - gap * (Places - 1), all = 0, x = 50; for (int k = 0; k < Places; k++) all += share[k];
@@ -167,7 +169,7 @@ public sealed partial class Screens
         if (taken.Length == 0) { string kind = Game.Data.Fighters[id].Class; Badge(new(c.End.X - (kind.Length > 7 ? 96 : 78), c.Position.Y + 5, kind.Length > 7 ? 90 : 72, 20), kind); }
         for (int q = 0; q < taken.Length; q++) { var tag = new Rect2(c.End.X - 50 - q * 44, c.Position.Y - 6, 42, 24); Slab(tag, Panel(taken[q])); Text(Bold, tag.Position + new Vector2(0, 19), Slots[taken[q]].Cpu > 0 ? "CPU" : $"P{taken[q] + 1}", 15, Colors.White, HorizontalAlignment.Center, 42, 4); }
         if (hit < 26) { float t = hit / 26f; var ring = Shape(c.Grow(64 * Ease(t))); DrawPolyline([.. ring, ring[0], ring[1]], Lettering.Fill(id) with { A = 1 - t }, 12 * (1 - t) + 1, true); Slab(c, new Color(1, 1, 1, 0.24f * (1 - t))); }
-        hot.Add((home, () => Click((m, me) => { if (m.Zone != Zone.Grid) { if (m.Target == me) Slots[me].Ready = false; m.Zone = Zone.Grid; } m.Cell = k; Choose(m, me); })));
+        hot.Add((home, () => Click((m, me) => { if (m.Zone != Zone.Grid) { if (m.Target == me) Slots[me].Ready = false; m.Zone = Zone.Grid; } m.Cell = k; Choose(m, me); }, true)));
     }
 
     Color Panel(int i) => TeamsOn ? Overlay.Palette[Slots[i].Team] : Game.SideColours(Slots)[i];
