@@ -16,7 +16,7 @@ Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal;   
 var data = GameData.Load("data");
 string[] ids = data.Fighters.Keys.Order().ToArray();
 string[] stages = ["snowy_mountain", "village_fete", "night_dockyard"];
-int threads = Math.Max(1, Environment.ProcessorCount * 6 / 10);
+int threads = int.TryParse(Environment.GetEnvironmentVariable("SIM_THREADS"), out int few) && few > 0 ? few : Math.Max(1, Environment.ProcessorCount * 6 / 10);
 var clock = Stopwatch.StartNew();
 int Arg(int i, int d) => args.Length > i && int.TryParse(args[i], out int v) ? v : d;
 

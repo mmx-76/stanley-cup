@@ -119,10 +119,18 @@ Choices made without asking, all easy to change.
 - "One of Luc's moves" for Amelia was read as the Rocket Sled. She rides it and Luc stays behind.
 - Luc's trainers have three slanting stripes of our own, not a brand's.
 - Photos of friends are not in the project or the game.
-- A knockout is "sure" when the fighter would cross the edge while still helpless, whichever way they steer. In 420 computer matches it was called for 63% of knockouts. All came true except one, where another hit landed first. The other knockouts happen without the moment.
+- A knockout is "sure" when the fighter would cross the edge while still helpless, whichever way they steer. In 360 computer matches it was called for 62% of knockouts. Every one came true unless another hit landed first, which happened twice. The other knockouts happen without the moment.
 - The moment is only for fights with two fighters left, so four-player matches are never slowed. A match with no lives never turns red.
-- The code for this from the other chat could not be found on this PC or on GitHub, so it was written again.
-- Bonk's side smash reaches 2.5 m. His other moves reach close to Cal's. He was paid back with more damage and about 14% less recovery time, before rebalancing.
+- The moment is max's own code from the `KO-Moment` branch. The test for a sure knockout is stricter than the one that came with it, and the replays at the end of a match leave the moment out.
+- Bonk's reach comes from the `KO-Moment` branch, with the side smash at 2.05 m instead of 1.8. He was paid back with more damage and about 14% less recovery time, before rebalancing.
+- Home Run was read as Bonk's neutral special ("standing heavy"), so it takes the place of Leaf Storm. His side smash gave up the name and is now Log Roller. The bar takes about a second: black for a third of it, then orange, then green for 9 frames, then red. Held to the end it swings by itself, in the red. Each colour's damage, launch and size is in `data/fighters/bonk.json`.
+- In the green Home Run reaches further than his other moves. That is the reward max asked for, and it needs a long hold first.
+- Computer players aim for the green. Weaker ones miss it by more.
+- The keyboard starts on the WASD side for player 1. Four presses in a row on the other side, with none on their own, move a lone keyboard player over, in the menus and in a match. With two people on the keyboard nobody is ever moved.
+- A player 1 who started with the mouse has no controls of their own until they press something, so the first keyboard side or controller used becomes theirs.
+- Stage voting: 15 seconds, one vote each, and computer players don't vote. One vote is drawn, so two votes for a stage double its chance. When time runs out, whatever somebody had moved to counts. With one person there is no draw. Tournament matches still pick their stage at random.
+- Down airs go through floating platforms for all 12 fighters, and stop on solid ground.
+- Perfect Tom's down air changed only in looks: he turns to the camera with his arms out as the guard of a knife, and the blade covers the area that hits.
 - `sim/start` had out-of-date moves for Bonk, Mr. Pog, Perfect Tom, Foxy and Luc. All five were replaced with their real ones.
 - The Griddy went to Luc and the Dougie to Freddy. Both are built from the steps of the real dances. The other dances are our own.
 - The music has been measured but nobody has listened to it.

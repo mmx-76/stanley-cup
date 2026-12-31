@@ -4,7 +4,9 @@ Copy the `saves` folder from M9 into this one to keep players and records. Anyth
 
 ## 1. New fighters and looks (10 minutes)
 - **Ajay** takes Kettle's place. Is his hair big enough? Try his smashes and specials: giant scissors, blow dryer, shampoo, curl cream, and strands of hair that punch.
-- **Bonk** uses the model you sent. The birch stump is his other look: press shield on Champion Selection to switch. His reach is now near Cal's, except the side smash. Does he still feel heavy and strong?
+- **Bonk** uses the model you sent. The birch stump is his other look: press shield on Champion Selection to switch. His reach is much shorter now. Does he still feel heavy and strong?
+- **Bonk's Home Run:** hold special with no direction and a bar fills black, orange, green, red. Let go in the green for the biggest hit. Is the green too easy or too hard to catch?
+- **Perfect Tom's down air:** he turns into a knife.
 - **Luc's Rocket Sled** is ridden by Amelia. Luc stays where he is. She gives two thumbs up if she hits.
 - Tom's boots, Luc's trainers and Freddy's hair.
 - **Foxy** can attack out of her flag once she starts to fall.
@@ -22,5 +24,11 @@ Copy the `saves` folder from M9 into this one to keep players and records. Anyth
 - Pausing plays a sleepy version, and the fight tune then carries on from where it was. The end of a match has its own tune.
 - Volumes and notes are in `data\music.json`. `soft` goes from 0 (bright) to 1 (mellow).
 
-## 5. Credits
+## 5. Getting into a match (5 minutes)
+- Plug in both controllers. Whoever moves or presses first takes player 1. LB or RB on an empty place removes it.
+- Play on WASD, then press the arrow side four times. Your controls should follow you, with a note at the bottom.
+- Everyone votes for a stage, then one vote is drawn. Is 15 seconds right?
+- Down airs now drop through floating platforms.
+
+## 6. Credits
 - On the main menu.
