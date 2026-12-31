@@ -280,6 +280,14 @@ def lids(p, f):
     return group("lids", open_), group("shut", shut)
 
 
+def tache(p, f):
+    t = p["tache"]; rng = random.Random(9); locks = []; dark, light = linear(t["dark"]), linear(t["light"])
+    for i in range(90):
+        s = rng.uniform(-1, 1); z = s * t["wide"]; y = t["y"] - 0.010 * abs(s) ** 1.6 + rng.uniform(-0.5, 0.9) * t["thick"]; sg = 1 if s >= 0 else -1
+        g = [f.at(z + sg * u * 0.024, y - u * (0.012 + 0.010 * abs(s)), 0.005 + 0.006 * math.sin(math.pi * min(1, u + 0.2))) for u in (0, 0.33, 0.66, 1)]; locks.append(tube(g, [0.0045, 0.0055, 0.0042, 0.0014], n=6))
+    o = weld("tache", locks, 0.0030, 1, 0); thin(o, 4000); return paint(o, lambda q: mix(dark, light, max(0, min(1, 0.5 + noise.noise(V((q.x * 60, q.y * 40, q.z * 90)))))))
+
+
 def build(name, p):
     bpy.ops.wm.read_factory_settings(use_empty=True); random.seed(1)
     head = skull(p); f = Face(head); head = paint(head, skin_colour(p)); pieces = [group("skin", [head]), hair(p)]
@@ -293,12 +301,7 @@ def build(name, p):
             for k in range(3):
                 dy = (k - 1) * thick * 0.55 + rng.uniform(-1, 1) * thick * 0.15; g = [f.at((z + u * 0.020) * s, y + dy + u * 0.007 * (1 - 1.7 * t), 0.004) for u in (0, 0.33, 0.66, 1)]; locks.append(tube(g, [thick * 0.42, thick * 0.46, thick * 0.34, thick * 0.12], n=6))
         o = weld(side, locks, 0.003, 1, 0); thin(o, 1200); paint(o, lambda q: bc); pivot(o, f.at((x0 + x1) / 2 * s, b["y"])); pieces.append(o)
-    if "tache" in p:
-        t = p["tache"]; rng = random.Random(9); locks = []; dark, light = linear(t["dark"]), linear(t["light"])
-        for i in range(90):
-            s = rng.uniform(-1, 1); z = s * t["wide"]; y = t["y"] - 0.010 * abs(s) ** 1.6 + rng.uniform(-0.5, 0.9) * t["thick"]; sg = 1 if s >= 0 else -1
-            g = [f.at(z + sg * u * 0.024, y - u * (0.012 + 0.010 * abs(s)), 0.005 + 0.006 * math.sin(math.pi * min(1, u + 0.2))) for u in (0, 0.33, 0.66, 1)]; locks.append(tube(g, [0.0045, 0.0055, 0.0042, 0.0014], n=6))
-        o = weld("tache", locks, 0.0030, 1, 0); thin(o, 4000); pieces.append(paint(o, lambda q: mix(dark, light, max(0, min(1, 0.5 + noise.noise(V((q.x * 60, q.y * 40, q.z * 90))))))))
+    if "tache" in p: pieces.append(tache(p, f))
     if "glasses" in p:
         g = p["glasses"]; x, y, z = g["at"]; parts = []; rad = g["r"]; turn = math.radians(10)
         for s in (-1, 1):

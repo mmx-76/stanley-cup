@@ -8,8 +8,11 @@ public sealed partial class Rig
     static readonly Dictionary<string, (string tex, float size, float dents, float contrast, float shine, float metal)> Surfaces = new()
     {
         ["skin"] = ("skin", 3.0f, 0.10f, 0.35f, 0.02f, 0), ["cotton"] = ("cotton", 5, 0.35f, 0.40f, 0, 0), ["flannel"] = ("cotton", 4, 0.45f, 0.45f, -0.05f, 0), ["waxed"] = ("waxed", 2.4f, 0.45f, 0.75f, 0.10f, 0), ["twill"] = ("twill", 4.5f, 0.45f, 0.55f, 0, 0),
-        ["leather"] = ("leather", 3.4f, 0.40f, 0.65f, 0.14f, 0), ["steel"] = ("steel", 2.5f, 0.10f, 0.5f, 0.02f, 0.85f), ["wood"] = ("wood", 3, 0.5f, 0.8f, 0.25f, 0), ["hair"] = ("hair", 2.2f, 0.25f, 0.45f, 0.05f, 0), ["eye"] = ("skin", 2, 0, 0, 0.35f, 0),
+        ["leather"] = ("leather", 3.4f, 0.40f, 0.65f, 0.14f, 0), ["steel"] = ("steel", 2.5f, 0.10f, 0.5f, 0.02f, 0.85f), ["wood"] = ("wood", 3, 0.5f, 0.8f, 0.25f, 0), ["hair"] = ("hair", 2.2f, 0.25f, 0.45f, 0.05f, 0), ["eye"] = ("skin", 2, 0, 0, 0.35f, 0), ["glass"] = ("skin", 2, 0, 0.1f, 0.42f, 0), ["nylon"] = ("waxed", 3.2f, 0.18f, 0.25f, 0.06f, 0),
     };
+
+    /// Joints of its own that a fighter's model hangs pieces on, such as a belly that wobbles.
+    public readonly Dictionary<string, Node3D> Parts = [];
 
     /// A whole fighter from art/bodies.py. Each piece is named joint__surface__flags__number.
     public void Painted(string id, float headSize, float mouthY, float mouthW, Color edge)
@@ -24,9 +27,9 @@ public sealed partial class Rig
         foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
         {
             string[] n = ((string)piece.Name).Split("__"); int side = n[0].EndsWith("_l") ? 1 : 0; string flag = n[2].Length > 3 ? n[2].TrimEnd('o') : n[2]; bool word = flag is "mouth" or "lids" or "shut" or "brow_r" or "brow_l";
-            Node3D to = n[0] switch { "chest" => Chest, "hips" => Hips, "head" => flag switch { "mouth" => MouthShut, "lids" => Eyes, "shut" => Shut, _ => Head }, "arm_r" or "arm_l" => J[side * 2], "fore_r" or "fore_l" => J[side * 2 + 1], "leg_r" or "leg_l" => J[4 + side * 2], "shin_r" or "shin_l" => J[5 + side * 2], _ => J[10 + side] };
+            Node3D to = Parts.TryGetValue(n[0], out var own) ? own : n[0] switch { "chest" => Chest, "hips" => Hips, "head" => flag switch { "mouth" => MouthShut, "lids" => Eyes, "shut" => Shut, _ => Head }, "arm_r" or "arm_l" => J[side * 2], "fore_r" or "fore_l" => J[side * 2 + 1], "leg_r" or "leg_l" => J[4 + side * 2], "shin_r" or "shin_l" => J[5 + side * 2], _ => J[10 + side] };
             piece.GetParent().RemoveChild(piece); piece.Owner = null; to.AddChild(piece); piece.MaterialOverride = Mat(n[1], word ? "" : flag, !word && !flag.Contains('o'), n[0].StartsWith("arm")); if (word) piece.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-            if (n[0].StartsWith("arm")) Bends(piece, side * 2, 0.085f); else if (n[0].StartsWith("leg")) Bends(piece, 4 + side * 2, 0.10f); if (flag == "brow_r") Brows[0] = piece; else if (flag == "brow_l") Brows[1] = piece;
+            if (own != null) { } else if (n[0].StartsWith("arm")) Bends(piece, side * 2, 0.085f); else if (n[0].StartsWith("leg")) Bends(piece, 4 + side * 2, 0.10f); if (flag == "brow_r") Brows[0] = piece; else if (flag == "brow_l") Brows[1] = piece;
         }
         scene.Free(); Lips(id + "_body", Head, mouthY, mouthW);
     }

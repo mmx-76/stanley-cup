@@ -8,8 +8,8 @@ public static class Models
 {
     public static Rig Build(string id, int skin) => id switch
     {
-        "cal" => Cal(skin), "foxy" => Foxy(skin), "freddy" => Freddy(skin), "mr_pog" => Pog(skin), "bonk" => skin >= Other ? Bonk(skin - Other) : Eksart(skin), "glug" => Glug(skin),
-        "gog" => Gog(skin), "arun" => Arun(skin), "luc" => Luc(skin), "james" => James(skin), "ajay" => Ajay(skin), "zogggy" => Zogggy(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
+        "cal" => StageView.Studio ? CalReal(skin) : Cal(skin), "foxy" => Foxy(skin), "freddy" => Freddy(skin), "mr_pog" => Pog(skin), "bonk" => skin >= Other ? Bonk(skin - Other) : Eksart(skin), "glug" => Glug(skin),
+        "gog" => Gog(skin), "arun" => Arun(skin), "luc" => StageView.Studio ? LucReal(skin) : Luc(skin), "james" => James(skin), "ajay" => Ajay(skin), "zogggy" => Zogggy(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
     };
 
     static readonly int[] Both = [-1, 1];
@@ -52,6 +52,14 @@ public static class Models
         r.Joints(0.12f, 0.022f, 0.745f, 0.53f, 0.245f, 0.10f); r.Painted("perfect_tom", 0.74f, 0.040f, 0.052f, new("ffb066")); return r;
     }
 
+    static Rig CalReal(int skin)
+    {
+        var r = new Rig(skin) { Look = Style.Comic, Thigh = 0.50f, Shin = 0.52f, Upper = 0.42f, Fore = 0.40f, Size = 0.96f, Stars = 2.5f, Swoosh = new(1, 0.72f, 0.2f), Stretch = false };
+        r.Joints(0.10f, 0.02f, 0.86f, 0.60f, 0.285f, 0.12f); var belly = r.Parts["belly"] = Group(r.Chest, 0.10f, 0.20f, 0); Wobble(r, belly, 1.72f);
+        var pint = r.Parts["pint"] = Group(r.J[10]); r.Extras.Add(_ => { if (pint.IsInsideTree()) pint.GlobalBasis = r.Body.GlobalBasis; });      // he never spills a drop
+        r.Painted("cal", 0.78f, 0.040f, 0.052f, new("ffb66b")); return r;
+    }
+
     // ---------------------------------------------------------------- Cal (Bulk)
 
     static Rig Cal(int skin)
@@ -65,13 +73,7 @@ public static class Models
         var belly = Group(r.Chest, 0.10f, 0.20f, 0);
         Sculptor.Blob(belly, r.M("ffffff"), 0.05f, 0.015f, Clay.Egg(0.10f, -0.03f, 0, 0.42f, 0.36f, 0.42f, new("f0b797")), Clay.Dent(0.492f, -0.185f, 0, 0.085f, 0.036f, 0.030f, new("b06f55"))); Ball(belly, shirt, 0.085f, 0.075f, 0, 0.432f, 0.32f, 0.43f);
         Mats.Ring(belly, trim, new(0.10f, -0.09f, 0), 0.40f, 0.022f, new(0, 0, 4));
-        r.Springy(belly, 210, 7, (n, x, y, m) =>
-        {
-            bool bump = m.Move is "special_neutral" or "smash_side" or "smash_up" or "dash_attack" or "special_down" or "air_neutral" or "jab1" or "jab2" or "jab3" or "throw_forward" or "ledge_attack";
-            float big = bump && m.Striking ? 1.45f : bump && m.Winding ? 0.82f : 1;
-            n.Scale = n.Scale.Lerp(new Vector3(big * (1 - y * 0.18f), big * (1 + y * 0.22f), big), 0.5f);
-            n.Position = new(0.10f + x * 0.12f, 0.20f + y * 0.16f, 0); n.RotationDegrees = new(0, 0, x * 18);
-        });
+        Wobble(r, belly, 1.45f);
         Tube(r.Chest, flesh, 0, 0.80f, 0, 0.085f, 0.28f);
         r.Sculpt("cal", 0.045f, 0.075f);
         r.Arms(shirt, flesh, flesh, 0.058f, 0.050f, 0.105f, 0.05f, 0.62f, 0.022f, 0.012f);
@@ -82,6 +84,15 @@ public static class Models
         r.LegPair(jeans, jeans, shoe, 0.074f, 0.060f, 0.165f, 0.085f, 0.10f, 0.1f, 1.95f, 0.016f, 0.013f, r.M("b9402f"));
         return r;
     }
+
+    /// The belly swings behind him, and swells to the size of the hit when he bumps somebody with it.
+    static void Wobble(Rig r, Node3D belly, float swell) => r.Springy(belly, 210, 7, (n, x, y, m) =>
+    {
+        bool bump = m.Move is "special_neutral" or "smash_side" or "smash_up" or "dash_attack" or "special_down" or "air_neutral" or "jab1" or "jab2" or "jab3" or "throw_forward" or "ledge_attack";
+        float big = bump && m.Striking ? swell : bump && m.Winding ? 0.82f : 1;
+        n.Scale = n.Scale.Lerp(new Vector3(big * (1 - y * 0.18f), big * (1 + y * 0.22f), big), 0.5f);
+        n.Position = new(0.10f + x * 0.12f, 0.20f + y * 0.16f, 0); n.RotationDegrees = new(0, 0, x * 18);
+    });
 
     // ---------------------------------------------------------------- Foxy
 
@@ -343,6 +354,19 @@ public static class Models
 
     // ---------------------------------------------------------------- Luc
 
+    static Rig LucReal(int skin)
+    {
+        var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.41f, Shin = 0.43f, Upper = 0.32f, Fore = 0.30f, Size = 0.92f, Stars = 2.25f, Swoosh = new(1, 0.5f, 0.15f), Stretch = false };
+        r.Joints(0.12f, 0.03f, 0.70f, 0.445f, 0.275f, 0.115f); Jet(r, -0.345f, 0.24f, r.M("ffb52e", 0)); r.Painted("luc", 0.78f, 0.038f, 0.052f, new("ffb06a")); return r;
+    }
+
+    /// The rocket on his back, with a flame that only shows while it pushes him.
+    static Node3D Jet(Rig r, float x, float y, Material fire)
+    {
+        var boost = Group(r.Chest, x, y, 0); var flame = Cone(boost, fire, 0, -0.42f, 0, 0.005f, 0.085f, 0.40f);
+        r.Extras.Add(m => { flame.Visible = m.Striking && m.Move is "special_up" or "dash_attack" or "smash_side" && m.Striking; flame.Scale = new(1, 0.8f + 0.4f * MathF.Abs(MathF.Sin(m.Time * 50)), 1); }); return boost;
+    }
+
     static Rig Luc(int skin)
     {
         var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.41f, Shin = 0.43f, Upper = 0.32f, Fore = 0.30f, Size = 0.84f, Stars = 2.25f, Swoosh = new(1, 0.5f, 0.15f), Stretch = false };
@@ -352,8 +376,7 @@ public static class Models
         Tailor.Puffer(r, coat, yoke, seam, trim, r.M("3a3d48", 0), badge);
         Tube(r.Chest, flesh, 0.02f, 0.68f, 0, 0.09f, 0.22f);
         // A small booster on the back
-        var boost = Group(r.Chest, -0.40f, 0.26f, 0); Tube(boost, metal, 0, 0.06f, 0, 0.10f, 0.42f); Cone(boost, r.Cloth("dc2f2f"), 0, 0.32f, 0, 0.10f, 0.01f, 0.16f); Cone(boost, glove, 0, -0.19f, 0, 0.11f, 0.07f, 0.12f);
-        var flame = Cone(boost, fire, 0, -0.42f, 0, 0.005f, 0.085f, 0.40f); r.Extras.Add(m => { flame.Visible = m.Striking && m.Move is "special_up" or "dash_attack" or "smash_side" && m.Striking; flame.Scale = new(1, 0.8f + 0.4f * MathF.Abs(MathF.Sin(m.Time * 50)), 1); });
+        var boost = Jet(r, -0.40f, 0.26f, fire); Tube(boost, metal, 0, 0.06f, 0, 0.10f, 0.42f); Cone(boost, r.Cloth("dc2f2f"), 0, 0.32f, 0, 0.10f, 0.01f, 0.16f); Cone(boost, glove, 0, -0.19f, 0, 0.11f, 0.07f, 0.12f);
         r.Sculpt("luc", 0.04f, 0.075f);
         foreach (int o in new[] { 1, 3 }) r.Fist(r.J[o], glove, 0.125f, o == 1 ? -1 : 1, -r.Fore - 0.05f);
         foreach (int k in new[] { 10, 11 }) { Ball(r.J[k], metal, 0.05f, -0.03f, 0, 0.06f, 0.06f, 0.085f); }

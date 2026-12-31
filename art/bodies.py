@@ -145,6 +145,25 @@ def line_paint(base, dark, *seams):
     return f
 
 
+# ------------------------------------------------------------------ a grown face: skull, painted skin, mouth, lids, brows
+
+def grown_head(B, p, brow, fat=0.0072, high=0.241, slant=0.0):
+    skull = heads.skull(p); f = heads.Face(skull); tone = heads.skin_colour(p)
+    def face_paint(q):
+        c = tone(q); b, y = abs(q.z), q.y; front = max(0, min(1, (q.x - 0.03) / 0.08)); m = heads.mix; g = heads.bump
+        c = m(c, heads.linear("9c5a48"), front * min(1, 0.50 * g(b, 0.112, 0.026) * g(y, 0.085, 0.034) + 0.55 * g(b, 0.066, 0.034) * g(y, 0.222, 0.012) + 0.40 * g(b, 0.030, 0.010) * g(y, 0.165, 0.045) + 0.45 * g(b, 0, 0.032) * g(y, 0.022, 0.007)))
+        return m(c, heads.linear("ffd9b8"), front * min(1, 0.45 * g(b, 0.112, 0.022) * g(y, 0.158, 0.012) + 0.45 * g(b, 0, 0.007) * g(y, 0.175, 0.050) + 0.30 * g(b, 0, 0.05) * g(y, 0.285, 0.03) + 0.35 * g(b, 0, 0.022) * g(y, -0.030, 0.016)))
+    heads.paint(skull, face_paint); B.add("head", "skin", None, skull, "", wear=0.15)
+    for o in heads.mouth(p, f): B.add("head", "skin", None, o, "mouth", False, 0)
+    lids, shut = heads.lids(p, f); B.add("head", "eye", None, lids, "lids", False, 0); B.add("head", "eye", None, shut, "shut", False, 0)
+    for s, side in ((1, "brow_r"), (-1, "brow_l")):
+        parts = []
+        for k in range(3):
+            pts = [f.at((0.022 + 0.088 * t) * s, high + (k - 1) * 0.0050 * (1 - t) + 0.017 * math.sin(math.pi * min(1, t * 0.72 + 0.05)) - 0.004 + slant * t, 0.005) for t in [i / 9 for i in range(10)]]; parts.append(heads.tube(pts, [fat * (0.75 + 0.4 * math.sin(math.pi * min(1, i / 9 + 0.25))) * (1 - 0.7 * max(0, i / 9 - 0.6) / 0.4) for i in range(10)], n=6))
+        o = heads.weld(side, parts, 0.0028, 1, 0); heads.paint(o, lambda q: heads.linear(brow)); heads.pivot(o, f.at(0.066 * s, high - 0.001)); B.add("head", "hair", None, o, side, False, 0.2)
+    return f
+
+
 # ------------------------------------------------------------------ Perfect Tom: lumberjack shirt, two hunting knives
 
 def perfect_tom():
@@ -267,19 +286,7 @@ def perfect_tom():
     # The head: a grown face with cut planes, and hair in thick shaped locks swept across the brow
     p = dict(iris="5f8a96", adult=1.0, skin="e3a887", rosy="c96a55", stubble="a07252", lip="ad564e", shadow=0.55, wide=0.96, long=0.030, face=(0.056, 0.116, 0.130, 0.147, 0.152), square=2.65, jaw_y=0.006, chin=1, ridge=1, ears=0.9, eye=(0.160, 0.200, 0.068), eye_size=0.034, lid=0.38, lidcolour="cf9274", nose=dict(len=1.10, wide=0.80, down=0.004),
         brow=dict(colour="7a5330", y=0.243, arch=0.007, thick=0.0085, slant=0.0), mouth=dict(wide=0.058, curve=0.013, tilt=0.006, lips=0.85, y=0.040))
-    skull = heads.skull(p); f = heads.Face(skull); tone = heads.skin_colour(p)
-    def face_paint(q):
-        c = tone(q); b, y = abs(q.z), q.y; front = max(0, min(1, (q.x - 0.03) / 0.08)); m = heads.mix; g = heads.bump
-        c = m(c, heads.linear("9c5a48"), front * min(1, 0.50 * g(b, 0.112, 0.026) * g(y, 0.085, 0.034) + 0.55 * g(b, 0.066, 0.034) * g(y, 0.222, 0.012) + 0.40 * g(b, 0.030, 0.010) * g(y, 0.165, 0.045) + 0.45 * g(b, 0, 0.032) * g(y, 0.022, 0.007)))
-        return m(c, heads.linear("ffd9b8"), front * min(1, 0.45 * g(b, 0.112, 0.022) * g(y, 0.158, 0.012) + 0.45 * g(b, 0, 0.007) * g(y, 0.175, 0.050) + 0.30 * g(b, 0, 0.05) * g(y, 0.285, 0.03) + 0.35 * g(b, 0, 0.022) * g(y, -0.030, 0.016)))
-    heads.paint(skull, face_paint); B.add("head", "skin", None, skull, "", wear=0.15)
-    for o in heads.mouth(p, f): B.add("head", "skin", None, o, "mouth", False, 0)
-    lids, shut = heads.lids(p, f); B.add("head", "eye", None, lids, "lids", False, 0); B.add("head", "eye", None, shut, "shut", False, 0)
-    for s, side in ((1, "brow_r"), (-1, "brow_l")):
-        parts = []
-        for k in range(3):
-            pts = [f.at((0.022 + 0.088 * t) * s, 0.241 + (k - 1) * 0.0050 * (1 - t) + 0.017 * math.sin(math.pi * min(1, t * 0.72 + 0.05)) - 0.004, 0.005) for t in [i / 9 for i in range(10)]]; parts.append(heads.tube(pts, [0.0072 * (0.75 + 0.4 * math.sin(math.pi * min(1, i / 9 + 0.25))) * (1 - 0.7 * max(0, i / 9 - 0.6) / 0.4) for i in range(10)], n=6))
-        o = heads.weld(side, parts, 0.0028, 1, 0); heads.paint(o, lambda q: heads.linear("7a5330")); heads.pivot(o, f.at(0.066 * s, 0.240)); B.add("head", "hair", None, o, side, False, 0.2)
+    grown_head(B, p, "7a5330")
     # Hair sculpted in thick clumps: short sides, and a long top swept forwards and across, so the ends hang over one brow
     def sweep(q, start, t): f = max(0, min(1, (q.x - 0.02) / 0.13)); return (0.95 - 0.80 * f, 0.16 - 0.95 * f * (0.25 + 1.1 * t), 0.55 + 0.25 * f)
     def swept_back(q, start, t): return (-0.55, -0.70, 0.35 * (1 if start.z > 0 else -1))
@@ -295,4 +302,5 @@ def perfect_tom():
 
 if __name__ == "__main__":
     want = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["perfect_tom"]
-    for name in want: globals()[name]()
+    sys.modules["bodies"] = sys.modules["__main__"]; import friends
+    for name in want: (globals().get(name) or getattr(friends, name))()
