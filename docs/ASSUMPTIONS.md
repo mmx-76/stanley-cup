@@ -53,6 +53,8 @@ Choices made without asking, all easy to change.
 ## M3c: balancing
 - The balancer also nudges tilts, smashes and aerials (up to 20%), specials and throws (25%), smash launch (12%) and recovery height (15%). Weight, speed and overall damage stay within 10% of where each fighter started (`sim/start`).
 - Win rates come from level 9 computer players, one against one, all three stages, items and hazards off.
+- **The 45 to 55% target is not fully met.** 50 of 66 pairings are inside it over 4,000 matches each; the worst is Gantry against Cal at 60%. More tuning stopped helping: fixing one pairing pushed another out. `docs/BALANCE.md` lists the misses and which moves cause them. Closing the rest probably means changing how some moves work, not just their numbers.
+- One move each for Arun, Glug, James and Kettle takes 46 to 47% of their KOs. The report flags this as dominant.
 
 ## M4: items and hazards
 - Grab picks an item up and grab again uses it, so no new button is needed. While carrying something you can't grab people. Attacks don't change.
