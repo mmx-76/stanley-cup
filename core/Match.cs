@@ -22,7 +22,7 @@ public enum Phase { Countdown, Fight, Decider, Over }
 public sealed class Tally
 {
     public int Kos, Falls, SelfKos, Moves, Landed, BestCombo, Place, Lives, Survived;
-    public float Dealt, Taken;
+    public float Dealt, Taken, BigCombo;   // BigCombo is the most damage in one combo
     public readonly Dictionary<string, int> Used = [], Hits = [];
     public readonly Dictionary<string, float> DamageBy = [];
     public readonly Dictionary<string, int> KoBy = [];
@@ -47,6 +47,7 @@ public sealed class Match
     readonly InputFrame[] inputs;
     readonly int[] combo, comboOwner;
     readonly string[] lastHit;
+    readonly float[] comboDamage;
 
     public Match(GameData data, MatchRules rules, string stage, string feel, Entrant[] entrants, int seed)
     {
@@ -58,7 +59,7 @@ public sealed class Match
         Cpus = entrants.Select((e, i) => e.Cpu > 0 ? new Cpu(e.Cpu, seed * 31 + i) : null).ToArray();
         TimeLeft = rules.Minutes * 3600;
         int n = entrants.Length;
-        inputs = new InputFrame[n]; combo = new int[n]; comboOwner = new int[n]; lastHit = new string[n];
+        inputs = new InputFrame[n]; combo = new int[n]; comboOwner = new int[n]; lastHit = new string[n]; comboDamage = new float[n];
     }
 
     public bool SameSide(int a, int b) => a == b || Rules.Teams && Entrants[a].Team == Entrants[b].Team;
@@ -120,6 +121,8 @@ public sealed class Match
                     by.Dealt += e.Value; by.Landed++; Add(by.Hits, e.Text);
                     by.DamageBy[e.Text] = by.DamageBy.GetValueOrDefault(e.Text) + e.Value;
                     combo[e.Fighter] = comboOwner[e.Fighter] == e.Other ? combo[e.Fighter] + 1 : 1;
+                    comboDamage[e.Fighter] = combo[e.Fighter] == 1 ? e.Value : comboDamage[e.Fighter] + e.Value;
+                    by.BigCombo = Math.Max(by.BigCombo, comboDamage[e.Fighter]);
                     comboOwner[e.Fighter] = e.Other;
                     by.BestCombo = Math.Max(by.BestCombo, combo[e.Fighter]);
                     break;

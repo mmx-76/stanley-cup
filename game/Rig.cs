@@ -1,0 +1,168 @@
+using Godot;
+using StanleyCup.Core;
+
+namespace StanleyCup;
+
+/// What the moving extras (tails, bellies, ears) need to know each frame.
+public readonly record struct Motion(float Time, float Dt, Vector2 Vel, bool Ground, bool Striking, bool Winding, string Move, State State);
+
+/// A jointed toy: every fighter is built on this, so every fighter can use every pose.
+public sealed class Rig
+{
+    public readonly Node3D Turn = new(), Body = new(), Hips = new(), Chest = new(), Head = new();
+    public readonly Node3D[] J = new Node3D[Pose.Joints.Length];
+    public float Thigh = 0.44f, Shin = 0.46f, Upper = 0.34f, Fore = 0.30f, Size = 0.88f, Stars = 2.25f;
+    public readonly List<ShaderMaterial> Mats = [];
+    public readonly List<Action<Motion>> Extras = [];
+    public Node3D Eyes = new(), Shut = new(), MouthOpen = new(), MouthShut = new();
+    public Node3D[] Brows = [];
+    public float BrowRest = -6;
+    public bool Stretch = true;          // hand props lengthen on a strike, like a cartoon smear
+    public Color Swoosh = new(0.25f, 0.62f, 1);
+    public int Skin;
+
+    public float Legs => Thigh + Shin;
+
+    public Rig(int skin)
+    {
+        Skin = skin;
+        Turn.AddChild(Body); Body.Position = new(0, 1, 0);
+        Body.AddChild(Hips); Hips.AddChild(Chest); Chest.AddChild(Head);
+        Head.AddChild(Eyes); Head.AddChild(Shut); Head.AddChild(MouthOpen); Head.AddChild(MouthShut);
+        Shut.Visible = MouthOpen.Visible = false;
+        for (int i = 0; i < J.Length; i++) if (i is not (8 or 9)) J[i] = new Node3D();
+        J[8] = Chest; J[9] = Head;
+    }
+
+    // ---------------------------------------------------------------- materials
+
+    public ShaderMaterial M(string c, float outline = 0.022f, string? second = null, float check = 0)
+    {
+        var m = StanleyCup.Mats.Make(new Color(c), outline, second == null ? null : new Color(second), check);
+        Mats.Add(m); return m;
+    }
+
+    /// A colour that changes when two players pick the same fighter.
+    public ShaderMaterial Cloth(string c, float outline = 0.022f, string? second = null, float check = 0)
+    {
+        var m = StanleyCup.Mats.Make(Shift(new(c)), outline, second == null ? null : new Color(second), check);
+        Mats.Add(m); return m;
+    }
+
+    public Color Shift(Color c)
+    {
+        if (Skin == 0) return c;
+        c.ToHsv(out float h, out float s, out float v);
+        h = (h + Skin switch { 1 => 0.55f, 2 => 0.30f, _ => 0.80f }) % 1;
+        if (s < 0.15f) { s = 0.35f; v = MathF.Min(1, v + 0.1f); }
+        return Color.FromHsv(h, s, v);
+    }
+
+    // ---------------------------------------------------------------- shapes
+
+    public static MeshInstance3D Ball(Node3D p, Material m, float x, float y, float z, float rx, float ry, float rz, float a = 0, float b = 0, float c = 0) => StanleyCup.Mats.Ball(p, m, new(x, y, z), new(rx, ry, rz), new(a, b, c));
+    public static MeshInstance3D Tube(Node3D p, Material m, float x, float y, float z, float r, float h, float a = 0, float b = 0, float c = 0) => StanleyCup.Mats.Capsule(p, m, new(x, y, z), r, h, new(a, b, c));
+    public static MeshInstance3D Cone(Node3D p, Material m, float x, float y, float z, float bottom, float top, float h, float a = 0, float b = 0, float c = 0) => StanleyCup.Mats.Cone(p, m, new(x, y, z), bottom, top, h, new(a, b, c));
+    public static MeshInstance3D Box(Node3D p, Material m, float x, float y, float z, float sx, float sy, float sz, float a = 0, float b = 0, float c = 0) => StanleyCup.Mats.Box(p, m, new(x, y, z), new(sx, sy, sz), new(a, b, c));
+    public static MeshInstance3D Ring(Node3D p, Material m, float x, float y, float z, float r, float thick, float a = 0, float b = 0, float c = 0) => StanleyCup.Mats.Ring(p, m, new(x, y, z), r, thick, new(a, b, c));
+    public static Node3D Group(Node3D p, float x = 0, float y = 0, float z = 0) { var n = new Node3D { Position = new(x, y, z) }; p.AddChild(n); return n; }
+
+    /// Places the joints. Shoulders and hips are given as height and half-width.
+    public void Joints(float chestY, float headX, float headY, float shoulderY, float shoulderZ, float hipZ, float hipY = 0)
+    {
+        Chest.Position = new(0, chestY, 0); Head.Position = new(headX, headY, 0);
+        for (int side = 0; side < 2; side++)
+        {
+            int s = side == 0 ? 1 : -1, o = side * 2;
+            J[o].Position = new(0, shoulderY, shoulderZ * s); Chest.AddChild(J[o]);
+            J[o + 1].Position = new(0, -Upper, 0); J[o].AddChild(J[o + 1]);
+            J[10 + side].Position = new(0, -Fore - 0.05f, 0); J[o + 1].AddChild(J[10 + side]);
+            J[4 + o].Position = new(0, hipY, hipZ * s); Hips.AddChild(J[4 + o]);
+            J[5 + o].Position = new(0, -Thigh, 0); J[4 + o].AddChild(J[5 + o]);
+        }
+    }
+
+    public void Arms(Material sleeve, Material fore, Material hand, float r1, float r2, float rh, bool cuff = false, Material? cuffMat = null)
+    {
+        for (int o = 0; o <= 2; o += 2)
+        {
+            Ball(J[o], sleeve, 0, -0.02f, 0, r1 * 1.25f, r1 * 1.3f, r1 * 1.2f);
+            Tube(J[o], sleeve, 0, -Upper / 2, 0, r1, Upper + r1 * 1.2f);
+            if (cuff) StanleyCup.Mats.Capsule(J[o + 1], cuffMat ?? sleeve, new(0, -0.03f, 0), 0.05f, 0.1f, default, new(r2 * 28, 0.9f, r2 * 28));
+            Tube(J[o + 1], fore, 0, -Fore / 2 - 0.02f, 0, r2, Fore + r2 * 1.2f);
+            Ball(J[o + 1], hand, 0, -Fore - 0.05f, 0, rh, rh * 0.95f, rh * 0.9f);
+        }
+    }
+
+    public void LegPair(Material top, Material shin, Material foot, float r1, float r2, float footLen, float footH = 0.085f, float footW = 0.115f)
+    {
+        for (int o = 4; o <= 6; o += 2)
+        {
+            Tube(J[o], top, 0, -Thigh / 2, 0, r1, Thigh + r1 * 1.35f);
+            Tube(J[o + 1], shin, 0, -Shin / 2 + 0.03f, 0, r2, Shin + 0.02f);
+            Ball(J[o + 1], foot, footLen * 0.35f, -Shin + footH * 0.55f, 0, footLen, footH, footW);
+        }
+    }
+
+    /// Cartoon eyes that can shut, plus brows.
+    public void EyePair(float x, float y, float z, float size, string iris, string? brow, float whiteH = 1.24f)
+    {
+        var white = M("ffffff", 0); var col = M(iris, 0); var black = M("1c1418", 0);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Ball(Eyes, white, x, y, z * s, size * 0.7f, size * whiteH, size, 0, -20 * s);
+            Ball(Eyes, col, x + size * 0.54f, y - size * 0.1f, z * s * 0.95f, size * 0.34f, size * 0.72f, size * 0.56f);
+            Ball(Eyes, black, x + size * 0.76f, y - size * 0.1f, z * s * 0.93f, size * 0.24f, size * 0.4f, size * 0.32f);
+            foreach (int k in new[] { -1, 1 }) Box(Shut, black, x + size * 0.66f, y, z * s, 0.012f, size * 0.36f, size * 1.7f, 40 * k);
+        }
+        if (brow == null) return;
+        var b = M(brow, 0);
+        Brows = [Box(Head, b, x + size * 0.4f, y + size * 1.75f, z, 0.04f, size * 0.62f, size * 2.1f), Box(Head, b, x + size * 0.4f, y + size * 1.75f, -z, 0.04f, size * 0.62f, size * 2.1f)];
+    }
+
+    public void Mouth(float x, float y, float w, bool teeth = true)
+    {
+        var red = M("8a2430", 0); var white = M("ffffff", 0);
+        Ball(MouthShut, red, x, y, 0, 0.022f, w * 0.45f, w);
+        if (teeth) Ball(MouthShut, white, x + 0.009f, y + 0.004f, 0, 0.019f, w * 0.3f, w * 0.82f);
+        Ball(MouthOpen, red, x - 0.004f, y + 0.01f, 0, 0.035f, w * 0.75f, w * 0.8f);
+        if (teeth) Ball(MouthOpen, white, x + 0.009f, y + w * 0.45f, 0, 0.026f, w * 0.2f, w * 0.62f);
+    }
+
+    /// Something that swings behind the movement: a tail, a belly, a hood.
+    public void Springy(Node3D n, float stiff, float damp, Action<Node3D, float, float, Motion> set)
+    {
+        float x = 0, y = 0, vx = 0, vy = 0;
+        Extras.Add(m =>
+        {
+            float dt = MathF.Min(m.Dt, 0.05f);
+            float tx = Math.Clamp(-m.Vel.X * 0.05f, -1, 1), ty = Math.Clamp(-m.Vel.Y * 0.06f, -1, 1);
+            vx += ((tx - x) * stiff - vx * damp) * dt; vy += ((ty - y) * stiff - vy * damp) * dt;
+            x += vx * dt; y += vy * dt;
+            set(n, x, y, m);
+        });
+    }
+
+    public void Show(Pose p, bool ground)
+    {
+        for (int i = 0; i < J.Length; i++) J[i].Quaternion = Rot(p.A[i]);
+        // Crouching bends both legs and lowers the hips by the right amount to keep the feet down
+        float a = Mathf.DegToRad(p.Squat);
+        foreach (int o in new[] { 4, 6 })
+        {
+            J[o].Quaternion = Rot(p.A[o] + new Vector3(p.Squat, 0, 0));
+            J[o + 1].Quaternion = Rot(p.A[o + 1] - new Vector3(p.Squat * 2, 0, 0));
+        }
+        Hips.Position = new(0, (ground ? Legs * MathF.Cos(a) : Legs) - 1 + 0.04f, 0);
+        float k = Legs / 0.9f;
+        Body.Position = new(p.X, 1 + (p.Y < 0 ? p.Y * k : p.Y), 0);
+        bool hurt = p.Face is "hurt" or "dizzy";
+        Shut.Visible = hurt || p.Face == "sleep"; Eyes.Visible = !Shut.Visible;
+        MouthOpen.Visible = p.Face is "shout" or "hurt"; MouthShut.Visible = !MouthOpen.Visible;
+        float brow = p.Face is "shout" or "effort" ? 22 : hurt ? -20 : BrowRest;
+        if (Brows.Length == 2) { Brows[0].RotationDegrees = new(brow, 0, 0); Brows[1].RotationDegrees = new(-brow, 0, 0); }
+    }
+
+    public static Quaternion Rot(Vector3 a) =>
+        new Quaternion(Vector3.Back, Mathf.DegToRad(a.X)) * new Quaternion(Vector3.Right, Mathf.DegToRad(-a.Y)) * new Quaternion(Vector3.Up, Mathf.DegToRad(a.Z));
+}

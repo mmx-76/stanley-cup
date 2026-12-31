@@ -3,14 +3,14 @@ using StanleyCup.Core;
 
 namespace StanleyCup;
 
-/// The feel panel, help screen and key tester. Mouse only, so it never steals a player's keys.
+/// The practice panel and key tester. Mouse only, so it never steals a player's keys.
 public sealed partial class Ui : Control
 {
     public Main Game = null!;
-    public readonly Font Bold = new SystemFont { FontNames = ["Segoe UI Black", "Arial Black", "Arial"], FontWeight = 900 };
-    public readonly Font Body = new SystemFont { FontNames = ["Segoe UI Semibold", "Segoe UI", "Arial"], FontWeight = 600 };
+    static Font Bold => Overlay.Bold;
+    static Font Body => Overlay.Body;
 
-    PanelContainer panel = null!, help = null!;
+    PanelContainer panel = null!;
     KeyTester tester = null!;
     VBoxContainer presetBox = null!;
     LineEdit nameBox = null!;
@@ -23,8 +23,9 @@ public sealed partial class Ui : Control
 
     public bool PanelOpen => panel.Visible;
     public bool Typing => nameBox.HasFocus();
-    public bool Blocking => help.Visible || tester.Visible;
-    public static string DummyName(DummyMode m) => m switch { DummyMode.Stand => "stands still", DummyMode.Return => "comes back to the stage", _ => "Player 2 controls it" };
+    public bool Blocking => tester.Visible;
+    public static readonly string[] DummyNames = ["stands still", "comes back to the stage", "Player 2 controls it"];
+    static string DummyName(DummyMode m) => DummyNames[(int)m];
 
     public override void _Ready()
     {
@@ -37,11 +38,11 @@ public sealed partial class Ui : Control
         Theme = theme;
 
         fps = Small(); fps.Position = new(18, 12); AddChild(fps);
-        held = Small(); held.SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft); held.Position = new(18, 38); held.Text = "F1 help   F2 feel panel   F3 hitboxes   F4 key tester   F5 reset"; AddChild(held);
+        held = Small(); held.SetAnchorsAndOffsetsPreset(LayoutPreset.TopLeft); held.Position = new(18, 38); held.Text = "F1 moves   F2 panel   F3 hitboxes   F5 reset   F7 dummy   F9 slow motion   F10 pause, F12 one frame   Esc menu"; AddChild(held);
         toast = Small(26); toast.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide); toast.OffsetTop = 84; toast.HorizontalAlignment = HorizontalAlignment.Center; toast.AutowrapMode = TextServer.AutowrapMode.WordSmart; AddChild(toast);
 
-        BuildPanel(); BuildHelp();
-        AddChild(tester = new KeyTester { Game = Game, Bold = Bold, Body = Body, Visible = false });
+        BuildPanel();
+        AddChild(tester = new KeyTester { Game = Game, Visible = false });
         Game.FeelChanged += Refresh;
         Refresh();
     }
@@ -109,8 +110,8 @@ public sealed partial class Ui : Control
         smooth = Btn(r4, "", () => { Game.ToggleSmooth(); Refresh(); });
         var r5 = new HBoxContainer(); v.AddChild(r5);
         r5.AddChild(new Label { Text = "Volume", CustomMinimumSize = new(118, 0) });
-        var vol = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Game.Sfx.Volume, FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, Scrollable = false }; r5.AddChild(vol);
-        vol.ValueChanged += x => { Game.Sfx.Volume = (float)x; Game.SaveSettings(); };
+        var vol = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = Game.Prefs.Volume, FocusMode = FocusModeEnum.None, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, Scrollable = false }; r5.AddChild(vol);
+        vol.ValueChanged += x => { Game.Prefs.Volume = (float)x; Game.SaveSettings(); };
     }
 
     void Save()
@@ -131,6 +132,7 @@ public sealed partial class Ui : Control
     public void Refresh()
     {
         quiet = true;
+        bool yard = Game.Mode == Mode.Practice; panel.Visible = yard && wantPanel; held.Visible = yard; fps.Visible = yard;
         foreach (var c in presetBox.GetChildren()) { presetBox.RemoveChild(c); c.QueueFree(); }
         HBoxContainer? row = null; int i = 0;
         foreach (var (id, f) in Game.Data.Feels.OrderBy(x => x.Key.StartsWith("custom/") ? 9 : x.Key == "floaty" ? 0 : x.Key == "balanced" ? 1 : 2).ThenBy(x => x.Key))
@@ -147,47 +149,20 @@ public sealed partial class Ui : Control
         else { dummy.Text = "Dummy: " + DummyName(Game.Practice.Mode); plats.Text = "Platforms: off"; }
         slow.Text = Game.SlowBy == 1 ? "Speed: normal" : $"Speed: 1/{Game.SlowBy}";
         boxes.Text = Game.ShowBoxes ? "Hitboxes: on" : "Hitboxes: off";
-        smooth.Text = Game.SmoothMotion ? "Smooth: on" : "Smooth: off";
+        smooth.Text = Game.Prefs.SmoothMotion ? "Smooth: on" : "Smooth: off";
         FeelTitle();
         quiet = false;
     }
 
-    void BuildHelp()
-    {
-        help = new PanelContainer { Visible = true };
-        help.SetAnchorsAndOffsetsPreset(LayoutPreset.Center); help.GrowHorizontal = GrowDirection.Both; help.GrowVertical = GrowDirection.Both;
-        AddChild(help);
-        var v = new VBoxContainer(); v.AddThemeConstantOverride("separation", 10); help.AddChild(v);
-        var t = new Label { Text = "STANLEY CUP", HorizontalAlignment = HorizontalAlignment.Center }; t.AddThemeFontOverride("font", Bold); t.AddThemeFontSizeOverride("font_size", 54); t.AddThemeColorOverride("font_color", new("ffd86b")); v.AddChild(t);
-        v.AddChild(new Label { Text = "Milestone 1: movement and hits. Play as Perfect Tom against a practice dummy.", HorizontalAlignment = HorizontalAlignment.Center });
-        var g = new GridContainer { Columns = 2 }; g.AddThemeConstantOverride("h_separation", 34); g.AddThemeConstantOverride("v_separation", 5); v.AddChild(g);
-        void Row(string a, string b) { var l = new Label { Text = a }; l.AddThemeColorOverride("font_color", new("ffb27a")); g.AddChild(l); g.AddChild(new Label { Text = b }); }
-        Row("A / D", "Run");
-        Row("F", "Jump. Tap for a short hop, hold for a full one. Again in the air to double jump");
-        Row("S in the air", "Fall fast");
-        Row("G", "Jab. Keep tapping for the combo. While running: sliding tackle. In the air: aerials");
-        Row("Tap a direction with G", "Smash attack. Keep G held to charge it");
-        Row("Hold Shift + direction, G", "Gentler tilt attack. For up and down you can also just hold W or S first");
-        Row("H", "Dazzle     Side + H: stag     Up + H: lasso recovery     Down + H: snare");
-        Row("R just before landing", "Recover on your feet after a big launch. Shields, grabs and dodges arrive in M2");
-        Row("F1  F2  F3  F4", "This help, feel panel, hitboxes, key tester");
-        Row("F5  F6  F7  F8", "Reset, reload data files, change the dummy, smooth motion");
-        Row("P, then N", "Pause, then step one frame at a time");
-        Row("F11", "Full screen on or off");
-        var r = new HBoxContainer(); v.AddChild(r);
-        Btn(r, "Play", ToggleHelp); Btn(r, "Quit", () => GetTree().Quit());
-    }
-
-    public void ToggleHelp() { help.Visible = !help.Visible; tester.Visible = false; Game.Keys.Clear(); }
-    public void TogglePanel() => panel.Visible = !panel.Visible;
-    public void ToggleKeyTester() { tester.Visible = !tester.Visible; tester.Reset(); help.Visible = false; Game.Keys.Clear(); }
-    public void Escape() { if (tester.Visible) tester.Visible = false; else ToggleHelp(); }
+    public void TogglePanel() { wantPanel = !wantPanel; Refresh(); }
+    bool wantPanel;
+    public void ToggleKeyTester() { tester.Visible = !tester.Visible; tester.Reset(); Game.Keys.Clear(); }
     public void Toast(string s, int frames = 130) { toast.Text = s; toastLeft = frames; }
 
     public void Tick()
     {
         if (toastLeft > 0 && --toastLeft == 0) toast.Text = "";
-        fps.Text = $"{Engine.GetFramesPerSecond():0} FPS" + (Game.Paused ? "   PAUSED (N steps one frame)" : "") + (Game.SlowBy > 1 ? $"   1/{Game.SlowBy} speed" : "");
+        fps.Text = $"{Engine.GetFramesPerSecond():0} FPS" + (Game.Paused ? "   PAUSED (F12 steps one frame)" : "") + (Game.SlowBy > 1 ? $"   1/{Game.SlowBy} speed" : "");
         if (tester.Visible) tester.QueueRedraw();
         string want = Game.ShowBoxes ? "Hitboxes: on" : "Hitboxes: off"; if (boxes.Text != want) boxes.Text = want;
     }
@@ -197,7 +172,8 @@ public sealed partial class Ui : Control
 public sealed partial class KeyTester : Control
 {
     public Main Game = null!;
-    public Font Bold = null!, Body = null!;
+    static Font Bold => Overlay.Bold;
+    static Font Body => Overlay.Body;
     int most;
     readonly bool[] done = new bool[Combos.Length];
 

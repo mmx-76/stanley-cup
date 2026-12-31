@@ -77,12 +77,16 @@ public sealed partial class Fx : Node3D
                 case Ev.Bonk: Dust(e.Pos, 9); break;
                 case Ev.ChargeFull: for (int i = 0; i < 12; i++) { float a = i * MathF.Tau / 12; Add(p + new Vector3(MathF.Cos(a), 1 + MathF.Sin(a), 0), new(-MathF.Cos(a) * 3, -MathF.Sin(a) * 3, 0), Vector3.One * 0.08f, 16, new(1, 0.85f, 0.3f)); } break;
                 case Ev.Spawn: case Ev.Vanish: Dust(e.Pos, 7); break;
-                case Ev.Swing when e.Text == "special_neutral":
+                case Ev.Swing when e.Text == "special_neutral" && w.Fighters[e.Fighter].Def.Name == "Perfect Tom":
                 {
                     int f = w.Fighters[e.Fighter].Facing;
                     for (int i = 0; i < 16; i++) { float a = R(-0.5f, 0.35f); Add(new(e.Pos.X + 0.4f * f, e.Pos.Y + 1.6f, 0.4f), new(MathF.Cos(a) * R(4, 12) * f, MathF.Sin(a) * R(3, 9), 0), Vector3.One * 0.05f * R(1, 2), R(14, 24), new(1, 0.98f, R(0.5f, 1))); }
                     break;
                 }
+                case Ev.Block: for (int i = 0; i < 6; i++) { float a = R(0, 6.28f); Add(p, new(MathF.Cos(a) * 5, MathF.Sin(a) * 5, 0), Vector3.One * 0.07f, 10, new(0.8f, 0.95f, 1)); } break;
+                case Ev.ShieldBreak: for (int i = 0; i < 26; i++) { float a = i * MathF.Tau / 26; Add(p + new Vector3(0, 0.6f, 0), new(MathF.Cos(a) * R(5, 11), MathF.Sin(a) * R(5, 11), 0), new(0.16f, 0.09f, 0.03f), R(18, 32), new(0.6f, 0.9f, 1), 0, 0.92f, new(0, 0, Mathf.RadToDeg(a))); } break;
+                case Ev.Reflect: for (int i = 0; i < 10; i++) { float a = i * MathF.Tau / 10; Add(p, new(MathF.Cos(a) * 7, MathF.Sin(a) * 7, 0), Vector3.One * 0.08f, 12, new(1, 0.95f, 0.5f)); } break;
+                case Ev.Grab: case Ev.Ledge: Add(p, default, Vector3.One * 0.16f, 8, new(1, 1, 0.8f, 0.9f), 0.8f); break;
                 case Ev.Ko: KoBlast(e.Pos, w.Stage); break;
             }
         }
@@ -92,7 +96,7 @@ public sealed partial class Fx : Node3D
             if (f.State == State.Hitstun && f.Hitstop == 0 && sp > 14)
             {
                 float s = Math.Clamp(sp / 90, 0.16f, 0.5f);
-                Add(new(f.Pos.X, f.Pos.Y + 1, -0.35f), new(R(-0.6f, 0.6f), R(-0.6f, 0.6f), 0), Vector3.One * s, 26, f.Id == 0 ? new(1, 0.62f, 0.45f, 0.8f) : new(0.55f, 0.78f, 1, 0.8f));
+                Add(new(f.Pos.X, f.Pos.Y + 1, -0.35f), new(R(-0.6f, 0.6f), R(-0.6f, 0.6f), 0), Vector3.One * s, 26, Overlay.SideOf(f) with { A = 0.8f });
             }
         }
         for (int i = live.Count - 1; i >= 0; i--)
@@ -120,68 +124,84 @@ public sealed partial class Fx : Node3D
         for (int i = 0; i < 3; i++) Add(from + dir * i * 2, dir * 12, Vector3.One * (2.2f - i * 0.4f), 16 + i * 4, new(1, 1, 0.9f, 0.7f), 0.9f);
     }
 
-    // ---------------------------------------------------------------- stag and snare
-
-    public void DrawEntities(World w, float k)
+    /// The steam, paint, snow and so on that a move throws off while it is out.
+    public void Puffs(World w, IReadOnlyList<FighterView> views)
     {
-        foreach (var e in w.Entities) if (!models.ContainsKey(e)) models[e] = e.Def.Model == "stag" ? Stag() : Snare();
+        for (int i = 0; i < views.Count; i++)
+        {
+            var f = w.Fighters[i];
+            if (f.Hitstop > 0 || views[i].LookNow is not { Puff: not "" } look || f.Move is not { } m) continue;
+            int t = f.MoveFrame - m.Startup;
+            if (t < 0 || t > m.Active + 2) continue;
+            var h = m.Hits.FirstOrDefault(x => t >= x.From && t <= x.To) ?? m.Hits.FirstOrDefault();
+            float hx = h == null ? 0.7f : R(h.X, h.X2 ?? h.X), hy = h == null ? f.Def.Height * 0.6f : R(h.Y, h.Y2 ?? h.Y), r = h?.R ?? 0.4f;
+            int n = m.Active > 12 ? 1 : 3;
+            for (int k = 0; k < n; k++) Puff(look.Puff, new(f.Pos.X + hx * f.Facing + R(-r, r), f.Pos.Y + hy + R(-r, r), R(0.1f, 0.6f)), f.Facing, views[i].R.Swoosh, r);
+        }
+    }
+
+    void Puff(string kind, Vector3 p, int dir, Color own, float r)
+    {
+        float s = 0.6f + r;
+        switch (kind)
+        {
+            case "steam": Add(p, new(dir * R(0, 3), R(1, 4), 0), Vector3.One * R(0.12f, 0.26f) * s, R(16, 30), new(1, 1, 1, 0.8f), 1.1f); break;
+            case "mist": Add(p, new(R(-1, 1), R(0, 2), 0), Vector3.One * R(0.16f, 0.3f) * s, R(18, 34), new(0.62f, 0.5f, 0.85f, 0.75f), 0.9f); break;
+            case "foam": Add(p, new(dir * R(0, 5), R(2, 7), 0), Vector3.One * R(0.05f, 0.13f) * s, R(14, 26), rng.Next(3) == 0 ? new(1, 0.75f, 0.25f) : new(1, 0.98f, 0.88f), 0, 0.9f); break;
+            case "tea": Add(p, new(dir * R(0, 5), R(0, 5), 0), Vector3.One * R(0.05f, 0.12f) * s, R(12, 24), new(0.76f, 0.45f, 0.18f)); break;
+            case "water": Add(p, new(R(-8, 8), R(-1, 8), 0), Vector3.One * R(0.04f, 0.09f), R(12, 22), new(0.55f, 0.85f, 1)); break;
+            case "paint": Add(p, new(dir * R(0, 7), R(-1, 7), 0), Vector3.One * R(0.06f, 0.16f) * s, R(14, 28), rng.Next(4) == 0 ? new(1, 1, 1) : own); break;
+            case "snow": Add(p, new(-dir * R(-2, 6), R(1, 7), 0), Vector3.One * R(0.06f, 0.17f) * s, R(14, 30), rng.Next(3) == 0 ? new(0.75f, 0.92f, 1) : new(1, 1, 1)); break;
+            case "dust": Add(new(p.X, p.Y, p.Z), new(R(-4, 4), R(0.5f, 3), 0), Vector3.One * R(0.09f, 0.2f) * s, R(12, 24), new(0.95f, 0.9f, 0.78f, 0.85f)); break;
+            case "fire": Add(p, new(R(-2, 2), R(0, 4), 0), Vector3.One * R(0.09f, 0.22f) * s, R(10, 20), rng.Next(3) switch { 0 => new(1, 0.95f, 0.5f), 1 => new(1, 0.62f, 0.18f), _ => new(1, 0.36f, 0.14f) }); break;
+            case "spark": { float a = R(0, 6.28f); Add(p, new(MathF.Cos(a) * 9, MathF.Sin(a) * 9, 0), new(R(0.1f, 0.24f), 0.025f, 0.02f), R(6, 13), new(1, 0.92f, 0.45f), 0, 0.88f, new(0, 0, Mathf.RadToDeg(a))); break; }
+            case "data": Add(p, new(dir * R(0, 5), R(1, 5), 0), new(R(0.05f, 0.1f), R(0.05f, 0.1f), 0.05f), R(12, 24), rng.Next(3) == 0 ? new(1, 1, 1) : new(0.18f, 0.95f, 0.74f)); break;
+            case "star": Add(p, new(R(-4, 4), R(1, 6), 0), Vector3.One * R(0.05f, 0.11f), R(12, 24), new(1, 0.9f, 0.35f)); break;
+            case "fur": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.16f), 0.03f, 0.03f), R(14, 28), new(0.35f, 0.3f, 0.45f), 0, 0.88f, new(0, 0, R(0, 180))); break;
+            case "feather": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.15f), 0.04f, 0.02f), R(24, 44), new(1, 1, 1), 0, 0.92f, new(0, 0, R(0, 180))); break;
+            case "sleep": if (rng.Next(4) == 0) Add(p + new Vector3(0, 0.4f, 0), new(R(0, 1), 2, 0), Vector3.One * R(0.08f, 0.13f), 34, new(0.8f, 0.8f, 1, 0.8f), 0.8f, 0.97f); break;
+        }
+    }
+
+    // ---------------------------------------------------------------- projectiles and traps
+
+    public void DrawEntities(World w, float k, float time)
+    {
+        foreach (var e in w.Entities) if (!models.ContainsKey(e)) { var n = Props.Build(e.Def.Model, Own(e.Owner)) ?? Props.Build("tennis_ball", Colors.White)!; AddChild(n); models[e] = n; }
         foreach (var gone in models.Keys.Where(e => e.Dead || !w.Entities.Contains(e)).ToList()) { models[gone].QueueFree(); models.Remove(gone); }
         foreach (var (e, n) in models)
         {
             var back = e.Hitstop > 0 ? default : e.Vel / 60 * (k - 1);
-            n.Position = new(e.Pos.X + back.X, e.Pos.Y - (e.Def.Model == "snare" ? 0.1f : 0) + back.Y, 0);
-            n.RotationDegrees = new(0, e.Facing > 0 ? -18 : 198, 0);
-            if (e.Def.Model == "stag")
+            string id = e.Def.Model;
+            n.Position = new(e.Pos.X + back.X, e.Pos.Y - (id == "snare" ? 0.1f : id == "puddle" ? e.Def.Y - 0.02f : id == "stag" ? 0 : 0) + back.Y, 0);
+            float t = e.Age + k;
+            float pop = MathF.Min(1, e.Age / 5f);
+            n.Scale = Vector3.One * (e.Def.ArmDelay > 0 && !e.Armed ? 0.3f + 0.7f * e.Age / e.Def.ArmDelay : MathF.Max(0.05f, pop));
+            if (e.Def.Life - e.Age < 30 && e.Def.Speed == 0) n.Visible = e.Age % 6 < 4;
+            switch (id)
             {
-                float t = (e.Age + k) * 0.42f;
-                for (int i = 0; i < 4; i++) n.GetNode<Node3D>("leg" + i).RotationDegrees = new(0, 0, MathF.Sin(t + (i < 2 ? 0 : 2.2f) + i % 2 * 0.5f) * 48);
-                n.Position += new Vector3(0, MathF.Abs(MathF.Sin(t)) * 0.16f, 0);
-                float pop = MathF.Min(1, e.Age / 5f); n.Scale = Vector3.One * MathF.Max(0.05f, pop);
+                case "stag":
+                    n.RotationDegrees = new(0, e.Facing > 0 ? -18 : 198, 0);
+                    for (int i = 0; i < 4; i++) n.GetNode<Node3D>("leg" + i).RotationDegrees = new(0, 0, MathF.Sin(t * 0.42f + (i < 2 ? 0 : 2.2f) + i % 2 * 0.5f) * 48);
+                    n.Position += new Vector3(0, MathF.Abs(MathF.Sin(t * 0.42f)) * 0.16f, 0); break;
+                case "volleyball": case "spike_ball": case "tennis_ball": case "hairball": n.RotationDegrees = new(0, 0, -t * 14 * e.Facing); break;
+                case "top_hat": n.RotationDegrees = new(12, t * 26, 0); break;
+                case "saucer": n.RotationDegrees = new(8, t * 22, 0); break;
+                case "sugar_lump": n.RotationDegrees = new(0, 20, e.Grounded ? 0 : -t * 12 * e.Facing); break;
+                case "bat":
+                    n.RotationDegrees = new(0, e.Facing > 0 ? -20 : 200, 0); float w1 = MathF.Sin(t * 0.7f) * 46;
+                    n.GetNode<Node3D>("wingL").RotationDegrees = new(w1, 0, 0); n.GetNode<Node3D>("wingR").RotationDegrees = new(-w1, 0, 0); break;
+                case "drone": n.RotationDegrees = new(0, e.Facing > 0 ? -20 : 200, -10); break;
+                case "puddle": case "snare": break;
+                case "paintball": case "bottle_rocket": n.RotationDegrees = new(0, e.Vel.X >= 0 ? 0 : 180, Mathf.RadToDeg(MathF.Atan2(e.Vel.Y, MathF.Abs(e.Vel.X) + 0.01f))); break;
+                default: n.RotationDegrees = new(0, e.Facing > 0 ? -12 : 12, MathF.Sin(t * 0.2f) * 6); break;
             }
-            else n.Scale = Vector3.One * (e.Armed ? 1 : 0.3f + 0.7f * e.Age / e.Def.ArmDelay);
+            if (id == "bottle_rocket" && e.Hitstop == 0) Puff("fire", n.Position + new Vector3(-0.4f * e.Facing, 0, 0), e.Facing, Colors.White, 0);
         }
     }
 
-    Node3D Stag()
-    {
-        var n = new Node3D(); AddChild(n);
-        var coat = Mats.Make(new("a8622f")); var pale = Mats.Make(new("f0d2a4")); var horn = Mats.Make(new("f3e3bd"), 0.016f); var hoof = Mats.Make(new("3a2618")); var black = Mats.Make(new("1c1418"), 0); var white = Mats.Make(new("ffffff"), 0); var red = Mats.Make(new("e2402f"));
-        Mats.Capsule(n, coat, new(-0.15f, 0.98f, 0), 0.31f, 1.25f, new(0, 0, 90));
-        Mats.Ball(n, pale, new(0.36f, 0.95f, 0), new(0.26f, 0.30f, 0.26f));
-        Mats.Ball(n, pale, new(-0.80f, 1.12f, 0), new(0.13f, 0.17f, 0.10f), new(0, 0, 30));
-        Mats.Capsule(n, coat, new(0.55f, 1.32f, 0), 0.16f, 0.72f, new(0, 0, -38));
-        Mats.Ring(n, red, new(0.55f, 1.28f, 0), 0.19f, 0.05f, new(0, 0, -38));
-        Mats.Ball(n, coat, new(0.82f, 1.62f, 0), new(0.25f, 0.19f, 0.18f), new(0, 0, -14));
-        Mats.Ball(n, pale, new(1.04f, 1.54f, 0), new(0.15f, 0.12f, 0.13f));
-        Mats.Ball(n, black, new(1.17f, 1.58f, 0), new(0.05f, 0.045f, 0.06f));
-        foreach (int s in new[] { -1, 1 })
-        {
-            Mats.Ball(n, white, new(0.94f, 1.71f, 0.12f * s), new(0.05f, 0.07f, 0.05f));
-            Mats.Ball(n, black, new(0.98f, 1.71f, 0.14f * s), new(0.022f, 0.035f, 0.025f));
-            Mats.Ball(n, coat, new(0.68f, 1.76f, 0.22f * s), new(0.06f, 0.05f, 0.14f), new(-20 * s, 0, 0));
-            Mats.Capsule(n, horn, new(0.66f, 2.02f, 0.22f * s), 0.035f, 0.62f, new(28 * s, 0, 16));
-            Mats.Capsule(n, horn, new(0.80f, 2.06f, 0.27f * s), 0.03f, 0.34f, new(20 * s, 0, -46));
-            Mats.Capsule(n, horn, new(0.74f, 2.28f, 0.36f * s), 0.03f, 0.34f, new(40 * s, 0, -40));
-            Mats.Capsule(n, horn, new(0.52f, 2.28f, 0.36f * s), 0.03f, 0.30f, new(30 * s, 0, 40));
-        }
-        for (int i = 0; i < 4; i++)
-        {
-            var leg = new Node3D { Name = "leg" + i, Position = new(i < 2 ? 0.30f : -0.60f, 0.86f, i % 2 == 0 ? 0.16f : -0.16f) }; n.AddChild(leg);
-            Mats.Capsule(leg, coat, new(0, -0.33f, 0), 0.075f, 0.76f);
-            Mats.Ball(leg, hoof, new(0.02f, -0.76f, 0), new(0.10f, 0.08f, 0.09f));
-        }
-        return n;
-    }
+    public List<Color> Colours = [];     // each fighter's own effect colour
+    Color Own(int i) => i >= 0 && i < Colours.Count ? Colours[i] : Colors.White;
 
-    Node3D Snare()
-    {
-        var n = new Node3D(); AddChild(n);
-        var rope = Mats.Make(new("e0b65e"), 0.016f); var peg = Mats.Make(new("7a4a25"), 0.016f);
-        Mats.Ring(n, rope, new(0, 0.06f, 0), 0.46f, 0.04f);
-        Mats.Ball(n, rope, new(0.46f, 0.08f, 0), Vector3.One * 0.08f);
-        Mats.Cone(n, peg, new(-0.56f, 0.12f, 0), 0.03f, 0.06f, 0.32f, new(0, 0, 14));
-        return n;
-    }
-
-    public void Clear() { foreach (var n in models.Values) n.QueueFree(); models.Clear(); }
+    public void Clear() { foreach (var n in models.Values) n.QueueFree(); models.Clear(); foreach (var b in live) { b.Node.Visible = false; spare.Push(b); } live.Clear(); }
 }

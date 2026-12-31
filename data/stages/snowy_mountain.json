@@ -1,0 +1,14 @@
+{
+  "name": "Snowy mountain",
+  "left": -9, "right": 9, "top": 0, "bottom": -3,
+  "platforms": [
+    { "left": -5.8, "right": -2.8, "y": 2.5, "model": "ledge" },
+    { "left": 2.8, "right": 5.8, "y": 2.5, "model": "ledge" },
+    // The chairlift travels right to left for ever
+    { "left": -1.3, "right": 1.3, "y": 5.0, "swingX": -17, "swingY": 0.8, "period": 1500, "loop": true, "model": "chair" },
+    { "left": -1.3, "right": 1.3, "y": 5.0, "swingX": -17, "swingY": 0.8, "period": 1500, "phase": 0.5, "loop": true, "model": "chair" }
+  ],
+  "blastLeft": -19, "blastRight": 19, "blastTop": 14.5, "blastBottom": -9,
+  "spawns": [ -4, 4 ],
+  "respawnHeight": 6
+}

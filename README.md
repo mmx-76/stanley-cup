@@ -7,6 +7,7 @@ A local platform fighter for 2 to 4 players on one Windows PC. Godot 4.8 and C#.
 | `core` | The fight rules. No graphics, so the game and the balance simulator share them |
 | `game` | Graphics, sound, camera, controls and menus |
 | `data` | Every stat, hitbox, frame number, pose and key, as editable text files |
+| `sim` | Plays thousands of computer matches without graphics, for balance (`scripts\balance.ps1`) |
 | `tests` | Plays every move and checks its numbers |
 | `docs` | What to try in each build, and the assumptions log |
 

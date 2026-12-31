@@ -13,7 +13,8 @@ if ($LASTEXITCODE -or -not (Test-Path "$out\StanleyCup.exe")) { Write-Host 'Expo
 # The data files sit next to the .exe so they can be edited. Saved presets in .\saves are left alone.
 if (Test-Path "$out\data") { Remove-Item "$out\data" -Recurse -Force }
 Copy-Item "$root\data" "$out\data" -Recurse
-Copy-Item "$root\docs\PLAYTEST-M1.md" "$out\WHAT TO TRY.txt" -ErrorAction SilentlyContinue
+$notes = Get-ChildItem "$root\docs\PLAYTEST-M*.md" | Sort-Object LastWriteTime | Select-Object -Last 1
+Copy-Item $notes.FullName "$out\WHAT TO TRY.txt"
 $tests.WaitForExit(); Get-Content "$root\build\tests.txt" | Select-Object -Last 3
 if ($tests.ExitCode) { Select-String "$root\build\tests.txt" -Pattern 'FAIL'; Write-Host 'Tests failed'; exit 1 }
 Write-Host "Built $out\StanleyCup.exe"

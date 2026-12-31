@@ -7,7 +7,7 @@
     <RootNamespace>StanleyCup</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="core/**;tests/**;tools/**;build/**" />
+    <Compile Remove="core/**;sim/**;tests/**;tools/**;build/**" />
     <ProjectReference Include="core/StanleyCup.Core.csproj" />
   </ItemGroup>
 </Project>

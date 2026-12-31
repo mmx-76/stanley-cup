@@ -4,74 +4,119 @@ using StanleyCup.Core;
 
 namespace StanleyCup;
 
+public enum Mode { Menu, Fight, Practice }
+
+/// One of the four places on the Champion Selection screen.
+public sealed class Slot
+{
+    public bool On, Ready;
+    public int Device = -1;      // which controls a person is using, or -1
+    public int Cpu;              // 0 for a person, 1 to 9 for a computer player
+    public string Fighter = "perfect_tom";
+    public int Team;
+    public string Name = "";     // a saved player, or empty
+}
+
+public sealed class Settings
+{
+    public string Feel { get; set; } = "Balanced";
+    public bool SmoothMotion { get; set; }
+    public float Volume { get; set; } = 0.8f;
+    public float Music { get; set; } = 0.6f;
+    public bool Timed { get; set; }
+    public bool Teams { get; set; }
+    public bool TeamDamage { get; set; }
+    public bool Items { get; set; }
+    public bool Hazards { get; set; }
+    public int Lives { get; set; } = 3;
+    public int Minutes { get; set; } = 8;
+}
+
+/// Runs the game: menus on top of a background fight, matches, and the practice yard.
 public sealed partial class Main : Node3D
 {
+    public static readonly string[] Roster = ["cal", "mr_pog", "gantry", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "kettle"];
+    public static readonly string[] StageIds = ["snowy_mountain", "village_fete", "night_dockyard", "practice_yard"];
+
     public World World = null!;
+    public Match? Match;
     public GameData Data = null!;
     public Controls Keys = null!;
     public Practice Practice = new();
     public Camera3D Cam = null!;
     public Sfx Sfx = null!;
     public FeelDef Feel = null!;
-    public bool ShowBoxes, Paused, SmoothMotion;
+    public Settings Prefs = new();
+    public Mode Mode;
+    public readonly Slot[] Slots = [new(), new() { Team = 1 }, new(), new() { Team = 1 }];
+    public Slot[] Playing = [];          // the slots in the current match, in fighter order
+    public string StageId = "practice_yard";
+    public bool ShowBoxes, Paused;
     public int SlowBy = 1;
     public string DataDir = "", SaveDir = "";
+    public Dictionary<string, Dictionary<string, Look>> Looks = [];
     public event Action? FeelChanged;
 
-    StageView stage = null!;
+    StageView? stage;
     Fx fx = null!;
-    Ui ui = null!;
-    Overlay overlay = null!;
-    PoseBook poses = null!;
-    readonly List<FighterView> views = [];
-    readonly InputFrame[] inputs = new InputFrame[2];
+    public Ui Ui = null!;
+    public Overlay Overlay = null!;
+    public Screens Screens = null!;
+    readonly Dictionary<string, PoseBook> books = [];
+    public readonly List<FighterView> Views = [];
+    readonly InputFrame[] inputs = new InputFrame[4];
     int slowCount;
     bool stepOnce;
     float shake, time;
-    int koFrames;
+    int koFrames, endHold;
     Vector3 koAt, camPos = new(0, 2.6f, 20), lastCam = new(0, 2.6f, 20);
     SelfTest? test;
+    readonly Random rng = new();
     public (Vector3 from, Vector3 to)? CloseUp;   // used by the self-test for portraits
-
-    sealed class Settings { public string Feel { get; set; } = "Balanced"; public bool SmoothMotion { get; set; } public float Volume { get; set; } = 0.8f; }
+    public bool Testing => test != null;
 
     public override void _Ready()
     {
         bool editor = OS.HasFeature("editor");
         string home = editor ? ProjectSettings.GlobalizePath("res://") : Path.GetDirectoryName(OS.GetExecutablePath())!;
         DataDir = Path.Combine(home, "data");
-        SaveDir = Path.Combine(home, "saves");
+        var args = OS.GetCmdlineUserArgs();
+        int t = Array.IndexOf(args, "--selftest");
+        // The self-test never touches real saves
+        SaveDir = t >= 0 ? Path.Combine(t + 1 < args.Length ? args[t + 1] : home, "saves_" + (t + 2 < args.Length ? args[t + 2] : "all")) : Path.Combine(home, "saves");
         Engine.MaxFps = 60;
         Input.UseAccumulatedInput = false;
 
         Cam = new Camera3D { Fov = 36, Position = new(0, 2.6f, 20), Current = true }; AddChild(Cam);
         AddChild(Sfx = new Sfx());
-        try
-        {
-            Data = GameData.Load(DataDir);
-            Keys = new Controls(Path.Combine(DataDir, "controls.json"));
-            poses = new PoseBook(Path.Combine(DataDir, "poses", "perfect_tom.json"));
-        }
+        try { ReadData(); }
         catch (Exception e)
         {
             GD.PrintErr(e.Message);
-            OS.Alert("A data file could not be read:\n\n" + e.Message, "Stanley Cup");
+            if (t < 0) OS.Alert("A data file could not be read:\n\n" + e.Message, "Stanley Cup");
             GetTree().Quit(1); SetProcess(false); SetPhysicsProcess(false); return;
         }
         LoadSaved();
-        var st = Data.Stages["practice_yard"];
-        AddChild(stage = new StageView()); stage.Build(st);
         AddChild(fx = new Fx());
         var layer = new CanvasLayer(); AddChild(layer);
-        layer.AddChild(overlay = new Overlay { Game = this });
-        layer.AddChild(ui = new Ui { Game = this });
-        overlay.Bold = ui.Bold; overlay.Body = ui.Body;
-        NewWorld();
-
-        var args = OS.GetCmdlineUserArgs();
-        int t = Array.IndexOf(args, "--selftest");
-        if (t >= 0) AddChild(test = new SelfTest { Game = this, UiPanel = ui, OutDir = t + 1 < args.Length ? args[t + 1] : SaveDir, Part = t + 2 < args.Length ? args[t + 2] : "all" });
+        layer.AddChild(Overlay = new Overlay { Game = this });
+        layer.AddChild(Screens = new Screens { Game = this });
+        layer.AddChild(Ui = new Ui { Game = this });
+        Input.JoyConnectionChanged += PadChanged;
+        if (t >= 0) AddChild(test = new SelfTest { Game = this, OutDir = t + 1 < args.Length ? args[t + 1] : SaveDir, Part = t + 2 < args.Length ? args[t + 2] : "all" });
+        ToMenu();
     }
+
+    void ReadData()
+    {
+        Data = GameData.Load(DataDir);
+        Keys = new Controls(Path.Combine(DataDir, "controls.json"), Path.Combine(SaveDir, "controls.json"));
+        Looks = GameData.Read<Dictionary<string, Dictionary<string, Look>>>(Path.Combine(DataDir, "looks.json"));
+        books.Clear();
+        foreach (var id in Roster) books[id] = new PoseBook(Path.Combine(DataDir, "poses"), id);
+    }
+
+    public PoseBook Book(string fighter) => books[fighter];
 
     // ---------------------------------------------------------------- settings and presets
 
@@ -85,23 +130,23 @@ public sealed partial class Main : Node3D
         {
             if (Directory.Exists(CustomDir))
                 foreach (var f in Directory.GetFiles(CustomDir, "*.json")) Data.Feels["custom/" + Path.GetFileNameWithoutExtension(f)] = GameData.Read<FeelDef>(f);
-            if (File.Exists(SettingsPath))
-            {
-                var s = GameData.Read<Settings>(SettingsPath);
-                Feel = (Data.Feels.Values.FirstOrDefault(f => f.Name == s.Feel) ?? Feel).Clone();
-                SmoothMotion = s.SmoothMotion; Sfx.Volume = s.Volume;
-            }
+            if (File.Exists(SettingsPath)) Prefs = GameData.Read<Settings>(SettingsPath);
+            Feel = (Data.Feels.Values.FirstOrDefault(f => f.Name == Prefs.Feel) ?? Feel).Clone();
         }
-        catch (Exception e) { GD.PrintErr("Saved settings ignored: " + e.Message); }
-        ApplySmooth();
+        catch (Exception e) { GD.PrintErr("Saved settings ignored: " + e.Message); Prefs = new(); }
+        ApplySettings();
     }
+
+    public void ApplySettings() { Engine.MaxFps = Prefs.SmoothMotion ? 0 : 60; Sfx.Volume = Prefs.Volume; }
 
     public void SaveSettings()
     {
-        if (test != null) return;
+        Prefs.Feel = Feel.Name; ApplySettings();
         Directory.CreateDirectory(SaveDir);
-        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new Settings { Feel = Feel.Name, SmoothMotion = SmoothMotion, Volume = Sfx.Volume }, GameData.Json));
+        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(Prefs, GameData.Json));
     }
+
+    public MatchRules Rules() => new() { Timed = Prefs.Timed, Teams = Prefs.Teams, TeamDamage = Prefs.TeamDamage, Items = Prefs.Items, Hazards = Prefs.Hazards, Lives = Prefs.Lives, Minutes = Prefs.Minutes };
 
     public void PickFeel(string id) { Feel = Data.Feels[id].Clone(); World.Feel = Feel; FeelChanged?.Invoke(); SaveSettings(); }
 
@@ -119,92 +164,202 @@ public sealed partial class Main : Node3D
         return null;
     }
 
-    public void ToggleSmooth() { SmoothMotion = !SmoothMotion; ApplySmooth(); SaveSettings(); ui.Toast(SmoothMotion ? "Smooth motion on" : "Smooth motion off: locked to 60 FPS"); }
-    void ApplySmooth() => Engine.MaxFps = SmoothMotion ? 0 : 60;
+    public void ToggleSmooth() { Prefs.SmoothMotion = !Prefs.SmoothMotion; SaveSettings(); }
+    public static void ToggleFullScreen() => DisplayServer.WindowSetMode(DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen);
 
-    // ---------------------------------------------------------------- the fight
+    // ---------------------------------------------------------------- starting things
+
+    /// Main menu, with four computer players fighting behind it.
+    public void ToMenu()
+    {
+        Mode = Mode.Menu; Paused = false; SlowBy = 1; ShowBoxes = false;
+        Demo();
+        Screens.Go(Page.Main);
+        Ui.Refresh();
+    }
+
+    void Demo()
+    {
+        var pick = Roster.OrderBy(_ => rng.Next()).Take(4).Select((f, i) => new Slot { On = true, Cpu = 7, Fighter = f, Team = i }).ToArray();
+        Begin(pick, new MatchRules(), StageIds[rng.Next(3)], rng.Next());
+        while (Match!.Phase == Phase.Countdown) Match.Step(default);
+    }
+
+    void Begin(Slot[] slots, MatchRules rules, string stageId, int seed)
+    {
+        Playing = slots;
+        Match = new Match(Data, rules, stageId, "balanced", slots.Select((s, i) => new Entrant { Fighter = s.Fighter, Name = NameOf(s, i), Team = s.Team, Cpu = s.Cpu }).ToArray(), seed);
+        World = Match.World; World.Feel = Feel;
+        ShowWorld(stageId, slots, rules.Teams);
+    }
+
+    public string NameOf(Slot s, int i) => s.Cpu > 0 ? $"CPU {s.Cpu}" : s.Name != "" ? s.Name : $"Player {Array.IndexOf(Slots, s) switch { -1 => i, var k => k } + 1}";
+
+    void ShowWorld(string stageId, Slot[] slots, bool teams)
+    {
+        if (stage == null || stage.Id != stageId) { stage?.QueueFree(); AddChild(stage = new StageView()); stage.Build(stageId, Data.Stages[stageId]); }
+        StageId = stageId;
+        foreach (var v in Views) v.QueueFree();
+        Views.Clear(); fx.Clear(); koFrames = endHold = 0;
+        for (int i = 0; i < 4; i++) Overlay.Side[i] = Overlay.Palette[i < slots.Length && teams ? slots[i].Team : i];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            int skin = slots.Take(i).Count(s => s.Fighter == slots[i].Fighter);
+            var v = new FighterView(); AddChild(v);
+            v.Setup(World.Fighters[i], slots[i].Fighter, books[slots[i].Fighter], Looks.GetValueOrDefault(slots[i].Fighter) ?? [], skin, Overlay.Side[i]);
+            Views.Add(v);
+        }
+        fx.Colours = Views.Select(v => v.R.Swoosh).ToList();
+        Overlay.NewFight(slots.Select(s => (s.Fighter, slots.TakeWhile(x => x != s).Count(x => x.Fighter == s.Fighter))).ToArray());
+        for (int i = 0; i < 200; i++) MoveCamera();
+        lastCam = camPos;
+    }
+
+    public void StartMatch(string stageId)
+    {
+        Mode = Mode.Fight; Paused = false;
+        Begin(Slots.Where(s => s.On).ToArray(), Rules(), stageId, test != null ? 12345 : rng.Next());
+        Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
+    }
+
+    public void Rematch() => StartMatch(StageId);
+
+    /// The practice yard: slot 1 against a dummy that uses slot 2's fighter.
+    public void StartPractice()
+    {
+        Mode = Mode.Practice; Paused = false; Match = null;
+        if (Slots[0].Device < 0) Slots[0].Device = 0;
+        NewWorld(); Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
+    }
 
     public void NewWorld()
     {
+        if (Mode != Mode.Practice) return;
         bool plats = World?.PlatformsOn ?? false;
-        var tom = Data.Fighters["perfect_tom"];
-        World = new World(Data.Rules, Feel, Data.Stages["practice_yard"], tom, tom) { PlatformsOn = plats };
-        foreach (var v in views) v.QueueFree();
-        views.Clear(); fx.Clear();
-        foreach (var f in World.Fighters) { var v = new FighterView(); AddChild(v); v.Setup(f, poses, f.Id == 1); views.Add(v); }
+        World = new World(Data.Rules, Feel, Data.Stages["practice_yard"], Data.Fighters[Slots[0].Fighter], Data.Fighters[Slots[1].Fighter]) { PlatformsOn = plats };
+        Playing = [Slots[0], Slots[1]];
         if (Practice.HoldDamage is float d) World.Fighters[1].Damage = d;
-        stage.ShowPlatforms(plats);
+        ShowWorld("practice_yard", Playing, false);
     }
 
     public void SetPlatforms(bool on)
     {
-        World.PlatformsOn = on; stage.ShowPlatforms(on);
+        World.PlatformsOn = on;
         if (!on) foreach (var f in World.Fighters) if (f.OnPlatform != null) f.Place(f.Pos + new System.Numerics.Vector2(0, 0.01f), f.Facing);
     }
 
     public void Reload()
     {
+        var (d, k, l) = (Data, Keys, Looks);
         try
         {
-            var d = GameData.Load(DataDir); var k = new Controls(Path.Combine(DataDir, "controls.json")); var p = new PoseBook(Path.Combine(DataDir, "poses", "perfect_tom.json"));
-            foreach (var (id, f) in Data.Feels) if (id.StartsWith("custom/")) d.Feels[id] = f;
-            Data = d; Keys = k; poses = p;
+            ReadData();
+            foreach (var (id, f) in d.Feels) if (id.StartsWith("custom/")) Data.Feels[id] = f;
             var same = Data.Feels.Values.FirstOrDefault(f => f.Name == Feel.Name); if (same != null) Feel = same.Clone();
-            NewWorld(); FeelChanged?.Invoke(); ui.Toast("Data files reloaded");
+            NewWorld(); FeelChanged?.Invoke(); Ui.Toast("Data files reloaded");
         }
-        catch (Exception e) { ui.Toast("Not reloaded. " + e.Message, 420); }
+        catch (Exception e) { (Data, Keys, Looks) = (d, k, l); foreach (var id in Roster) if (!books.ContainsKey(id)) books[id] = new PoseBook(Path.Combine(DataDir, "poses"), id); Ui.Toast("Not reloaded. " + e.Message, 420); }
     }
+
+    // ---------------------------------------------------------------- input
+
+    void PadChanged(long device, bool connected)
+    {
+        if (!connected) Keys.Unplugged((int)device);
+        Screens.PadChanged((int)device + 2, connected);
+        if (!connected && Mode != Mode.Menu && Screens.Page == Page.None && Playing.Any(s => s.Cpu == 0 && s.Device == device + 2)) { Screens.Go(Page.Pause); Screens.LostPad = (int)device + 2; }
+    }
+
+    /// The self-test pretends to pull a cable out.
+    public void FakePad(int device, bool connected) { if (connected) Controls.Fake.Add(device); else Controls.Fake.Remove(device); PadChanged(device, connected); }
 
     public override void _Input(InputEvent e)
     {
-        if (e is not InputEventKey k || Keys == null) return;
-        if (ui.Typing) { Keys.Clear(); return; }
+        if (Keys == null) return;
+        if (Screens.Capture(e)) { GetViewport().SetInputAsHandled(); return; }
+        if (e is InputEventJoypadButton or InputEventJoypadMotion) { Keys.OnPad(e); return; }
+        if (e is not InputEventKey k) return;
+        if (Ui.Typing) { Keys.Clear(); return; }
         Keys.OnKey(k);
         if (!k.Pressed || k.Echo) return;
-        switch (k.PhysicalKeycode != Key.None ? k.PhysicalKeycode : k.Keycode)
+        var key = k.PhysicalKeycode != Key.None ? k.PhysicalKeycode : k.Keycode;
+        if (key == Key.F11) ToggleFullScreen();
+        if (key == Key.F4) Ui.ToggleKeyTester();
+        if (Mode != Mode.Practice || Screens.Page != Page.None) return;
+        switch (key)
         {
-            case Key.F1: ui.ToggleHelp(); break;
-            case Key.F2: ui.TogglePanel(); break;
+            case Key.F1: Screens.Go(Page.Moves); break;
+            case Key.F2: Ui.TogglePanel(); break;
             case Key.F3: ShowBoxes = !ShowBoxes; break;
-            case Key.F4: ui.ToggleKeyTester(); break;
             case Key.F5: NewWorld(); break;
             case Key.F6: Reload(); break;
-            case Key.F7: Practice.Mode = (DummyMode)(((int)Practice.Mode + 1) % 3); ui.Refresh(); ui.Toast("Dummy: " + Ui.DummyName(Practice.Mode)); break;
-            case Key.F8: ToggleSmooth(); ui.Refresh(); break;
-            case Key.P: Paused = !Paused; break;
-            case Key.N: if (Paused) stepOnce = true; break;
-            case Key.F11: DisplayServer.WindowSetMode(DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen); break;
-            case Key.Escape: ui.Escape(); break;
+            case Key.F7: Practice.Mode = (DummyMode)(((int)Practice.Mode + 1) % Ui.DummyNames.Length); Ui.Refresh(); Ui.Toast("Dummy: " + Ui.DummyNames[(int)Practice.Mode]); break;
+            case Key.F8: ToggleSmooth(); Ui.Refresh(); break;
+            case Key.F9: SlowBy = SlowBy == 1 ? 2 : SlowBy == 2 ? 4 : 1; Ui.Refresh(); break;
+            case Key.F10: Paused = !Paused; break;
+            case Key.F12: if (Paused) stepOnce = true; break;
         }
     }
 
-    public override void _Notification(int what) { if (what == NotificationWMWindowFocusOut) Keys?.Clear(); }
+    public override void _Notification(int what) { if (what == NotificationWMWindowFocusOut && test == null) { Keys?.Clear(); if (Mode == Mode.Fight && Screens.Page == Page.None && Match?.Phase != Phase.Over) Screens.Go(Page.Pause); } }
+
+    // ---------------------------------------------------------------- one fight frame
 
     public override void _PhysicsProcess(double delta)
     {
+        if (World == null) return;
         lastCam = camPos;
-        bool run = !Paused || stepOnce;
+        var nav = Keys.TakeNav();
+        if (Ui.Blocking) { if (nav.Any(n => n.Device < 0 && n.Kind == Nav.Back)) Ui.ToggleKeyTester(); }
+        else if (Screens.Page != Page.None) foreach (var n in nav) Screens.Press(n);
+        else if (nav.Any(n => n.Device < 0 && n.Kind == Nav.Back || n.Device >= 2 && n.Kind == Nav.Start)) Screens.Go(Page.Pause);
+
+        bool run = Mode == Mode.Menu ? Screens.Demo : Screens.Page == Page.None && !Ui.Blocking && (!Paused || stepOnce);
         if (run && SlowBy > 1 && ++slowCount % SlowBy != 0 && !stepOnce) run = false;
+        if (endHold > 0 && --endHold % 3 != 0) run = false;      // slow motion on the last KO
         stepOnce = false;
-        if (run && !ui.Blocking)
-        {
-            inputs[0] = Keys.Read(0);
-            inputs[1] = Practice.Mode == DummyMode.Player2 ? Keys.Read(1) : Practice.Think(World, World.Fighters[1]);
-            World.Step(inputs);
-            Practice.AfterStep(World.Fighters[1]);
-            foreach (var v in views) v.Tick(World.Events);
-            fx.OnEvents(World); Sfx.OnEvents(World); overlay.Tick(World);
-            foreach (var e in World.Events)
-            {
-                if (e.Type == Ev.Hit) shake = MathF.Max(shake, e.Value * 0.011f);
-                if (e.Type == Ev.Ko) { shake = 0.85f; koFrames = 30; koAt = new(e.Pos.X, e.Pos.Y, 0); }
-            }
-            Keys.EndFrame();
-        }
-        else if (ui.Blocking) Keys.EndFrame();
+        if (run) StepFight();
+        Keys.EndFrame();
         MoveCamera();
-        ui.Tick();
+        Ui.Tick(); Screens.Tick(); Overlay.Clock++;
         test?.Tick();
+    }
+
+    void StepFight()
+    {
+        for (int i = 0; i < Playing.Length; i++) inputs[i] = Playing[i].Cpu == 0 ? Keys.Read(Playing[i].Device) : default;
+        if (Match != null)
+        {
+            var was = Match.Phase;
+            Match.Step(inputs.AsSpan(0, Playing.Length));
+            if (Match.Phase == Phase.Over && was != Phase.Over)
+            {
+                endHold = 60;
+                for (int i = 0; i < Views.Count; i++) { Views[i].Won = Match.Tallies[i].Place == 1; Views[i].Lost = !Views[i].Won; }
+            }
+            if (Mode == Mode.Fight) Overlay.Phase(was, Match);
+        }
+        else
+        {
+            if (Practice.Mode != DummyMode.Player2) inputs[1] = Practice.Think(World, World.Fighters[1]);
+            else inputs[1] = Keys.Read(Slots[0].Device == 1 ? 0 : 1);
+            World.Step(inputs.AsSpan(0, 2));
+            Practice.AfterStep(World.Fighters[1]);
+        }
+        foreach (var v in Views) v.Tick(World.Events);
+        fx.OnEvents(World); fx.Puffs(World, Views);
+        if (Mode != Mode.Menu) Sfx.OnEvents(World);
+        Overlay.Tick(World);
+        foreach (var e in World.Events)
+        {
+            if (e.Type == Ev.Hit) shake = MathF.Max(shake, e.Value * 0.011f);
+            if (e.Type == Ev.ShieldBreak) shake = MathF.Max(shake, 0.4f);
+            if (e.Type == Ev.Ko) { shake = 0.85f; koFrames = 30; koAt = new(e.Pos.X, e.Pos.Y, 0); }
+        }
+        if (Match is { Done: true })
+        {
+            if (Mode == Mode.Menu) Demo(); else Screens.Finished(Match);
+        }
     }
 
     void MoveCamera()
@@ -213,7 +368,7 @@ public sealed partial class Main : Node3D
         Vector2 lo = new(1e9f, 1e9f), hi = new(-1e9f, -1e9f);
         foreach (var f in World.Fighters)
         {
-            if (f.State == State.Dead) continue;
+            if (f.State is State.Dead or State.Out) continue;
             // Look slightly ahead of fast movement so launched fighters stay in view
             var ahead = f.Pos + (f.Vel + f.Launch) * 0.06f;
             float x = Math.Clamp(ahead.X, s.BlastLeft + 2.5f, s.BlastRight - 2.5f), y = Math.Clamp(ahead.Y + 1, s.BlastBottom + 3, s.BlastTop - 2);
@@ -221,16 +376,17 @@ public sealed partial class Main : Node3D
         }
         if (lo.X > hi.X) { lo = new(-3, 1); hi = new(3, 2); }
         var mid = (lo + hi) / 2; var size = hi - lo;
-        float aspect = 16f / 9f;
-        float height = MathF.Max((size.X + 7.5f) / aspect, size.Y + 5.2f);
-        height = Math.Clamp(height, 7.4f, 24);
+        const float aspect = 16f / 9f;
+        float height = Math.Clamp(MathF.Max((size.X + 7.5f) / aspect, size.Y + 5.2f), 7.4f, 24);
+        if (Mode == Mode.Menu) height = 15;
         float dist = height / (2 * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)));
-        var want = new Vector3(mid.X * 0.9f, MathF.Max(mid.Y * 0.85f + 0.75f, -2.5f), dist);
+        // The number panels cover the bottom of the picture, so the view sits a little low
+        var want = new Vector3(mid.X * 0.9f, MathF.Max(mid.Y * 0.85f + 0.75f - height * 0.035f, -2.5f), dist);
         float speed = want.Z > camPos.Z ? 0.16f : 0.07f;
         if (koFrames > 0)
         {
             koFrames--;
-            if (koFrames > 8) { want = new Vector3(Mathf.Lerp(want.X, koAt.X, 0.5f), Mathf.Lerp(want.Y, koAt.Y, 0.35f), want.Z * 0.72f); speed = 0.2f; }
+            if (koFrames > 8 && World.Fighters.Count(f => f.State != State.Out) <= 2) { want = new Vector3(Mathf.Lerp(want.X, koAt.X, 0.5f), Mathf.Lerp(want.Y, koAt.Y, 0.35f), want.Z * 0.72f); speed = 0.2f; }
         }
         camPos = camPos.Lerp(want, speed);
         shake *= 0.86f;
@@ -238,19 +394,20 @@ public sealed partial class Main : Node3D
 
     public override void _Process(double delta)
     {
-        if (World == null || views.Count == 0) return;
+        if (World == null || Views.Count == 0) return;
         time += (float)delta;
-        float k = SmoothMotion && !Paused && SlowBy == 1 ? (float)Engine.GetPhysicsInterpolationFraction() : 1;
-        foreach (var v in views) v.Draw(k, time);
-        fx.DrawEntities(World, k);
+        float k = Prefs.SmoothMotion && !Paused && SlowBy == 1 && Screens.Page == Page.None ? (float)Engine.GetPhysicsInterpolationFraction() : 1;
+        foreach (var v in Views) v.Draw(k, time);
+        stage?.Follow(World, k);
+        fx.DrawEntities(World, k, time);
         var c = lastCam.Lerp(camPos, k);
-        var jolt = shake > 0.01f ? new Vector3(MathF.Sin(time * 91) * shake, MathF.Cos(time * 113) * shake, 0) : default;
+        var jolt = shake > 0.01f && Mode != Mode.Menu ? new Vector3(MathF.Sin(time * 91) * shake, MathF.Cos(time * 113) * shake, 0) : default;
         Cam.Position = c + jolt + new Vector3(0, 0.5f, 0);
         Cam.LookAt(new Vector3(c.X, c.Y, 0) + jolt * 0.7f, Vector3.Up);
         if (CloseUp is var (from, to)) { Cam.Position = from; Cam.LookAt(to, Vector3.Up); }
         // Leave room for the feel panel, so it never covers the fight
-        float room = ui.PanelOpen ? c.Z * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)) * 0.42f : 0;
+        float room = Ui.PanelOpen ? c.Z * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)) * 0.42f : 0;
         Cam.HOffset = Mathf.Lerp(Cam.HOffset, room, Math.Clamp((float)delta * 9, 0, 1));
-        overlay.QueueRedraw();
+        Overlay.QueueRedraw(); Screens.QueueRedraw();
     }
 }

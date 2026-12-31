@@ -1,16 +1,20 @@
 # Plays the built game by itself with simulated keys, silently, and saves screenshots and reports to .\build\shots
+# Give part names to run only those: menus keys stages poses0 poses1 poses2 poses3 speed
+param([string[]]$parts = @('menus', 'keys', 'stages', 'poses0', 'poses1', 'poses2', 'poses3', 'speed'))
+$parts = @($parts -split ',')
 $root = Split-Path $PSScriptRoot -Parent
 $out = "$root\build\shots"
 New-Item -ItemType Directory -Force $out | Out-Null
 Get-ChildItem $out -File | Remove-Item
 function Start-Part($part, $extra) {
-  Start-Process "$root\build\StanleyCup\StanleyCup.exe" -ArgumentList (@('--audio-driver', 'Dummy', '--log-file', "$out\log_$part.txt") + $extra + @('--', '--selftest', $out, $part)) -PassThru
+  $p = Start-Process "$root\build\StanleyCup\StanleyCup.exe" -ArgumentList (@('--audio-driver', 'Dummy', '--log-file', "$out\log_$part.txt") + $extra + @('--', '--selftest', $out, $part)) -PassThru
+  $null = $p.Handle; $p
 }
-function Wait-Part($p) { if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host 'Timed out' } }
-# The two input runs share the screen in windows. Speed is measured afterwards, alone and full screen.
-$a = Start-Part 'moves' @('--windowed', '--resolution', '1280x720', '--position', '20,60')
-$b = Start-Part 'rest' @('--windowed', '--resolution', '1280x720', '--position', '1260,60')
-Wait-Part $a; Wait-Part $b
-Wait-Part (Start-Part 'speed' @())
-Get-Content "$out\report_*.txt"
+function Wait-Part($p) { if (-not $p.WaitForExit(170000)) { $p.Kill(); Write-Host 'Timed out' } }
+# The input runs share the screen in windows. Speed is measured afterwards, alone and full screen.
+$i = 0
+$run = foreach ($p in $parts | Where-Object { $_ -ne 'speed' }) { Start-Part $p @('--windowed', '--resolution', '1280x720', '--position', "$(20 + 160 * $i),$(40 + 40 * $i)"); $i++ }
+$run | ForEach-Object { Wait-Part $_ }
+if ($parts -contains 'speed') { Wait-Part (Start-Part 'speed' @()) }
+Get-Content "$out\report_*.txt" | Where-Object { $_ -match 'FAIL|failures|FPS' }
 Select-String -Path "$out\log_*.txt" -Pattern 'ERROR|Exception' | Select-Object -First 12 | ForEach-Object { $_.Line }

@@ -27,6 +27,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
     public int Team = id;
     public int Lives = -1;       // -1 is endless
     public FighterDef Def = def;
+    public World World => W;
     readonly World W = world;
     /// The shared rules, with this fighter's own timings on top.
     readonly RulesDef R = world.Rules.With(def);

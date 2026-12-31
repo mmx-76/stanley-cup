@@ -30,6 +30,11 @@
   "special_down": { "windup": { "aR": [60, 0], "fR": [30], "aL": [60, 0], "fL": [30], "ch": [-20, 0, 0], "sq": 30 }, "strike": { "aR": [50, -10], "fR": [0], "aL": [50, 10], "fL": [0], "ch": [-44, 0, 0], "hd": [20, 0, 0], "sq": 54 }, "recover": { "ch": [-20, 0, 0], "sq": 30 } },
   "getup_attack": { "windup": { "sq": 60, "ch": [-40, 0, 0], "aR": [40, 40], "aL": [40, -40] }, "strike": { "sq": 58, "ch": [-34, 0, 0], "aR": [40, 80], "fR": [0], "kR": [0], "aL": [40, -80], "fL": [0], "kL": [0], "spin": 360, "face": "shout" }, "recover": { "sq": 36, "ch": [-20, 0, 0] } },
 
+  // Poses borrowed from shared.json
+  "grab": "reach1", "pummel": "squeeze", "throw_forward": "toss_f", "throw_back": "swing_round", "throw_up": "toss_u", "throw_down": "toss_d", "ledge_attack": "swipe",
+  // Holds a blade up and checks his hair in it
+  "win": { "aR": [118, -14], "fR": [58], "kR": [40], "aL": [150, -34], "fL": [112], "ch": [8, 0, -16], "hd": [2, 6, 14], "tR": [-6], "tL": [12], "sq": 2, "face": "smug" },
+
   // Shared movement poses
   "crouch": { "sq": 52, "ch": [-24, 0, -10], "hd": [16, 0, 0] },
   "squat": { "sq": 46, "ch": [-26, 0, 0], "aR": [-50, 10], "aL": [-50, -10], "fR": [30], "fL": [30] },

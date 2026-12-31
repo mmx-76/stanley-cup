@@ -1,5 +1,7 @@
 {
-  // Key names are positions on a UK/US keyboard. Change them here until the rebinding menu arrives in M4.
-  "player1": { "left": "A", "right": "D", "up": "W", "down": "S", "jump": "F", "attack": "G", "special": "H", "shield": "R", "grab": "T", "gentle": "Shift" },
-  "player2": { "left": "Left", "right": "Right", "up": "Up", "down": "Down", "jump": "K", "attack": "L", "special": "Semicolon", "shield": "I", "grab": "O", "gentle": "Slash" }
+  // Key names are positions on a UK/US keyboard. The Controls screen in the game saves your own version in saves/controls.json.
+  "keyboard1": { "left": ["A"], "right": ["D"], "up": ["W"], "down": ["S"], "jump": ["F"], "attack": ["G"], "special": ["H"], "shield": ["R"], "grab": ["T"], "gentle": ["Shift"] },
+  "keyboard2": { "left": ["Left"], "right": ["Right"], "up": ["Up"], "down": ["Down"], "jump": ["K"], "attack": ["L"], "special": ["Semicolon"], "shield": ["I"], "grab": ["O"], "gentle": ["Slash"] },
+  // Xbox names. The left stick and the direction pad always move. The right stick does smash attacks.
+  "controller": { "jump": ["A", "Y"], "attack": ["X"], "special": ["B"], "shield": ["LeftTrigger", "RightTrigger"], "grab": ["LeftShoulder", "RightShoulder"] }
 }

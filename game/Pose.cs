@@ -9,7 +9,7 @@ public sealed class Pose
 {
     public static readonly string[] Joints = ["aR", "fR", "aL", "fL", "tR", "sR", "tL", "sL", "ch", "hd", "kR", "kL"];
     public Vector3[] A = new Vector3[Joints.Length];
-    public float Squat, Root, Spin, X, Y;
+    public float Squat, Root, Spin, Flip, X, Y;
     public string Face = "";
 
     public Pose Copy() { var p = (Pose)MemberwiseClone(); p.A = (Vector3[])A.Clone(); return p; }
@@ -17,7 +17,7 @@ public sealed class Pose
     public static Pose Lerp(Pose a, Pose b, float t)
     {
         t = Math.Clamp(t, 0, 1);
-        var p = new Pose { Face = t < 0.5f ? a.Face : b.Face, Squat = Mathf.Lerp(a.Squat, b.Squat, t), Root = Mathf.Lerp(a.Root, b.Root, t), Spin = Mathf.Lerp(a.Spin, b.Spin, t), X = Mathf.Lerp(a.X, b.X, t), Y = Mathf.Lerp(a.Y, b.Y, t) };
+        var p = new Pose { Face = t < 0.5f ? a.Face : b.Face, Squat = Mathf.Lerp(a.Squat, b.Squat, t), Root = Mathf.Lerp(a.Root, b.Root, t), Spin = Mathf.Lerp(a.Spin, b.Spin, t), Flip = Mathf.Lerp(a.Flip, b.Flip, t), X = Mathf.Lerp(a.X, b.X, t), Y = Mathf.Lerp(a.Y, b.Y, t) };
         for (int i = 0; i < p.A.Length; i++) p.A[i] = a.A[i].Lerp(b.A[i], t);
         return p;
     }
@@ -25,25 +25,50 @@ public sealed class Pose
     public void Add(string joint, float z) => A[Array.IndexOf(Joints, joint)].X += z;
 }
 
+/// Every pose of one fighter: the shared ones, then Perfect Tom's, then changes from the fighter's own file.
 public sealed class PoseBook
 {
     public sealed record MovePoses(Pose Windup, Pose Strike, Pose Recover);
+    readonly Dictionary<string, JsonElement> raw = [];
     readonly Dictionary<string, Pose> poses = [];
     readonly Dictionary<string, MovePoses> moves = [];
+    readonly Pose guard;
 
     public Pose this[string id] => poses[id];
     public MovePoses? Move(string id) => moves.GetValueOrDefault(id);
 
-    public PoseBook(string path)
+    public PoseBook(string dir, string fighter)
+    {
+        foreach (var f in new[] { "shared", "perfect_tom" }) foreach (var (k, v) in Load(Path.Combine(dir, f + ".json"))) raw[k] = v.ValueKind == JsonValueKind.String ? raw[v.GetString()!] : v;
+        var own = fighter == "perfect_tom" || !File.Exists(Path.Combine(dir, fighter + ".json")) ? [] : Load(Path.Combine(dir, fighter + ".json"));
+        guard = new Pose();
+        guard = Read(own.TryGetValue("guard", out var g) ? g : raw["guard"], guard);
+        foreach (var (k, v) in raw) if (!own.ContainsKey(k)) Store(k, v);
+        foreach (var (k, v) in own) Store(k, v);
+    }
+
+    static Dictionary<string, JsonElement> Load(string path)
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(path), new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
-        var guard = Read(doc.RootElement.GetProperty("guard"), new Pose());
-        foreach (var p in doc.RootElement.EnumerateObject())
+        return doc.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone());
+    }
+
+    void Store(string id, JsonElement v)
+    {
+        if (v.ValueKind == JsonValueKind.String) { moves[id] = Build(raw[v.GetString()!], default); return; }
+        if (v.TryGetProperty("use", out var u)) moves[id] = Build(raw[u.GetString()!], v);
+        else if (v.TryGetProperty("windup", out _)) moves[id] = Build(v, default);
+        else poses[id] = Read(v, guard);
+    }
+
+    MovePoses Build(JsonElement from, JsonElement change)
+    {
+        Pose Part(string name)
         {
-            if (p.Value.TryGetProperty("windup", out var w))
-                moves[p.Name] = new(Read(w, guard), Read(p.Value.GetProperty("strike"), guard), Read(p.Value.GetProperty("recover"), guard));
-            else poses[p.Name] = Read(p.Value, guard);
+            var p = Read(from.GetProperty(name), guard);
+            return change.ValueKind == JsonValueKind.Object && change.TryGetProperty(name, out var c) ? Read(c, p) : p;
         }
+        return new(Part("windup"), Part("strike"), Part("recover"));
     }
 
     static Pose Read(JsonElement e, Pose from)
@@ -55,6 +80,7 @@ public sealed class PoseBook
             {
                 case "sq": p.Squat = f.Value.GetSingle(); break;
                 case "rt": p.Root = f.Value.GetSingle(); break;
+                case "flip": p.Flip = f.Value.GetSingle(); break;
                 case "spin": p.Spin = f.Value.GetSingle(); break;
                 case "x": p.X = f.Value.GetSingle(); break;
                 case "y": p.Y = f.Value.GetSingle(); break;

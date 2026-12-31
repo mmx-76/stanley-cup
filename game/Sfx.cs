@@ -12,6 +12,7 @@ public sealed partial class Sfx : Node
     readonly Random rng = new(3);
     int next;
     public float Volume = 0.8f;
+    public bool HasMusic => false;
 
     public override void _Ready()
     {

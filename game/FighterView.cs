@@ -3,165 +3,75 @@ using StanleyCup.Core;
 
 namespace StanleyCup;
 
-/// Perfect Tom's simple M1 model and the code that poses it from the fight state.
+public sealed class Look { public string Prop { get; set; } = ""; public string Puff { get; set; } = ""; }
+
+/// Poses one fighter's model from the fight state, and draws what goes with it: swooshes, props, shields, stars.
 public sealed partial class FighterView : Node3D
 {
-    const float Thigh = 0.44f, Shin = 0.46f, UpperArm = 0.34f, Fore = 0.30f;
     public Fighter F = null!;
+    public Rig R = null!;
     PoseBook book = null!;
-    Node3D turn = null!, body = null!, hips = null!, chest = null!, head = null!;
-    readonly Node3D[] joints = new Node3D[Pose.Joints.Length];
-    readonly List<ShaderMaterial> mats = [];
-    Node3D eyes = null!, shut = null!, mouthOpen = null!, mouthGrin = null!, sparkle = null!, stars = null!, rope = null!, loop = null!, snareLoop = null!;
-    Node3D browR = null!, browL = null!;
-    MeshInstance3D shadow = null!;
-    MeshInstance3D swoosh = null!;
+    Dictionary<string, Look> looks = [];
+    readonly Dictionary<string, Node3D?> props = [];
+    Node3D? prop;
+    Node3D sparkle = null!, stars = null!, rope = null!, loop = null!, snareLoop = null!, bubble = null!, cloud = null!;
+    StandardMaterial3D bubbleMat = null!;
+    MeshInstance3D shadow = null!, swoosh = null!;
     ImmediateMesh swooshMesh = null!;
-    StandardMaterial3D swooshMat = null!;
+    public Color Tint = Colors.White;
+    public bool Won, Lost;       // poses for the end of a match
 
     Pose cur = null!, last = null!, blendFrom = null!;
     int blend;
     State lastState;
     int lastFacing;
-    float yaw, lastYaw, squash = 1, lastSquash = 1, runPhase, tumbleSpin, lastTumble, flash;
+    float yaw, lastYaw, squash = 1, lastSquash = 1, runPhase, tumbleSpin, lastTumble, flash, lastTime;
     System.Numerics.Vector2 pos, lastPos;
     int djump;
     int lastStop;
     int clock;
 
-    public static readonly Color Skin = new("f2b98f"), Hair = new("ffd23f");
-
-    public void Setup(Fighter f, PoseBook b, bool rival)
+    public void Setup(Fighter f, string id, PoseBook b, Dictionary<string, Look> looks, int skin, Color tint)
     {
-        F = f; book = b;
-        Build(rival);
+        F = f; book = b; this.looks = looks; Tint = tint;
+        R = Models.Build(id, skin); AddChild(R.Turn);
+        BuildExtras();
         cur = last = blendFrom = book["guard"];
         yaw = lastYaw = f.Facing > 0 ? -28 : -152;
         lastFacing = f.Facing;
         pos = lastPos = f.Pos;
     }
 
-    ShaderMaterial M(Color c, Color? second = null, float check = 0, float outline = 0.022f)
+    void BuildExtras()
     {
-        var m = Mats.Make(c, outline, second, check);
-        mats.Add(m);
-        return m;
-    }
-
-    void Build(bool rival)
-    {
-        var skin = M(Skin); var hair = M(Hair);
-        var shirt = rival ? M(new("3f7fd0"), new("e9f1ff"), 9) : M(new("d8392f"), new("fff3e4"), 9);
-        var gilet = M(rival ? new("6b4a7d") : new("5d6b2f"));
-        var trousers = M(rival ? new("4a4a55") : new("6d5138"));
-        var boot = M(new("4a2f1f")); var mud = M(new("8a6a3f"), null, 0, 0);
-        var steel = M(new("9fb6cc")); var edge = M(new("ffffff"), null, 0, 0); var dark = M(new("3a2a22"), null, 0, 0.012f); var belt = M(new("3b2a1c"));
-        var white = M(new("ffffff"), null, 0, 0); var blue = M(new("2f7fd6"), null, 0, 0); var black = M(new("1c1418"), null, 0, 0);
-        var blush = M(new("f58a7c"), null, 0, 0); var mouthRed = M(new("8a2430"), null, 0, 0);
-
-        turn = new Node3D(); AddChild(turn);
-        body = new Node3D { Position = new(0, 1, 0) }; turn.AddChild(body);
-        hips = new Node3D(); body.AddChild(hips);
-        Mats.Ball(hips, trousers, new(0, 0.02f, 0), new(0.21f, 0.18f, 0.25f));
-        Mats.Capsule(hips, belt, new(0, 0.13f, 0), 0.05f, 0.1f, default, new(4.1f, 0.9f, 4.7f));
-
-        chest = new Node3D { Position = new(0, 0.12f, 0) }; hips.AddChild(chest);
-        Mats.Ball(chest, shirt, new(0.02f, 0.18f, 0), new(0.20f, 0.24f, 0.25f));
-        Mats.Ball(chest, shirt, new(0.03f, 0.40f, 0), new(0.235f, 0.25f, 0.36f));
-        // Waxed gilet: two open halves, so the checked shirt shows down the front
-        foreach (int s in new[] { -1, 1 })
-        {
-            Mats.Ball(chest, gilet, new(-0.015f, 0.36f, 0.17f * s), new(0.255f, 0.29f, 0.225f), new(0, 14 * s, 0));
-            Mats.Ball(chest, gilet, new(-0.005f, 0.13f, 0.13f * s), new(0.225f, 0.20f, 0.175f), new(0, 14 * s, 0));
-        }
-        Mats.Capsule(chest, gilet, new(-0.02f, 0.62f, 0), 0.06f, 0.2f, new(90, 0, 0), new(2.0f, 1.25f, 1f));
-        Mats.Capsule(chest, skin, new(0.02f, 0.66f, 0), 0.10f, 0.26f);
-
-        head = new Node3D { Position = new(0.03f, 0.72f, 0) }; chest.AddChild(head);
-        Mats.Ball(head, skin, new(0, 0.20f, 0), new(0.245f, 0.27f, 0.235f));
-        Mats.Ball(head, skin, new(0.06f, 0.05f, 0), new(0.185f, 0.125f, 0.18f));     // heroic jaw
-        Mats.Ball(head, skin, new(0.245f, 0.16f, 0), new(0.055f, 0.05f, 0.045f));     // nose
-        foreach (int s in new[] { -1, 1 })
-        {
-            Mats.Ball(head, skin, new(-0.01f, 0.16f, 0.235f * s), new(0.04f, 0.065f, 0.035f));
-            Mats.Ball(head, blush, new(0.185f, 0.105f, 0.135f * s), new(0.03f, 0.042f, 0.05f), new(0, -35 * s, 0));
-        }
-        eyes = new Node3D(); head.AddChild(eyes);
-        shut = new Node3D { Visible = false }; head.AddChild(shut);
-        foreach (int s in new[] { -1, 1 })
-        {
-            Mats.Ball(eyes, white, new(0.205f, 0.235f, 0.095f * s), new(0.035f, 0.062f, 0.05f), new(0, -20 * s, 0));
-            Mats.Ball(eyes, blue, new(0.232f, 0.23f, 0.09f * s), new(0.017f, 0.036f, 0.028f));
-            Mats.Ball(eyes, black, new(0.243f, 0.23f, 0.088f * s), new(0.012f, 0.02f, 0.016f));
-            foreach (int k in new[] { -1, 1 }) Mats.Box(shut, black, new(0.238f, 0.235f, 0.095f * s), new(0.012f, 0.018f, 0.085f), new(40 * k, 0, 0));
-        }
-        var hairThin = M(new("d9a520"), null, 0, 0);
-        browR = Mats.Box(head, hairThin, new(0.225f, 0.325f, 0.095f), new(0.04f, 0.032f, 0.11f));
-        browL = Mats.Box(head, hairThin, new(0.225f, 0.325f, -0.095f), new(0.04f, 0.032f, 0.11f));
-        mouthGrin = new Node3D(); head.AddChild(mouthGrin);
-        Mats.Ball(mouthGrin, mouthRed, new(0.219f, 0.030f, 0), new(0.022f, 0.040f, 0.088f));
-        Mats.Ball(mouthGrin, white, new(0.228f, 0.034f, 0), new(0.019f, 0.026f, 0.072f));
-        mouthOpen = new Node3D { Visible = false }; head.AddChild(mouthOpen);
-        Mats.Ball(mouthOpen, mouthRed, new(0.215f, 0.04f, 0), new(0.035f, 0.06f, 0.07f));
-        Mats.Ball(mouthOpen, white, new(0.228f, 0.072f, 0), new(0.026f, 0.018f, 0.055f));
-        // Immaculate hair: a big swept quiff
-        Mats.Ball(head, hair, new(-0.055f, 0.285f, 0), new(0.225f, 0.215f, 0.25f));
-        Mats.Ball(head, hair, new(0.06f, 0.46f, 0.02f), new(0.20f, 0.105f, 0.20f), new(0, 0, 14));
-        Mats.Ball(head, hair, new(0.17f, 0.50f, 0.03f), new(0.12f, 0.09f, 0.16f), new(0, 0, 30));
-        Mats.Ball(head, hair, new(-0.10f, 0.42f, -0.02f), new(0.17f, 0.10f, 0.19f), new(0, 0, -20));
-
-        sparkle = new Node3D { Position = new(0.30f, 0.07f, 0.05f), Visible = false }; head.AddChild(sparkle);
+        sparkle = new Node3D { Position = new(0.30f, 0.07f, 0.05f), Visible = false }; R.Head.AddChild(sparkle);
         var shine = Mats.Flat(new("fff27a"), true);
         for (int i = 0; i < 4; i++) Mats.Ball(sparkle, shine, default, i < 2 ? new(0.02f, 0.42f, 0.02f) : new(0.016f, 0.22f, 0.016f), new(0, 0, i < 2 ? i * 90 : 45 + i * 90));
-
-        for (int side = 0; side < 2; side++)
-        {
-            int s = side == 0 ? 1 : -1; int o = side * 2;
-            var shoulder = joints[o] = new Node3D { Position = new(0, 0.50f, 0.37f * s) }; chest.AddChild(shoulder);
-            Mats.Ball(shoulder, shirt, new(0, -0.02f, 0), new(0.125f, 0.13f, 0.12f));
-            Mats.Capsule(shoulder, shirt, new(0, -UpperArm / 2, 0), 0.098f, UpperArm + 0.12f);
-            var elbow = joints[o + 1] = new Node3D { Position = new(0, -UpperArm, 0) }; shoulder.AddChild(elbow);
-            Mats.Capsule(elbow, shirt, new(0, -0.03f, 0), 0.05f, 0.1f, default, new(2.3f, 0.9f, 2.3f));   // rolled cuff
-            Mats.Capsule(elbow, skin, new(0, -Fore / 2 - 0.02f, 0), 0.08f, Fore + 0.10f);
-            Mats.Ball(elbow, skin, new(0, -Fore - 0.05f, 0), new(0.105f, 0.10f, 0.095f));
-            var knife = joints[10 + side] = new Node3D { Position = new(0, -Fore - 0.05f, 0) }; elbow.AddChild(knife);
-            Mats.Capsule(knife, dark, new(0, -0.02f, 0), 0.032f, 0.24f);
-            Mats.Box(knife, M(new("c9a24a"), null, 0, 0.012f), new(0, -0.13f, 0), new(0.17f, 0.035f, 0.06f));
-            Mats.Capsule(knife, steel, new(0.005f, -0.33f, 0), 0.055f, 0.42f, default, new(1, 1, 0.32f));
-            Mats.Capsule(knife, edge, new(0.032f, -0.33f, 0), 0.022f, 0.34f, default, new(1, 1, 0.95f));
-
-            var hip = joints[4 + o] = new Node3D { Position = new(0, 0, 0.125f * s) }; hips.AddChild(hip);
-            Mats.Capsule(hip, trousers, new(0, -Thigh / 2, 0), 0.115f, Thigh + 0.16f);
-            var knee = joints[5 + o] = new Node3D { Position = new(0, -Thigh, 0) }; hip.AddChild(knee);
-            Mats.Capsule(knee, trousers, new(0, -Shin / 2 + 0.06f, 0), 0.10f, Shin - 0.02f);
-            Mats.Capsule(knee, boot, new(0, -Shin + 0.13f, 0), 0.115f, 0.30f);
-            Mats.Ball(knee, boot, new(0.07f, -Shin + 0.045f, 0), new(0.19f, 0.085f, 0.115f));
-            Mats.Ball(knee, mud, new(0.09f, -Shin + 0.02f, 0), new(0.182f, 0.045f, 0.122f));
-        }
-        joints[8] = chest; joints[9] = head;
-
         stars = new Node3D { Visible = false }; AddChild(stars);
+        var y = Mats.Flat(new("ffe14d"));
         for (int i = 0; i < 4; i++)
         {
             var st = new Node3D(); stars.AddChild(st);
             float a = i * MathF.Tau / 4;
             st.Position = new(MathF.Cos(a) * 0.45f, 0, MathF.Sin(a) * 0.45f);
-            var y = Mats.Flat(new("ffe14d"));
             for (int k = 0; k < 3; k++) Mats.Ball(st, y, default, new(0.03f, 0.11f, 0.03f), new(0, 0, k * 60));
         }
-
-        var ropeMat = M(new("d9b36a"), null, 0, 0.012f);
+        var ropeMat = Mats.Make(new("d9b36a"), 0.012f);
         rope = new Node3D { Visible = false }; AddChild(rope);
         Mats.Cone(rope, ropeMat, new(0, 0.5f, 0), 0.03f, 0.03f, 1);
         loop = Mats.Ring(this, ropeMat, default, 0.24f, 0.03f, new(90, 0, 0)); loop.Visible = false;
         snareLoop = Mats.Ring(this, ropeMat, new(0, 0.25f, 0), 0.30f, 0.04f); snareLoop.Visible = false;
 
+        var c = Tint; c.A = 0.42f; bubbleMat = Mats.Flat(c);
+        bubble = Mats.Ball(this, bubbleMat, default, Vector3.One); bubble.Visible = false; ((MeshInstance3D)bubble).CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        cloud = new Node3D { Visible = false }; AddChild(cloud);
+        for (int i = 0; i < 3; i++) Mats.Ball(cloud, Mats.Make(new("ffffff"), 0.02f), new((i - 1) * 0.42f, -0.16f - 0.03f * (i % 2), 0), new(0.4f, 0.17f, 0.34f));
+
         shadow = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.01f }, MaterialOverride = Mats.Flat(new(0, 0, 0, 0.2f)), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(shadow); shadow.TopLevel = true;
-
         swooshMesh = new ImmediateMesh();
-        swooshMat = Mats.Flat(new(1, 1, 1, 0.9f)); swooshMat.VertexColorUseAsAlbedo = true;
-        swoosh = new MeshInstance3D { Mesh = swooshMesh, MaterialOverride = swooshMat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        var m = Mats.Flat(new(1, 1, 1, 0.9f)); m.VertexColorUseAsAlbedo = true;
+        swoosh = new MeshInstance3D { Mesh = swooshMesh, MaterialOverride = m, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         AddChild(swoosh);
     }
 
@@ -188,11 +98,12 @@ public sealed partial class FighterView : Node3D
         {
             // Two frames from wind-up to full strike, so the hit lands with the arm already out
             var s = Pose.Lerp(p.Windup, p.Strike, (f - strikeAt) / 3f);
-            s.Spin = p.Strike.Spin * Math.Clamp((f - strikeAt) / (float)(end - strikeAt), 0, 1);
+            float turnBy = Math.Clamp((f - strikeAt) / (float)(end - strikeAt), 0, 1);
+            s.Spin = p.Strike.Spin * turnBy; s.Flip = p.Strike.Flip * turnBy;
             return s;
         }
         float r = (f - end) / (float)Math.Max(1, m.Recovery);
-        var done = p.Strike.Copy(); done.Spin = 0;
+        var done = p.Strike.Copy(); done.Spin = done.Flip = 0;
         var rec = p.Recover; 
         return r < 0.45f ? Pose.Lerp(done, rec, EaseOut(r / 0.45f)) : Pose.Lerp(rec, guard, (r - 0.45f) / 0.55f);
     }
@@ -204,6 +115,7 @@ public sealed partial class FighterView : Node3D
             case State.Attack: return MovePose(F.Move!);
             case State.Walk: case State.Dash: case State.Run:
             {
+                if (Glides) return Glide();
                 float speed = MathF.Abs(F.Vel.X);
                 runPhase += speed * 0.034f + 0.02f;
                 float s = MathF.Sin(runPhase * MathF.Tau / 1.35f), c = MathF.Cos(runPhase * MathF.Tau / 1.35f);
@@ -240,14 +152,41 @@ public sealed partial class FighterView : Node3D
                 return p;
             }
             case State.Respawn: return book["guard"];
+            case State.Shield: case State.ShieldStun: return book["shield"];
+            case State.SpotDodge: return book["spot"];
+            case State.AirDodge: return book["airdodge"];
+            case State.Roll: case State.LedgeRoll:
+            {
+                var p = book["roll"].Copy();
+                p.Flip = -360f * Math.Clamp(F.Frame / 24f, 0, 1) * (F.Vel.X * F.Facing >= 0 ? 1 : -1);
+                return p;
+            }
+            case State.Holding: return book["holding"];
+            case State.Held: { var p = book["held"].Copy(); p.A[4].X += 24 * MathF.Sin(clock * 0.6f); p.A[6].X -= 24 * MathF.Sin(clock * 0.6f); return p; }
+            case State.Ledge: return book["ledge"];
+            case State.LedgeClimb: return Pose.Lerp(book["ledge"], book["climb"], F.Frame / 12f);
             default:
             {
+                if (Won || Lost) { var q = book[Won ? "win" : "clap"].Copy(); float w = MathF.Sin(clock * 0.16f); q.Squat += 4 + 4 * w; if (Lost) { q.A[1].X += 24 * w; q.A[3].X += 24 * w; } else q.A[0].X += 6 * w; return q; }
                 var p = book["guard"].Copy();
                 float b = MathF.Sin(clock * 0.09f);
                 p.Squat += 3 + 3 * b; p.A[8].X += 1.5f * b; p.A[0].X += 4 * b; p.A[2].X -= 3 * b;
                 return p;
             }
         }
+    }
+
+    /// Gog never takes the skis off, so running is gliding with a push from the poles.
+    bool Glides => R.J[5].GetNodeOrNull("ski") != null;
+    Pose Glide()
+    {
+        runPhase += MathF.Abs(F.Vel.X) * 0.02f + 0.01f;
+        float s = MathF.Sin(runPhase * MathF.Tau / 1.6f), k = F.State == State.Walk ? 0.6f : 1;
+        var p = book["guard"].Copy();
+        p.A[4] = new(14 + 16 * s * k, 0, 0); p.A[5] = new(-26, 0, 0); p.A[6] = new(14 - 16 * s * k, 0, 0); p.A[7] = new(-26, 0, 0);
+        p.A[0] = new(30 - 46 * s * k, 14, 0); p.A[1] = new(46, 0, 0); p.A[2] = new(30 - 46 * s * k, -14, 0); p.A[3] = new(46, 0, 0);
+        p.A[8] = new(-26 - 10 * k, 0, 0); p.A[9] = new(26, 0, 0); p.A[10] = p.A[11] = new(-50, 0, 0); p.Squat = 20;
+        return p;
     }
 
     public void Tick(List<GameEvent> events)
@@ -276,7 +215,7 @@ public sealed partial class FighterView : Node3D
             if (blend > 0) blend--;
             if (F.Tumbling && F.State is State.Hitstun or State.Air && F.Tumbling)
             {
-                float sp = F.Launch.Length();
+                float sp = MathF.Max(6, F.Launch.Length());
                 tumbleSpin += (5 + sp * 0.28f) * (F.Launch.X * F.Facing > 0 ? -1 : 1);
             }
             else { tumbleSpin = 0; lastTumble = 0; }
@@ -288,77 +227,99 @@ public sealed partial class FighterView : Node3D
 
     // ---------------------------------------------------------------- drawing, k = how far between two fight frames
 
-    static Quaternion Rot(Vector3 a) =>
-        new Quaternion(Vector3.Back, Mathf.DegToRad(a.X)) * new Quaternion(Vector3.Right, Mathf.DegToRad(-a.Y)) * new Quaternion(Vector3.Up, Mathf.DegToRad(a.Z));
-
-    public Vector3 Centre => Position + new Vector3(0, 1, 0);
+    public Vector3 Centre => Position + new Vector3(0, F.Def.Height / 2, 0);
 
     public void Draw(float k, float time)
     {
-        Visible = F.State != State.Dead;
+        float dt = Math.Clamp(time - lastTime, 0, 0.1f); lastTime = time;
+        Visible = F.State is not (State.Dead or State.Out);
         shadow.Visible = Visible;
+        swooshMesh.ClearSurfaces();
+        if (!Visible) return;
+        bool attack = F.State == State.Attack; var m = F.Move;
         var at = System.Numerics.Vector2.Lerp(lastPos, pos, k);
         float shake = F.Hitstop > 0 && F.State is State.Hitstun or State.Stunned && F.Hitstop > 0 ? (clock % 2 == 0 ? 0.07f : -0.07f) : 0;
         Position = new(at.X + shake, at.Y, 0);
         var p = k >= 1 ? cur : Pose.Lerp(last, cur, k);
         float sq = Mathf.Lerp(lastSquash, squash, k);
 
-        for (int i = 0; i < joints.Length; i++) joints[i].Quaternion = Rot(p.A[i]);
-        // Crouching bends both legs and lowers the hips by the right amount to keep the feet down
-        float a = Mathf.DegToRad(p.Squat);
-        foreach (int o in new[] { 4, 6 })
-        {
-            joints[o].Quaternion = Rot(p.A[o] + new Vector3(p.Squat, 0, 0));
-            joints[o + 1].Quaternion = Rot(p.A[o + 1] - new Vector3(p.Squat * 2, 0, 0));
-        }
-        float legs = Thigh * MathF.Cos(a) + Shin * MathF.Cos(a);
-        bool ground = F.Grounded;
-        hips.Position = new(0, (ground ? legs : Thigh + Shin) - 1 + 0.04f, 0);
-        body.Position = new(p.X, 1 + p.Y, 0);
+        R.Show(p, F.Grounded || F.State is State.LedgeClimb);
         float roll = F.Tumbling ? Mathf.Lerp(lastTumble, tumbleSpin, k) : 0;
-        body.Rotation = new(0, 0, Mathf.DegToRad(p.Root + roll));
-        turn.Rotation = new(0, Mathf.DegToRad(Mathf.Lerp(lastYaw, yaw, k) + p.Spin), 0);
-        const float Size = 0.88f;
-        turn.Scale = new Vector3(1 / MathF.Sqrt(sq), sq, 1 / MathF.Sqrt(sq)) * Size;
-        // Knives stretch a little on the strike, like a cartoon smear, so the reach is easy to read
-        bool striking = F.State == State.Attack && F.Move!.Hits.Count > 0 && F.Move.Swooshes.Count > 0 && F.MoveFrame >= F.Move.Startup && F.MoveFrame <= F.Move.Startup + F.Move.Active + 1;
-        float blade = striking ? (F.Move!.Charge != null ? 1.75f : 1.45f) : 1;
-        joints[10].Scale = joints[11].Scale = new(1 + (blade - 1) * 0.4f, blade, 1);
+        // Lean about the feet's height, somersault about the middle
+        float mid = F.Def.Height / 2 / R.Size;
+        float a = Mathf.DegToRad(p.Root + p.Flip + roll);
+        float pivot = p.Flip != 0 || roll != 0 ? mid - 1 : 0;
+        R.Body.Rotation = new(0, 0, a);
+        R.Body.Position += new Vector3(pivot * MathF.Sin(a), pivot * (1 - MathF.Cos(a)), 0);
+        R.Turn.Rotation = new(0, Mathf.DegToRad(Mathf.Lerp(lastYaw, yaw, k) + p.Spin), 0);
+        R.Turn.Scale = new Vector3(1 / MathF.Sqrt(sq), sq, 1 / MathF.Sqrt(sq)) * R.Size;
+        bool striking = attack && F.MoveFrame >= m!.Startup && F.MoveFrame <= m.Startup + m.Active + 1;
+        // Blades and poles stretch a little on the strike, like a cartoon smear, so the reach is easy to read
+        float blade = R.Stretch && striking && m!.Hits.Count > 0 && m.Swooshes.Count > 0 ? (m.Charge != null ? 1.75f : 1.45f) : 1;
+        R.J[10].Scale = R.J[11].Scale = new(1 + (blade - 1) * 0.4f, blade, 1);
+        foreach (var x in R.Extras) x(new(time, dt, new((F.Vel.X + F.Launch.X) * F.Facing, F.Vel.Y + F.Launch.Y), F.Grounded, striking, attack && F.MoveFrame < m!.Startup, attack ? m!.Id : "", F.State));
 
-        bool hurt = p.Face is "hurt" or "dizzy";
         bool dazzle = p.Face == "dazzle";
-        shut.Visible = hurt; eyes.Visible = !hurt;
-        mouthOpen.Visible = p.Face is "shout" or "hurt"; mouthGrin.Visible = !mouthOpen.Visible;
-        mouthGrin.Scale = dazzle ? new(1.05f, 1.8f, 1.4f) : Vector3.One;
-        float brow = p.Face is "shout" or "effort" ? 22 : hurt ? -20 : -6;
-        browR.RotationDegrees = new(brow, 0, 0); browL.RotationDegrees = new(-brow, 0, 0);
-        sparkle.Visible = dazzle && F.State == State.Attack;
-        if (sparkle.Visible) { float t = F.MoveFrame - F.Move!.Startup; sparkle.Scale = Vector3.One * Math.Clamp(2.2f - MathF.Abs(t - 3) * 0.16f, 0.05f, 2.2f); sparkle.RotationDegrees = new(0, 0, t * 6); }
+        sparkle.Visible = dazzle && attack;
+        if (sparkle.Visible) { float t = F.MoveFrame - m!.Startup; sparkle.Scale = Vector3.One * Math.Clamp(2.2f - MathF.Abs(t - 3) * 0.16f, 0.05f, 2.2f); sparkle.RotationDegrees = new(0, 0, t * 6); }
+        R.Turn.Visible = !(attack && m!.Hidden && F.MoveFrame >= m.SafeFrom && F.MoveFrame <= m.SafeTo);
 
         stars.Visible = F.State == State.Stunned;
-        stars.Position = new(0, 2.25f, 0); stars.Rotation = new(0.25f, time * 5, 0);
+        stars.Position = new(0, R.Stars, 0); stars.Rotation = new(0.25f, time * 5, 0);
         snareLoop.Visible = F.State == State.Tripped;
         snareLoop.Position = new(-0.5f * F.Facing, 0.28f, 0); snareLoop.RotationDegrees = new(0, 0, 80);
+        bubble.Visible = F.Shielding;
+        if (F.Shielding) { float r = F.ShieldRadius; bubble.Position = new(0, F.Def.Height / 2, 0); bubble.Scale = Vector3.One * r * (F.State == State.ShieldStun ? 1.06f : 1); }
+        cloud.Visible = F.State == State.Respawn;
 
         DrawRope();
         DrawSwoosh(k);
+        DrawProp(striking, time);
 
-        float light = flash > 0.55f ? 0.8f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
-        foreach (var m in mats) m.SetShaderParameter("flash", light);
+        bool dodge = F.Dodging && F.Untouchable;
+        float light = flash > 0.55f ? 0.8f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : dodge ? 0.45f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
+        foreach (var mat in R.Mats) mat.SetShaderParameter("flash", light);
 
-        float floor = 0; var st = F.Pos;
-        shadow.Position = new(at.X, floor + 0.012f, 0);
-        float height = MathF.Max(0, at.Y);
-        shadow.Scale = Vector3.One * Math.Clamp(1.1f - height * 0.07f, 0.35f, 1.1f);
-        shadow.Visible &= at.Y > -0.1f && MathF.Abs(at.X) < 8;
+        // The shadow falls on whatever is below: a platform or the main floor
+        float? floor = null; var w = F.World;
+        if (at.X >= w.Stage.Left && at.X <= w.Stage.Right && at.Y > w.Stage.Top - 0.1f) floor = w.Stage.Top;
+        foreach (var pl in w.Platforms) if (w.Solid(pl) && at.X >= pl.Left && at.X <= pl.Right && at.Y > pl.Y - 0.15f && (floor == null || pl.Y > floor)) floor = pl.Y;
+        shadow.Visible = floor != null && R.Turn.Visible;
+        shadow.Position = new(at.X, (floor ?? 0) + 0.014f, 0);
+        shadow.Scale = Vector3.One * Math.Clamp(1.1f - (at.Y - (floor ?? 0)) * 0.07f, 0.35f, 1.1f) * (F.Def.Width / 0.42f);
     }
+
+    /// The far end of whichever hitboxes are out, which is where a prop rides.
+    void DrawProp(bool striking, float time)
+    {
+        if (prop != null) prop.Visible = false;
+        prop = null;
+        if (F.State != State.Attack || F.Move is not { } m || !looks.TryGetValue(m.Id, out var look) || look.Prop == "") return;
+        int f = F.MoveFrame - m.Startup;
+        if (f < -3 || f > m.Active + 3) return;
+        if (!props.TryGetValue(look.Prop, out prop)) { props[look.Prop] = prop = Props.Build(look.Prop, R.Swoosh); if (prop != null) AddChild(prop); }
+        if (prop == null) return;
+        var h = m.Hits.Where(x => f <= x.To + 3 && f >= x.From - 3).OrderBy(x => Math.Abs(Math.Clamp(f, x.From, Math.Min(x.To, m.Active)) - f)).ThenByDescending(x => x.X2 ?? x.X).FirstOrDefault() ?? m.Hits.FirstOrDefault();
+        Vector3 to; float size = 1;
+        if (h != null) { float x = h.X2 ?? h.X, y = h.Y2 ?? h.Y; to = new(Mathf.Lerp(h.X, x, 0.75f) * F.Facing, Mathf.Lerp(h.Y, y, 0.75f), 0.5f); size = Math.Clamp(h.R / 0.42f, 0.7f, 1.6f); }
+        else to = new(0.9f * F.Facing, F.Def.Height * 0.6f, 0.4f);
+        bool round = look.Prop is "brackets" or "duvet" or "cosy" or "planets"; if (round) to = new(0, F.Def.Height / 2, 0);
+        float grow = f < 0 ? 0.3f + (f + 3) * 0.2f : f > m.Active ? 1 - (f - m.Active) * 0.28f : 1;
+        prop.Visible = true; prop.Position = to; prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * (round ? 1 : size);
+        float dir = m.Id is "air_back" or "throw_back" ? -F.Facing : F.Facing;
+        prop.RotationDegrees = new(0, dir > 0 ? 0 : 180, round ? 0 : m.Id is "smash_up" or "tilt_up" && look.Prop is "flame" ? 90 : 0);
+        if (round) prop.RotationDegrees = new(8, time * 900, 0);
+        if (look.Prop is "wrecking_ball" or "pint" or "pillow" or "bone") prop.RotationDegrees += new Vector3(0, 0, f < 0 ? 40 : -10 * Math.Min(f, 4));
+    }
+
+    public Look? LookNow => F.State == State.Attack && F.Move != null && looks.TryGetValue(F.Move.Id, out var l) ? l : null;
 
     void DrawRope()
     {
         bool on = F.State == State.Attack && F.Move!.Tether != null && F.MoveFrame > 3 && F.MoveFrame < F.Move.Startup + F.Move.Active;
         rope.Visible = loop.Visible = on;
         if (!on) return;
-        var hand = ToLocal(joints[1].ToGlobal(new(0, -Fore - 0.05f, 0)));
+        var hand = ToLocal(R.J[1].ToGlobal(new(0, -R.Fore - 0.05f, 0)));
         Vector3 end;
         if (F.TetherTo is System.Numerics.Vector2 t)
         {
@@ -379,7 +340,6 @@ public sealed partial class FighterView : Node3D
 
     void DrawSwoosh(float k)
     {
-        swooshMesh.ClearSurfaces();
         if (F.State != State.Attack || F.Move is not { } m || m.Swooshes.Count == 0) return;
         float f = F.MoveFrame - m.Startup + (F.Hitstop > 0 ? 0 : k - 1);
         int length = Math.Max(3, m.Active);
@@ -388,7 +348,7 @@ public sealed partial class FighterView : Node3D
         if (m.Active > 8) grow = Math.Clamp(f / m.Active, 0, 1);
         float fade = f <= length ? 1 : 1 - (f - length) / 5f;
         bool big = m.Charge != null;
-        var tint = big ? new Color(1, 0.55f, 0.1f) : new Color(0.25f, 0.62f, 1);
+        var tint = big ? new Color(1, 0.55f, 0.1f) : R.Swoosh;
         foreach (var s in m.Swooshes)
         {
             const int N = 26;
