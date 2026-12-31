@@ -9,7 +9,7 @@ public static class Models
     public static Rig Build(string id, int skin) => id switch
     {
         "cal" => Cal(skin), "foxy" => Foxy(skin), "freddy" => Freddy(skin), "mr_pog" => Pog(skin), "bonk" => skin >= Other ? Bonk(skin - Other) : Eksart(skin), "glug" => Glug(skin),
-        "gog" => Gog(skin), "arun" => Arun(skin), "luc" => Luc(skin), "james" => James(skin), "ajay" => Ajay(skin), "zogggy" => Zogggy(skin), _ => Tom(skin),
+        "gog" => Gog(skin), "arun" => Arun(skin), "luc" => Luc(skin), "james" => James(skin), "ajay" => Ajay(skin), "zogggy" => Zogggy(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
     };
 
     static readonly int[] Both = [-1, 1];
@@ -48,6 +48,13 @@ public static class Models
         r.LegPair(trousers, trousers, null, 0.112f, 0.088f, 0.185f, 0.112f, 0.128f, 0.45f, 1.62f, 0.016f, 0.014f);
         foreach (int o in new[] { 5, 7 }) r.WorkBoot(r.J[o], boot, mud, r.M("6b3f22", 0.010f), r.M("f0dfb4", 0), r.M("8d8f8c", 0));
         return r;
+    }
+
+    /// The rebuilt look: a grown man's proportions, sculpted and painted by art/bodies.py.
+    static Rig TomReal(int skin)
+    {
+        var r = new Rig(skin) { Look = Style.Oils, Upper = 0.37f, Fore = 0.33f, Thigh = 0.53f, Shin = 0.53f, Size = 0.86f, Swoosh = new(0.75f, 0.90f, 1) };
+        r.Joints(0.12f, 0.022f, 0.745f, 0.53f, 0.245f, 0.10f); r.Painted("perfect_tom", 0.74f, 0.040f, 0.052f, new("ffb066")); return r;
     }
 
     // ---------------------------------------------------------------- Cal (Bulk)

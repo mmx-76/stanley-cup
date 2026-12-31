@@ -242,7 +242,7 @@ public sealed partial class Overlay : Control
     {
         foreach (var f in w.Fighters)
         {
-            if (f.State != State.Attack || f.Move is not { } m || !Light(m.Id)) continue;
+            if (f.State != State.Attack || f.Move is not { } m || !Light(m.Id) || FighterView.HasStrikes(f.Def.Name)) continue;
             int t = f.MoveFrame - m.Startup - 1; const int after = 4;
             foreach (var h in m.Hits)
             {

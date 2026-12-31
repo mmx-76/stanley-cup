@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -271,6 +271,24 @@ public sealed partial class SelfTest : Node
             Shot($"close_{id}_{slot.TrimEnd('!', '~')}{(near ? "_hit" : early ? "_early" : "")}"); yield return 3;
         }
         Game.CloseUp = null;
+    }
+
+    /// Pictures of one fighter on a real stage, always from the same places, to compare one look with another: beauty:perfect_tom,luc,village_fete
+    IEnumerable<int> Beauty(string what)
+    { StageView.Studio = !Part.Contains("old");
+        var bits = what.Split(','); string a = bits[0], b = bits[1]; Game.PracticeStage = bits[2]; Yard(a, b, -1.1f, 1.5f, 40); Game.World.PlatformsOn = true; Game.Ui.Hide(); Game.Overlay.Hide(); yield return 40;
+        (string name, Vector3 from, Vector3 to)[] places = [("wide", new(0, 3.6f, 15.5f), new(0, 2.6f, 0)), ("fight", new(0, 2.0f, 7.2f), new(0.1f, 1.5f, 0)), ("body", new(-0.2f, 1.5f, 3.4f), new(-1.05f, 1.05f, 0)), ("face", new(-0.1f, 1.75f, 1.7f), new(-1.05f, 1.62f, 0)), ("near", new(-0.45f, 1.78f, 0.85f), new(-1.0f, 1.72f, 0)), ("ground", new(3.4f, 0.9f, 5.0f), new(-1.5f, 0.8f, -2))];
+        foreach (var (name, from, to) in places) { Game.CloseUp = (from, to); yield return 6; Shot($"beauty_{bits[2]}_{name}"); yield return 3; }
+        Game.CloseUp = (new(0.2f, 1.8f, 5.0f), new(0.1f, 1.35f, 0));
+        foreach (var slot in bits.Skip(3))
+        {
+            var f = Game.World.Fighters[0]; var m = f.Def.Moves[slot]; f.Set(State.Idle); f.Place(new(-0.9f, 0), 1); Game.World.Fighters[1].Place(new(6, 0), -1); yield return 12;
+            if (slot.StartsWith("air")) { f.Place(new(-0.9f, 0.9f), 1); f.Grounded = false; f.Set(State.Air); f.Vel = new(0, 5); }
+            f.StartMove(m); for (int g = 0; g < 90 && f.MoveFrame < m.Startup - 2 && f.Move == m; g++) yield return 1;
+            for (int i = 0; i < 4; i++) { Shot($"beauty_{slot}_{i}"); yield return 2; }
+            for (int g = 0; g < 60 && f.Move == m; g++) yield return 1;
+        }
+        Game.CloseUp = null; Game.PracticeStage = "practice_yard";
     }
 
     /// Large pictures of a model from the front, the side and behind. look:luc,cal for some of them.
@@ -666,6 +684,15 @@ public sealed partial class SelfTest : Node
             Game.StartMatch(st); yield return 200; frames.Clear(); yield return 600; Report(st + ", locked to 60", true);
             Game.ToggleSmooth(); yield return 20; frames.Clear(); yield return 240; Report(st + ", smooth motion", false); Game.ToggleSmooth(); yield return 5;
         }
+    }
+
+    /// The rebuilt look with four players, which must hold 60 like everything else.
+    IEnumerable<int> Fps()
+    {
+        StageView.Studio = true; string[] who = ["perfect_tom", "luc", "perfect_tom", "ajay"];
+        for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 9; s.Fighter = who[i]; }
+        Game.StartMatch("village_fete"); yield return 200; frames.Clear(); yield return 600; Report("rebuilt fete, four players, locked to 60", true); Shot("fps_four");
+        Game.ToggleSmooth(); yield return 20; frames.Clear(); yield return 240; Report("rebuilt fete, smooth motion", false); Game.ToggleSmooth(); yield return 5;
     }
 
     void Report(string what, bool must)

@@ -210,7 +210,7 @@ def hair(p, centre=V((-0.025, 0.25, 0)), r=V((0.212, 0.212, 0.190))):
                 look = {tuple(p): o for p, o in zip(pts, faces_out)}
                 parts.append(tube(pts, [c["r"] * (1 - 0.85 * max(0, (k / (steps - 1) - 0.5) / 0.5) ** 1.6) for k in range(steps)], c.get("flat", 0.5), lambda p: look[tuple(p)], n=8))
         o = new_mesh("hair", *join(parts)); dark, light = linear(h["dark"]), linear(h["light"]); return paint(o, lambda q: mix(dark, light, max(0, min(1, (level(q) - 1.10) / 0.5 + 0.35 * noise.noise(q * 30)))))
-    o = weld("hair", parts, 0.0055, 2, 0); thin(o, h.get("faces", 15000)); dark, light = linear(h["dark"]), linear(h["light"])
+    o = weld("hair", parts, h.get("cell", 0.0055), h.get("smooth", 2), 0); thin(o, h.get("faces", 15000)); dark, light = linear(h["dark"]), linear(h["light"])
     # Lighter where a lock sticks out, darker in the gaps and at the roots
     return paint(o, lambda q: mix(dark, light, max(0, min(1, (level(q) - 1.03) / 0.16 + 0.35 * noise.noise(V((q.x * 40, q.y * 14, q.z * 40))) - h.get("roots", 0) * max(0, min(1, (q.y - 0.30) / 0.12))))))
 

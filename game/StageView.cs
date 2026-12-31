@@ -16,6 +16,8 @@ public sealed partial class StageView : Node3D
     static ShaderMaterial M(string c, float line = 0) => Mats.Make(new Color(c), line, null, 0, 0.32f, 0.07f, 2.4f);
     /// Things with a shine: steel, wet paint, glass.
     static ShaderMaterial Metal(string c, float line = 0) => Mats.Make(new Color(c), line, null, 0, 0.16f, 0.75f, 1.6f);
+    /// Stages that have been rebuilt with real surfaces use them. Off shows the older look, for comparing.
+    public static bool Studio = OS.GetCmdlineUserArgs().Contains("--new-look");
     public StageDef Def = null!;
     float wide = 1;      // how much wider this is than the two-player stage
     Godot.Environment air = null!; readonly CameraAttributesPractical lens = new() { DofBlurFarEnabled = true, DofBlurFarTransition = 38, DofBlurAmount = 0.045f };
@@ -26,7 +28,7 @@ public sealed partial class StageView : Node3D
         switch (id)
         {
             case "snowy_mountain": Mountain(s); break;
-            case "village_fete": Fete(s); break;
+            case "village_fete": if (Studio) FeteNew(s); else Fete(s); break;
             case "night_dockyard": Dockyard(s); break;
             default: Yard(s); break;
         }
@@ -55,7 +57,7 @@ public sealed partial class StageView : Node3D
         AddChild(new WorldEnvironment { Environment = air, CameraAttributes = lens });
     }
 
-    public void Quality(bool full) { air.SsaoEnabled = full; air.GlowEnabled = full; lens.DofBlurFarEnabled = full; foreach (var l in lamps) l.Visible = full; }
+    public void Quality(bool full) { air.SsaoEnabled = full; air.SsilEnabled = full && studio; air.GlowEnabled = full; lens.DofBlurFarEnabled = full; foreach (var l in lamps) l.Visible = full; }
     /// Everything well behind the fight goes softly out of focus, wherever the camera is.
     public void Focus(float camera) => lens.DofBlurFarDistance = camera + 13;
 
@@ -69,6 +71,8 @@ public sealed partial class StageView : Node3D
     void PlatformModel(Node3D n, PlatformDef p, int index)
     {
         float w = p.Right - p.Left;
+        if (studio && p.Model == "table") { FeteTable(Group(n, 0, 0, -0.95f), w, index); return; }
+        if (studio && p.Model == "marquee") { FeteTent(Group(n, 0, 0, -1.05f), w); return; }
         // Set back so that nobody disappears behind a tablecloth or a container when they walk underneath
         n = Group(n, 0, 0, p.Model switch { "table" => -0.95f, "container" => -0.85f, "marquee" => -1.05f, "balloon" => -0.5f, "ledge" => -0.9f, _ => 0 });
         switch (p.Model)

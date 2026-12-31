@@ -326,14 +326,15 @@ public sealed partial class Main : Node3D
         GiveControls([Slots[0]]); ShowWorld("practice_yard", Playing, false); Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
     }
 
+    public string PracticeStage = "practice_yard";      // the self-test takes pictures of single moves on the real stages
     public void NewWorld()
     {
         if (Mode != Mode.Practice || Lesson != null) return;
         bool plats = World?.PlatformsOn ?? false;
-        World = new World(Data.Rules, Feel, Data.Stages["practice_yard"], Data.Fighters[Slots[0].Fighter], Data.Fighters[Slots[1].Fighter]) { PlatformsOn = plats };
+        World = new World(Data.Rules, Feel, Data.Stages[PracticeStage], Data.Fighters[Slots[0].Fighter], Data.Fighters[Slots[1].Fighter]) { PlatformsOn = plats };
         Playing = [Slots[0], Slots[1]]; Practice.Combo.Clear();
         if (Practice.HoldDamage is float d) World.Fighters[1].Damage = d;
-        ShowWorld("practice_yard", Playing, false);
+        ShowWorld(PracticeStage, Playing, false);
     }
 
     public void SetPlatforms(bool on)

@@ -38,6 +38,8 @@ public static class Mats
     static readonly Shader Sheet = new() { Code = Toon.Code.Replace("specular_disabled", "specular_disabled, cull_disabled") }, Shaft = GD.Load<Shader>("res://shaders/beam.gdshader");
     static readonly Dictionary<float, ShaderMaterial> outlines = [];
 
+    public static ShaderMaterial Ink(float w, Color c) { var m = new ShaderMaterial { Shader = Line }; m.SetShaderParameter("width", w); m.SetShaderParameter("line", c); return m; }
+
     static ShaderMaterial Outline(float w)
     {
         if (outlines.TryGetValue(w, out var m)) return m;

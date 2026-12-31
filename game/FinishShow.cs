@@ -165,7 +165,7 @@ public sealed partial class FinishShow : SubViewport
         }
         else if (t < A + B)
         {
-            now = 1; float k = Ease((t - A) / B); from = new Vector3(-3.4f, 0.5f, 6.0f).Lerp(new(2.4f, 3.2f, 8.2f), k); to = new Vector3(0, 1.75f, 0).Lerp(new(0.2f, 1.45f, -1.0f), k); side = 0.10f;
+            now = 1; float k = Ease((t - A) / B); from = new Vector3(-3.4f, 0.5f, 6.0f).Lerp(new(2.4f, 3.2f, 8.2f), k); to = new Vector3(0, 1.75f, 0).Lerp(new(0.2f, 1.95f, -1.0f), k); side = 0.10f;
         }
         else if (t < A + B + C && sad.Count > 0)
         {
@@ -174,7 +174,8 @@ public sealed partial class FinishShow : SubViewport
         }
         else
         {
-            now = 9; float k = t - A - B - (sad.Count > 0 ? C : 0), a = 0.42f * MathF.Sin(k * 0.5f - 0.5f), dist = 6.4f + (wide ? 1 : 0); to = new(0, 1.6f, -0.6f); from = to + new Vector3(MathF.Sin(a) * dist, 0.5f + 0.4f * MathF.Sin(k * 0.4f), MathF.Cos(a) * dist); side = 0.12f;
+            now = 9; float k = t - A - B - (sad.Count > 0 ? C : 0), a = 0.42f * MathF.Sin(k * 0.5f - 0.5f), dist = 7.7f + (wide ? 1 : 0); to = new(0, 2.02f, -0.6f);     // room above the losers for the replay
+            from = to + new Vector3(MathF.Sin(a) * dist, 0.5f + 0.4f * MathF.Sin(k * 0.4f), MathF.Cos(a) * dist); side = 0.12f;
         }
         if (now != shot) { shot = now; Cut = 0; if (now is >= 2 and < 9) game.Sfx.Play("sob", -9, 0.12f); }
         cam.Position = from; if (cam.IsInsideTree()) cam.LookAt(to, Vector3.Up); else cam.LookAtFromPosition(from, to, Vector3.Up);

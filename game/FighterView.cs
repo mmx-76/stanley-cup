@@ -81,7 +81,7 @@ public sealed partial class FighterView : Node3D
         swooshMesh = new ImmediateMesh();
         var m = Mats.Flat(new(1, 1, 1, 0.9f)); m.VertexColorUseAsAlbedo = true;
         swoosh = new MeshInstance3D { Mesh = swooshMesh, MaterialOverride = m, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-        AddChild(swoosh);
+        AddChild(swoosh); MakeStrikes();
     }
 
     // ---------------------------------------------------------------- one fight frame
@@ -468,6 +468,7 @@ public sealed partial class FighterView : Node3D
 
     void DrawSwoosh(float k)
     {
+        if (Strikes) { DrawStrikes(k); if (F.Move?.Charge == null) return; }
         if (F.State != State.Attack || F.Move is not { } m || m.Swooshes.Count == 0) return;
         float f = F.MoveFrame - m.Startup + (F.Hitstop > 0 ? 0 : k - 1);
         int length = Math.Max(3, m.Active);

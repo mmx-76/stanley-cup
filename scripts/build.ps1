@@ -15,6 +15,7 @@ if (Test-Path "$out\data") { Remove-Item "$out\data" -Recurse -Force }
 Copy-Item "$root\data" "$out\data" -Recurse
 $notes = Get-ChildItem "$root\docs\PLAYTEST-M*.md" | Sort-Object LastWriteTime | Select-Object -Last 1
 Copy-Item $notes.FullName "$out\WHAT TO TRY.txt"
+Set-Content "$out\TRY THE NEW LOOK.bat" "@echo off`r`nstart `"`" `"%~dp0StanleyCup.exe`" -- --new-look" -Encoding ascii
 $tests.WaitForExit(); Get-Content "$root\build\tests.txt" | Select-Object -Last 3
 if ($tests.ExitCode) { Select-String "$root\build\tests.txt" -Pattern 'FAIL'; Write-Host 'Tests failed'; exit 1 }
 Write-Host "Built $out\StanleyCup.exe"

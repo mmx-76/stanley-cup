@@ -155,3 +155,10 @@ Choices made without asking, all easy to change.
 - "Neutral throw bomb" was read as Hairball, Mr. Pog's neutral special. It got more range, not more damage: 4.1 m to about 5.3 m on flat ground.
 - "Shampoo globule" was read as Curl Cream, the bouncing glob Ajay throws, because his shampoo only lies on the floor. It lasts 66 frames where it lasted 90, so it covers about 8.3 m where it covered 11.3 m.
 - Zogggy's Long Shot keeps its M11 numbers whatever the balancer suggests.
+
+## New look (sample)
+
+- Sample: Perfect Tom at the French Village Fête, because the home screen that max likes shows the dockyard. Everything else keeps the old look until max has judged it. It is off unless the game is started with `-- --new-look`.
+- Direction from max's four Deadlock pictures: adult proportions, cut planes, painted layered clothing, one strong light and a hard edge light. Nothing is copied from that game.
+- All textures come from `art/textures.py` and the body from `art/bodies.py`. Nothing was downloaded.
+- In the new look, Perfect Tom's light attacks draw slashes along the hit area, so the white flash is left out for him.
