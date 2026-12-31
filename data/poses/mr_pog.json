@@ -7,7 +7,7 @@
   "tilt_side": "swipe",
   "tilt_up": "raise2",
   "tilt_down": {"use": "kick_low", "strike": {"tR": [10], "sR": [-10], "ch": [-30, 0, 60]}},
-  "smash_side": "slam2",
+  "smash_side": "pounce",
   "smash_up": "headup",
   "smash_down": "split2",
   "air_neutral": "spinout",

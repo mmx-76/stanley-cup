@@ -120,6 +120,8 @@ public sealed class MoveDef
     public bool Hidden { get; set; }
     /// Fighter can't act again until landing (recovery moves).
     public bool Helpless { get; set; }
+    /// How fast the fighter falls after a recovery move, against the usual. Below 1 is a glide.
+    public float Glide { get; set; } = 1;
     public bool OncePerAir { get; set; }
     /// Frames of the move during which nothing can hit the fighter.
     public int SafeFrom { get; set; }

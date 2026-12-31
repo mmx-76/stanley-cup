@@ -103,14 +103,14 @@
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.8, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
-      "name": "Heavy Paws",
+      "name": "Pounce",
       "startup": 21,
       "active": 4,
       "recovery": 31,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.294, "knockback": 1.15},
-      "hits": [{"x": 0.4, "y": 1.12, "x2": 1.5, "y2": 1.12, "r": 0.5, "damage": 20.4, "angle": 40, "base": 8.8, "growth": 0.522}],
-      "motion": [{"from": 17, "to": 22, "vx": 4}],
-      "swooshes": [{"x": 0.1, "y": 1.12, "r": 2.0, "fromAngle": 75, "toAngle": -50}]
+      "hits": [{"x": -0.2, "y": 0.8, "x2": 1.55, "y2": 0.8, "r": 0.42, "damage": 20.4, "angle": 40, "base": 8.8, "growth": 0.522}],
+      "motion": [{"from": 18, "to": 25, "vx": 6}],
+      "swooshes": [{"x": 0.1, "y": 0.8, "r": 1.9, "fromAngle": 24, "toAngle": -16}]
     },
     "smash_up": {
       "name": "Mane Event",

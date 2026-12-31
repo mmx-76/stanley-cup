@@ -22,6 +22,7 @@ public sealed class Settings
 {
     public string Feel { get; set; } = "Balanced";
     public bool SmoothMotion { get; set; }
+    public bool FightTheme { get; set; } = true;      // the sung theme in every fight, or each stage's own tune
     public bool FullLighting { get; set; } = true;
     public float Volume { get; set; } = 0.8f;
     public float Music { get; set; } = 0.6f;
@@ -37,7 +38,7 @@ public sealed class Settings
 /// Runs the game: menus on top of a background fight, matches, and the practice yard.
 public sealed partial class Main : Node3D
 {
-    public static readonly string[] Roster = ["cal", "mr_pog", "gantry", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "kettle"];
+    public static readonly string[] Roster = ["cal", "mr_pog", "bonk", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "kettle"];
     public static readonly string[] StageIds = ["snowy_mountain", "village_fete", "night_dockyard", "practice_yard"];
 
     public World World = null!;
@@ -59,6 +60,7 @@ public sealed partial class Main : Node3D
     public bool ShowBoxes, Paused;
     public int SlowBy = 1;
     public string DataDir = "", SaveDir = "";
+    public Dictionary<string, Bio> Bios = [];
     public Dictionary<string, Dictionary<string, Look>> Looks = [];
     public event Action? FeelChanged;
 
@@ -119,12 +121,15 @@ public sealed partial class Main : Node3D
     {
         Data = GameData.Load(DataDir); Sfx.Know(Data); Lettering.Read(DataDir);
         Keys = new Controls(Path.Combine(DataDir, "controls.json"), Path.Combine(SaveDir, "controls.json"));
+        Bios = GameData.Read<Dictionary<string, Bio>>(Path.Combine(DataDir, "bios.json"));
         Looks = GameData.Read<Dictionary<string, Dictionary<string, Look>>>(Path.Combine(DataDir, "looks.json"));
-        books.Clear();
+        books.Clear(); dances = StanleyCup.Dance.Read(DataDir);
         foreach (var id in Roster) books[id] = new PoseBook(Path.Combine(DataDir, "poses"), id);
     }
 
     public PoseBook Book(string fighter) => books[fighter];
+    Dictionary<string, Dance> dances = [];
+    public Dance Dance(string fighter) => dances[fighter];
 
     // ---------------------------------------------------------------- settings and presets
 
@@ -181,6 +186,7 @@ public sealed partial class Main : Node3D
         return null;
     }
 
+    public void ToggleTheme() { Prefs.FightTheme = !Prefs.FightTheme; SaveSettings(); }
     public void ToggleSmooth() { Prefs.SmoothMotion = !Prefs.SmoothMotion; SaveSettings(); }
     public void ToggleLighting() { Prefs.FullLighting = !Prefs.FullLighting; stage?.Quality(Prefs.FullLighting); SaveSettings(); }
     public static void ToggleFullScreen() => DisplayServer.WindowSetMode(DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen ? DisplayServer.WindowMode.Windowed : DisplayServer.WindowMode.Fullscreen);
@@ -242,7 +248,7 @@ public sealed partial class Main : Node3D
         {
             int skin = slots.Take(i).Count(s => s.Fighter == slots[i].Fighter);
             var v = new FighterView(); AddChild(v);
-            v.Setup(World.Fighters[i], slots[i].Fighter, books[slots[i].Fighter], Looks.GetValueOrDefault(slots[i].Fighter) ?? [], skin, Overlay.Side[i]);
+            v.Setup(World.Fighters[i], slots[i].Fighter, books[slots[i].Fighter], dances[slots[i].Fighter], Looks.GetValueOrDefault(slots[i].Fighter) ?? [], skin, Overlay.Side[i]);
             Views.Add(v);
         }
         fx.Colours = Views.Select(v => v.R.Swoosh).ToList();
@@ -455,7 +461,7 @@ public sealed partial class Main : Node3D
         float room = Ui.PanelOpen ? c.Z * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)) * 0.42f : 0;
         Cam.HOffset = Mathf.Lerp(Cam.HOffset, room, Math.Clamp((float)delta * 9, 0, 1));
         Overlay.QueueRedraw(); Screens.QueueRedraw();
-        Music.Want(Screens.Tune ?? (Mode == Mode.Menu ? "menu" : Screens.Page == Page.Results ? "results" : StageId));
+        Music.Want(Screens.Tune ?? (Mode == Mode.Menu ? "menu" : Screens.Page == Page.Results || Mode == Mode.Fight && Match is { Phase: Phase.Over, Frame: > 20 } ? "results" : Mode == Mode.Fight && Prefs.FightTheme ? "theme" : StageId));
         Music.Duck = Mathf.Lerp(Music.Duck, Screens.Page == Page.Pause ? 0.35f : koFrames > 0 ? 0.6f : 1, 0.1f); Music.Tick((float)delta);
     }
 }

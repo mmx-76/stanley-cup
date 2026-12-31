@@ -1,0 +1,15 @@
+{
+  // What Champion Selection says about each fighter. Change any of these words, save, and start the game again.
+  "cal":         { "tags": ["Thirsty", "Mountain Mover", "Honourable"], "pro": "Belly hits like a truck", "con": "Slowest in the game" },
+  "mr_pog":      { "tags": ["Sociable", "Evil", "Gentleman Spy"], "pro": "Brutal up close", "con": "Little range" },
+  "bonk":        { "tags": ["Tung", "Tung", "Tung"], "pro": "Hardest to launch", "con": "Big, slow target" },
+  "glug":        { "tags": ["Gloopy", "Undercoated", "Slapdash"], "pro": "Slippery traps", "con": "Slow on foot" },
+  "gog":         { "tags": ["Off-Piste Legend", "Bespectacled", "Cold ASH"], "pro": "Long ski reach", "con": "Light for a bruiser" },
+  "perfect_tom": { "tags": ["Immaculate", "Lovely", "Bushman"], "pro": "Good at everything", "con": "Best at nothing" },
+  "arun":        { "tags": ["Abliterated", "Techie", "Firewalled"], "pro": "Quick with ranged hits", "con": "Fragile up close" },
+  "foxy":        { "tags": ["Untrainable", "Silly", "Speed Demon"], "pro": "Fastest in the game", "con": "Lightest in the game" },
+  "luc":         { "tags": ["Combustible", "Mechanical", "Fast ASF"], "pro": "Superb in the air", "con": "Weakest hits" },
+  "freddy":      { "tags": ["Lanky", "Net-worthy", "Spike-happy"], "pro": "Jumps high, hits from afar", "con": "Needs good timing" },
+  "james":       { "tags": ["Daywalker", "Hate This Guy", "Bats"], "pro": "Teleports out of trouble", "con": "Struggles when cornered" },
+  "kettle":      { "tags": ["Highly-strung", "Limescaled", "Teatime"], "pro": "Scalds from a distance", "con": "Slow to escape" }
+}

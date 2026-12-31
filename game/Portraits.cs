@@ -11,7 +11,8 @@ public sealed partial class Stand : SubViewport
     Pose cur = new();
     public string Pose = "guard", Id = "";
     public int Skin = -1;
-    float time;
+    float time, steps;
+    Dance? dance;
 
     public Stand() : this(new(700, 460)) { }
     public Stand(Vector2I size)
@@ -29,8 +30,8 @@ public sealed partial class Stand : SubViewport
         if (id == Id && skin == Skin) return;
         Id = id; Skin = skin; rig?.Turn.QueueFree();
         rig = Models.Build(id, skin); AddChild(rig.Turn); rig.Turn.Scale = Vector3.One * rig.Size; rig.Turn.RotationDegrees = new(0, -52, 0);
-        book = game.Book(id); cur = book[Pose];
-        float h = game.Data.Fighters[id].Height + (id is "gantry" or "james" ? 0.45f : 0.1f);
+        book = game.Book(id); dance = game.Dance(id); cur = book[Pose == "dance" ? "win" : Pose]; steps = 0;
+        float h = game.Data.Fighters[id].Height + (id is "bonk" or "james" ? 0.45f : 0.1f);
         tall = h; Frame(1); show = 999;
     }
 
@@ -61,7 +62,9 @@ public sealed partial class Stand : SubViewport
     /// A close view of the head and shoulders.
     public void Face(Main game)
     {
-        float h = game.Data.Fighters[Id].Height, y = Id is "glug" or "kettle" ? h * 0.5f : Id == "gantry" ? h * 0.74f : h * 0.80f, d = Id is "glug" or "kettle" ? 4.2f : Id == "gantry" ? 4.2f : 3.1f;
+        float h = game.Data.Fighters[Id].Height, y = Id is "glug" or "kettle" ? h * 0.5f : Id == "bonk" ? h * 0.60f : h * 0.80f, d = Id is "glug" or "kettle" ? 4.2f : Id == "bonk" ? 5.0f : 3.1f;
+        // Bonk holds the bat low, so it does not hide his face
+        if (Id == "bonk") { lift = game.Book(Id)["guard"].Copy(); lift.A[0] = new(0, 30, 0); lift.A[1] = new(10, 0, 0); }
         cam.Fov = 20; cam.LookAtFromPosition(new(0, y + 0.15f, d), new(0.02f, y, 0));
     }
 
@@ -69,8 +72,9 @@ public sealed partial class Stand : SubViewport
     {
         if (rig == null || book == null) return;
         time += dt;
-        var p = (lift ?? book[Pose]).Copy(); float b = MathF.Sin(time * 2.6f);
-        p.Squat += 3 + 3 * b; p.A[0].X += 5 * b;
+        bool dances = dance != null && Pose == "dance"; if (dances) steps += dt; else steps = 0;
+        var p = dances ? dance!.At(steps) : (lift ?? book[Pose == "dance" ? "win" : Pose]).Copy(); float b = MathF.Sin(time * 2.6f);
+        if (!dances) { p.Squat += 3 + 3 * b; p.A[0].X += 5 * b; }
         if (Pose is "win" or "clap") p.Squat += 4 * MathF.Abs(b);
         if (lift != null) { p.Y += 0.12f * MathF.Abs(MathF.Sin(time * 4)); if (cup != null) { cup.Position = new(0, baseY + 0.12f * MathF.Abs(MathF.Sin(time * 4)), 0.1f); cup.RotationDegrees = new(0, 9 * MathF.Sin(time * 1.7f), 4 * MathF.Sin(time * 2.3f)); } }
         bool wind = show < 14, hit = show is >= 14 and < 40;
@@ -79,8 +83,9 @@ public sealed partial class Stand : SubViewport
             var m = book.Move("smash_side"); if (m != null && (wind || hit)) { p = (wind ? m.Windup : m.Strike).Copy(); p.X = 0; }
             float back = Math.Clamp((show - 8) / 16f, 0, 1); back = 1 + 2.2f * MathF.Pow(back - 1, 3) + 1.2f * MathF.Pow(back - 1, 2); Frame(show < 8 ? 0.02f * show : back); float turn = Math.Clamp((show - 6) / 22f, 0, 1); rig.Turn.RotationDegrees = new(0, -52 - 360 * (1 - MathF.Pow(1 - turn, 3)), 0); if (++show > 70) { show = 999; Frame(1); rig.Turn.RotationDegrees = new(0, -52, 0); }
         }
-        cur = StanleyCup.Pose.Lerp(cur, p, hit ? 0.5f : 0.2f);
+        cur = dances && steps > 0.3f ? p : StanleyCup.Pose.Lerp(cur, p, hit ? 0.5f : 0.2f);
         rig.Show(cur, true);
+        if (dances) { rig.Turn.RotationDegrees = new(0, -78 + cur.Spin, 0); rig.Tip(cur.Flip, tall / 2 / rig.Size); }
         foreach (var x in rig.Extras) x(new(time, dt, default, true, hit, wind, wind || hit ? "smash_side" : "", Core.State.Idle));
     }
 }

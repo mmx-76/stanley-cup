@@ -9,9 +9,12 @@ public readonly record struct Clay(int Kind, Vector3 A, Vector3 B, float Ra, flo
     public static Clay Roll(Vector3 a, Vector3 b, float ra, float rb, Color? c = null) => new(1, a, b, ra, rb, c ?? Colors.White);
     public static Clay Block(float x, float y, float z, float sx, float sy, float sz, float round, Color? c = null) => new(2, new(x, y, z), new(sx, sy, sz), round, 0, c ?? Colors.White);
 
+    /// Pushed in instead of added on, like a thumb into clay.
+    public static Clay Dent(float x, float y, float z, float rx, float ry, float rz, Color? c = null) => new(3, new(x, y, z), new(rx, ry, rz), 0, 0, c ?? Colors.White);
+
     public float Far(Vector3 p)
     {
-        if (Kind == 0) { var q = p - A; float k0 = (q / B).Length(), k1 = (q / (B * B)).Length(); return k1 < 1e-6f ? -MathF.Min(B.X, MathF.Min(B.Y, B.Z)) : k0 * (k0 - 1) / k1; }
+        if (Kind is 0 or 3) { var q = p - A; float k0 = (q / B).Length(), k1 = (q / (B * B)).Length(); return k1 < 1e-6f ? -MathF.Min(B.X, MathF.Min(B.Y, B.Z)) : k0 * (k0 - 1) / k1; }
         if (Kind == 1) { var v = B - A; float t = Math.Clamp((p - A).Dot(v) / v.LengthSquared(), 0, 1); return (p - A - v * t).Length() - Mathf.Lerp(Ra, Rb, t); }
         var d = (p - A).Abs() - B + Vector3.One * Ra; return new Vector3(MathF.Max(d.X, 0), MathF.Max(d.Y, 0), MathF.Max(d.Z, 0)).Length() + MathF.Min(MathF.Max(d.X, MathF.Max(d.Y, d.Z)), 0) - Ra;
     }
@@ -32,12 +35,14 @@ public static class Sculptor
 
     static float Field(Clay[] clay, Vector3 p, float melt)
     {
-        float d = clay[0].Far(p); for (int i = 1; i < clay.Length; i++) { float e = clay[i].Far(p), k = MathF.Max(melt - MathF.Abs(d - e), 0) / melt; d = MathF.Min(d, e) - k * k * melt * 0.25f; } return d;
+        float d = clay[0].Far(p); for (int i = 1; i < clay.Length; i++) { if (clay[i].Kind == 3) continue; float e = clay[i].Far(p), k = MathF.Max(melt - MathF.Abs(d - e), 0) / melt; d = MathF.Min(d, e) - k * k * melt * 0.25f; }
+        foreach (var c in clay) if (c.Kind == 3) { float e = -c.Far(p), soft = 0.045f, k = MathF.Max(soft - MathF.Abs(d - e), 0) / soft; d = MathF.Max(d, e) + k * k * soft * 0.25f; }
+        return d;
     }
 
     static ArrayMesh Shape(Clay[] clay, float melt, float cell)
     {
-        var box = clay.Select(c => c.Room()).Aggregate((a, b) => a.Merge(b)).Grow(cell * 2 + melt * 0.3f); int nx = (int)(box.Size.X / cell) + 2, ny = (int)(box.Size.Y / cell) + 2, nz = (int)(box.Size.Z / cell) + 2;
+        var box = clay.Where(c => c.Kind != 3).Select(c => c.Room()).Aggregate((a, b) => a.Merge(b)).Grow(cell * 2 + melt * 0.3f); int nx = (int)(box.Size.X / cell) + 2, ny = (int)(box.Size.Y / cell) + 2, nz = (int)(box.Size.Z / cell) + 2;
         var f = new float[nx * ny * nz]; int At(int x, int y, int z) => (z * ny + y) * nx + x;
         System.Threading.Tasks.Parallel.For(0, nz, z => { for (int y = 0; y < ny; y++) for (int x = 0; x < nx; x++) f[At(x, y, z)] = Field(clay, box.Position + new Vector3(x, y, z) * cell, melt); });
         // One point in every cell the surface passes through, joined to its neighbours
@@ -68,7 +73,7 @@ public static class Sculptor
         for (int i = 0; i < pos.Count; i++)
         {
             var p = pos[i]; for (int s = 0; s < 2; s++) { var n = new Vector3(Field(clay, p + new Vector3(g, 0, 0), melt) - Field(clay, p - new Vector3(g, 0, 0), melt), Field(clay, p + new Vector3(0, g, 0), melt) - Field(clay, p - new Vector3(0, g, 0), melt), Field(clay, p + new Vector3(0, 0, g), melt) - Field(clay, p - new Vector3(0, 0, g), melt)).Normalized(); p -= n * Field(clay, p, melt) * 0.8f; nor[i] = n; }
-            pos[i] = p; float all = 0, best = clay.Min(c => c.Far(p)); var mix = Vector3.Zero; foreach (var c in clay) { float w = MathF.Exp(-(c.Far(p) - best) / (melt * 0.10f + 0.003f)); var t = c.Tint.SrgbToLinear(); mix += new Vector3(t.R, t.G, t.B) * w; all += w; } mix /= all; col[i] = new(mix.X, mix.Y, mix.Z);
+            pos[i] = p; float all = 0, best = clay.Where(c => c.Kind != 3).Min(c => c.Far(p)); var mix = Vector3.Zero; foreach (var c in clay) { if (c.Kind == 3) continue; float w = MathF.Exp(-(c.Far(p) - best) / (melt * 0.10f + 0.003f)); var t = c.Tint.SrgbToLinear(); mix += new Vector3(t.R, t.G, t.B) * w; all += w; } mix /= all; foreach (var c in clay) if (c.Kind == 3) { var t = c.Tint.SrgbToLinear(); mix = mix.Lerp(new(t.R, t.G, t.B), 1 - Math.Clamp(c.Far(p) / 0.016f, 0, 1)); } col[i] = new(mix.X, mix.Y, mix.Z);
         }
         // Godot draws the side whose corners run clockwise
         for (int t = 0; t < idx.Count; t += 3) if ((pos[idx[t + 1]] - pos[idx[t]]).Cross(pos[idx[t + 2]] - pos[idx[t]]).Dot(nor[idx[t]] + nor[idx[t + 1]] + nor[idx[t + 2]]) > 0) (idx[t + 1], idx[t + 2]) = (idx[t + 2], idx[t + 1]);

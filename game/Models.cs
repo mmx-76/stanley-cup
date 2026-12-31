@@ -8,7 +8,7 @@ public static class Models
 {
     public static Rig Build(string id, int skin) => id switch
     {
-        "cal" => Cal(skin), "foxy" => Foxy(skin), "freddy" => Freddy(skin), "mr_pog" => Pog(skin), "gantry" => Gantry(skin), "glug" => Glug(skin),
+        "cal" => Cal(skin), "foxy" => Foxy(skin), "freddy" => Freddy(skin), "mr_pog" => Pog(skin), "bonk" => Bonk(skin), "glug" => Glug(skin),
         "gog" => Gog(skin), "arun" => Arun(skin), "luc" => Luc(skin), "james" => James(skin), "kettle" => Kettle(skin), _ => Tom(skin),
     };
 
@@ -35,7 +35,7 @@ public static class Models
         }
         Tailor.Surface(r.Chest, belt, (t, v) => { float a = Mathf.Lerp(0.6f, MathF.Tau - 0.6f, t); return new(MathF.Cos(a) * (0.135f + 0.03f * v), 0.58f + 0.10f * v, MathF.Sin(a) * (0.15f + 0.03f * v)); }, 0, 1, 0, 1, 40, 6);
         Tube(r.Chest, flesh, 0.02f, 0.66f, 0, 0.10f, 0.26f);
-        r.Sculpt("perfect_tom", 0.19f, 0.045f, 0.075f);
+        r.Sculpt("perfect_tom", 0.045f, 0.075f);
         r.Arms(shirt, flesh, flesh, 0.094f, 0.080f, 0.125f, 0.45f, 1.18f, 0.014f, 0.010f);
         foreach (int k in new[] { 10, 11 })
         {
@@ -57,8 +57,7 @@ public static class Models
         var body = new Tailor.Trunk([(0, 0.160f), (0.3f, 0.165f), (0.75f, 0.160f), (0.92f, 0.120f), (1, 0.085f)], [(0, 0.195f), (0.4f, 0.215f), (0.8f, 0.265f), (0.92f, 0.185f), (1, 0.090f)], -0.02f, 0.80f, 0.01f); Tailor.Wear(r, shirt, body, folds: 0.008f);
         // The belly: bare skin peeking out under a shirt that gave up years ago
         var belly = Group(r.Chest, 0.10f, 0.20f, 0);
-        Ball(belly, flesh, 0.10f, -0.03f, 0, 0.42f, 0.36f, 0.42f); Ball(belly, shirt, 0.085f, 0.075f, 0, 0.432f, 0.32f, 0.43f);
-        Ball(belly, r.M("c9805f", 0), 0.505f, -0.20f, 0, 0.02f, 0.03f, 0.03f);
+        Sculptor.Blob(belly, r.M("ffffff"), 0.05f, 0.015f, Clay.Egg(0.10f, -0.03f, 0, 0.42f, 0.36f, 0.42f, new("f0b797")), Clay.Dent(0.492f, -0.185f, 0, 0.085f, 0.036f, 0.030f, new("b06f55"))); Ball(belly, shirt, 0.085f, 0.075f, 0, 0.432f, 0.32f, 0.43f);
         Mats.Ring(belly, trim, new(0.10f, -0.09f, 0), 0.40f, 0.022f, new(0, 0, 4));
         r.Springy(belly, 210, 7, (n, x, y, m) =>
         {
@@ -68,7 +67,7 @@ public static class Models
             n.Position = new(0.10f + x * 0.12f, 0.20f + y * 0.16f, 0); n.RotationDegrees = new(0, 0, x * 18);
         });
         Tube(r.Chest, flesh, 0, 0.80f, 0, 0.085f, 0.28f);
-        r.Sculpt("cal", 0.19f, 0.045f, 0.075f);
+        r.Sculpt("cal", 0.045f, 0.075f);
         r.Arms(shirt, flesh, flesh, 0.058f, 0.050f, 0.105f, 0.05f, 0.62f, 0.022f, 0.012f);
         // A pint in the right hand
         var pint = Group(r.J[10]); r.Extras.Add(_ => { if (pint.IsInsideTree()) pint.GlobalBasis = r.Body.GlobalBasis; });      // he never spills a drop
@@ -83,30 +82,32 @@ public static class Models
     static Rig Foxy(int skin)
     {
         var r = new Rig(skin) { Look = Style.Watercolour, Thigh = 0.34f, Shin = 0.34f, Upper = 0.28f, Fore = 0.26f, Size = 0.86f, Stars = 2.0f, Swoosh = new(1, 0.62f, 0.25f), Stretch = false };
-        var black = r.M("33272a"); var tan = r.M("d98a3d"); var cream = r.M("f6d9a8"); var nose = r.M("1c1418", 0.01f); var collar = r.Cloth("e23b3b"); var tag = r.M("ffd23f", 0.01f); var pink = r.M("f29a92", 0);
+        var black = r.M("3a302e"); var tan = r.M("c98d52"); var cream = r.M("efe3d2"); var nose = r.M("17131a", 0.01f); var collar = r.Cloth("c4566f"); var tag = r.M("c9a869", 0.01f); var pink = r.M("c99a8a", 0);
         r.Joints(0.10f, 0.05f, 0.55f, 0.42f, 0.21f, 0.12f);
-        Color bl = new("33272a"), ta = new("d98a3d"), cr = new("f6d9a8"); var coat = r.M("ffffff");
-        Sculptor.Blob(r.Hips, coat, 0.12f, 0.026f, Clay.Egg(-0.05f, 0.05f, 0, 0.17f, 0.17f, 0.19f, bl), Clay.Egg(0.05f, -0.01f, 0, 0.15f, 0.15f, 0.175f, ta), Clay.Egg(-0.03f, -0.05f, 0.10f, 0.13f, 0.13f, 0.11f, ta), Clay.Egg(-0.03f, -0.05f, -0.10f, 0.13f, 0.13f, 0.11f, ta));
-        Sculptor.Blob(r.Chest, coat, 0.12f, 0.024f, Clay.Egg(-0.06f, 0.20f, 0, 0.18f, 0.30f, 0.215f, bl), Clay.Egg(0.05f, 0.14f, 0, 0.16f, 0.22f, 0.195f, ta), Clay.Egg(0.09f, 0.30f, 0, 0.14f, 0.19f, 0.155f, cr), Clay.Roll(new(-0.01f, 0.36f, -0.15f), new(-0.01f, 0.36f, 0.15f), 0.10f, 0.10f, bl), Clay.Roll(new(0, 0.42f, 0), new(0.02f, 0.58f, 0), 0.15f, 0.13f, ta));
-        Ring(r.Chest, collar, 0.02f, 0.50f, 0, 0.155f, 0.035f, 0, 0, -12); Ball(r.Chest, tag, 0.185f, 0.43f, 0, 0.03f, 0.05f, 0.045f);
+        Color bl = new("3a302e"), sa = new("74553c"), ta = new("c98d52"), cr = new("efe3d2"), wh = new("fbf7f0"); var coat = r.M("ffffff");
+        Sculptor.Blob(r.Hips, coat, 0.12f, 0.026f, Clay.Egg(-0.05f, 0.05f, 0, 0.17f, 0.17f, 0.19f, bl), Clay.Egg(0.05f, -0.01f, 0, 0.15f, 0.15f, 0.165f, ta), Clay.Egg(-0.03f, -0.05f, 0.10f, 0.13f, 0.13f, 0.11f, sa), Clay.Egg(-0.03f, -0.05f, -0.10f, 0.13f, 0.13f, 0.11f, sa));
+        // Dark along the back, tan underneath, and a white blaze on the chest
+        Sculptor.Blob(r.Chest, coat, 0.12f, 0.022f, Clay.Egg(-0.07f, 0.20f, 0, 0.17f, 0.30f, 0.205f, bl), Clay.Egg(0.01f, 0.16f, 0, 0.17f, 0.24f, 0.205f, sa), Clay.Egg(0.07f, 0.20f, 0, 0.155f, 0.25f, 0.17f, ta), Clay.Egg(0.145f, 0.24f, 0, 0.095f, 0.16f, 0.075f, wh), Clay.Roll(new(-0.01f, 0.36f, -0.15f), new(-0.01f, 0.36f, 0.15f), 0.10f, 0.10f, sa), Clay.Roll(new(-0.03f, 0.42f, 0), new(-0.01f, 0.58f, 0), 0.145f, 0.125f, bl), Clay.Roll(new(0.03f, 0.42f, 0), new(0.05f, 0.58f, 0), 0.135f, 0.115f, ta));
+        Ring(r.Chest, collar, 0.02f, 0.50f, 0, 0.160f, 0.032f, 0, 0, -12); Box(r.Chest, black, 0.06f, 0.495f, 0.158f, 0.10f, 0.055f, 0.04f, 0, 20, -12); Cone(r.Chest, tag, 0.205f, 0.40f, 0, 0.042f, 0.042f, 0.014f, 0, 0, 90);      // a plain tag, nothing written on it
+        // Dark cap and bridge, tan brows and cheeks, white round the muzzle and chin
         var h = r.Head;
-        Sculptor.Blob(h, coat, 0.08f, 0.022f, Clay.Egg(0, 0.23f, 0, 0.255f, 0.245f, 0.265f, ta), Clay.Egg(-0.06f, 0.31f, 0, 0.225f, 0.20f, 0.245f, bl), Clay.Egg(0.09f, 0.15f, 0.13f, 0.14f, 0.12f, 0.125f, cr), Clay.Egg(0.09f, 0.15f, -0.13f, 0.14f, 0.12f, 0.125f, cr),
-            Clay.Roll(new(0.16f, 0.15f, 0), new(0.34f, 0.135f, 0), 0.115f, 0.075f, cr), Clay.Roll(new(0.18f, 0.215f, 0), new(0.35f, 0.18f, 0), 0.055f, 0.040f, ta), Clay.Egg(0.205f, 0.372f, 0.095f, 0.032f, 0.026f, 0.042f, cr), Clay.Egg(0.205f, 0.372f, -0.095f, 0.032f, 0.026f, 0.042f, cr));
-        Sculptor.Blob(h, nose, 0.03f, 0.012f, Clay.Egg(0.400f, 0.190f, 0, 0.030f, 0.028f, 0.046f), Clay.Egg(0.405f, 0.168f, 0, 0.022f, 0.022f, 0.022f));
+        Sculptor.Blob(h, coat, 0.075f, 0.020f, Clay.Egg(-0.02f, 0.24f, 0, 0.225f, 0.215f, 0.240f, bl), Clay.Egg(0.03f, 0.31f, 0, 0.175f, 0.145f, 0.185f, bl), Clay.Egg(0.045f, 0.15f, 0.125f, 0.145f, 0.125f, 0.115f, ta), Clay.Egg(0.045f, 0.15f, -0.125f, 0.145f, 0.125f, 0.115f, ta), Clay.Egg(-0.01f, 0.06f, 0, 0.15f, 0.10f, 0.14f, ta),
+            Clay.Roll(new(0.15f, 0.125f, 0.030f), new(0.365f, 0.115f, 0.018f), 0.085f, 0.050f, wh), Clay.Roll(new(0.15f, 0.125f, -0.030f), new(0.365f, 0.115f, -0.018f), 0.085f, 0.050f, wh), Clay.Roll(new(0.15f, 0.225f, 0), new(0.385f, 0.158f, 0), 0.062f, 0.036f, bl), Clay.Egg(0.150f, 0.375f, 0.090f, 0.040f, 0.034f, 0.038f, ta), Clay.Egg(0.150f, 0.375f, -0.090f, 0.040f, 0.034f, 0.038f, ta));
+        Sculptor.Blob(h, nose, 0.03f, 0.012f, Clay.Egg(0.428f, 0.158f, 0, 0.034f, 0.032f, 0.050f), Clay.Egg(0.432f, 0.134f, 0, 0.022f, 0.022f, 0.022f));
         foreach (int s in Both)
         {
-            var ear = Group(h, -0.02f, 0.42f, 0.155f * s); ear.RotationDegrees = new(12 * s, 0, 4);
-            Sculptor.Blob(ear, black, 0.05f, 0.02f, Clay.Roll(new(0, 0, -0.045f), new(0.01f, 0.20f, 0), 0.055f, 0.016f), Clay.Roll(new(0, 0, 0.045f), new(0.01f, 0.20f, 0), 0.055f, 0.016f), Clay.Roll(new(-0.03f, 0, 0), new(0, 0.12f, 0), 0.05f, 0.03f)); Sculptor.Blob(ear, pink, 0.03f, 0.014f, Clay.Roll(new(0.035f, 0.01f, 0), new(0.028f, 0.15f, 0), 0.042f, 0.010f));
-            r.Springy(ear, 160, 9, (n, x, y, _) => n.RotationDegrees = new(12 * s, 0, 4 + x * 26 + y * 12));
+            // Big ears that stick out sideways, black round the edge
+            var ear = Group(h, -0.03f, 0.37f, 0.155f * s); ear.RotationDegrees = new(27 * s, 0, 4);
+            Sculptor.Blob(ear, black, 0.05f, 0.018f, Clay.Roll(new(0, 0, -0.065f), new(0.01f, 0.29f, 0.01f * s), 0.050f, 0.013f), Clay.Roll(new(0, 0, 0.065f), new(0.01f, 0.29f, 0.01f * s), 0.050f, 0.013f), Clay.Roll(new(-0.02f, 0, 0), new(0, 0.18f, 0), 0.06f, 0.03f)); Sculptor.Blob(ear, pink, 0.03f, 0.014f, Clay.Roll(new(0.040f, 0.02f, 0), new(0.026f, 0.225f, 0), 0.052f, 0.010f));
+            r.Springy(ear, 160, 9, (n, x, y, _) => n.RotationDegrees = new(27 * s, 0, 4 + x * 26 + y * 12));
         }
-        r.EyePair(0.215f, 0.275f, 0.115f, 0.047f, "5a3516", null, 1.1f);
-        Ball(r.MouthShut, nose, 0.35f, 0.085f, 0, 0.03f, 0.012f, 0.07f);
-        Ball(r.MouthOpen, r.M("8a2430", 0), 0.30f, 0.055f, 0, 0.10f, 0.06f, 0.075f); Ball(r.MouthOpen, r.M("ff8f9a", 0), 0.36f, 0.03f, 0, 0.08f, 0.02f, 0.045f);
+        r.EyePair(0.178f, 0.285f, 0.105f, 0.045f, "6b3f1c", null, 1.05f);
+        r.Lips("foxy", h, 0.088f, 0.050f, 0.004f, true);
         for (int o = 0; o <= 2; o += 2) { r.Limb(o, 0.072f, 0.056f, 0.2f, new(0.35f, 1.98f, tan), new(0, 0.55f, black, 0.006f)); r.Fist(r.J[o + 1], cream, 0.108f, o == 0 ? -1 : 1, -r.Fore - 0.05f); }
         r.LegPair(tan, tan, cream, 0.092f, 0.062f, 0.135f, 0.085f, 0.095f, 0.5f, 1.95f, 0, 0);
         // A tight curl over the back
         var tail = Group(r.Hips, -0.18f, 0.10f, 0);
-        Sculptor.Pipe(tail, coat, Enumerable.Range(0, 12).Select(i => { float a = Mathf.DegToRad(205 - i * 27), rad = 0.19f - i * 0.0095f; return new Vector3(-0.07f + MathF.Cos(a) * rad, 0.17f + MathF.Sin(a) * rad, 0); }).ToArray(), t => (0.052f + 0.034f * MathF.Sin(MathF.PI * MathF.Pow(t, 0.8f))) * Sculptor.Ends(t, 0, 0.14f), t => t > 0.62f ? cr : t > 0.22f ? ta : bl, 40);
+        Sculptor.Pipe(tail, coat, Enumerable.Range(0, 12).Select(i => { float a = Mathf.DegToRad(205 - i * 27), rad = 0.19f - i * 0.0095f; return new Vector3(-0.07f + MathF.Cos(a) * rad, 0.17f + MathF.Sin(a) * rad, 0); }).ToArray(), t => (0.056f + 0.046f * MathF.Sin(MathF.PI * MathF.Pow(t, 0.8f))) * Sculptor.Ends(t, 0, 0.14f), t => t > 0.86f ? bl : t > 0.30f ? new Color("d9b27c") : bl, 40);
         r.Springy(tail, 120, 6, (n, x, y, m) => n.RotationDegrees = new(MathF.Sin(m.Time * (m.State == Core.State.Idle ? 9 : 5)) * 14, 0, x * 40 + y * 24 + (m.Move is "air_up" or "smash_down" && m.Striking ? -70 : 0)));
         return r;
     }
@@ -124,7 +125,7 @@ public static class Models
         Tailor.Wear(r, top, body, 0.006f, 0, 0.985f); foreach (int s in Both) Tailor.Surface(r.Chest, trim, (t, v) => body.At(s * (1.42f + 0.30f * t), v, 0.013f), 0.0f, 0.62f, 0, 1, 6, 30);
         foreach (var (a0, a1, v0, v1) in new[] { (-0.10f, 0.00f, 0.42f, 0.70f), (0.10f, 0.46f, 0.42f, 0.47f), (0.10f, 0.46f, 0.65f, 0.70f), (0.36f, 0.46f, 0.42f, 0.70f), (0.10f, 0.20f, 0.55f, 0.70f), (0.10f, 0.46f, 0.55f, 0.59f) }) Tailor.Surface(r.Chest, trim, (t, v) => body.At(-Mathf.Lerp(a0, a1, t) + 0.18f, v, 0.014f), v0, v1, 0, 1, 6, 8);
         Tube(r.Chest, flesh, 0.01f, 0.72f, 0, 0.082f, 0.30f);
-        r.Sculpt("freddy", 0.19f, 0.045f, 0.07f);
+        r.Sculpt("freddy", 0.045f, 0.07f);
         for (int o = 0; o <= 2; o += 2) { r.Limb(o, 0.068f, 0.057f, 0.45f, new(0, 2.06f, flesh), new(0, 0.20f, top, 0.012f), new(1.62f, 1.92f, trim, 0.010f)); r.Fist(r.J[o + 1], flesh, 0.108f, o == 0 ? -1 : 1, -r.Fore - 0.05f); }
         for (int o = 4; o <= 6; o += 2) { r.Limb(o, 0.088f, 0.066f, 0.65f, new(0.3f, 1.95f, flesh), new(0, 0.58f, shorts, 0.026f, 0.010f), new(0.84f, 1.14f, pad, 0.020f, 0.005f), new(1.45f, 1.95f, sock, 0.010f, 0.004f)); r.Shoe(r.J[o + 1], shoe, trim, 0.165f, 0.085f, 0.10f, 0.058f); }
         return r;
@@ -135,7 +136,7 @@ public static class Models
     static Rig Pog(int skin)
     {
         var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.40f, Shin = 0.42f, Upper = 0.38f, Fore = 0.36f, Size = 0.98f, Stars = 2.4f, Swoosh = new(0.72f, 0.45f, 1), Stretch = false };
-        var fur = r.Fur("393445"); var light = r.Fur("5b5470", 0.022f); var mane = r.Fur("4a4459", 0.075f); var pink = r.M("e58f9c", 0); var claw = r.M("f7f2e4", 0.008f);
+        var fur = r.Fur("15151a"); var light = r.Fur("2b2a33", 0.022f); var mane = r.Fur("1d1c24", 0.075f); var pink = r.M("e58f9c", 0); var claw = r.M("f7f2e4", 0.008f);
         ShaderMaterial cloth = null!, dark = null!, shirt = null!; r.Softly(0.12f, () => { cloth = r.Cloth("23222b"); dark = r.M("08080c"); shirt = r.M("f6f1ea"); }); var lapel = r.M("2c2b36"); var gold = r.M("ffc936", 0.008f);
         r.Joints(0.12f, 0.09f, 0.70f, 0.52f, 0.42f, 0.15f);
         Sculptor.Blob(r.Hips, cloth, 0.12f, 0.03f, Clay.Egg(-0.01f, 0.06f, 0, 0.19f, 0.15f, 0.235f), Clay.Egg(-0.04f, -0.03f, 0.12f, 0.17f, 0.15f, 0.14f), Clay.Egg(-0.04f, -0.03f, -0.12f, 0.17f, 0.15f, 0.14f));
@@ -143,7 +144,7 @@ public static class Models
         // Mane, sitting on the collar
         Sculptor.Blob(r.Chest, mane, 0.10f, 0.026f, Clay.Egg(0.03f, 0.67f, 0, 0.17f, 0.12f, 0.22f), Clay.Egg(-0.08f, 0.62f, 0, 0.15f, 0.13f, 0.23f), Clay.Egg(0.14f, 0.60f, 0, 0.07f, 0.08f, 0.10f));
         var h = r.Head; Color fu = new("ffffff"), li = new("c9c0d8");
-        Sculptor.Blob(h, r.Fur("443e52", 0.014f), 0.09f, 0.022f, Clay.Egg(-0.01f, 0.23f, 0, 0.235f, 0.225f, 0.245f, fu), Clay.Egg(0.06f, 0.14f, 0.13f, 0.15f, 0.12f, 0.13f, fu), Clay.Egg(0.06f, 0.14f, -0.13f, 0.15f, 0.12f, 0.13f, fu), Clay.Egg(0.205f, 0.115f, 0.050f, 0.075f, 0.062f, 0.070f, li), Clay.Egg(0.205f, 0.115f, -0.050f, 0.075f, 0.062f, 0.070f, li), Clay.Roll(new(0.10f, 0.30f, 0), new(0.255f, 0.175f, 0), 0.075f, 0.035f, fu), Clay.Egg(0.16f, 0.045f, 0, 0.09f, 0.055f, 0.085f, li));
+        Sculptor.Blob(h, r.Fur("1b1a21", 0.014f), 0.09f, 0.022f, Clay.Egg(-0.01f, 0.23f, 0, 0.235f, 0.225f, 0.245f, fu), Clay.Egg(0.06f, 0.14f, 0.13f, 0.15f, 0.12f, 0.13f, fu), Clay.Egg(0.06f, 0.14f, -0.13f, 0.15f, 0.12f, 0.13f, fu), Clay.Egg(0.205f, 0.115f, 0.050f, 0.075f, 0.062f, 0.070f, li), Clay.Egg(0.205f, 0.115f, -0.050f, 0.075f, 0.062f, 0.070f, li), Clay.Roll(new(0.10f, 0.30f, 0), new(0.255f, 0.175f, 0), 0.075f, 0.035f, fu), Clay.Egg(0.16f, 0.045f, 0, 0.09f, 0.055f, 0.085f, li));
         foreach (int s in Both)
         {
             Sculptor.Blob(h, mane, 0.05f, 0.024f, Clay.Roll(new(0.0f, 0.16f, 0.20f * s), new(-0.06f, 0.03f, 0.31f * s), 0.085f, 0.025f), Clay.Roll(new(-0.02f, 0.22f, 0.20f * s), new(-0.09f, 0.16f, 0.33f * s), 0.075f, 0.020f));
@@ -152,12 +153,12 @@ public static class Models
             foreach (int k in Both) Sculptor.Pipe(h, claw, [new(0.265f, 0.115f + 0.018f * k, 0.085f * s), new(0.285f, 0.122f + 0.034f * k, 0.20f * s), new(0.235f, 0.105f + 0.055f * k, 0.34f * s)], t => 0.0042f * (1 - t) + 0.0008f);
         }
         Sculptor.Blob(h, pink, 0.02f, 0.01f, Clay.Egg(0.298f, 0.178f, 0, 0.020f, 0.017f, 0.032f), Clay.Egg(0.300f, 0.162f, 0, 0.016f, 0.016f, 0.014f));
-        r.EyePair(0.205f, 0.265f, 0.105f, 0.056f, "ffc400", "1c1824", 0.95f); for (int k = 0; k < 2; k++) { r.Brows[k].Position = new(0.222f, 0.340f, k == 0 ? 0.105f : -0.105f); r.Brows[k].Scale = new(0.03f / 0.04f, 0.7f, 0.9f); } r.BrowRest = 12; r.Mouth(0.275f, 0.050f, 0.050f);
+        r.EyePair(0.205f, 0.265f, 0.105f, 0.056f, "ffc400", "1c1824", 0.95f); for (int k = 0; k < 2; k++) { r.Brows[k].Position = new(0.222f, 0.340f, k == 0 ? 0.105f : -0.105f); r.Brows[k].Scale = new(0.03f / 0.04f, 0.7f, 0.9f); } r.BrowRest = 12; r.Lips("mr_pog", h, 0.075f, 0.055f, 0.016f, true);
         foreach (int k in new[] { 10, 11 }) for (int i = -1; i <= 1; i++) Cone(r.J[k], claw, 0.05f, -0.13f, i * 0.06f, 0.024f, 0.002f, 0.15f, 180, 0, 16);
         var tail = Group(r.Hips, -0.18f, 0.02f, 0); var links = new Node3D[7]; Node3D at = tail;
         for (int i = 0; i < 7; i++) { links[i] = at = Group(at, i == 0 ? 0 : -0.13f, 0, 0); }
         // One slim tail, drawn through the links every frame
-        var skinned = new ArrayMesh(); r.Hips.AddChild(new MeshInstance3D { Mesh = skinned, MaterialOverride = r.Fur("443e52", 0.040f) }); var spine = new Vector3[9];
+        var skinned = new ArrayMesh(); r.Hips.AddChild(new MeshInstance3D { Mesh = skinned, MaterialOverride = r.Fur("18171d", 0.040f) }); var spine = new Vector3[9];
         void Bend() { var t = tail.Transform; spine[0] = t * new Vector3(0.08f, 0, 0); for (int i = 0; i < 7; i++) { t *= links[i].Transform; spine[i + 1] = t.Origin; } spine[8] = t * new Vector3(-0.13f, 0, 0); Sculptor.Pipe(skinned, spine, t => (0.046f + 0.014f * MathF.Sin(MathF.PI * t)) * Sculptor.Ends(t, 0, 0.12f), rings: 36, round: 14); }
         Bend();
         r.Springy(tail, 90, 5, (_, x, y, m) =>
@@ -169,47 +170,64 @@ public static class Models
         return r;
     }
 
-    // ---------------------------------------------------------------- Gantry
+    // ---------------------------------------------------------------- Bonk
 
-    static Rig Gantry(int skin)
+    static Rig Bonk(int skin)
     {
-        var r = new Rig(skin) { Look = Style.Enamel, Thigh = 0.46f, Shin = 0.50f, Upper = 0.44f, Fore = 0.42f, Size = 1.08f, Stars = 2.75f, Swoosh = new(1, 0.8f, 0.15f), Stretch = false };
-        var yellow = r.Metal("f5b71e", true); var steel = r.Metal("9aa7b6"); var dark = r.Metal("3b4452"); var stripe = r.Cloth("f5b71e", 0, "2a2a30", 5); var glass = r.M("bff1ff"); var lamp = r.M("fff2a0", 0); var red = r.M("e2402f"); var cable = r.Metal("4c5564");
-        r.Joints(0.14f, 0.05f, 0.66f, 0.46f, 0.46f, 0.20f);
-        // Pressed steel with rounded corners, the way real machines are made
-        void Panel(Node3D on, Material m, float x, float y, float z, float sx, float sy, float sz, float round = 0.05f) => Sculptor.Blob(on, m, 0.02f, MathF.Min(0.03f, MathF.Min(sx, MathF.Min(sy, sz)) * 0.28f), Clay.Block(x, y, z, sx / 2, sy / 2, sz / 2, MathF.Min(round, MathF.Min(sx, MathF.Min(sy, sz)) * 0.45f)));
-        void Pin(Node3D on, float x, float y, float rad, float wide) { Cone(on, steel, x, y, 0, rad, rad, wide, 90); foreach (int s in Both) Cone(on, dark, x, y, s * wide / 2, rad * 0.55f, rad * 0.55f, 0.03f, 90); }
-        Panel(r.Hips, dark, 0, 0.03f, 0, 0.38f, 0.22f, 0.52f, 0.08f); Cone(r.Hips, steel, 0, 0.15f, 0, 0.19f, 0.19f, 0.10f);
-        Sculptor.Blob(r.Chest, yellow, 0.08f, 0.03f, Clay.Block(0, 0.27f, 0, 0.22f, 0.22f, 0.32f, 0.09f), Clay.Block(0.02f, 0.38f, 0, 0.225f, 0.12f, 0.36f, 0.09f)); Panel(r.Chest, stripe, 0.015f, 0.06f, 0, 0.48f, 0.12f, 0.70f, 0.04f); Panel(r.Chest, dark, 0.235f, 0.33f, 0, 0.05f, 0.18f, 0.40f);
-        for (int i = -1; i <= 1; i++) Panel(r.Chest, steel, 0.262f, 0.33f + i * 0.05f, 0, 0.02f, 0.022f, 0.34f);
-        Panel(r.Chest, dark, -0.30f, 0.26f, 0, 0.20f, 0.36f, 0.50f, 0.07f);   // counterweight
-        foreach (int s in Both) { Ball(r.Chest, red, 0.225f, 0.50f, 0.28f * s, 0.045f, 0.045f, 0.045f); Sculptor.Pipe(r.Chest, cable, [new(-0.18f, 0.20f, 0.33f * s), new(-0.10f, 0.02f, 0.40f * s), new(0.06f, 0.08f, 0.42f * s), new(0.06f, 0.36f, 0.42f * s)], _ => 0.022f); }
-        for (int i = 0; i < 3; i++) Ring(r.Chest, i % 2 == 0 ? dark : steel, 0.02f, 0.53f + i * 0.055f, 0, 0.115f, 0.035f); Cone(r.Chest, dark, 0.02f, 0.60f, 0, 0.11f, 0.11f, 0.26f);
-        // The cab
-        var h = r.Head;
-        Sculptor.Blob(h, yellow, 0.05f, 0.026f, Clay.Block(0, 0.15f, 0, 0.18f, 0.15f, 0.22f, 0.07f), Clay.Block(-0.03f, 0.27f, 0, 0.14f, 0.09f, 0.21f, 0.06f)); Panel(h, glass, 0.165f, 0.21f, 0, 0.06f, 0.19f, 0.37f, 0.03f); Panel(h, dark, 0, 0.36f, 0, 0.42f, 0.06f, 0.50f, 0.03f);
-        r.EyePair(0.185f, 0.215f, 0.09f, 0.055f, "24303f", "2a2a30", 1.0f);
-        Box(r.MouthShut, dark, 0.185f, 0.055f, 0, 0.02f, 0.03f, 0.22f); Box(r.MouthOpen, dark, 0.185f, 0.05f, 0, 0.02f, 0.09f, 0.24f);
-        var beacon = Ball(h, red, -0.06f, 0.44f, 0, 0.06f, 0.075f, 0.06f); r.Extras.Add(m => beacon.Scale = new Vector3(0.06f, 0.075f, 0.06f) * (m.Winding ? 1.25f + 0.25f * MathF.Sin(m.Time * 40) : 1));
-        // A lattice mast over the back
-        var mast = Group(h, -0.12f, 0.38f, 0); mast.RotationDegrees = new(0, 0, -34);
-        foreach (int s in Both) Sculptor.Pipe(mast, yellow, [new(0, 0, 0.07f * s), new(0, 0.33f, 0.06f * s), new(0.02f, 0.66f, 0.04f * s)], _ => 0.020f); Sculptor.Pipe(mast, steel, Enumerable.Range(0, 9).Select(i => new Vector3(0, 0.04f + i * 0.07f, i % 2 == 0 ? 0.065f : -0.065f)).ToArray(), _ => 0.010f, rings: 48);
-        // Left arm ends in a fist, the right in the hook
-        foreach (int o in new[] { 0, 2 })
+        // A squat old birch stump that has had enough: knotted bark, a great bush of autumn leaves, a mossy beard, and a bat far too big for him
+        var r = new Rig(skin) { Look = Style.Plain, Thigh = 0.36f, Shin = 0.38f, Upper = 0.44f, Fore = 0.42f, Size = 1.08f, Stars = 2.75f, Swoosh = new(1, 0.62f, 0.2f), Stretch = false };
+        var bark = r.M("ddd3c2"); var scar = r.M("332a26", 0); var wood = r.M("6f4d36"); var pale = r.M("e3b67c"); var moss = r.M("76933a"); var moss2 = r.M("93ad4c", 0); var bat = r.M("d99a52"); var grip = r.Cloth("c23b2e"); var knob = r.M("8a4f28");
+        r.Joints(0.04f, 0, 0.92f, 0.46f, 0.52f, 0.20f, 0.02f);
+        var c = r.Chest;
+        // Wide at the waist, pinched at the top, with ridges that run down into roots all round the hem
+        float Fat(float v, float a) { float ridge = MathF.Pow(0.5f + 0.5f * MathF.Cos(a * 7 + MathF.Sin(v * 4)), 3); return Tailor.Curve(v, (0, 0.50f), (0.16f, 0.45f), (0.42f, 0.485f), (0.72f, 0.43f), (0.9f, 0.37f), (1, 0.39f)) + 0.13f * ridge * MathF.Pow(1 - v, 4) + 0.018f * ridge + 0.014f * MathF.Sin(a * 3 + v * 11); }
+        Vector3 Trunk(float a, float v, float off = 0) { float f = Fat(v, a) + off, hem = 0.13f * MathF.Pow(MathF.Max(0, MathF.Cos(a * 7)), 2) * MathF.Pow(1 - v, 6); return new(MathF.Cos(a) * f * 0.94f + 0.05f * MathF.Sin(v * 3 - 0.6f), -0.12f - hem + v * 1.05f, MathF.Sin(a) * f * 1.06f); }
+        Tailor.Surface(c, bark, (a, v) => Trunk(a, v), 0, 1, round: 96, rows: 40, lid: true);
+        var rng = new Random(7);
+        for (int i = 0; i < 54; i++)
         {
-            Pin(r.J[o], 0, 0, 0.125f, 0.25f); Sculptor.Blob(r.J[o], yellow, 0.05f, 0.026f, Clay.Roll(new(0, -0.02f, 0), new(0, -r.Upper + 0.02f, 0), 0.105f, 0.075f), Clay.Egg(-0.03f, -r.Upper * 0.45f, 0, 0.09f, 0.15f, 0.09f)); Pin(r.J[o + 1], 0, 0, 0.085f, 0.22f);
-            Sculptor.Blob(r.J[o + 1], stripe, 0.05f, 0.026f, Clay.Roll(new(0, -0.06f, 0), new(0, -r.Fore + 0.03f, 0), 0.070f, 0.100f)); Cone(r.J[o + 1], dark, 0, -r.Fore + 0.03f, 0, 0.108f, 0.112f, 0.07f); Sculptor.Pipe(r.J[o], cable, [new(-0.10f, -0.05f, 0.06f), new(-0.13f, -r.Upper * 0.6f, 0.06f), new(-0.06f, -r.Upper + 0.02f, 0.07f)], _ => 0.016f);
+            // Birch scars: dark dashes that wrap round, thick and thin. None on the face
+            float a = (float)rng.NextDouble() * MathF.Tau, v = 0.04f + (float)rng.NextDouble() * 0.92f, w = 0.07f + (float)rng.NextDouble() * 0.20f, fat = 0.010f + (float)rng.NextDouble() * 0.016f; if (MathF.Cos(a) > 0.40f && v > 0.34f && v < 0.98f) continue;
+            Sculptor.Pipe(c, scar, Enumerable.Range(0, 5).Select(k => Trunk(a - w + k * w / 2, v + 0.006f * (k % 2), 0.001f)).ToArray(), t => fat * MathF.Sin(MathF.PI * Math.Clamp(t, 0.03f, 0.97f)), rings: 14);
         }
-        r.Fist(r.J[1 + 2], steel, 0.20f, 1, -r.Fore - 0.10f);
-        Cone(r.J[10], cable, 0, -0.05f, 0, 0.03f, 0.03f, 0.18f); Ball(r.J[10], red, 0, -0.15f, 0, 0.085f, 0.085f, 0.085f);
-        Sculptor.Pipe(r.J[10], steel, Enumerable.Range(0, 10).Select(i => { float a = Mathf.DegToRad(100 - i * 29); return new Vector3(0.02f + MathF.Cos(a) * 0.12f, -0.34f + MathF.Sin(a) * 0.12f, 0); }).ToArray(), t => 0.046f - 0.030f * t * t * t, rings: 40);
+        // Moss down one side, a hollow in the other, and a sawn-off branch
+        Sculptor.Blob(c, moss, 0.05f, 0.022f, Enumerable.Range(0, 9).Select(i => { var p = Trunk(2.5f + 0.28f * MathF.Sin(i * 2.1f), 0.12f + i * 0.055f, -0.01f); return Clay.Egg(p.X, p.Y, p.Z, 0.06f, 0.055f, 0.07f); }).ToArray());
+        Sculptor.Pipe(c, wood, [Trunk(-2.2f, 0.62f, -0.05f), Trunk(-2.2f, 0.72f, 0.12f), Trunk(-2.15f, 0.86f, 0.19f)], t => 0.070f - 0.02f * t); var cut = Trunk(-2.15f, 0.863f, 0.19f); Ball(c, pale, cut.X, cut.Y, cut.Z, 0.050f, 0.018f, 0.050f);
+        // The bush: leaves in every direction round a round heart, bouncing as he moves
+        var h = r.Head; var mop = Group(h, -0.03f, 0.02f, 0); string[] autumn = ["ef6a22", "ffb03a", "b5361c", "d9822b", "e8481f"]; var leaf = autumn.Select(x => r.M(x, 0.010f)).ToArray();
+        Sculptor.Blob(mop, r.M("8f3a18"), 0.12f, 0.035f, Clay.Egg(0, 0.20f, 0, 0.36f, 0.27f, 0.40f), Clay.Egg(-0.10f, 0.32f, 0.12f, 0.24f, 0.20f, 0.24f), Clay.Egg(0.08f, 0.33f, -0.12f, 0.22f, 0.19f, 0.22f));
+        for (int i = 0; i < 120; i++)
+        {
+            float y = 1 - (i + 0.5f) / 120 * 1.45f, rad = MathF.Sqrt(MathF.Max(0, 1 - y * y)), a = i * 2.399f; var dir = new Vector3(MathF.Cos(a) * rad, y, MathF.Sin(a) * rad); var at = new Vector3(dir.X * 0.37f, 0.22f + dir.Y * 0.32f, dir.Z * 0.42f);
+            var side = dir.Cross(Vector3.Up); side = side.Length() < 0.1f ? Vector3.Right : side.Normalized(); var down = side.Cross(dir).Normalized() * (i % 2 == 0 ? 1 : 0.8f); var along = (dir * 0.75f - down * 0.65f + side * 0.35f * MathF.Sin(i * 1.7f)).Normalized(); var flat = along.Cross(side).Normalized();
+            var piv = new Node3D { Position = at, Basis = new Basis(along, flat, along.Cross(flat).Normalized()) }; mop.AddChild(piv); float big = 0.9f + 0.35f * MathF.Sin(i * 5.3f);
+            Sculptor.Blob(piv, leaf[i % 5], 0.03f, 0.020f, Clay.Egg(0.06f, 0, 0, 0.115f, 0.017f, 0.066f), Clay.Egg(0.15f, 0.006f, 0, 0.06f, 0.013f, 0.026f)).Scale = Vector3.One * big;
+        }
+        r.Springy(mop, 130, 6, (n, x, y, _) => { n.RotationDegrees = new(0, 0, x * 22); n.Scale = new(1 - y * 0.08f, 1 + y * 0.18f, 1 - y * 0.08f); });
+        // The face: heavy brows, a snapped twig of a nose and a beard of moss
+        r.Head.RemoveChild(r.Eyes); r.Head.RemoveChild(r.Shut); r.Head.RemoveChild(r.MouthOpen); r.Head.RemoveChild(r.MouthShut); c.AddChild(r.Eyes); c.AddChild(r.Shut); c.AddChild(r.MouthOpen); c.AddChild(r.MouthShut);
+        r.EyePair(0.395f, 0.665f, 0.135f, 0.075f, "4c7a34", null, 1.0f);
+        foreach (int s in Both) Sculptor.Pipe(c, wood, [new(0.485f, 0.725f, 0.035f * s), new(0.475f, 0.765f, 0.13f * s), new(0.40f, 0.815f, 0.25f * s)], t => 0.044f * Sculptor.Ends(t, 0.2f, 0.4f));
+        Sculptor.Pipe(c, wood, [new(0.42f, 0.575f, 0.01f), new(0.56f, 0.55f, -0.01f), new(0.64f, 0.60f, -0.02f)], t => 0.062f - 0.018f * t); Ball(c, pale, 0.643f, 0.604f, -0.02f, 0.014f, 0.038f, 0.038f);
+        r.Lips("bonk", c, 0.44f, 0.120f, 0.012f, true);
+        var beard = Group(c, 0.40f, 0.36f, 0); Sculptor.Blob(beard, moss, 0.06f, 0.022f, Enumerable.Range(0, 7).Select(i => { float z = (i - 3) * 0.085f, l = 0.17f - 0.022f * MathF.Abs(i - 3) * MathF.Abs(i - 3) * 0.55f; return Clay.Roll(new(0.055f - z * z * 0.9f, -0.01f + z * z * 1.3f, z), new(0.09f - z * z * 0.9f, -l, z * 0.75f), 0.062f, 0.022f); }).ToArray());
+        for (int i = 0; i < 9; i++) Ball(beard, moss2, 0.115f - 0.05f * MathF.Abs(MathF.Sin(i * 2.4f)), -0.02f - 0.10f * (i % 3) / 2f, (i - 4) * 0.042f, 0.018f, 0.020f, 0.018f);
+        r.Springy(beard, 150, 8, (n, x, y, _) => n.RotationDegrees = new(0, 0, x * 18 + y * 10));
+        // Knotty arms and legs
+        for (int o = 0; o <= 2; o += 2)
+        {
+            Sculptor.Blob(r.J[o], wood, 0.05f, 0.024f, Clay.Roll(new(0, 0.02f, 0), new(0, -r.Upper, 0), 0.082f, 0.062f), Clay.Egg(-0.03f, -r.Upper * 0.55f, 0, 0.075f, 0.07f, 0.075f)); Sculptor.Blob(r.J[o + 1], wood, 0.05f, 0.024f, Clay.Roll(new(0, 0, 0), new(0, -r.Fore, 0), 0.066f, 0.084f), Clay.Egg(0.03f, -r.Fore * 0.5f, 0.02f, 0.07f, 0.06f, 0.07f));
+            Sculptor.Pipe(r.J[o], wood, [new(-0.05f, -0.14f, 0), new(-0.15f, -0.12f, 0.02f), new(-0.20f, -0.05f, 0.02f)], t => 0.028f - 0.014f * t); Ball(r.J[o], leaf[o / 2], -0.23f, -0.02f, 0.02f, 0.07f, 0.018f, 0.045f, 0, 0, 40); r.Fist(r.J[o + 1], wood, 0.150f, o == 0 ? -1 : 1, -r.Fore - 0.07f);
+        }
         for (int o = 4; o <= 6; o += 2)
         {
-            Pin(r.J[o], 0, 0, 0.10f, 0.20f); Sculptor.Blob(r.J[o], steel, 0.05f, 0.026f, Clay.Roll(new(0, 0, 0), new(0, -r.Thigh, 0), 0.095f, 0.065f), Clay.Egg(0.02f, -r.Thigh * 0.4f, 0, 0.09f, 0.14f, 0.09f)); Pin(r.J[o + 1], 0, 0, 0.09f, 0.24f);
-            Sculptor.Blob(r.J[o + 1], yellow, 0.05f, 0.026f, Clay.Roll(new(0, -0.08f, 0), new(0, -r.Shin + 0.14f, 0), 0.080f, 0.075f), Clay.Egg(-0.03f, -r.Shin * 0.35f, 0, 0.09f, 0.13f, 0.095f));
-            Panel(r.J[o + 1], dark, 0.06f, -r.Shin + 0.055f, 0, 0.46f, 0.13f, 0.25f, 0.062f); for (int i = 0; i < 3; i++) Cone(r.J[o + 1], steel, -0.09f + i * 0.15f, -r.Shin + 0.055f, 0, 0.045f, 0.045f, 0.27f, 90);
+            Sculptor.Blob(r.J[o], bark, 0.05f, 0.026f, Clay.Roll(new(0, 0.05f, 0), new(0, -r.Thigh, 0), 0.135f, 0.105f)); Sculptor.Blob(r.J[o + 1], bark, 0.06f, 0.026f, Clay.Roll(new(0, 0, 0), new(0, -r.Shin + 0.08f, 0), 0.108f, 0.120f));
+            Sculptor.Blob(r.J[o + 1], wood, 0.07f, 0.024f, Clay.Egg(0.03f, -r.Shin + 0.055f, 0, 0.17f, 0.06f, 0.14f), Clay.Roll(new(0.10f, -r.Shin + 0.05f, 0.05f), new(0.27f, -r.Shin + 0.035f, 0.10f), 0.05f, 0.030f), Clay.Roll(new(0.10f, -r.Shin + 0.05f, -0.05f), new(0.27f, -r.Shin + 0.035f, -0.10f), 0.05f, 0.030f), Clay.Roll(new(0.10f, -r.Shin + 0.05f, 0), new(0.30f, -r.Shin + 0.035f, 0), 0.05f, 0.030f));
+            for (int i = 0; i < 2; i++) Sculptor.Pipe(r.J[o + i], scar, [new(0.113f, -0.16f - i * 0.02f, -0.05f), new(0.123f, -0.155f - i * 0.02f, 0), new(0.113f, -0.16f - i * 0.02f, 0.05f)], t => 0.013f * MathF.Sin(MathF.PI * Math.Clamp(t, 0.03f, 0.97f)), rings: 8);
         }
-        Ball(r.Chest, lamp, 0.245f, 0.13f, 0.27f, 0.02f, 0.05f, 0.05f); Ball(r.Chest, lamp, 0.245f, 0.13f, -0.27f, 0.02f, 0.05f, 0.05f);
+        // The bat carries straight on from the forearm, so every arm swing is a bat swing
+        var held = Group(r.J[10]); Sculptor.Pipe(held, bat, [new(0, 0.10f, 0), new(0, -0.20f, 0), new(0, -0.62f, 0), new(0, -1.05f, 0), new(0, -1.22f, 0)], t => (t < 0.35f ? 0.042f : Mathf.Lerp(0.042f, 0.135f, Mathf.SmoothStep(0.35f, 0.85f, t))) * Sculptor.Ends(t, 0, 0.09f), rings: 44);
+        Sculptor.Pipe(held, grip, [new(0, 0.10f, 0), new(0, -0.05f, 0), new(0, -0.22f, 0)], _ => 0.050f); Ball(held, knob, 0, 0.12f, 0, 0.075f, 0.04f, 0.075f); foreach (float y in new[] { -0.98f, -1.03f }) Ring(held, knob, 0, y, 0, y < -1 ? 0.127f : 0.119f, 0.009f);
         return r;
     }
 
@@ -228,7 +246,7 @@ public static class Models
         Tailor.Surface(c, paint, (a, v) => { float n = 0.5f + 0.5f * MathF.Sin(a * 9 + 1.2f * MathF.Sin(a * 2)), l = 0.05f + 0.20f * MathF.Pow(n, 2.5f) * (0.55f + 0.45f * MathF.Sin(a * 4 + 1)), rad = 0.418f + 0.030f * MathF.Sqrt(MathF.Max(0, 1 - MathF.Pow(2 * v - 1, 4))) * (0.6f + 0.8f * v * n); return new(MathF.Cos(a) * rad, 0.90f - v * l, MathF.Sin(a) * rad); }, 0, 1, round: 160, rows: 14);
         // Face sits on the label
         r.Head.RemoveChild(r.Eyes); r.Head.RemoveChild(r.Shut); r.Head.RemoveChild(r.MouthOpen); r.Head.RemoveChild(r.MouthShut); c.AddChild(r.Eyes); c.AddChild(r.Shut); c.AddChild(r.MouthOpen); c.AddChild(r.MouthShut);
-        r.EyePair(0.395f, 0.52f, 0.125f, 0.088f, "2b2340", null); r.Mouth(0.42f, 0.27f, 0.10f, false);
+        r.EyePair(0.395f, 0.52f, 0.125f, 0.088f, "2b2340", null); r.Lips("glug", c, 0.29f, 0.095f, 0.006f, true, false);
         // The lid is a hat that lifts on a spurt of paint
         var lid = r.Head; Cone(lid, tin, 0, 0.02f, 0, 0.44f, 0.44f, 0.07f); Cone(lid, tin, 0, 0.07f, 0, 0.35f, 0.33f, 0.05f); Ring(lid, rim, 0, 0.0f, 0, 0.435f, 0.025f); Ball(lid, paint, 0.12f, 0.10f, 0.08f, 0.16f, 0.03f, 0.13f);
         var spurt = Tube(c, paint, 0, 0.92f, 0, 0.17f, 0.36f); spurt.Visible = false;
@@ -256,7 +274,7 @@ public static class Models
         Tailor.Wear(r, jacket, body, 0, 0, 0.66f, folds: 0.010f); Tailor.Wear(r, panel, body, 0.004f, 0.655f, 0.985f, folds: 0.008f); Tailor.Surface(r.Chest, salop, (a, v) => body.At(a, 0.02f, 0.010f) + new Vector3(0, v * 0.05f - 0.03f, 0), 0, 1, rows: 3); Tailor.Surface(r.Chest, salop, (a, v) => body.At(a, v, 0.016f), 0.03f, 0.97f, -0.05f, 0.05f, 3, 40);
         Tailor.Surface(r.Chest, jacket, (a, v) => new(MathF.Cos(a) * (0.135f + 0.018f * MathF.Sin(MathF.PI * v)), 0.60f + 0.10f * v, MathF.Sin(a) * (0.145f + 0.018f * MathF.Sin(MathF.PI * v))), 0, 1, rows: 8);
         Tube(r.Chest, flesh, 0.02f, 0.68f, 0, 0.09f, 0.24f);
-        var h = r.Head; r.Sculpt("gog", 0.19f, 0.045f, 0.075f);
+        var h = r.Head; r.Sculpt("gog", 0.045f, 0.075f);
         // Goggles pushed up on top of the head
         Mats.Ring(h, strap, new(-0.02f, 0.395f, 0), 0.232f, 0.026f, new(0, 0, 24)); Ball(h, lens, 0.188f, 0.515f, 0, 0.058f, 0.078f, 0.160f, 0, 0, 34); Ball(h, frame, 0.165f, 0.502f, 0, 0.060f, 0.095f, 0.18f, 0, 0, 34);
         r.Arms(jacket, jacket, glove, 0.098f, 0.084f, 0.125f, 0.1f, 1.95f, 0.022f, 0.012f);
@@ -277,7 +295,7 @@ public static class Models
     static Rig Arun(int skin)
     {
         var r = new Rig(skin) { Look = Style.Console, Thigh = 0.38f, Shin = 0.40f, Upper = 0.31f, Fore = 0.29f, Size = 0.82f, Stars = 2.15f, Swoosh = new(0.2f, 1, 0.75f), Stretch = false };
-        var flesh = r.M("dfae84"); var hair = r.M("1d181c"); var hood = r.Cloth("26262e"); var tee = r.M("e8e8ee"); var jeans = r.M("1d2b52"); var shoe = r.M("2f7bea"); var sole = r.M("f4f4f6", 0.012f); var pack = r.Cloth("2f9e6e"); var packD = r.M("26313a"); var metal = r.M("c3cad4", 0.014f); var screen = r.M("49f0c2", 0); var key = r.M("30343d", 0); var blush = r.M("c0663f", 0);
+        var flesh = r.M("c48e62"); var hair = r.M("1d181c"); var hood = r.Cloth("26262e"); var tee = r.M("e8e8ee"); var jeans = r.M("1d2b52"); var shoe = r.M("2f7bea"); var sole = r.M("f4f4f6", 0.012f); var pack = r.Cloth("2f9e6e"); var packD = r.M("26313a"); var metal = r.M("c3cad4", 0.014f); var screen = r.M("49f0c2", 0); var key = r.M("30343d", 0); var blush = r.M("c0663f", 0);
         r.Joints(0.11f, 0.03f, 0.70f, 0.49f, 0.31f, 0.12f);
         Sculptor.Blob(r.Hips, jeans, 0.12f, 0.03f, Clay.Egg(-0.01f, 0.05f, 0, 0.18f, 0.14f, 0.21f), Clay.Egg(-0.04f, -0.03f, 0.09f, 0.15f, 0.14f, 0.13f), Clay.Egg(-0.04f, -0.03f, -0.09f, 0.15f, 0.14f, 0.13f));
         Tailor.Overcoat(r, hood, r.Cloth("1a1a20", 0.010f), tee, r.M("55555f", 0));
@@ -286,7 +304,7 @@ public static class Models
         var bag = Group(r.Chest, -0.26f, 0.30f, 0); Sculptor.Blob(bag, pack, 0.05f, 0.03f, Clay.Block(-0.06f, 0.0f, 0, 0.17f, 0.30f, 0.24f, 0.13f), Clay.Block(-0.22f, -0.10f, 0, 0.07f, 0.14f, 0.17f, 0.06f)); Box(bag, packD, -0.05f, 0.27f, 0, 0.16f, 0.05f, 0.22f); Box(bag, metal, -0.02f, 0.36f, 0.06f, 0.05f, 0.20f, 0.12f, 14); for (int i = 0; i < 4; i++) Tube(bag, i % 2 == 0 ? screen : packD, -0.12f, -0.22f - i * 0.03f, -0.12f + i * 0.08f, 0.015f, 0.26f, 0, 0, 12 - i * 6);
         foreach (int s in Both) Sculptor.Pipe(r.Chest, pack, [new(-0.20f, 0.56f, 0.15f * s), new(0.02f, 0.61f, 0.17f * s), new(0.21f, 0.48f, 0.19f * s), new(0.235f, 0.28f, 0.22f * s), new(0.10f, 0.13f, 0.29f * s), new(-0.18f, 0.08f, 0.22f * s)], _ => 0.026f);
         r.Springy(bag, 140, 8, (n, x, y, m) => { n.RotationDegrees = new(0, m.Move == "air_back" && m.Striking ? 40 : 0, x * 14 + y * 10); });
-        r.Sculpt("arun", 0.19f, 0.045f, 0.075f);
+        r.Sculpt("arun", 0.045f, 0.075f);
         r.Arms(hood, hood, flesh, 0.080f, 0.066f, 0.105f, 0.1f, 1.95f, 0.018f, 0.010f);
         // The laptop, always open
         var lap = r.J[11]; Box(lap, metal, 0.03f, -0.10f, 0, 0.035f, 0.30f, 0.42f); Box(lap, key, 0.052f, -0.10f, 0, 0.006f, 0.22f, 0.36f); var lid = Group(lap, 0.03f, 0.05f, 0); lid.RotationDegrees = new(0, 0, -70); Box(lid, metal, 0, 0.15f, 0, 0.025f, 0.30f, 0.42f); var glow = Box(lid, screen, 0.016f, 0.15f, 0, 0.006f, 0.25f, 0.37f); glow.Name = "screen";
@@ -308,7 +326,7 @@ public static class Models
         // A small booster on the back
         var boost = Group(r.Chest, -0.40f, 0.26f, 0); Tube(boost, metal, 0, 0.06f, 0, 0.10f, 0.42f); Cone(boost, r.Cloth("dc2f2f"), 0, 0.32f, 0, 0.10f, 0.01f, 0.16f); Cone(boost, glove, 0, -0.19f, 0, 0.11f, 0.07f, 0.12f);
         var flame = Cone(boost, fire, 0, -0.42f, 0, 0.005f, 0.085f, 0.40f); r.Extras.Add(m => { flame.Visible = m.Striking && m.Move is "special_up" or "special_side" or "dash_attack" or "smash_side" && m.Striking; flame.Scale = new(1, 0.8f + 0.4f * MathF.Abs(MathF.Sin(m.Time * 50)), 1); });
-        r.Sculpt("luc", 0.19f, 0.04f, 0.075f);
+        r.Sculpt("luc", 0.04f, 0.075f);
         foreach (int o in new[] { 1, 3 }) r.Fist(r.J[o], glove, 0.125f, o == 1 ? -1 : 1, -r.Fore - 0.05f);
         foreach (int k in new[] { 10, 11 }) { Ball(r.J[k], metal, 0.05f, -0.03f, 0, 0.06f, 0.06f, 0.085f); }
         r.LegPair(linen, linen, shoe, 0.106f, 0.088f, 0.155f, 0.090f, 0.108f, 0.25f, 1.93f, 0.016f, 0.012f, r.M("3a2718"));
@@ -323,7 +341,7 @@ public static class Models
         r.Joints(0.11f, 0.04f, 0.74f, 0.55f, 0.25f, 0.10f);
         var coat = r.Cloth("2a2358", 0.018f); var trousers = r.M("4f5f55"); Sculptor.Blob(r.Hips, trousers, 0.10f, 0.028f, Clay.Egg(0, 0.04f, 0, 0.145f, 0.12f, 0.175f), Clay.Egg(-0.02f, -0.03f, 0.075f, 0.12f, 0.13f, 0.105f), Clay.Egg(-0.02f, -0.03f, -0.075f, 0.12f, 0.13f, 0.105f)); Tube(r.Chest, r.M("dcaa7a"), 0.01f, 0.68f, 0, 0.066f, 0.28f);
         Tailor.Outlaw(r, coat, r.Cloth("1d1840", 0.010f), r.Cloth("5a0f5c", 0.012f), r.M("dba8ee", 0.008f), r.M("ffffff", 0), r.M("0f1022", 0.010f), r.M("ffb400", 0.008f), r.M("ffb400", 0.018f), r.M("26123a", 0), r.M("4d0f55", 0.016f), trousers, r.Cloth("241d4c", 0.018f), r.M("6e3509", 0.014f), r.M("c99657", 0.008f), r.M("12f0e6", 0));
-        r.Sculpt("james", 0.165f, 0.045f, 0.055f);
+        r.Sculpt("james", 0.045f, 0.055f);
         r.Extras.Add(m => r.Hat!.Visible = !(m.Move == "special_neutral" && m.Striking));
         return r;
     }

@@ -70,6 +70,43 @@ public sealed partial class Screens
     void Inside(Vector2[] box, Vector2[] shape, Color c) { foreach (var p in Geometry2D.IntersectPolygons(box, shape)) if (p.Length >= 3 && Geometry2D.TriangulatePolygon(p).Length > 0) DrawColoredPolygon(p, c); }
     void Zoomed(Vector2 about, float scale, float turn, Action draw) { DrawSetTransform(Shift + about * Fit, turn, Vector2.One * Fit * scale); draw(); DrawSetTransform(Shift, 0, Vector2.One * Fit); }
 
+    // ---------------------------------------------------------------- what kind of fighter
+
+    static Color ClassColour(string c) => new(c switch { "Heavy" => "d8392b", "Nimble" => "1fa85a", "Ranged" => "2f7fe0", _ => "d99a12" });
+
+    /// The class as a coloured badge with its own little sign: a weight, a dart, a target or a star.
+    void Badge(Rect2 b, string kind)
+    {
+        var c = ClassColour(kind); float h = b.Size.Y; Slab(b.Grow(2), Colors.White); Slab(b, c, c.Darkened(0.25f)); var o = b.Position + new Vector2(h * 0.72f, h / 2); float z = h * 0.30f; var w = Colors.White;
+        switch (kind)
+        {
+            case "Heavy": DrawColoredPolygon([o + new Vector2(-z * 0.6f, -z * 0.3f), o + new Vector2(z * 0.6f, -z * 0.3f), o + new Vector2(z, z), o + new Vector2(-z, z)], w); DrawArc(o + new Vector2(0, -z * 0.55f), z * 0.4f, 0, MathF.Tau, 16, w, z * 0.28f, true); break;
+            case "Nimble": foreach (float x in new[] { -0.55f, 0.25f }) DrawPolyline([o + new Vector2(z * (x - 0.3f), -z * 0.8f), o + new Vector2(z * (x + 0.5f), 0), o + new Vector2(z * (x - 0.3f), z * 0.8f)], w, z * 0.38f, true); break;
+            case "Ranged": DrawArc(o, z * 0.85f, 0, MathF.Tau, 24, w, z * 0.26f, true); DrawCircle(o, z * 0.32f, w); break;
+            default: { var p = new Vector2[10]; for (int i = 0; i < 10; i++) { float a = -MathF.PI / 2 + i * MathF.PI / 5, d = i % 2 == 0 ? z * 1.15f : z * 0.5f; p[i] = o + new Vector2(MathF.Cos(a), MathF.Sin(a)) * d; } DrawColoredPolygon(p, w); break; }
+        }
+        float x0 = b.Position.X + h * 1.2f, room = b.End.X - x0 - h * 0.25f; Text(Bold, new(x0, b.Position.Y + h * 0.74f), kind, Lettering.Fit(Bold, kind, (int)(h * 0.70f), room), Colors.White, HorizontalAlignment.Center, room, Math.Max(3, (int)(h * 0.16f)));
+    }
+
+    /// Three words for them, what they are good at and what they are not.
+    void DrawBio(string id, Rect2 r, float bottom)
+    {
+        if (!Game.Bios.TryGetValue(id, out var bio)) return; const float tall = 86; float y = bottom - tall; Vector2 At(float x, float yy) => Lean(r, x, yy);
+        DrawPolygon([At(r.Position.X, y), At(r.End.X, y), At(r.End.X, bottom), At(r.Position.X, bottom)], [new(0.04f, 0.03f, 0.08f, 0.55f), new(0.04f, 0.03f, 0.08f, 0.55f), new(0.04f, 0.03f, 0.08f, 0.86f), new(0.04f, 0.03f, 0.08f, 0.86f)]);
+        // Each word in its own box, as wide as its word needs
+        float w = r.Size.X - 28, left = At(r.Position.X, y + 18).X + 12, gap = 7, room = w - gap * (bio.Tags.Length - 1); var need = bio.Tags.Select(q => 22 + Bold.GetStringSize(q, HorizontalAlignment.Left, -1, 18).X).ToArray(); float each = need.Sum(), spare = MathF.Max(0, room - each) / Math.Max(1, need.Length), squeeze = MathF.Min(1, room / each), x1 = left; var tint = Lettering.Fill(id);
+        for (int i = 0; i < need.Length; i++)
+        {
+            var chip = new Rect2(x1, y + 5, need[i] * squeeze + spare, 27); x1 += chip.Size.X + gap; Slab(chip, tint); Slab(chip.Grow(-2), Lettering.Back(id).Darkened(0.55f), Lettering.Back(id).Darkened(0.75f));
+            Text(Bold, new(chip.Position.X + 5, chip.Position.Y + 20), bio.Tags[i], Lettering.Fit(Bold, bio.Tags[i], 18, chip.Size.X - 14), Colors.White, HorizontalAlignment.Center, chip.Size.X - 10, 4);
+        }
+        foreach (var (line, good, dy) in new[] { (bio.Pro, true, 55f), (bio.Con, false, 78f) })
+        {
+            float x = At(r.Position.X, y + dy).X + 18; var c = new Color(good ? "4fd268" : "ff6a5a"); var m = new Vector2(x + 9, y + dy - 6); DrawCircle(m, 10, c); DrawRect(new(m.X - 6, m.Y - 1.75f, 12, 3.5f), Colors.White); if (good) DrawRect(new(m.X - 1.75f, m.Y - 6, 3.5f, 12), Colors.White);
+            Text(Body, new(x + 27, y + dy), line, Lettering.Fit(Body, line, 19, w - 50), Colors.White, HorizontalAlignment.Left, -1, 5);
+        }
+    }
+
     // ---------------------------------------------------------------- the page
 
     void DrawSelect()
@@ -127,6 +164,7 @@ public sealed partial class Screens
         if (Pics.Face(id, 0) is { } face) { var a = new Rect2(c.GetCenter().X - 84 - 8 * s, c.Position.Y - 6 - 8 * s, 168 + 16 * s, 126 + 12 * s); DrawTextureRectRegion(face, a, new(10, 10, 236, 177), taken.Length > 0 && s < 0.5f ? new(0.72f, 0.72f, 0.8f) : Colors.White); }
         var strip = new Rect2(c.Position.X, c.End.Y - 32, c.Size.X, 32); DrawPolygon([Lean(c, strip.Position.X, strip.Position.Y), Lean(c, strip.End.X, strip.Position.Y), Lean(c, strip.End.X, strip.End.Y), Lean(c, strip.Position.X, strip.End.Y)], [new(0, 0, 0, 0.25f), new(0, 0, 0, 0.25f), new(0, 0, 0, 0.65f), new(0, 0, 0, 0.65f)]);
         Lettering.Name(this, id, Game.Data.Fighters[id].Name, new(c.Position.X + 2, c.End.Y - 9), 25 + (int)(3 * s), HorizontalAlignment.Center, c.Size.X - 20);
+        if (taken.Length == 0) { string kind = Game.Data.Fighters[id].Class; Badge(new(c.End.X - (kind.Length > 7 ? 96 : 78), c.Position.Y + 5, kind.Length > 7 ? 90 : 72, 20), kind); }
         for (int q = 0; q < taken.Length; q++) { var tag = new Rect2(c.End.X - 50 - q * 44, c.Position.Y - 6, 42, 24); Slab(tag, Panel(taken[q])); Text(Bold, tag.Position + new Vector2(0, 19), Slots[taken[q]].Cpu > 0 ? "CPU" : $"P{taken[q] + 1}", 15, Colors.White, HorizontalAlignment.Center, 42, 4); }
         if (hit < 26) { float t = hit / 26f; var ring = Shape(c.Grow(64 * Ease(t))); DrawPolyline([.. ring, ring[0], ring[1]], Lettering.Fill(id) with { A = 1 - t }, 12 * (1 - t) + 1, true); Slab(c, new Color(1, 1, 1, 0.24f * (1 - t))); }
         hot.Add((home, () => Click((m, me) => { if (m.Zone != Zone.Grid) { if (m.Target == me) Slots[me].Ready = false; m.Zone = Zone.Grid; } m.Cell = k; Choose(m, me); })));
@@ -162,8 +200,8 @@ public sealed partial class Screens
         if (t is >= 0 and < 30) for (int q = 0; q < 3; q++) { float w = r.Size.X * 1.05f; Strip(r, w * Ease((t - 5 - q * 4) / 9f), w * Ease((t - q * 4) / 9f), new[] { fill, mine, Lettering.Edge(id) }[q], new[] { fill, mine, Lettering.Edge(id) }[q].Darkened(0.2f)); }
 
         // The fighter, stepping forward out of the box
-        var view = stands[i].GetTexture(); float high = (r.Size.Y - 34) * (s.Ready ? 1.10f : 1), scale = high / stands[i].Size.Y, wide = MathF.Min(stands[i].Size.X, (r.Size.X + 70) / scale), slide = clock - turnAt[i] < 10 && !s.Ready ? 46 * (1 - Ease((clock - turnAt[i]) / 10f)) : 0;
-        DrawTextureRectRegion(view, new(r.GetCenter().X + (s.Ready ? 0 : 34) - wide * scale / 2 + slide, r.End.Y - 40 - high, wide * scale, high), new((stands[i].Size.X - wide) / 2, 0, wide, stands[i].Size.Y), s.Ready ? Colors.White : new(0.86f, 0.86f, 0.92f, 1 - slide / 60));
+        var view = stands[i].GetTexture(); float high = (r.Size.Y - 34) * (s.Ready ? 0.92f : 0.80f), scale = high / stands[i].Size.Y, wide = MathF.Min(stands[i].Size.X, (r.Size.X + 70) / scale), slide = clock - turnAt[i] < 10 && !s.Ready ? 46 * (1 - Ease((clock - turnAt[i]) / 10f)) : 0;
+        DrawTextureRectRegion(view, new(r.GetCenter().X + (s.Ready ? 0 : 34) - wide * scale / 2 + slide, r.End.Y - 122 - high + (s.Ready ? 16 : 0), wide * scale, high), new((stands[i].Size.X - wide) / 2, 0, wide, stands[i].Size.Y), s.Ready ? Colors.White : new(0.86f, 0.86f, 0.92f, 1 - slide / 60));
         if (t is >= 9 and < 34) for (int q = 0; q < 20; q++)
         {
             // Speed lines
@@ -172,6 +210,7 @@ public sealed partial class Screens
         if (t is >= 3 and < 17) { float q = Ease((t - 3) / 6f), fade = 1 - Math.Clamp((t - 9) / 8f, 0, 1); var a = new Vector2(r.End.X + 60, r.Position.Y - 20); var b = a.Lerp(new(r.Position.X - 60, r.End.Y - 60), q); var n = (b - a).Orthogonal().Normalized() * 15 * fade; if (a.DistanceTo(b) > 5) DrawColoredPolygon([a, a.Lerp(b, 0.5f) + n, b, a.Lerp(b, 0.5f) - n], new(1, 1, 1, 0.95f)); }
         if (t is >= 0 and < 12) Slab(r, new Color(1, 1, 1, 0.24f * (1 - t / 12f)));
 
+        DrawBio(id, r, r.End.Y - 74);
         // Their name lands on the bottom of the box
         var foot = new Rect2(r.Position.X, r.End.Y - 74, r.Size.X, 74); DrawPolygon([Lean(r, r.Position.X, foot.Position.Y), Lean(r, r.End.X, foot.Position.Y), Lean(r, r.End.X, r.End.Y), Lean(r, r.Position.X, r.End.Y)], [mine.Darkened(0.5f) with { A = 0.80f }, mine.Darkened(0.5f) with { A = 0.80f }, mine.Darkened(0.72f), mine.Darkened(0.72f)]);
         if (t is < 0 or >= 10)
@@ -179,7 +218,8 @@ public sealed partial class Screens
             float land = t is >= 0 and < 17 ? 1 + 2.2f * (1 - (t - 10) / 7f) : t is >= 17 and < 26 ? 1 - 0.10f * MathF.Sin((t - 17) / 9f * MathF.PI) : 1; float room = r.Size.X - 40;
             Zoomed(new(r.GetCenter().X - 5, foot.Position.Y + 38), land, s.Ready ? -0.03f : 0, () => Lettering.Name(this, id, f.Name, new(-room / 2, s.Ready ? 7 : 4), s.Ready ? 52 : 40, HorizontalAlignment.Center, room, 0.34f));
         }
-        Text(Body, new(r.Position.X + 6, r.End.Y - 9), s.Ready ? f.Class : "choosing" + new string('.', 1 + clock / 20 % 3), 16, s.Ready ? Colors.White : Gold, HorizontalAlignment.Center, r.Size.X - 60, 5);
+        if (!s.Ready) Text(Body, new(r.Position.X + 6, r.End.Y - 9), "choosing" + new string('.', 1 + clock / 20 % 3), 16, Gold, HorizontalAlignment.Center, r.Size.X - 60, 5);
+        Badge(new(r.End.X - 146, r.Position.Y + 34, 138, 34), f.Class);
 
         // Who it is
         var tag = new Rect2(r.Position + new Vector2(22, -14), new(s.Cpu > 0 ? 96 : 78, 48)); Slab(tag.Grow(3), Colors.White); Slab(tag, mine, mine.Darkened(0.25f)); Text(Bold, tag.Position + new Vector2(0, 37), s.Cpu > 0 ? "CPU" : $"P{i + 1}", 34, Colors.White, HorizontalAlignment.Center, tag.Size.X);
@@ -196,7 +236,7 @@ public sealed partial class Screens
             }
         }
         if (TeamsOn) Button(new(at0 + new Vector2(2, 198), new(94, 34)), Overlay.TeamNames[s.Team], () => NextTeam(s), mine.Darkened(0.35f), 17);
-        if (on.Count > 0 && s.Cpu > 0) Text(Body, new(r.Position.X + 10, r.End.Y - 82), "Jump: level   Grab: team   Shield: remove", 14, Colors.White, HorizontalAlignment.Center, r.Size.X - 20, 5);
+        if (on.Count > 0 && s.Cpu > 0) Text(Body, new(r.Position.X + 10, r.End.Y - 166), "Jump: level   Grab: team   Shield: remove", 14, Colors.White, HorizontalAlignment.Center, r.Size.X - 20, 5);
     }
 
     void DrawEmpty(int i, Rect2 r, float pulse)
@@ -233,3 +273,6 @@ public sealed partial class Screens
         float land = t < 15 ? 1 + 1.6f * (1 - (t - 8) / 7f) : 1 + 0.015f * p; Zoomed(new(800, y + 24), land, 0, () => { Text(Bold, new(-800, 14), "READY!", 44, Gold, HorizontalAlignment.Center, 760, 16); Text(Bold, new(-90, 9), "Press Start, Enter or attack to choose a stage", 26, Colors.White, HorizontalAlignment.Left, 800, 10); }); hot.Add((b, Begin));
     }
 }
+
+/// What Champion Selection says about a fighter. The words are in data/bios.json.
+public sealed class Bio { public string[] Tags { get; set; } = []; public string Pro { get; set; } = ""; public string Con { get; set; } = ""; }

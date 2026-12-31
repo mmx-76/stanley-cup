@@ -19,7 +19,7 @@ public sealed partial class Rig
     static readonly Dictionary<string, PackedScene> Heads = [];     // kept, so nothing is read from disk in a match
     public readonly List<Node3D> Skis = [];
     public Node3D? Hat;                  // from the Blender model, if it wears one
-    public bool Blink, Worn;             // eyes shut for a moment; looking worried at high damage
+    public bool Yell, Blink, Worn;             // eyes shut for a moment; looking worried at high damage
     public float BrowRest = -6;
     public bool Stretch = true;          // hand props lengthen on a strike, like a cartoon smear
     public Color Swoosh = new(0.25f, 0.62f, 1);
@@ -128,20 +128,11 @@ public sealed partial class Rig
         Brows = [Box(Head, b, x + size * 0.4f, y + size * 1.75f, z, 0.04f, size * 0.62f, size * 2.1f), Box(Head, b, x + size * 0.4f, y + size * 1.75f, -z, 0.04f, size * 0.62f, size * 2.1f)];
     }
 
-    public void Mouth(float x, float y, float w, bool teeth = true)
-    {
-        var red = M("8a2430", 0); var white = M("ffffff", 0);
-        Ball(MouthShut, red, x, y, 0, 0.022f, w * 0.45f, w);
-        if (teeth) Ball(MouthShut, white, x + 0.009f, y + 0.004f, 0, 0.019f, w * 0.3f, w * 0.82f);
-        Ball(MouthOpen, red, x - 0.004f, y + 0.01f, 0, 0.035f, w * 0.75f, w * 0.8f);
-        if (teeth) Ball(MouthOpen, white, x + 0.009f, y + w * 0.45f, 0, 0.026f, w * 0.2f, w * 0.62f);
-    }
-
     /// A head made in Blender (art/heads.py), in named pieces so that it can still blink, frown and shout.
-    public void Sculpt(string id, float mouthX, float mouthY, float mouthW)
+    public void Sculpt(string id, float mouthY, float mouthW)
     {
-        float was = pattern; pattern = Look == Style.Knitted ? 0 : Look == Style.Lifelike ? 0.15f : Look is Style.Comic or Style.Anime or Style.Oils or Style.Console ? 0.2f : 1; Mouth(mouthX, mouthY, mouthW); foreach (var n in MouthShut.GetChildren()) { MouthShut.RemoveChild(n); n.Free(); }
-        var line = M("ffffff", 0.013f); var plain = M("ffffff", 0); pattern = was; Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * 1.2f;
+        float was = pattern; pattern = Look == Style.Knitted ? 0 : Look == Style.Lifelike ? 0.15f : Look is Style.Comic or Style.Anime or Style.Oils or Style.Console ? 0.2f : 1;
+        var line = M("ffffff", 0.013f); var plain = M("ffffff", 0); Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * 1.2f;
         if (!Heads.TryGetValue(id, out var packed)) Heads[id] = packed = GD.Load<PackedScene>($"res://models/{id}.glb"); var scene = packed.Instantiate();
         foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
         {
@@ -151,9 +142,9 @@ public sealed partial class Rig
             piece.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; if (name.StartsWith("hat")) Hat = piece;
             if (name.StartsWith("brow_r")) Brows[0] = piece; else if (name.StartsWith("brow_l")) Brows[1] = piece;
         }
-        scene.Free();
+        scene.Free(); if (mouthW > 0) Lips(id, Head, mouthY, mouthW); pattern = was;
         // Noses and fringes would throw blotchy shadows over the face, so a plain shape inside the head casts the shadow on the ground
-        foreach (var (x, y, rx, ry, rz) in new[] { (-0.03f, 0.27f, 0.17f, 0.17f, 0.15f), (0.03f, 0.12f, 0.10f, 0.16f, 0.09f) }) Ball(Head, plain, x, y, 0, rx, ry, rz).CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
+        foreach (var (x, y, rx, ry, rz) in new[] { (-0.05f, 0.28f, 0.14f, 0.15f, 0.14f), (-0.03f, 0.12f, 0.08f, 0.14f, 0.075f) }) Ball(Head, plain, x, y, 0, rx, ry, rz).CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
     }
 
     /// Something that swings behind the movement: a tail, a belly, a hood.
@@ -170,6 +161,13 @@ public sealed partial class Rig
         });
     }
 
+    /// A somersault about the middle of the body, after Show.
+    public void Tip(float degrees, float middle)
+    {
+        float a = Mathf.DegToRad(degrees), pivot = degrees != 0 ? middle - 1 : 0; Body.Rotation = new(0, 0, a); Body.Position += new Vector3(pivot * MathF.Sin(a), pivot * (1 - MathF.Cos(a)), 0);
+    }
+
+    bool hipped;
     public void Show(Pose p, bool ground)
     {
         for (int i = 0; i < J.Length; i++) J[i].Quaternion = Rot(p.A[i]);
@@ -180,13 +178,25 @@ public sealed partial class Rig
             J[o].Quaternion = Rot(p.A[o] + new Vector3(p.Squat, 0, 0));
             J[o + 1].Quaternion = Rot(p.A[o + 1] - new Vector3(p.Squat * 2, 0, 0));
         }
+        float stand = ground ? Legs * MathF.Cos(a) : Legs;
+        if (p.Hip != default)
+        {
+            var h = Rot(p.Hip); var undo = h.Inverse(); Hips.Quaternion = h; hipped = true;
+            Chest.Quaternion = undo * Chest.Quaternion; J[4].Quaternion = undo * J[4].Quaternion; J[6].Quaternion = undo * J[6].Quaternion;
+        }
+        else if (hipped) { Hips.Quaternion = Quaternion.Identity; hipped = false; }
+        if (p.Planted)
+        {
+            float low = 0; foreach (int o in new[] { 4, 6 }) { var up = Hips.Quaternion * J[o].Quaternion; low = MathF.Min(low, (Hips.Quaternion * J[o].Position + up * new Vector3(0, -Thigh, 0) + up * J[o + 1].Quaternion * new Vector3(0, -Shin, 0)).Y); }
+            stand = Legs - Thigh - Shin - low;
+        }
         BendSkins();
-        Hips.Position = new(0, (ground ? Legs * MathF.Cos(a) : Legs) - 1 + 0.04f, 0);
+        Hips.Position = new(0, stand - 1 + 0.04f, p.Z);
         float k = Legs / 0.9f;
         Body.Position = new(p.X, 1 + (p.Y < 0 ? p.Y * k : p.Y), 0);
         bool hurt = p.Face is "hurt" or "dizzy", plain = p.Face == "";
         Shut.Visible = hurt || Blink || p.Face == "sleep"; Eyes.Visible = !Shut.Visible;
-        MouthOpen.Visible = p.Face is "shout" or "hurt"; MouthShut.Visible = !MouthOpen.Visible;
+        MouthOpen.Visible = Yell || p.Face is "shout" or "hurt"; MouthShut.Visible = !MouthOpen.Visible;
         float brow = p.Face is "shout" or "effort" ? 22 : hurt || plain && Worn ? -20 : BrowRest;
         if (Brows.Length == 2) { Brows[0].RotationDegrees = new(-brow, 0, 0); Brows[1].RotationDegrees = new(brow, 0, 0); }
     }

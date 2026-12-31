@@ -19,6 +19,7 @@ public sealed partial class FighterView : Node3D
     MeshInstance3D shadow = null!, swoosh = null!;
     ImmediateMesh swooshMesh = null!;
     public Color Tint = Colors.White;
+    Dance moves = null!; int won;
     public bool Won, Lost;       // poses for the end of a match
 
     Pose cur = null!, last = null!, blendFrom = null!;
@@ -32,9 +33,9 @@ public sealed partial class FighterView : Node3D
     int clock, nextBlink = 60;
     float leanX, leanV, rise, riseV, lookUp; System.Numerics.Vector2 velWas;
 
-    public void Setup(Fighter f, string id, PoseBook b, Dictionary<string, Look> looks, int skin, Color tint)
+    public void Setup(Fighter f, string id, PoseBook b, Dance d, Dictionary<string, Look> looks, int skin, Color tint)
     {
-        F = f; book = b; this.looks = looks; Tint = tint;
+        F = f; book = b; moves = d; this.looks = looks; Tint = tint;
         R = Models.Build(id, skin); AddChild(R.Turn);
         BuildExtras();
         cur = last = blendFrom = book["guard"];
@@ -170,7 +171,8 @@ public sealed partial class FighterView : Node3D
             case State.LedgeClimb: return Pose.Lerp(book["ledge"], book["climb"], F.Frame / 12f);
             default:
             {
-                if (Won || Lost) { var q = book[Won ? "win" : "clap"].Copy(); float w = MathF.Sin(clock * 0.16f); q.Squat += 4 + 4 * w; if (Lost) { q.A[1].X += 24 * w; q.A[3].X += 24 * w; } else q.A[0].X += 6 * w; return q; }
+                if (Won) { var d = moves.At(won++ / 60f); float turn = Math.Clamp(won / 14f, 0, 1); d.Spin += turn * (-80 - yaw); return d; }
+                if (Lost) { var q = book["clap"].Copy(); float w = MathF.Sin(clock * 0.16f); q.Squat += 4 + 4 * w; q.A[1].X += 24 * w; q.A[3].X += 24 * w; return q; }
                 var p = book["guard"].Copy();
                 float b = MathF.Sin(clock * 0.09f);
                 p.Squat += 3 + 3 * b; p.A[8].X += 1.5f * b; p.A[0].X += 4 * b; p.A[2].X -= 3 * b;
@@ -197,7 +199,7 @@ public sealed partial class FighterView : Node3D
         clock++;
         last = cur; lastYaw = yaw; lastPos = pos; lastSquash = squash; lastTumble = tumbleSpin;
         pos = F.Pos;
-        if (flash > 0) flash -= 0.2f;
+        if (flash > 0) flash -= 0.14f; else if (F.Damage >= 100 && clock % 120 == 0 && F.State is not (State.Out or State.Respawn)) flash = 0.75f;      // in danger: a quick blink every two seconds
         foreach (var e in events)
         {
             if (e.Fighter != F.Id) continue;
@@ -313,8 +315,8 @@ public sealed partial class FighterView : Node3D
         DrawProp(striking, time);
 
         bool dodge = F.Dodging && F.Untouchable;
-        float light = flash > 0.55f ? 0.8f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : dodge ? 0.45f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
-        foreach (var mat in R.Mats) mat.SetShaderParameter("flash", light);
+        bool hot = flash > 0.3f; float light = hot ? 0.72f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : dodge ? 0.45f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
+        var tone = hot ? Overlay.Heat(F.Damage) : Colors.White; var tint = new Vector3(tone.R, tone.G, tone.B) * 1; foreach (var mat in R.Mats) { mat.SetShaderParameter("flash", light); mat.SetShaderParameter("flash_tint", tint); }
 
         // The shadow falls on whatever is below: a platform or the main floor
         float? floor = Floor(at);
@@ -355,6 +357,13 @@ public sealed partial class FighterView : Node3D
     {
         if (prop != null) prop.Visible = false;
         prop = null;
+        if (looks.TryGetValue("special_up", out var up) && up.Prop == "flag" && (F.State == State.Helpless || F.State == State.Attack && F.Move!.Id == "special_up" && F.MoveFrame >= 4))
+        {
+            // She holds the corners all the way down
+            if (!props.TryGetValue("flag", out prop)) { props["flag"] = prop = Props.Build("flag", R.Swoosh); AddChild(prop); }
+            float open = F.State == State.Helpless ? 1 : Math.Clamp((F.MoveFrame - 3) / 7f, 0.15f, 1), flap = MathF.Sin(time * 17) * 0.05f; prop!.Visible = true;
+            prop.Position = new(0.05f * F.Facing, F.Def.Height + 0.86f, 0); prop.Scale = new(0.3f + 0.7f * open, open * (1 + flap), 1); prop.RotationDegrees = new(0, F.Facing * 8, F.Vel.X * -1.5f); return;
+        }
         if (F.State != State.Attack || F.Move is not { } m || !looks.TryGetValue(m.Id, out var look) || look.Prop == "") return;
         int f = F.MoveFrame - m.Startup;
         if (f < -3 || f > m.Active + 3) return;
@@ -364,7 +373,7 @@ public sealed partial class FighterView : Node3D
         Vector3 to; float size = 1;
         if (h != null) { float x = h.X2 ?? h.X, y = h.Y2 ?? h.Y; to = new(Mathf.Lerp(h.X, x, 0.75f) * F.Facing, Mathf.Lerp(h.Y, y, 0.75f), 0.5f); size = Math.Clamp(h.R / 0.42f, 0.7f, 1.6f); }
         else to = new(0.9f * F.Facing, F.Def.Height * 0.6f, 0.4f);
-        bool round = look.Prop is "brackets" or "duvet" or "cosy" or "planets"; if (round) to = new(0, F.Def.Height / 2, 0);
+        bool round = look.Prop is "brackets" or "duvet" or "cosy" or "planets" or "leaf_ring"; if (round) to = new(0, F.Def.Height / 2, 0);
         float grow = f < 0 ? 0.3f + (f + 3) * 0.2f : f > m.Active ? 1 - (f - m.Active) * 0.28f : 1;
         prop.Visible = true; prop.Position = to; prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * (round ? 1 : size);
         float dir = m.Id is "air_back" or "throw_back" ? -F.Facing : F.Facing;

@@ -91,7 +91,8 @@ public sealed partial class Music : Node
                     foreach (var tok in split[k].Split(' ', StringSplitOptions.RemoveEmptyEntries))
                     {
                         var p = tok.Split('/'); float len = p.Length > 1 ? float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture) : 1;
-                        if (p[0] != ".") { int n = Letter(p[0], out var oct); notes.Add((t, k * s.Beats + at, len * 0.94f, n + 12 * int.Parse(oct), 1)); }
+                        if (p[0] == "-") notes[^1] = notes[^1] with { len = notes[^1].len + len };      // held over from the bar before
+                        else if (p[0] != ".") { int n = Letter(p[0], out var oct); notes.Add((t, k * s.Beats + at, len * 0.94f, n + 12 * int.Parse(oct), 1)); }
                         at += len;
                     }
                     if (MathF.Abs(at - s.Beats) > 0.01f) throw new InvalidDataException($"{t.Inst}: bar {k + 1} is {at} beats long, not {s.Beats}");

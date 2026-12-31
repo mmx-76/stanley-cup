@@ -5,7 +5,7 @@ render_mode specular_disabled;
 uniform vec4 colour : source_color = vec4(1.0);
 uniform vec4 colour2 : source_color = vec4(1.0);
 uniform float check = 0.0;   // squares per metre, 0 for plain, below 0 for stripes
-uniform float flash = 0.0;
+uniform float flash = 0.0; uniform vec3 flash_tint = vec3(1.0);
 uniform float grain = 0.05;  // how mottled and bumpy the surface is
 uniform float fine = 7.0;    // size of the grain, in bumps per metre
 uniform float gloss = 0.22;
@@ -64,8 +64,8 @@ void fragment() {
 		NORMAL = normalize(abs(det) * NORMAL - (r1 * dFdx(bump) + r2 * dFdy(bump)) * sign(det) * amount);
 	}
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALBEDO = mix(c, vec3(1.0), flash);
-	EMISSION = c * edge * 0.10 * rim + vec3(flash * 0.6);
+	ALBEDO = mix(c, flash_tint, flash);
+	EMISSION = c * edge * 0.10 * rim + flash_tint * flash * 0.6;
 	if (style == 4) EMISSION += c * 0.12 * metal;
 	if (style == 2) EMISSION += c * vec3(0.10, 0.12, 0.20);
 	if (style == 1) EMISSION += c * 0.07;

@@ -18,7 +18,7 @@
   "air_down": "nosedive",
   "special_neutral": "headbutt",
   "special_side": "throwball",
-  "special_up": "leap",
+  "special_up": "glide",
   "special_down": "leap",
   "grab": "headbutt",
   "pummel": "squeeze",
@@ -29,5 +29,6 @@
   "ledge_attack": "headbutt",
   "getup_attack": "spin_ground",
   "win": {"hd": [30, 0, 0], "ch": [4, 0, 0], "aR": [10, 10], "aL": [10, -10], "sq": 20, "face": "shout"},
+  "helpless": {"sq": 0, "ch": [-4, 0, 0], "hd": [10, 0, 0], "aR": [170, 22], "fR": [4], "aL": [170, -22], "fL": [4], "tR": [16], "sR": [-34], "tL": [-10], "sL": [-34], "face": "smug"},
   "guard": {"aR": [50, 8], "fR": [80], "aL": [60, -8], "fL": [76], "tR": [-14], "sR": [-14], "tL": [20], "sL": [-24], "ch": [-14, 0, -8], "hd": [12, 0, 6], "sq": 20}
 }

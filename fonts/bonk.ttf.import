@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://oecoj5iej3yd"
-path="res://.godot/imported/gantry.ttf-d42761851b5f78e220fc5d50dbc65342.fontdata"
+uid="uid://bt78kcc6ms461"
+path="res://.godot/imported/bonk.ttf-219040ca192b95f0b5ca30dfa6970f35.fontdata"
 
 [deps]
 
-source_file="res://fonts/gantry.ttf"
-dest_files=["res://.godot/imported/gantry.ttf-d42761851b5f78e220fc5d50dbc65342.fontdata"]
+source_file="res://fonts/bonk.ttf"
+dest_files=["res://.godot/imported/bonk.ttf-219040ca192b95f0b5ca30dfa6970f35.fontdata"]
 
 [params]
 

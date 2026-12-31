@@ -100,3 +100,15 @@ Choices made without asking, all easy to change.
 - The two controllers in the self-test are simulated. Real Xbox controllers haven't been tried here.
 - The rule test for a pummel landing now asks for more than 0.5% (it was 1%), because balancing took one pummel from 1.1% to 1%.
 - After rebalancing, 57 of 66 pairings are inside 45 to 55%, the same number as before the volleyball change. The full table is in `docs/BALANCE.md`.
+
+## M9: the third round of changes
+- Bonk is our own character, used in place of the internet character that was asked for. He keeps Gantry's numbers and timings with new moves around the bat. Old saves that name Gantry now mean Bonk.
+- Win dances are our own, in the style of quick emotes. None copies a dance from a game or a known routine.
+- The fight theme was written from max's recording and plays in all fights unless Options, Fight music is changed. The recording isn't in the project or the game.
+- "Flash their shade" was read as: tinted with the colour of the damage number when hit, and a quick blink every two seconds from 100%.
+- Foxy's tag is left blank, because the real one shows contact details. Her photos aren't in the project or the game.
+- Foxy's glide is a value on the move (`glide`, 0.55 of her usual falling speed) and any recovery move could use it.
+- "Neutral heavy" for Tom's Dazzle was read as his neutral special. It now reaches from his head to about 3.7 m up and no longer hits in front.
+- Pops: one for each fighter and three in all. Raising a shield gives a small burst with no word; blocking a hit gives the word. Hits of 12% or more also pop.
+- Leaving a battle saves nothing. Results still lead back to Champion Selection.
+- Most words in `data/bios.json` are max's own. Glug, Freddy and Kettle have drafts, and James's first word was hard to hear, so it is "Daywalker" for now.

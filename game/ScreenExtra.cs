@@ -309,7 +309,7 @@ public sealed partial class Screens
 
     void AfterResults()
     {
-        if (bout is not { } b) { LeaveMatch(); return; }
+        if (bout is not { } b) { Game.ToMenu(); Go(Page.Select); return; }
         if (!b.Done) { Game.ToMenu(); Go(Page.Select); return; }        // the next match of the same meeting, same people
         EndBout(); Game.ToMenu(); Go(Cup!.Champion >= 0 ? Page.Trophy : Page.Bracket);
     }

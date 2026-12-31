@@ -185,6 +185,13 @@ def rivets(g):
     for p, q in ends(g):
         if g.ch.isalnum(): g.cut(0.5 + (np.hypot(g.X - p[0], g.Y - p[1]) - 0.026) / g.pw)
 
+def bark(g):
+    """Short dark dashes across the strokes, like birch bark."""
+    if not g.ch.isalnum(): return
+    for i in range(9):
+        y = 0.06 + i * 0.115; x = (0.12 + 0.37 * ((i * 7 + ord(g.ch)) % 5) / 2) * g.w * 0.62
+        g.cut(0.5 + (np.maximum(abs(g.X - x) - 0.055, 0) + abs(g.Y - y) * 1.0 - 0.012) / g.pw)
+
 def inline(thick):
     """A thin line inside the strokes, like the letters on a team jacket."""
     def f(g):
@@ -271,8 +278,8 @@ FONTS = {
     "cal": dict(name="Stanley Cal", wide=0.60, stem=0.33, bar=0.235, corner="round", caps="round", space=0.03, warp=[belly(0.20), bowl(-0.05)], effects=[lambda g: g.cut(0.5 + (np.hypot((g.X - g.w * 0.5) / 1.0, g.Y - 0.2) - 0) / 0.0001 * 0 + 9)], small=1),
     # Black tie, with claw marks
     "mr_pog": dict(name="Stanley Pog", wide=0.66, stem=0.205, bar=0.060, corner="round", space=0.075, effects=[serifs(0.075, 0.048), claws], small=0.80),
-    # Cut from steel plate
-    "gantry": dict(name="Stanley Gantry", wide=0.62, stem=0.27, bar=0.235, corner="cut", radius=0.10, space=0.05, effects=[stencil(0.050), rivets], small=1),
+    # Knocked together out of birch logs
+    "bonk": dict(name="Stanley Bonk", wide=0.60, stem=0.265, bar=0.225, corner="round", radius=0.16, space=0.05, warp=[tilt(0.07), rough(0.022, 3.4)], effects=[bark, nicks(3, 0.05)], small=1),
     # Thick wet paint
     "glug": dict(name="Stanley Glug", wide=0.56, stem=0.27, bar=0.225, corner="round", caps="round", space=0.03, warp=[rough(0.035, 3.0)], effects=[drips], small=1),
     # Snow on top, leaning downhill

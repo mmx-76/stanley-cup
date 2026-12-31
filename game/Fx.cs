@@ -97,7 +97,7 @@ public sealed partial class Fx : Node3D
                 case Ev.Swing when e.Text == "special_neutral" && w.Fighters[e.Fighter].Def.Name == "Perfect Tom":
                 {
                     int f = w.Fighters[e.Fighter].Facing;
-                    for (int i = 0; i < 16; i++) { float a = R(-0.5f, 0.35f); Add(new(e.Pos.X + 0.4f * f, e.Pos.Y + 1.6f, 0.4f), new(MathF.Cos(a) * R(4, 12) * f, MathF.Sin(a) * R(3, 9), 0), Vector3.One * 0.05f * R(1, 2), R(14, 24), new(1, 0.98f, R(0.5f, 1))); }
+                    for (int i = 0; i < 26; i++) { float a = R(1.05f, 1.75f); Add(new(e.Pos.X + 0.4f * f, e.Pos.Y + 1.9f, 0.4f), new(MathF.Cos(a) * R(4, 12) * f, MathF.Sin(a) * R(3, 9), 0), Vector3.One * 0.05f * R(1, 2), R(14, 24), new(1, 0.98f, R(0.5f, 1))); }
                     break;
                 }
                 case Ev.Block: for (int i = 0; i < 6; i++) { float a = R(0, 6.28f); Add(p, new(MathF.Cos(a) * 5, MathF.Sin(a) * 5, 0), Vector3.One * 0.07f, 10, new(0.8f, 0.95f, 1)); } break;
@@ -178,6 +178,7 @@ public sealed partial class Fx : Node3D
             case "data": Add(p, new(dir * R(0, 5), R(1, 5), 0), new(R(0.05f, 0.1f), R(0.05f, 0.1f), 0.05f), R(12, 24), rng.Next(3) == 0 ? new(1, 1, 1) : new(0.18f, 0.95f, 0.74f)); break;
             case "star": Add(p, new(R(-4, 4), R(1, 6), 0), Vector3.One * R(0.05f, 0.11f), R(12, 24), new(1, 0.9f, 0.35f)); break;
             case "fur": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.16f), 0.03f, 0.03f), R(14, 28), new(0.35f, 0.3f, 0.45f), 0, 0.88f, new(0, 0, R(0, 180))); break;
+            case "leaf": Add(p, new(dir * R(-1, 6), R(0, 5), 0), new(R(0.10f, 0.18f), R(0.06f, 0.09f), 0.02f), R(22, 44), rng.Next(3) switch { 0 => new(0.92f, 0.36f, 0.12f), 1 => new(1, 0.66f, 0.16f), _ => new(0.75f, 0.22f, 0.12f) }, 0, 0.92f, new(0, 0, R(0, 180))); break;
             case "feather": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.15f), 0.04f, 0.02f), R(24, 44), new(1, 1, 1), 0, 0.92f, new(0, 0, R(0, 180))); break;
             case "sleep": if (rng.Next(4) == 0) Add(p + new Vector3(0, 0.4f, 0), new(R(0, 1), 2, 0), Vector3.One * R(0.08f, 0.13f), 34, new(0.8f, 0.8f, 1, 0.8f), 0.8f, 0.97f); break;
         }

@@ -605,6 +605,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         else if (!VerticalHeld && TetherTo == null)
         {
             float top = FallLimit;
+            if (State == State.Helpless && Def.Moves.TryGetValue("special_up", out var upMove)) top *= upMove.Glide;
             Vel.Y = MathF.Max(Vel.Y - Feel.Gravity * Dt, MathF.Min(-top, Vel.Y < -top ? Vel.Y + 60 * Dt : -top));
         }
         else vy0 = Vel.Y;

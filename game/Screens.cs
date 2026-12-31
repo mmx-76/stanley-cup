@@ -62,6 +62,8 @@ public sealed partial class Screens : Control
             case Page.Select when InTournament: LeaveTournamentMatch(); break;
             case Page.Select: case Page.Results: Game.ToMenu(); break;
             case Page.Main: index = items.Count - 1; break;
+            // Whatever page it is and however it was opened, there is always a way out
+            default: if (Game.Mode == Mode.Menu) Game.ToMenu(); else Go(Page.None); break;
         }
     }
 
@@ -179,6 +181,7 @@ public sealed partial class Screens : Control
         [
             new("Sound", () => $"{s.Volume * 100:0}%", null, d => { s.Volume = Math.Clamp(MathF.Round(s.Volume * 10 + d) / 10, 0, 1); Game.SaveSettings(); Game.Sfx.Play("hit_mid"); }),
             new("Full screen", () => OnOff(DisplayServer.WindowGetMode() is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen), null, _ => Main.ToggleFullScreen(), "F11 does this at any time"),
+            new("Fight music", () => s.FightTheme ? "The theme" : "Stage tunes", null, _ => Game.ToggleTheme(), "The theme plays in every fight, or each stage plays its own tune."),
             new("Smooth motion", () => OnOff(s.SmoothMotion), null, _ => Game.ToggleSmooth(), "Draws in-between frames on a fast monitor. The fight itself always runs at 60."),
             new("Lighting", () => s.FullLighting ? "Full" : "Simple", null, _ => Game.ToggleLighting(), "Simple turns off glow, soft corners and the blurred distance, for a slower computer"),
             new("Feel", () => Game.Feel.Name, null, d => { var ids = Game.Data.Feels.Keys.OrderBy(x => x).ToList(); int i = ids.FindIndex(k => Game.Data.Feels[k].Name == Game.Feel.Name); Game.PickFeel(ids[(i + d + ids.Count) % ids.Count]); }, "Make your own in the practice yard with F2"),
@@ -190,7 +193,7 @@ public sealed partial class Screens : Control
 
     List<Item> PauseItems()
     {
-        List<Item> l = [new("Carry on", null, () => Go(Page.None), null)];
+        List<Item> l = [new("Resume", null, () => Go(Page.None), null)];
         if (Game.Mode == Mode.Practice)
         {
             l.Add(new("Your fighter", () => Game.Data.Fighters[Game.Slots[0].Fighter].Name, null, d => { Turn(Game.Slots[0], d); Game.NewWorld(); }));
@@ -201,10 +204,10 @@ public sealed partial class Screens : Control
             l.Add(new("Reset", null, () => { Game.NewWorld(); Go(Page.None); }, null, "F5, or the View button, does this at any time"));
             l.Add(new("Dummy does", () => Ui.DummyNames[(int)Game.Practice.Mode] + (Game.Practice.Mode == DummyMode.Cpu ? $", level {Game.Practice.Level}" : ""), null, d => { int n = Ui.DummyNames.Length; if (Game.Practice.Mode == DummyMode.Cpu && (d > 0 ? Game.Practice.Level < 9 : Game.Practice.Level > 1)) { Game.Practice.Level += d; return; } Game.Practice.Level = d > 0 ? 1 : 9; Game.Practice.Mode = (DummyMode)(((int)Game.Practice.Mode + d + n) % n); Game.Ui.Refresh(); }));
         }
-        else if (!InTournament) l.Add(new("Start again", null, Game.Rematch, null));
+        else l.Add(new("Leave battle", null, LeaveMatch, null, InTournament ? "Back to the bracket. This match can be played later" : "Back to the main menu. This battle won't count"));
         l.Add(new("Move lists", null, () => Go(Page.Moves, true), null));
         l.Add(new("Controls", null, () => Go(Page.Controls, true), null));
-        l.Add(new(Game.Mode == Mode.Practice ? "Main menu" : InTournament ? "Leave this match" : "Champion Selection", null, LeaveMatch, null));
+        if (Game.Mode == Mode.Practice) l.Add(new("Leave training", null, LeaveMatch, null));
         return l;
     }
 
@@ -214,7 +217,7 @@ public sealed partial class Screens : Control
     {
         if (Game.Mode == Mode.Practice) { Game.ToMenu(); return; }
         if (LeaveTournamentMatch()) return;
-        Game.ToMenu(); Go(Page.Select);
+        Game.ToMenu();
     }
 
     public void PadChanged(int device, bool connected)
@@ -297,7 +300,7 @@ public sealed partial class Screens : Control
             case Page.Pause:
                 Heading("Paused"); DrawItems();
                 if (LostPad >= 2) { Plate(new(350, 150, 900, 74), new("a83232")); Text(Bold, new(0, 197), $"{Controls.DeviceName(LostPad)} was unplugged. Plug it back in.", 28, Colors.White, HorizontalAlignment.Center, 1600); }
-                if (LostPad == -2) { Plate(new(350, 150, 900, 74), new("2f8f4e")); Text(Bold, new(0, 197), "Controller is back. Press Start to carry on.", 28, Colors.White, HorizontalAlignment.Center, 1600); }
+                if (LostPad == -2) { Plate(new(350, 150, 900, 74), new("2f8f4e")); Text(Bold, new(0, 197), "Controller is back. Press Start to resume.", 28, Colors.White, HorizontalAlignment.Center, 1600); }
                 break;
             case Page.Select: DrawSelect(); break;
             case Page.Stage: DrawStage(); break;
@@ -306,6 +309,7 @@ public sealed partial class Screens : Control
             case Page.Moves: DrawMoves(); break;
             default: DrawExtra(); break;
         }
+        if (Page is not (Page.Main or Page.Pause or Page.Results or Page.Trophy)) Button(ExitAt, "Exit", Back, new("a8431c"), 22);
         if (noteLeft > 0) { float ny = Page == Page.Bracket ? 112 : 770; Plate(new(400, ny, 800, 54), new("a83232")); Text(Bold, new(0, ny + 35), note, 22, Colors.White, HorizontalAlignment.Center, 1600); }
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
@@ -354,7 +358,7 @@ public sealed partial class Screens : Control
     public void Finished(Match m)
     {
         over = m; Record(m); Go(Page.Results);
-        for (int i = 0; i < m.Entrants.Length; i++) { stands[i].Put(Game, m.Entrants[i].Fighter, m.Entrants.Take(i).Count(e => e.Fighter == m.Entrants[i].Fighter)); stands[i].Pose = m.Tallies[i].Place == 1 ? "win" : "clap"; }
+        for (int i = 0; i < m.Entrants.Length; i++) { stands[i].Put(Game, m.Entrants[i].Fighter, m.Entrants.Take(i).Count(e => e.Fighter == m.Entrants[i].Fighter)); stands[i].Pose = m.Tallies[i].Place == 1 ? "dance" : "clap"; }
         Game.Sfx.Play("dazzle", -2, 0);
     }
 
@@ -397,6 +401,8 @@ public sealed partial class Screens : Control
         ("ledge_attack", "Attack on a ledge"), ("getup_attack", "Attack lying down"),
     ];
 
+    static readonly Rect2 ExitAt = new(1420, 26, 150, 54);
+
     void DrawMoves()
     {
         string id = Main.Roster[moveFighter]; var f = Game.Data.Fighters[id];
@@ -412,7 +418,7 @@ public sealed partial class Screens : Control
             float dmg = chain.Sum(c => c.Hits.Where(h => h.Effect is not ("grab" or "wind")).GroupBy(h => h.Group).Sum(g => g.Max(h => h.Damage)) + (c.Spawn != null && f.Projectiles.TryGetValue(c.Spawn, out var p) ? p.Hit.Damage : 0)) * f.Damage / 100;
             Text(Body, new(x + 500, y + 31), dmg > 0 ? $"{dmg:0.0}%" : "", 18, Colors.White, HorizontalAlignment.Right, 90, 4); Text(Body, new(x + 596, y + 31), $"{m.Startup + 1 + (m.Hits.Count > 0 ? m.Hits.Min(h => h.From) : 0)} / {m.Total}", 18, Faint, HorizontalAlignment.Right, 108, 4);
         }
-        Foot("Left and right change fighter. The last numbers are the frame it hits on and how many it takes in all: 60 is one second. Back leaves.");
+        Foot("Left and right change fighter. The last numbers are the frame it hits on and how many it takes in all: 60 is one second. Esc, B or Exit leaves.");
     }
 
     // ---------------------------------------------------------------- controls

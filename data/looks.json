@@ -16,7 +16,7 @@
     "dash_attack": {"puff": "dust"}
   },
   "mr_pog": {
-    "smash_side": {"prop": "paws"},
+    "smash_side": {"prop": "claws", "puff": "dust"},
     "smash_down": {"prop": "claws"},
     "tilt_side": {"prop": "claws"},
     "air_forward": {"prop": "claws"},
@@ -31,23 +31,18 @@
     "special_neutral": {"puff": "fur"},
     "special_down": {"puff": "fur"}
   },
-  "gantry": {
-    "smash_side": {"prop": "wrecking_ball"},
-    "smash_up": {"prop": "girder"},
-    "smash_down": {"puff": "dust"},
-    "special_neutral": {"puff": "spark"},
-    "special_side": {"prop": "hook"},
-    "grab": {"prop": "hook"},
-    "special_down": {"prop": "magnet", "puff": "spark"},
-    "air_forward": {"prop": "crate"},
-    "air_down": {"prop": "container"},
-    "tilt_down": {"puff": "spark"},
-    "throw_down": {"prop": "crate", "puff": "dust"},
-    "dash_attack": {"puff": "spark"},
-    "tilt_side": {"prop": "hook"},
-    "tilt_up": {"prop": "hook"},
-    "air_up": {"prop": "hook"},
-    "special_up": {"prop": "hook"}
+  "bonk": {
+    "smash_side": {"puff": "leaf"},
+    "smash_up": {"puff": "leaf"},
+    "smash_down": {"prop": "roots", "puff": "dust"},
+    "special_neutral": {"puff": "leaf"},
+    "special_side": {"prop": "root", "puff": "dust"},
+    "special_up": {"prop": "vine", "puff": "leaf"},
+    "special_down": {"prop": "leaf_ring", "puff": "leaf"},
+    "air_neutral": {"puff": "leaf"},
+    "air_down": {"puff": "dust"},
+    "throw_down": {"puff": "dust"},
+    "dash_attack": {"puff": "dust"}
   },
   "glug": {
     "smash_side": {"prop": "bucket", "puff": "paint"},
@@ -109,7 +104,7 @@
     "throw_up": {"prop": "frisbee"},
     "throw_down": {"prop": "bone", "puff": "dust"},
     "air_neutral": {"puff": "water"},
-    "special_up": {"puff": "star"},
+    "special_up": {"prop": "flag"},
     "tilt_down": {"puff": "dust"}
   },
   "freddy": {

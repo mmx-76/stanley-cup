@@ -1,0 +1,12 @@
+{
+  // Comic-book pops. words: one is picked each time. fill, burst: the colours of the word and the star behind it. size: 1 is normal. frames: how long it lasts, at 60 a second. from: the least damage that sets it off.
+  "shield": { "words": [""], "fill": "ffffff", "burst": "54c8ff", "size": 0.55, "frames": 12 },
+  "block":  { "words": ["CLANG!", "BONK!", "NOPE!", "DOINK!"], "fill": "ffffff", "burst": "2f8fff", "size": 0.85, "frames": 22 },
+  "break":  { "words": ["CRACK!", "SMASH!"], "fill": "ffe14d", "burst": "8a3df0", "size": 1.35, "frames": 34 },
+  "grab":   { "words": ["YOINK!", "GOTCHA!", "NAB!"], "fill": "ffffff", "burst": "f0399b", "size": 1.0, "frames": 24 },
+  "dazzle": { "words": ["DAZZLE!", "BLING!", "TA-DA!"], "fill": "ffffff", "burst": "ffb800", "size": 1.1, "frames": 26 },
+  "stun":   { "words": ["WOOZY!", "ZING!"], "fill": "fff27a", "burst": "a24bff", "size": 0.9, "frames": 24 },
+  "trip":   { "words": ["WHOOPS!", "SPLAT!"], "fill": "ffffff", "burst": "2fb45a", "size": 0.85, "frames": 22 },
+  "reflect":{ "words": ["BOING!", "PING!"], "fill": "ffffff", "burst": "18b8a8", "size": 0.9, "frames": 22 },
+  "hit":    { "words": ["POW!", "BAM!", "WHAM!", "KAPOW!", "THWACK!"], "fill": "ffe14d", "burst": "ef3b2c", "size": 1.1, "frames": 24, "from": 12 }
+}

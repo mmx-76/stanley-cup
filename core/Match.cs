@@ -33,7 +33,7 @@ public sealed class Tally
 /// One match from the countdown to the final placings. The rules live here; the fighting is in World.
 public sealed class Match
 {
-    public const int CountdownFrames = 180, OverFrames = 150;
+    public const int CountdownFrames = 180, OverFrames = 330;
     public readonly World World;
     public readonly MatchRules Rules;
     public readonly Entrant[] Entrants;

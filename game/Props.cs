@@ -31,8 +31,42 @@ public static class Props
             case "bottle_rocket":
                 Tube(n, M("6bd08a"), 0, 0, 0, 0.10f, 0.46f, 0, 0, 90); Cone(n, M("e2402f"), 0.30f, 0, 0, 0.10f, 0.01f, 0.2f, 0, 0, -90); foreach (int s in new[] { -1, 1 }) Box(n, M("ffffff"), -0.2f, 0.1f * s, 0, 0.16f, 0.12f, 0.03f, 0, 0, 20 * s);
                 Cone(n, M("ffb52e", 0), -0.36f, 0, 0, 0.08f, 0.01f, 0.28f, 0, 0, 90).Name = "flame"; break;
-            case "top_hat": { var hat = new Rig(0); hat.Sculpt("james", 0, 0, 0.01f); var piece = hat.Hat!; hat.Head.RemoveChild(piece); hat.Turn.Free(); n.AddChild(piece); piece.Position = new(0, -0.42f, 0); } break;
+            case "top_hat": { var hat = new Rig(0); hat.Sculpt("james", 0, 0); var piece = hat.Hat!; hat.Head.RemoveChild(piece); hat.Turn.Free(); n.AddChild(piece); piece.Position = new(0, -0.42f, 0); } break;
             case "bat": Bat(n, 1); break;
+            case "flag":
+            {
+                // The flag of Ethiopia, held by its corners like a paraglider: green, yellow and red, with the star on its blue disc
+                // It fills above her and leans back, so its whole face shows from the front
+                Vector3 At(float u, float v, float off = 0) { float a = (u - 0.5f) * 2, b = (v - 0.5f) * 2, fill = 1 - a * a; return new(a * (1.02f - 0.06f * b), 0.34f * fill - b * 0.42f + 0.10f * (1 - b * b) + off * 0.66f, b * 0.36f + 0.16f * fill * (1 - b * b) + off * 0.75f); }
+                foreach (int s in new[] { -1, 1 }) Sculptor.Pipe(n, M("f4efe2", 0), [At(s < 0 ? 0 : 1, 1), new(s * 0.62f, -0.60f, 0.2f), new(s * 0.27f, -0.78f, 0.06f)], _ => 0.012f);
+                MeshInstance3D Sheet(Material m, Func<float, float, Vector3> at, int cols, int rows)
+                {
+                    var st = new SurfaceTool(); st.Begin(Mesh.PrimitiveType.Triangles);
+                    for (int r = 0; r < rows; r++) for (int c = 0; c < cols; c++) foreach (var (i, j) in new[] { (0, 0), (0, 1), (1, 0), (1, 0), (0, 1), (1, 1) }) { st.SetNormal(new Vector3(0, 1, 0.9f).Normalized()); st.SetColor(Colors.White); st.AddVertex(at((c + i) / (float)cols, (r + j) / (float)rows)); }
+                    var node = new MeshInstance3D { Mesh = st.Commit(), MaterialOverride = m }; n.AddChild(node); return node;
+                }
+                ShaderMaterial Cloth(string c) => Mats.Make(new(c), 0, bothSides: true);
+                string[] bands = ["078930", "fcdd09", "da121a"]; for (int k = 0; k < 3; k++) { int band = k; Sheet(Cloth(bands[k]), (u, v) => At(u, (band + v) / 3f), 28, 4); }
+                // Both faces of the cloth carry the emblem
+                var disc = Cloth("0f47af"); var star = Cloth("fcdd09");
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Vector3 On(float x, float y, float off) => At(0.5f + x / 2.1f, 0.5f - y / 1.10f, off * side);
+                    Sheet(disc, (u, v) => On(MathF.Cos(u * MathF.Tau) * v * 0.27f, MathF.Sin(u * MathF.Tau) * v * 0.27f, 0.008f), 32, 3);
+                    for (int k = 0; k < 5; k++)
+                    {
+                        // The star is drawn as interlaced lines, with a ray between each pair of points
+                        float a = Mathf.DegToRad(90 + k * 72), b = a + Mathf.DegToRad(144), mid = a + Mathf.DegToRad(36);
+                        void Line(Vector2 p, Vector2 q, float w) { var d = (q - p).Normalized(); var s = new Vector2(-d.Y, d.X) * w; Sheet(star, (u, v) => { var o = p.Lerp(q, u) + s * (v * 2 - 1); return On(o.X, o.Y, 0.016f); }, 6, 1); }
+                        Line(new Vector2(MathF.Cos(a), MathF.Sin(a)) * 0.21f, new Vector2(MathF.Cos(b), MathF.Sin(b)) * 0.21f, 0.011f); Line(new Vector2(MathF.Cos(mid), MathF.Sin(mid)) * 0.115f, new Vector2(MathF.Cos(mid), MathF.Sin(mid)) * 0.20f, 0.008f);
+                    }
+                }
+                break;
+            }
+            case "root": Sculptor.Pipe(n, M("6b4a34"), [new(-2.2f, -0.5f, 0), new(-1.6f, -0.1f, 0.08f), new(-1.0f, -0.35f, -0.05f), new(-0.4f, 0.0f, 0.06f), new(0.1f, -0.1f, 0), new(0.35f, 0.25f, 0), new(0.2f, 0.45f, 0)], t => 0.17f - 0.12f * t); foreach (var (x, y) in new[] { (-1.6f, 0.05f), (-0.4f, 0.12f) }) Sculptor.Pipe(n, M("6b4a34"), [new(x, y - 0.1f, 0), new(x + 0.1f, y + 0.12f, 0.05f), new(x + 0.28f, y + 0.18f, 0.08f)], t => 0.05f - 0.035f * t); break;
+            case "roots": foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 3; i++) { float x = s * (0.1f + i * 0.45f); Sculptor.Pipe(n, M("6b4a34"), [new(x, -0.5f, 0), new(x + s * 0.12f, 0.15f, 0.05f), new(x + s * 0.34f, 0.42f - i * 0.05f, 0)], t => 0.12f - 0.09f * t); } break;
+            case "vine": Sculptor.Pipe(n, M("6f8f3a"), Enumerable.Range(0, 14).Select(i => new Vector3(MathF.Sin(i * 1.1f) * 0.12f, i * 0.16f - 0.3f, MathF.Cos(i * 1.1f) * 0.12f)).ToArray(), _ => 0.045f, rings: 60); for (int i = 0; i < 7; i++) Ball(n, M(i % 2 == 0 ? "ef6a22" : "ffb03a", 0.01f), 0.17f * (i % 2 == 0 ? 1 : -1), i * 0.28f - 0.1f, 0.05f, 0.13f, 0.07f, 0.03f, 0, 0, i % 2 == 0 ? 30 : -30); break;
+            case "leaf_ring": for (int i = 0; i < 22; i++) { float a = i * 0.571f, d = 1.1f + 0.45f * MathF.Sin(i * 2.3f); Ball(n, M(i % 3 == 0 ? "ef6a22" : i % 3 == 1 ? "ffb03a" : "b5361c", 0.01f), MathF.Cos(a) * d, MathF.Sin(i * 1.7f) * 0.75f, MathF.Sin(a) * d, 0.15f, 0.03f, 0.09f, i * 40, i * 25, 20); } break;
             case "bats": for (int i = 0; i < 3; i++) { var b = new Node3D { Position = new(i * 0.4f - 0.4f, MathF.Sin(i * 2.4f) * 0.25f, 0.1f * i) }; n.AddChild(b); Bat(b, 0.8f); } break;
             case "saucer": Cone(n, M("ffffff"), 0, 0, 0, 0.17f, 0.34f, 0.09f); Ring(n, M("4aa8c9"), 0, 0.045f, 0, 0.32f, 0.025f); Cone(n, M("4aa8c9", 0), 0, 0.05f, 0, 0.12f, 0.12f, 0.01f); break;
             case "drone":

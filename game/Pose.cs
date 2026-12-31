@@ -9,7 +9,9 @@ public sealed class Pose
 {
     public static readonly string[] Joints = ["aR", "fR", "aL", "fL", "tR", "sR", "tL", "sL", "ch", "hd", "kR", "kL"];
     public Vector3[] A = new Vector3[Joints.Length];
-    public float Squat, Root, Spin, Flip, X, Y;
+    public float Squat, Root, Spin, Flip, X, Y, Z;
+    public Vector3 Hip;          // turns the hips alone
+    public bool Planted;         // keeps the lowest foot on the floor, whatever the legs are doing
     public string Face = "";
 
     public Pose Copy() { var p = (Pose)MemberwiseClone(); p.A = (Vector3[])A.Clone(); return p; }
@@ -17,7 +19,7 @@ public sealed class Pose
     public static Pose Lerp(Pose a, Pose b, float t)
     {
         t = Math.Clamp(t, 0, 1);
-        var p = new Pose { Face = t < 0.5f ? a.Face : b.Face, Squat = Mathf.Lerp(a.Squat, b.Squat, t), Root = Mathf.Lerp(a.Root, b.Root, t), Spin = Mathf.Lerp(a.Spin, b.Spin, t), Flip = Mathf.Lerp(a.Flip, b.Flip, t), X = Mathf.Lerp(a.X, b.X, t), Y = Mathf.Lerp(a.Y, b.Y, t) };
+        var p = new Pose { Face = t < 0.5f ? a.Face : b.Face, Squat = Mathf.Lerp(a.Squat, b.Squat, t), Root = Mathf.Lerp(a.Root, b.Root, t), Spin = Mathf.Lerp(a.Spin, b.Spin, t), Flip = Mathf.Lerp(a.Flip, b.Flip, t), X = Mathf.Lerp(a.X, b.X, t), Y = Mathf.Lerp(a.Y, b.Y, t), Z = Mathf.Lerp(a.Z, b.Z, t), Hip = a.Hip.Lerp(b.Hip, t), Planted = a.Planted || b.Planted };
         for (int i = 0; i < p.A.Length; i++) p.A[i] = a.A[i].Lerp(b.A[i], t);
         return p;
     }
@@ -80,7 +82,7 @@ public sealed class PoseBook
         return new(Part("windup"), Part("strike"), Part("recover"));
     }
 
-    static Pose Read(JsonElement e, Pose from)
+    public static Pose Read(JsonElement e, Pose from)
     {
         var p = from.Copy();
         foreach (var f in e.EnumerateObject())
@@ -93,6 +95,8 @@ public sealed class PoseBook
                 case "spin": p.Spin = f.Value.GetSingle(); break;
                 case "x": p.X = f.Value.GetSingle(); break;
                 case "y": p.Y = f.Value.GetSingle(); break;
+                case "z": p.Z = f.Value.GetSingle(); break;
+                case "hp": p.Hip = new(f.Value[0].GetSingle(), f.Value[1].GetSingle(), f.Value[2].GetSingle()); break;
                 case "face": p.Face = f.Value.GetString()!; break;
                 default:
                     int i = Array.IndexOf(Pose.Joints, f.Name);

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using StanleyCup.Core;
 
 // Plays the real fight rules without graphics. Run with: scripts\test.ps1
@@ -291,6 +291,15 @@ foreach (var (id, feel) in data.Feels)
     Console.WriteLine($"  swing height {top:0.0} m, state {f.State}");
     Check(top > 4, "lasso should gain height"); Check(f.State == State.Helpless, "lasso should leave Tom unable to act until he lands");
     for (int t = 0; t < 20; t++) { Step(w, new() { Special = t % 4 == 0, Y = 1, Attack = t % 4 == 2 }); if (f.Grounded) break; Check(f.Move == null, "no moves while helpless"); }
+}
+
+Head("Old saves, Dazzle's reach and the glide");
+{
+    string dir = Path.Combine(Path.GetTempPath(), "stanley_save_test_" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir); string file = Path.Combine(dir, "one.json");
+    File.WriteAllText(file, "{\"fighters\":{\"gantry\":4},\"moves\":{\"gantry/jab1\":{\"kos\":2}}}"); var old = SafeFile.Load<PlayerStats>(file, out _); File.Delete(file); Directory.Delete(dir);
+    Check(old.MostPlayed == "bonk" && old.BestMove == "bonk/jab1", "a save that names Gantry now means Bonk");
+    var w = New(); var a = w.Fighters[0]; var d = w.Fighters[1]; a.Place(new(0, 0), 1); d.Place(new(1.9f, 0), -1); a.StartMove(tom.Moves["special_neutral"]); Wait(w, 20); Check(d.State != State.Stunned, "Dazzle no longer reaches out in front");
+    w = New(); a = w.Fighters[0]; d = w.Fighters[1]; a.Place(new(0, 0), 1); d.Place(new(0.4f, 3.4f), -1); a.StartMove(tom.Moves["special_neutral"]); Wait(w, 16); Check(d.State == State.Stunned, "Dazzle catches somebody above");
 }
 
 // ------------------------------------------------------------------ traps, stun, stale, floor

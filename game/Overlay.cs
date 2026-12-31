@@ -22,9 +22,10 @@ public sealed partial class Overlay : Control
     int bigTimer, bigLife = 1;
     string bigText = "", small = "";
 
+    public Pops Pops = null!;
     public override void _Ready() { SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore; }
 
-    public void NewFight((string, int)[] fighters) { who = fighters; bigTimer = 0; Array.Clear(bump); }
+    public void NewFight((string, int)[] fighters) { who = fighters; bigTimer = 0; (Pops ??= new(Game.DataDir)).Clear(); Array.Clear(bump); }
 
     void Say(string s, int frames, string under = "") { bigText = s; bigTimer = bigLife = frames; small = under; }
 
@@ -42,6 +43,7 @@ public sealed partial class Overlay : Control
     {
         for (int i = 0; i < 4; i++) bump[i] *= 0.82f;
         if (bigTimer > 0) bigTimer--;
+        Pops?.Tick(w);
         foreach (var e in w.Events)
         {
             if (e.Type == Ev.Hit) bump[e.Fighter] = 0.25f + e.Value * 0.035f;
@@ -59,11 +61,15 @@ public sealed partial class Overlay : Control
         DrawString(f, at, s, a, width, size, c);
     }
 
+    /// The colour of a damage number: white, through yellow, to red at 150%.
+    public static Color Heat(float damage) { float t = Math.Clamp(damage / 150, 0, 1); return new Color(1, 1, 1).Lerp(new Color("ffd13b"), Math.Clamp(t * 2, 0, 1)).Lerp(new Color("e8241f"), Math.Clamp(t * 2 - 1, 0, 1)); }
+
     public override void _Draw()
     {
         var w = Game.World;
         if (w == null || Game.Mode == Mode.Menu || Game.Screens.HideHud) return;
         if (Game.ShowBoxes) DrawBoxes(w);
+        Pops?.Draw(this, P, Size);
         var m = Game.Match;
         int n = w.Fighters.Count; float pw = 300, gap = n == 4 ? 34 : 70, x0 = (Size.X - n * pw - (n - 1) * gap) / 2;
         for (int i = 0; i < n; i++)
@@ -72,8 +78,7 @@ public sealed partial class Overlay : Control
             float x = x0 + i * (pw + gap), y = Size.Y - 122;
             DrawStyleBox(Panel(gone ? new("6b6675") : Side[i]), new Rect2(x, y, pw, 100));
             if (i < who.Length && Game.Screens.Pics.Face(who[i].id, who[i].skin) is { } face) DrawTextureRect(face, new(x + 4, y - 26, 124, 124), false, gone ? new(0.4f, 0.4f, 0.45f, 0.7f) : Colors.White);
-            float t = Math.Clamp(f.Damage / 150, 0, 1);
-            var c = new Color(1, 1, 1).Lerp(new Color("ffd13b"), Math.Clamp(t * 2, 0, 1)).Lerp(new Color("e8241f"), Math.Clamp(t * 2 - 1, 0, 1));
+            var c = Heat(f.Damage);
             if (!gone)
             {
                 int size = (int)(54 * (1 + bump[i])); string whole = $"{MathF.Floor(f.Damage + 0.001f):0}";

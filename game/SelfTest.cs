@@ -70,7 +70,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "select" => Select(), "shield" => ShieldLook(), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "keys" => KeyRun(), "speed" => Speed(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "shield" => ShieldLook(), "dance" => Dances(), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -112,7 +112,7 @@ public sealed partial class SelfTest : Node
         Game.FakePad(1, false); yield return 3; Check(Game.Screens.Page == Page.Pause, "unplugging a controller in a match pauses it"); Shot("match_4_unplugged"); int tick = Game.World.Tick; yield return 20;
         Check(Game.World.Tick == tick, "nothing moves while paused"); Game.FakePad(1, true); yield return 5; Shot("match_5_back"); yield return 3;
         foreach (var x in TapPad(1, JoyButton.Start)) yield return x;
-        Check(Game.Screens.Page == Page.None, "plugging it back in and pressing Start carries on"); yield return 5;
+        Check(Game.Screens.Page == Page.None, "plugging it back in and pressing Start resumes"); yield return 5;
         // Finish the match by dropping three players off the side
         for (int life = 0; life < 3; life++)
         {
@@ -182,6 +182,23 @@ public sealed partial class SelfTest : Node
 
     // ---------------------------------------------------------------- every move of three fighters, close up
 
+    /// The comic-book pops, the damage flash, the flag and the pause menu, as they look in a fight.
+    IEnumerable<int> PopLook()
+    {
+        void Look() { var at = Game.World.Fighters[0].Pos; Game.CloseUp = (new(at.X, at.Y + 1.6f, 7), new(at.X, at.Y + 1.3f, 0)); }
+        void Close(float y = 1.9f) => Game.CloseUp = (new(0.6f, y + 0.4f, 11.5f), new(0.5f, y, 0));
+        Yard("perfect_tom", "bonk", 0, 0.7f); Close(); yield return 5; var a = Game.World.Fighters[0]; var b = Game.World.Fighters[1];
+        b.Place(new(0.4f, 1.6f), -1); a.StartMove(a.Def.Moves["special_neutral"]); yield return 15; Check(Game.Overlay.Pops.Count > 0, "Dazzle pops"); Check(b.State == State.Stunned, "Dazzle catches a rival overhead"); Shot("pop_dazzle"); yield return 40; Check(Game.Overlay.Pops.Count == 0, "and the pop is soon gone");
+        Yard("foxy", "bonk", 0, 1.1f); Close(); yield return 5; a = Game.World.Fighters[0]; b = Game.World.Fighters[1]; a.StartMove(a.Def.Moves["grab"]); for (int g = 0; g < 40 && Game.Overlay.Pops.Newest == ""; g++) yield return 1; Check(Game.Overlay.Pops.Newest != "", "a grab pops"); yield return 5; Shot("pop_grab"); yield return 5;
+        Yard("bonk", "perfect_tom", 0, 1.8f); Close(); Game.Practice.Mode = DummyMode.Shield; yield return 30; a = Game.World.Fighters[0]; a.StartMove(a.Def.Moves["smash_side"]); for (int g = 0; g < 70 && Game.Overlay.Pops.Newest == ""; g++) yield return 1; Check(Game.Overlay.Pops.Newest != "", "a blocked hit pops"); yield return 5; Shot("pop_block"); yield return 5;
+        foreach (float dmg in new[] { 20f, 70f, 140f })
+        {
+            Yard("bonk", "foxy", 0, 1.8f); Close(); Game.Practice.Mode = DummyMode.Stand; yield return 20; a = Game.World.Fighters[0]; b = Game.World.Fighters[1]; b.Damage = dmg; a.StartMove(a.Def.Moves["tilt_side"]); for (int g = 0; g < 40 && b.Damage == dmg; g++) yield return 1; yield return 1; Shot($"flash_{dmg:0}"); yield return 3;
+        }
+        Yard("foxy", "bonk", -3, 3); Game.CloseUp = (new(-2, 4.2f, 13f), new(-2, 3.6f, 0)); yield return 5; a = Game.World.Fighters[0]; a.Place(new(-2, 2), 1); a.StartMove(a.Def.Moves["special_up"]); yield return 18; Look(); yield return 2; Shot("flag_1"); yield return 10; Look(); yield return 2; Shot("flag_2"); for (int g = 0; g < 60 && a.State != State.Helpless; g++) yield return 1; yield return 12; Check(a.State == State.Helpless && a.Vel.Y > -a.Def.FallSpeed / 100 * Game.Feel.FallSpeed * 0.6f, "Foxy glides under her flag"); Look(); yield return 2; Shot("flag_3"); yield return 3;
+        foreach (var x in Tap(Key.Escape)) yield return x; yield return 3;
+    }
+
     IEnumerable<int> Poses(int group)
     {
         foreach (var id in Main.Roster.Skip(group * 3).Take(3))
@@ -213,18 +230,34 @@ public sealed partial class SelfTest : Node
     }
 
     /// Large pictures of a model from the front, the side and behind. look:luc,cal for some of them.
-    IEnumerable<int> Look(string who, bool face = false)
+    IEnumerable<int> Look(string who, bool face = false, bool yell = false)
     {
         foreach (var id in who == "" ? Main.Roster : who.Split(','))
         {
-            var cells = new List<Image>(); Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, 7); Game.Ui.Hide(); Game.Overlay.Hide(); yield return 20;
+            var cells = new List<Image>(); Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, 7); Game.Ui.Hide(); Game.Overlay.Hide(); Game.Views[0].R.Yell = yell; yield return 20;
             float eye = Game.Data.Fighters[id].Height * 0.86f; foreach (var from in face ? new Vector3[] { new(1.75f, eye + 0.1f, 0.25f), new(1.25f, eye + 0.1f, 1.25f), new(0.1f, eye + 0.1f, 1.8f) } : [new(3.6f, 1.5f, 2.6f), new(0, 1.4f, 4.4f), new(-3.4f, 1.8f, 2.8f)])
             {
                 Game.CloseUp = (from, face ? new(0.05f, eye, 0) : new(0, 0.98f, 0)); yield return 3;
                 RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight(); cells.Add(im.GetRegion(new((im.GetWidth() - h) / 2, 0, h, h))); }), (uint)ConnectFlags.OneShot); yield return 2;
             }
             int n = cells[0].GetHeight(); var sheet = Image.CreateEmpty(n * 3, n, false, cells[0].GetFormat()); for (int i = 0; i < 3; i++) sheet.BlitRect(cells[i], new(0, 0, n, n), new(i * n, 0));
-            sheet.SavePng(Path.Combine(OutDir, $"{(face ? "face" : "look")}_{id}.png")); shots++;
+            sheet.SavePng(Path.Combine(OutDir, $"{(yell ? "yell" : face ? "face" : "look")}_{id}.png")); shots++;
+        }
+        Game.CloseUp = null;
+    }
+
+    /// Every winning dance, eight pictures each.
+    IEnumerable<int> Dances()
+    {
+        foreach (var id in Main.Roster)
+        {
+            Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, 7); Game.Ui.Hide(); Game.Overlay.Hide(); yield return 20; Game.Views[0].Won = true; Game.CloseUp = (new(0, 1.5f, 5.2f), new(0, 1.15f, 0)); yield return 240;
+            var cells = new List<Image>(); int gap = 30; for (int i = 0; i < 8; i++)
+            {
+                RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight(); var r = im.GetRegion(new((im.GetWidth() - h) / 2, 0, h, h)); r.Resize(400, 400); cells.Add(r); }), (uint)ConnectFlags.OneShot); yield return gap;
+            }
+            Check(cells.Count == 8 && Game.Views[0].F.State == State.Idle, id + " dances");
+            var sheet = Image.CreateEmpty(3200, 400, false, cells[0].GetFormat()); for (int i = 0; i < cells.Count; i++) sheet.BlitRect(cells[i], new(0, 0, 400, 400), new(i * 400, 0)); sheet.SavePng(Path.Combine(OutDir, $"dance_{id}.png")); shots++;
         }
         Game.CloseUp = null;
     }
@@ -269,7 +302,7 @@ public sealed partial class SelfTest : Node
     {
         foreach (var st in Main.StageIds.Take(3))
         {
-            var pick = Main.Roster.OrderBy(x => x.GetHashCode() ^ st.Length).ToArray(); string[] four = st == "snowy_mountain" ? ["gog", "cal", "james", "foxy"] : st == "village_fete" ? ["luc", "glug", "mr_pog", "freddy"] : ["gantry", "arun", "kettle", "perfect_tom"];
+            var pick = Main.Roster.OrderBy(x => x.GetHashCode() ^ st.Length).ToArray(); string[] four = st == "snowy_mountain" ? ["gog", "cal", "james", "foxy"] : st == "village_fete" ? ["luc", "glug", "mr_pog", "freddy"] : ["bonk", "arun", "kettle", "perfect_tom"];
             for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 7; s.Fighter = four[i]; }
             for (int i = 2; i < 4; i++) Game.Slots[i].On = false;
             Game.StartMatch(st); Check(Game.World.Stage == Game.Data.Stages[st], st + ": two fighters get the normal stage"); yield return 300; Shot($"stage_{st}_two"); yield return 4; for (int i = 2; i < 4; i++) Game.Slots[i].On = true;
@@ -380,6 +413,8 @@ public sealed partial class SelfTest : Node
         foreach (var x in Tap(Key.F10)) yield return x; int t = Game.World.Tick; yield return 10; Check(Game.World.Tick == t, "F10 stops time"); foreach (var x in Tap(Key.F12)) yield return x; Check(Game.World.Tick == t + 1, "F12 steps one frame");
         Controls.Fake.Add(0); foreach (var x in TapPad(0, JoyButton.RightStick)) yield return x; Check(Game.World.Tick == t + 2, "so does the right stick button"); foreach (var x in Tap(Key.F10)) yield return x;
         var old = Game.World; foreach (var x in TapPad(0, JoyButton.Back)) yield return x; Check(Game.World != old, "View resets");
+        foreach (var x in Tap(Key.F1)) yield return x; Check(Game.Screens.Page == Page.Moves, "F1 opens the move list"); yield return 3; Shot("training_moves"); yield return 3; foreach (var x in Tap(Key.Escape)) yield return x; Check(Game.Screens.Page == Page.None, "Esc leaves the move list for training");
+        foreach (var x in Tap(Key.F1)) yield return x; foreach (var x in TapPad(0, JoyButton.B)) yield return x; Check(Game.Screens.Page == Page.None, "so does B on a controller");
         foreach (var x in Tap(Key.Escape)) yield return x; Check(Game.Screens.Page == Page.Pause, "Esc opens the training menu"); yield return 3; Shot("training_menu"); yield return 3;
         foreach (var x in Presses(Key.S, Key.S, Key.S, Key.D, Key.D, Key.D)) yield return x; Check(Game.Practice.HoldDamage == 20, $"dummy damage sets from the menu ({Game.Practice.HoldDamage})");
         foreach (var x in Presses(Key.S, Key.D)) yield return x; Check(Game.SlowBy == 2, "so does slow motion"); foreach (var x in Presses(Key.A, Key.Escape)) yield return x;
@@ -425,6 +460,7 @@ public sealed partial class SelfTest : Node
         int t = 0; while (Game.Music.Made.Values.Any(m => !m.IsCompleted) && t++ < 3000) yield return 1;
         string dir = Path.Combine(OutDir, "sound"); Directory.CreateDirectory(dir);
         foreach (var (id, m) in Game.Music.Made) { Check(m.IsCompletedSuccessfully, $"tune {id} is made {m.Exception?.InnerException?.Message}"); if (m.IsCompletedSuccessfully) File.WriteAllBytes(Path.Combine(dir, $"tune_{id}.raw"), m.Result); }
+        if (ProjectSettings.GlobalizePath("res://build/song/check.json") is var plain && File.Exists(plain)) File.WriteAllBytes(Path.Combine(dir, "tune_check.raw"), Music.Render(GameData.Read<Dictionary<string, SongDef>>(plain)["check"]));
         foreach (var (id, s) in Game.Sfx.Bank) File.WriteAllBytes(Path.Combine(dir, id.Replace('/', '-') + ".raw"), s.Data);
         Say($"{Game.Sfx.Bank.Count} sounds, {Game.Music.Made.Count} tunes ready after {t} frames");
     }

@@ -3,7 +3,7 @@
   // fill is the colour of the letters, edge the line round them, back the colour of the slab behind them at Champion Selection. size evens out how big the fonts look.
   "cal":         { "fill": "ffc24a", "edge": "4a2206", "back": "a8541a", "size": 0.95 },
   "mr_pog":      { "fill": "fff6e0", "edge": "141018", "back": "8c1f36", "size": 1.05 },
-  "gantry":      { "fill": "ffd21f", "edge": "1c2028", "back": "4d5a70", "size": 0.98 },
+  "bonk":        { "fill": "ffb03a", "edge": "2a1710", "back": "a8431c", "size": 1.05 },
   "glug":        { "fill": "7ff0a8", "edge": "0c3a34", "back": "1f8a6a", "size": 0.98 },
   "gog":         { "fill": "e8f8ff", "edge": "12466e", "back": "2f8fd0", "size": 1.05 },
   "perfect_tom": { "fill": "ffe9a8", "edge": "3a2a08", "back": "b8923a", "size": 1.00 },
