@@ -100,6 +100,7 @@ public sealed partial class Portraits : Node
     readonly List<(string key, SubViewport view, int wait)> busy = [];
 
     /// Faces drawn when the game was built (scripts/faces.ps1), so that Champion Selection opens at once. A face that is missing is drawn on the spot.
+    /// The stages' pictures are kept the same way.
     public static string Kept(string id) => $"res://faces/{(StageView.Studio ? "new" : "old")}/{id}.png";
     /// Draws every face again instead of using the kept ones.
     public bool Fresh;
@@ -120,6 +121,7 @@ public sealed partial class Portraits : Node
     {
         var def = Game.Data.StageFor(id, fighters); string key = def.Right > 10 ? id + "_big" : id;
         if (done.TryGetValue(key, out var t)) return t;
+        if (!Fresh && ResourceLoader.Exists(Kept("stage_" + key))) return done[key] = GD.Load<Texture2D>(Kept("stage_" + key));
         done[key] = null;
         var v = new SubViewport { Size = new(640, 360), OwnWorld3D = true, Msaa3D = Viewport.Msaa.Msaa4X }; AddChild(v);
         var st = new StageView(); v.AddChild(st); st.Build(id, def);

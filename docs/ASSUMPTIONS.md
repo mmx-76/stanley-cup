@@ -220,5 +220,6 @@ Choices made without asking, all easy to change.
 
 ## M18: a faster Champion Selection
 - The faces are drawn once when the game is built (`scripts/faces.ps1`, run by `scripts/build.ps1`), in both looks, and are not kept in Git. Drawing all nineteen used to hold up the page for nearly two seconds. Without them the game draws them itself, as before.
+- The stage choice pictures are kept the same way. They show the stages as they were when the game was built, so a change to a file in `data/stages` shows in the match but not in its picture.
 - While the menu is up, a spare thread builds every fighter once, so that the first look at each does not stop the picture.
 - The pictures on the page now fall into place in about a quarter of a second instead of 0.6.

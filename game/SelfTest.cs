@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -89,6 +89,11 @@ public sealed partial class SelfTest : Node
             for (int i = 0; i < 60 && pics.Face(id, 0) == null; i++) yield return 1;
             Check(pics.Face(id, 0)?.GetImage() is { } image && image.GetUsedRect().Size.X > 60 && image.SavePng(Path.Combine(OutDir, id + ".png")) == Error.Ok, $"a face for {id}");
         }
+        foreach (string id in Main.StageIds) foreach (int people in new[] { 2, 4 })
+        {
+            for (int i = 0; i < 60 && pics.Stage(id, people) == null; i++) yield return 1;
+            string name = "stage_" + (Game.Data.StageFor(id, people).Right > 10 ? id + "_big" : id) + ".png"; Check(pics.Stage(id, people)?.GetImage() is { } image && image.SavePng(Path.Combine(OutDir, name)) == Error.Ok, $"a picture of {id} for {people}");
+        }
     }
 
     // ---------------------------------------------------------------- how long Champion Selection takes to appear
@@ -102,6 +107,17 @@ public sealed partial class SelfTest : Node
         foreach (string id in Main.Roster) { at = frames.Count; Game.Slots[0].On = true; Game.Slots[0].Cpu = 1; Game.Slots[0].Ready = true; Game.Slots[0].Fighter = id; yield return 6; Say($"  to {id}: {Worst(at)}"); }
         at = frames.Count; Game.Screens.Go(Page.Main); yield return 10; Game.Screens.Go(Page.Select); yield return 40; Say("opened again: " + Worst(at)); Check(Game.Screens.Page == Page.Select, "it is still open");
         at = frames.Count; Game.Screens.Go(Page.Stage); yield return 30; Say("stage choice: " + Worst(at));
+    }
+
+    /// How long the stage choice and the start of a match on one stage take, for four fighters. "stage" or "stage fresh", which draws the pictures as the game used to.
+    IEnumerable<int> StageOpening(string what)
+    {
+        string id = what.Split('+')[0]; Game.Screens.Pics.Fresh = what.EndsWith("+fresh"); yield return 200; int n = 0;
+        foreach (var s in Game.Slots) { s.On = s.Ready = true; s.Cpu = 3; s.Fighter = Main.Roster[n++ * 4]; }
+        Game.Screens.Go(Page.Select); yield return 60; ulong t = Time.GetTicksMsec(); Game.Screens.Go(Page.Stage);
+        for (n = 0; n < 300 && (n < 4 || Main.StageIds.Any(x => Game.Screens.Pics.Stage(x, 4) == null)); n++) yield return 1;
+        ulong took = Time.GetTicksMsec() - t; Say($"every stage picture was there after {took} ms"); if (!Game.Screens.Pics.Fresh) Check(took < 300, "the stage choice is complete within a third of a second"); yield return 20; Shot("stageopen"); yield return 10;
+        int at = frames.Count; t = Time.GetTicksMsec(); Game.StartMatch(id); yield return 3; Say($"the match on {id} was up after {Time.GetTicksMsec() - t} ms"); yield return 60; var l = frames.Skip(at).ToList(); Say($"its first {l.Count} frames: longest {l.Max():0} ms, {l.Count(f => f > 25)} over 25 ms");
     }
 
     // ---------------------------------------------------------------- a whole match, menu to results, with two keyboards and two controllers
