@@ -132,7 +132,7 @@ static class Feedback
         }
 
         // Four computer players still find the items, on the normal stages and on the larger ones
-        foreach (var st in new[] { "snowy_mountain", "village_fete", "night_dockyard", "snowy_mountain_big", "village_fete_big", "night_dockyard_big" })
+        foreach (var st in new[] { "snowy_mountain", "village_fete", "night_dockyard", "sky_ruins", "sky_ruins_big", "snowy_mountain_big", "village_fete_big", "night_dockyard_big" })
         {
             int taken = 0, dropped = 0;
             for (int seed = 1; seed <= 6; seed++)

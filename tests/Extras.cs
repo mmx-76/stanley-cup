@@ -32,7 +32,7 @@ static class Extras
         w = Make(items: false); Go(w, 4000); check(w.Drops.Count == 0, "no items appear when they are off");
         w = Make(); int most = 0, seen = 0; for (int i = 0; i < 8000; i++) { Go(w, 1); most = Math.Max(most, w.Drops.Count); seen += w.Events.Count(e => e.Type == Ev.Item && e.Text == "drop"); } check(seen >= 8 && most <= data.Rules.ItemMost, $"items drop now and then ({seen} in 8000 frames, most at once {most})");
 
-        foreach (var stage in new[] { "snowy_mountain", "village_fete", "night_dockyard" })
+        foreach (var stage in new[] { "snowy_mountain", "village_fete", "night_dockyard", "sky_ruins" })
         {
             w = Make(stage, false, true); me = w.Fighters[0]; foe = w.Fighters[1]; foe.Place(new(0, 3), 1); int warned = -1, on = -1, hit = -1, over = -1; string kind = data.Stages[stage].Hazard!.Kind;
             // One stands in the middle; the other hangs well clear above

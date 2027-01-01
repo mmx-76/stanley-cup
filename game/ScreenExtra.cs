@@ -296,7 +296,7 @@ public sealed partial class Screens
             // Two computer players settle it themselves
             while (!b.Done)
             {
-                var m = new Match(Game.Data, Game.Rules(), Main.StageIds[Random.Shared.Next(3)], "balanced", seats.Select(s => new Entrant { Fighter = t.Seats[s].Fighter = Main.Roster[Random.Shared.Next(12)], Name = t.NameOf(s), Cpu = t.Seats[s].Cpu }).ToArray(), Random.Shared.Next()); m.Rules.Teams = false;
+                var m = new Match(Game.Data, Game.Rules(), Main.StageIds[Random.Shared.Next(Main.Arenas)], "balanced", seats.Select(s => new Entrant { Fighter = t.Seats[s].Fighter = Main.Roster[Random.Shared.Next(12)], Name = t.NameOf(s), Cpu = t.Seats[s].Cpu }).ToArray(), Random.Shared.Next()); m.Rules.Teams = false;
                 while (m.Phase != Phase.Over) m.Step([]);
                 t.Report(b, m.Tallies[0].Place == 1 ? 0 : 1);
             }

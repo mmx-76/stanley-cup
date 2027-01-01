@@ -45,7 +45,7 @@ public sealed class Item(ItemDef def, string id, Vector2 pos)
 /// A stage hazard: a warning, then something sweeps across.
 public sealed class HazardDef
 {
-    /// "avalanche" and "cheese" cross the ground, "hook" swings from above.
+    /// "avalanche", "cheese" and "column" cross the ground, "hook" swings from above.
     public string Kind { get; set; } = "";
     public int First { get; set; } = 900;
     public int EveryMin { get; set; } = 1200;
@@ -228,7 +228,7 @@ public sealed partial class World
             else
             {
                 HazardPos.X += HazardDir * h.Speed * Fighter.Dt;
-                if (h.Kind == "cheese" && (HazardPos.X * HazardDir > Stage.Right + 0.3f)) HazardPos.Y -= (HazardPos.X * HazardDir - Stage.Right) * 0.06f;
+                if (h.Kind is "cheese" or "column" && (HazardPos.X * HazardDir > Stage.Right + 0.3f)) HazardPos.Y -= (HazardPos.X * HazardDir - Stage.Right) * 0.06f;
                 if (HazardPos.X * HazardDir > Stage.BlastRight + 3) EndHazard(h);
             }
             if (!HazardOn) return;

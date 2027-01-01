@@ -1,0 +1,16 @@
+{
+  // Used by itself when three or four are fighting
+  "name": "Sky ruins",
+  "left": -12.2, "right": 12.2, "top": 0, "bottom": -3,
+  "platforms": [
+    { "left": -6.4, "right": -2.6, "y": 2.3, "model": "slab" },
+    { "left": 2.6, "right": 6.4, "y": 2.3, "model": "slab" },
+    { "left": -10.8, "right": -8.0, "y": 3.9, "swingY": 0.45, "period": 600, "model": "slab" },
+    { "left": 8.0, "right": 10.8, "y": 3.9, "swingY": 0.45, "period": 600, "phase": 0.5, "model": "slab" },
+    { "left": -1.8, "right": 1.8, "y": 4.9, "swingY": 0.3, "period": 780, "phase": 0.25, "model": "slab" }
+  ],
+  "blastLeft": -22.6, "blastRight": 22.6, "blastTop": 15.5, "blastBottom": -11.5,
+  "spawns": [ -5, 5 ],
+  "respawnHeight": 7,
+  "hazard": { "kind": "column", "warn": 120, "speed": 13, "r": 0.9, "y": 0.95, "hit": { "damage": 14, "angle": 48, "base": 36, "growth": 0.2 } }
+}

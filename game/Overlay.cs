@@ -158,7 +158,7 @@ public sealed partial class Overlay : Control
             DrawColoredPolygon([c + d * 58, c + d * 38 + q * 14, c + d * 38 - q * 14], Side[i]);
         }
         if (w.Hazards && w.HazardWarning > 0 && w.HazardWarning % 30 < 20)
-            Text(Bold, new(0, 112), w.Stage.Hazard!.Kind switch { "avalanche" => "AVALANCHE!", "cheese" => "RUNAWAY CHEESE!", _ => "MIND THE HOOK!" }, 34, new("ffb52e"), HorizontalAlignment.Center, Size.X, 10);
+            Text(Bold, new(0, 112), w.Stage.Hazard!.Kind switch { "avalanche" => "AVALANCHE!", "cheese" => "RUNAWAY CHEESE!", "column" => "ROLLING COLUMN!", _ => "MIND THE HOOK!" }, 34, new("ffb52e"), HorizontalAlignment.Center, Size.X, 10);
         if (w.Hazards && w.HazardWarning > 0)
         {
             // A lamp on the side it's coming from

@@ -1,0 +1,15 @@
+{
+  "name": "Sky ruins",
+  "left": -8.6, "right": 8.6, "top": 0, "bottom": -2.6,
+  "platforms": [
+    // Slabs of the temple floor: a wide low one in the middle, and two higher ones that rise and sink in turn
+    { "left": -2.2, "right": 2.2, "y": 2.3, "model": "slab" },
+    { "left": -7.0, "right": -4.4, "y": 3.7, "swingY": 0.45, "period": 600, "model": "slab" },
+    { "left": 4.4, "right": 7.0, "y": 3.7, "swingY": 0.45, "period": 600, "phase": 0.5, "model": "slab" }
+  ],
+  "blastLeft": -18.6, "blastRight": 18.6, "blastTop": 14.5, "blastBottom": -11,
+  "spawns": [ -4, 4 ],
+  "respawnHeight": 6,
+  // A drum off a fallen column rolls along the terrace
+  "hazard": { "kind": "column", "warn": 120, "speed": 11, "r": 0.85, "y": 0.9, "hit": { "damage": 14, "angle": 48, "base": 36, "growth": 0.2 } }
+}

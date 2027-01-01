@@ -190,7 +190,7 @@ public sealed partial class Screens : Control
         if (Game.Data.Items.Count > 0)
         {
             l.Add(new("Items", () => OnOff(s.Items), null, _ => s.Items = !s.Items, "Five single-use items drop in now and then"));
-            l.Add(new("Hazards", () => OnOff(s.Hazards), null, _ => s.Hazards = !s.Hazards, "Avalanche, runaway cheese and swinging crane hook"));
+            l.Add(new("Hazards", () => OnOff(s.Hazards), null, _ => s.Hazards = !s.Hazards, "Avalanche, runaway cheese, swinging crane hook and rolling column"));
         }
         l.Add(new("Done", null, () => { Game.SaveSettings(); Back(); }, null));
         return l;

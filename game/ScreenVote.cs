@@ -6,7 +6,7 @@ namespace StanleyCup;
 /// Stage voting: everyone picks at the same time, then one of the votes is drawn. Two votes for a stage make it twice as likely.
 public sealed partial class Screens
 {
-    const int VoteTime = 15 * 60, Choices = 5, DrawTime = 110, ShowTime = 55;
+    const int VoteTime = 15 * 60, Choices = 6, Any = Choices - 1, DrawTime = 110, ShowTime = 55;
     sealed class Ballot { public int At; public bool In, Moved; }
     readonly Dictionary<int, Ballot> ballots = [];       // by place
     readonly List<int> tickets = [];
@@ -55,8 +55,8 @@ public sealed partial class Screens
         {
             if (--voteLeft > 0) { if (voteLeft <= 300 && voteLeft % 60 == 0 && !ballots.Values.All(b => b.In)) Game.Sfx.Play("count", -8, 0); return; }
             // Out of time: whatever somebody had moved to counts as their vote
-            tickets.AddRange(ballots.OrderBy(b => b.Key).Where(b => b.Value.In || b.Value.Moved).Select(b => b.Value.At)); if (tickets.Count == 0) tickets.Add(4);
-            wonTicket = Random.Shared.Next(tickets.Count); wonStage = tickets[wonTicket] == 4 ? Random.Shared.Next(3) : tickets[wonTicket];
+            tickets.AddRange(ballots.OrderBy(b => b.Key).Where(b => b.Value.In || b.Value.Moved).Select(b => b.Value.At)); if (tickets.Count == 0) tickets.Add(Any);
+            wonTicket = Random.Shared.Next(tickets.Count); wonStage = tickets[wonTicket] == Any ? Random.Shared.Next(Main.Arenas) : tickets[wonTicket];
             if (ballots.Count == 1) { Launch(Main.StageIds[wonStage]); return; }
             drawAt = tickets.Distinct().Count() == 1 ? DrawTime : 1; if (drawAt == DrawTime) Game.Sfx.Play("dazzle", -4, 0);
             return;
@@ -75,7 +75,7 @@ public sealed partial class Screens
         return (int)(hops * (1 - (1 - t) * (1 - t)) + 0.02f) % tickets.Count;
     }
 
-    static Rect2 VoteRect(int i) => i < 3 ? new(70 + i * 495, 180, 470, 290) : new(317 + (i - 3) * 495, 520, 470, 290);
+    static Rect2 VoteRect(int i) => i < 3 ? new(70 + i * 495, 180, 470, 290) : new(70 + (i - 3) * 495, 520, 470, 290);
 
     void DrawVote()
     {
@@ -91,10 +91,10 @@ public sealed partial class Screens
             if (drawAt == 0) for (int n = 0; n < here.Count; n++) { var f = r.Grow(6 + (here.Count - 1 - n) * 7); DrawRect(f, Of(here[n].Key) with { A = here[n].Value.In ? 1 : 0.55f + 0.3f * MathF.Sin(clock * 0.12f) }); }
             Plate(r, on ? new Color("ffb820") : Card, on ? 8 : 0);
             var pic = new Rect2(r.Position + new Vector2(10, 10), new(r.Size.X - 20, r.Size.Y - 65));
-            if (i < 4 && Pics.Stage(Main.StageIds[i], Slots.Count(s => s.On)) is { } t) DrawTextureRectRegion(t, pic, new(0, 20, 640, 320));
-            else { DrawRect(pic, new("2a2340")); Text(Bold, pic.Position + new Vector2(0, 155), i == 4 ? "?" : "", 120, Gold, HorizontalAlignment.Center, pic.Size.X); }
+            if (i < Any && Pics.Stage(Main.StageIds[i], Slots.Count(s => s.On)) is { } t) DrawTextureRectRegion(t, pic, new(0, 20, 640, 320));
+            else { DrawRect(pic, new("2a2340")); Text(Bold, pic.Position + new Vector2(0, 155), i == Any ? "?" : "", 120, Gold, HorizontalAlignment.Center, pic.Size.X); }
             if (drawAt > 0 && !on) DrawRect(pic, new(0.05f, 0.03f, 0.1f, 0.55f));
-            Text(Bold, new(r.Position.X, r.End.Y - 20), i == 4 ? "Random" : Game.Data.Stages[Main.StageIds[i]].Name, 26, on ? new("2a1710") : Colors.White, HorizontalAlignment.Center, r.Size.X, on ? 0 : 8);
+            Text(Bold, new(r.Position.X, r.End.Y - 20), i == Any ? "Random" : Game.Data.Stages[Main.StageIds[i]].Name, 26, on ? new("2a1710") : Colors.White, HorizontalAlignment.Center, r.Size.X, on ? 0 : 8);
             // A tag for every vote, and a hollow one for somebody still looking
             float x = pic.Position.X + 8;
             if (!solo) foreach (var (slot, b) in here)

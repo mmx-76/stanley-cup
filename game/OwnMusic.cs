@@ -9,7 +9,7 @@ public sealed partial class Music
     public static readonly (string file, string tune, string when)[] Moments =
     [
         ("menu", "menu", "the home screen and the menus"), ("select", "select", "choosing fighters and voting for a stage (without it, the menu music carries on)"), ("fight", "theme", "every fight"),
-        ("village fete", "village_fete", "fights at the French Village Fete, instead of fight"), ("night dockyard", "night_dockyard", "fights at the Night Dockyard, instead of fight"), ("snowy mountain", "snowy_mountain", "fights on the Snowy Mountain, instead of fight"),
+        ("village fete", "village_fete", "fights at the French Village Fete, instead of fight"), ("night dockyard", "night_dockyard", "fights at the Night Dockyard, instead of fight"), ("sky ruins", "sky_ruins", "fights in the Sky Ruins, instead of fight"), ("snowy mountain", "snowy_mountain", "fights on the Snowy Mountain, instead of fight"),
         ("practice", "practice_yard", "training"), ("victory", "victory", "the winner's dance"), ("results", "results", "the results and the trophy"), ("pause", "pause", "the pause menu"),
     ];
     static readonly string[] Kinds = [".mp3", ".ogg", ".wav"];

@@ -127,7 +127,7 @@ public sealed partial class Sfx : Node
                 case Ev.Ko: Play("ko", 4, 0.02f); Say(w, e.Fighter, "yell", -5); Play("cheer", -9); break;
                 case Ev.Respawn: Play("back", -8, 0); break;
                 case Ev.Item: Play(e.Text switch { "eat" => "eat", "burst" => "burst", "bounce" => "spring", "pop" => "pop", "throw" => "swing", "drop" => "drop", _ => "tech" }, e.Text is "burst" ? 0 : -7); break;
-                case Ev.Hazard: Play(e.Text switch { "avalanche" => e.Value == 0 ? "rumble" : "roar", "cheese" => e.Value == 0 ? "bell" : "roll", _ => e.Value == 0 ? "alarm" : "creak" }, -2, 0); break;
+                case Ev.Hazard: Play(e.Text switch { "avalanche" => e.Value == 0 ? "rumble" : "roar", "cheese" => e.Value == 0 ? "bell" : "roll", "column" => e.Value == 0 ? "rumble" : "roll", _ => e.Value == 0 ? "alarm" : "creak" }, -2, 0); break;
             }
     }
 }

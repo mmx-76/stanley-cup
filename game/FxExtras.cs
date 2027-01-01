@@ -70,6 +70,7 @@ public sealed partial class Fx
         {
             hazard?.QueueFree(); snow.Clear(); hazardKind = h.Kind; hazard = new Node3D(); AddChild(hazard);
             if (h.Kind == "cheese") { var c = Props.Build("cheese", Colors.White)!; c.Name = "wheel"; c.Scale = new(h.R / 1.6f, h.R / 1.6f, 1); hazard.AddChild(c); }
+            else if (h.Kind == "column") StageView.RollingDrum(hazard, h.R);
             else if (h.Kind == "hook")
             {
                 if (StageView.Studio) StageView.CraneHook(hazard); else { var c = Props.Build("hook", Colors.White)!; c.Name = "hook"; c.Scale = Vector3.One * 3; hazard.AddChild(c); Mats.Cone(hazard, Mats.Make(new("39434f"), 0.01f), new(0, World.HookRope / 2 + 0.6f, 0), 0.05f, 0.05f, World.HookRope); }
@@ -82,7 +83,7 @@ public sealed partial class Fx
         if (w.HazardOn && h.Kind != "hook") pos.X -= w.HazardDir * h.Speed / 60 * (1 - k);
         hazard!.Visible = w.HazardOn || h.Kind == "hook" && w.HazardWarning > 0;
         if (!hazard.Visible) return;
-        if (h.Kind == "cheese") { hazard.Position = new(pos.X, pos.Y, 0); hazard.GetNode<Node3D>("wheel").RotationDegrees = new(0, 0, Mathf.RadToDeg(-pos.X / h.R)); }
+        if (h.Kind is "cheese" or "column") { hazard.Position = new(pos.X, pos.Y, 0); hazard.GetNode<Node3D>("wheel").RotationDegrees = new(0, 0, Mathf.RadToDeg(-pos.X / h.R)); }
         else if (h.Kind == "avalanche")
         {
             hazard.Position = new(pos.X, pos.Y, 0);

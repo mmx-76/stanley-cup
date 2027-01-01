@@ -577,7 +577,7 @@ public sealed partial class SelfTest : Node
                 Stick(2, 0, -1); yield return 3; Stick(2, 0, 0); yield return 3; int left = Game.Screens.VoteNow.left; Check(left is > 800 and < 900, "fifteen seconds to vote");
                 yield return left + 5; Check(Game.Screens.Drawing, "time runs out and the draw goes ahead");
             }
-            int ticket = Game.Screens.VoteNow.ticket, stage = Game.Screens.VoteNow.stage; Check(round == 0 ? ticket == stage && ticket is >= 0 and <= 2 : ticket == 4, $"a vote that was cast wins ({ticket})");
+            int ticket = Game.Screens.VoteNow.ticket, stage = Game.Screens.VoteNow.stage; Check(round == 0 ? ticket == stage && ticket is >= 0 and <= 2 : ticket == Main.StageIds.Length, $"a vote that was cast wins ({ticket})");
             for (int g = 0; g < 200 && Game.Mode != Mode.Fight; g++) yield return 1; Check(Game.Mode == Mode.Fight && Game.StageId == Main.StageIds[stage], "and the match starts there"); yield return 20; Game.ToMenu(); yield return 10;
         }
         foreach (bool shared in new[] { false, true })
@@ -649,7 +649,7 @@ public sealed partial class SelfTest : Node
     /// The shield on all three stages, at rest, moving, just hit and nearly used up.
     IEnumerable<int> ShieldLook()
     {
-        foreach (var stage in new[] { "snowy_mountain", "village_fete", "night_dockyard" })
+        foreach (var stage in Main.StageIds.Take(Main.Arenas))
         {
             Game.Slots[0] = new() { On = true, Fighter = "perfect_tom", Device = 0, Ready = true }; Game.Slots[1] = new() { On = true, Fighter = "luc", Device = 1, Ready = true }; Game.Slots[2] = new(); Game.Slots[3] = new(); Game.StartMatch(stage); yield return 230;
             Send(Key.R, true); yield return 12; Check(Game.World!.Fighters[0].Shielding, "shield is up"); Shot($"shield_{stage}_1"); yield return 7; Shot($"shield_{stage}_2"); yield return 60; Shot($"shield_{stage}_3"); yield return 2; Send(Key.R, false); yield return 20;
@@ -740,7 +740,7 @@ public sealed partial class SelfTest : Node
 
     IEnumerable<int> Stages()
     {
-        foreach (var st in Main.StageIds.Take(3))
+        foreach (var st in Main.StageIds.Take(Main.Arenas))
         {
             var pick = Main.Roster.OrderBy(x => x.GetHashCode() ^ st.Length).ToArray(); string[] four = st == "snowy_mountain" ? ["gog", "cal", "james", "foxy"] : st == "village_fete" ? ["luc", "glug", "mr_pog", "freddy"] : ["bonk", "arun", "ajay", "perfect_tom"];
             for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 7; s.Fighter = four[i]; }
@@ -866,7 +866,7 @@ public sealed partial class SelfTest : Node
     IEnumerable<int> Extras()
     {
         Game.Prefs.Items = Game.Prefs.Hazards = true;
-        foreach (var st in Main.StageIds.Take(3))
+        foreach (var st in Main.StageIds.Take(Main.Arenas))
         {
             for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 0; s.Device = -1; s.Fighter = Main.Roster[i * 3]; }
             Game.StartMatch(st); yield return 215;
@@ -985,7 +985,7 @@ public sealed partial class SelfTest : Node
 
     IEnumerable<int> Blasts()
     {
-        foreach (var stage in Main.StageIds.Take(3))
+        foreach (var stage in Main.StageIds.Take(Main.Arenas))
         {
             for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 1; s.Fighter = new[] { "cal", "ajay", "foxy", "alex" }[i]; }
             Game.Prefs.Lives = 5; Game.StartMatch(stage); while (Game.Match!.Phase == Phase.Countdown) yield return 1; yield return 60;
@@ -1026,7 +1026,7 @@ public sealed partial class SelfTest : Node
     {
         Game.Prefs.Items = Game.Prefs.Hazards = true;
         for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 9; s.Fighter = Main.Roster[i * 3]; }
-        foreach (var st in Main.StageIds.Take(3))
+        foreach (var st in Main.StageIds.Take(Main.Arenas))
         {
             Game.StartMatch(st); yield return 200; frames.Clear(); yield return 600; Report(st + ", locked to 60", true);
             Game.ToggleSmooth(); yield return 20; frames.Clear(); yield return 240; Report(st + ", smooth motion", false); Game.ToggleSmooth(); yield return 5;

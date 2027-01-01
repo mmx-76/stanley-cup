@@ -44,7 +44,9 @@ public sealed class Settings
 public sealed partial class Main : Node3D
 {
     public static readonly string[] Roster = ["cal", "mr_pog", "bonk", "glug", "gog", "perfect_tom", "arun", "foxy", "luc", "freddy", "james", "ajay", "zogggy", "marcus", "ethan", "hannah", "dan", "amelia", "kieran", "alex"];
-    public static readonly string[] StageIds = ["snowy_mountain", "village_fete", "night_dockyard", "practice_yard"];
+    public static readonly string[] StageIds = ["snowy_mountain", "village_fete", "night_dockyard", "sky_ruins", "practice_yard"];
+    /// How many of them are for matches; the practice yard comes after.
+    public const int Arenas = 4;
 
     public World World = null!;
     public Match? Match;
@@ -225,7 +227,7 @@ public sealed partial class Main : Node3D
     void Demo()
     {
         var pick = Roster.OrderBy(_ => rng.Next()).Take(4).Select((f, i) => new Slot { On = true, Cpu = 7, Fighter = f, Team = i }).ToArray();
-        Begin(pick, new MatchRules(), StageIds[rng.Next(3)], rng.Next());
+        Begin(pick, new MatchRules(), StageIds[rng.Next(Arenas)], rng.Next());
         while (Match!.Phase == Phase.Countdown) Match.Step(default);
     }
 
