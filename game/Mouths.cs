@@ -46,6 +46,17 @@ public sealed partial class Rig
         Put(MouthShut, m.shut, "3a1a1e");
     }
 
+    /// The corners of every triangle. Mesh.GetFaces keeps its answer inside the mesh, and the game crashed when two threads asked the same mesh at once.
+    public static Vector3[] Corners(Mesh mesh)
+    {
+        var all = new List<Vector3>();
+        for (int s = 0; s < mesh.GetSurfaceCount(); s++)
+        {
+            using var a = mesh.SurfaceGetArrays(s); var at = a[(int)Mesh.ArrayType.Vertex].AsVector3Array(); var index = a[(int)Mesh.ArrayType.Index]; if (index.VariantType == Variant.Type.Nil) all.AddRange(at); else foreach (int k in index.AsInt32Array()) all.Add(at[k]);
+        }
+        return [.. all];
+    }
+
     void Gather(Node3D n, Transform3D t, List<Vector3> into, float y, float near)
     {
         foreach (var child in n.GetChildren())
@@ -53,7 +64,7 @@ public sealed partial class Rig
             if (child is not Node3D c || c == MouthOpen || c == MouthShut || c == Eyes || c == Shut) continue; var at = t * c.Transform;
             if (c is MeshInstance3D { Mesh: { } mesh } i && i.CastShadow != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly && !((string)i.Name).StartsWith("hair"))
             {
-                var f = mesh.GetFaces();
+                var f = Corners(mesh);
                 for (int k = 0; k + 2 < f.Length; k += 3)
                 {
                     Vector3 a = at * f[k], b = at * f[k + 1], d = at * f[k + 2]; if (MathF.Max(a.X, MathF.Max(b.X, d.X)) < 0) continue;

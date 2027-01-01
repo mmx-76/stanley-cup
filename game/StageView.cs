@@ -24,9 +24,13 @@ public sealed partial class StageView : Node3D
     float wide = 1;      // how much wider this is than the two-player stage
     Godot.Environment air = null!; readonly CameraAttributesPractical lens = new() { DofBlurFarEnabled = true, DofBlurFarTransition = 38, DofBlurAmount = 0.045f };
 
+    /// What took the time while building, for the self-tests.
+    public static string Spent = ""; static System.Diagnostics.Stopwatch since = new();
+    static void Done(string what) { Spent += $"{what} {since.ElapsedMilliseconds}, "; since.Restart(); }
+
     public void Build(string id, StageDef s)
     {
-        Id = id; Def = s; wide = MathF.Max(1, s.Right / 8.6f);
+        Id = id; Def = s; wide = MathF.Max(1, s.Right / 8.6f); Spent = ""; since.Restart();
         switch (id)
         {
             case "snowy_mountain": Mountain(s); break;
@@ -35,6 +39,7 @@ public sealed partial class StageView : Node3D
             default: Yard(s); break;
         }
         for (int i = 0; i < s.Platforms.Count; i++) { var n = new Node3D(); AddChild(n); platforms.Add((n, i)); PlatformModel(n, s.Platforms[i], i); }
+        Done("platforms");
     }
 
     sealed record SkyColours(string Top, string Middle, string Horizon, string Below, string Glow, Vector3 GlowFrom, float GlowSize, string CloudLit, string CloudDark, float Cover, float Stars = 0, float Disc = 0);

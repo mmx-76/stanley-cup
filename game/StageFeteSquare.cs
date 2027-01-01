@@ -29,7 +29,7 @@ public sealed partial class StageView
     void FeteNew(StageDef s)
     {
         FeteLight(); float w = s.Right - s.Left, cx = (s.Left + s.Right) / 2;
-        FeteCobbles(s, w); FeteWall(s, w, cx); FeteGear(s, w); FeteStrings(); FeteSquare(s);
+        Done("light"); FeteCobbles(s, w); Done("setts"); FeteWall(s, w, cx); Done("wall"); FeteGear(s, w); Done("gear"); FeteStrings(); Done("strings"); FeteSquare(s);
         // Dust in the low sun
         for (int i = 0; i < 60; i++) { var f = Ball(this, Mats.Lamp("ffd890", 1.5f), R(-14, 14) * wide, R(-1, 8), R(-6, 2.0f), 0.011f, 0.011f, 0.011f); NoShadow(f); float ph = R(0, 6), v = R(0.1f, 0.35f); var home = f.Position; moving.Add((_, t) => f.Position = home + new Vector3(MathF.Sin(t * v + ph) * 1.4f, MathF.Sin(t * v * 1.7f + ph) * 0.8f, 0)); }
     }

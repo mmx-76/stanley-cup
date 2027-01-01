@@ -421,6 +421,14 @@ public sealed class GameData
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
 
+    static readonly JsonSerializerOptions Older = new(Json) { UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip };
+    /// A file the game wrote itself, perhaps an older version that knew settings this one has dropped: those are passed over and the rest is kept.
+    public static T ReadSaved<T>(string path)
+    {
+        try { return JsonSerializer.Deserialize<T>(File.ReadAllText(path), Older)!; }
+        catch (JsonException e) { throw new InvalidDataException($"{Path.GetFileName(path)}: {e.Message}", e); }
+    }
+
     public static T Read<T>(string path)
     {
         try { return JsonSerializer.Deserialize<T>(File.ReadAllText(path), Json)!; }

@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("combos") => Combos(Part.Length > 7 ? Part[7..].Split(',') : [.. Main.Roster]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "intro" => Intros(), "blast" => Blasts(), "hits" => Hits(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("race") => Race(Part == "race"), _ when Part.StartsWith("cost:") => Cost(Part[5..]), _ when Part.StartsWith("combos") => Combos(Part.Length > 7 ? Part[7..].Split(',') : [.. Main.Roster]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "intro" => Intros(), "blast" => Blasts(), "hits" => Hits(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -1036,6 +1036,37 @@ public sealed partial class SelfTest : Node
         frames.Clear(); while (Game.Match!.Phase == Phase.Countdown) yield return 1; yield return 70; Report("the countdown and GO!", true); Game.Intro = false; frames.Clear();
         for (int i = 0; i < 2; i++) { var f = Game.World.Fighters[i]; f.Place(new(Game.World.Stage.BlastRight - 0.4f, 2 + 2 * i), 1); f.Grounded = false; f.Set(State.Hitstun); f.Hitstun = 90; f.Vel = new(30, 0); } yield return 90; Report("two blasts at once", true);
     }
+
+    /// Two threads read the corners of the same new mesh at once, as happens when a match starts while the fighters are still being made ready.
+    IEnumerable<int> Race(bool safe)
+    {
+        for (int i = 0; i < 4000; i++)
+        {
+            var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, new SphereMesh { RadialSegments = 24, Rings = 12 }.GetMeshArrays()); int a = 0, b = 0; using var go = new System.Threading.Barrier(2);
+            var t = new System.Threading.Thread(() => { go.SignalAndWait(); for (int k = 0; k < 3; k++) a = safe ? Rig.Corners(mesh).Length : mesh.GetFaces().Length; }); t.Start(); go.SignalAndWait(); for (int k = 0; k < 3; k++) b = safe ? Rig.Corners(mesh).Length : mesh.GetFaces().Length;
+            while (t.IsAlive) { yield return 1; } if (a != b || a == 0) { Check(false, $"round {i}: {a} against {b} corners"); yield break; }
+        }
+        Check(true, "4000 rounds of two threads reading one mesh");
+    }
+
+    /// Where a stage's drawing time goes: each effect and each group of scenery switched off in turn.
+    IEnumerable<int> Cost(string stage)
+    {
+        string[] who = ["perfect_tom", "luc", "cal", "arun"]; for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 0; s.Fighter = who[i]; }
+        var clock = System.Diagnostics.Stopwatch.StartNew(); Game.StartMatch(stage); while (Game.Loading) yield return 1; Say($"{stage} loaded in {clock.ElapsedMilliseconds} ms: {StageView.Spent}"); yield return 260;
+        var view = GetViewport().GetViewportRid(); RenderingServer.ViewportSetMeasureRenderTime(view, true); var at = Game.FindChildren("*", "", true, false).OfType<StageView>().First(); yield return 30;
+        var air = at.FindChildren("*", "WorldEnvironment", true, false).Cast<WorldEnvironment>().First().Environment; double gpu = 0, cpu = 0, full = 0; long tri = 0, calls = 0;
+        IEnumerable<int> Take() { yield return 12; gpu = cpu = 0; for (int i = 0; i < 24; i++) { yield return 1; gpu += RenderingServer.ViewportGetMeasuredRenderTimeGpu(view) / 24; cpu += RenderingServer.ViewportGetMeasuredRenderTimeCpu(view) / 24; } tri = (long)Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame); calls = (long)Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame); }
+        foreach (var x in Take()) yield return x; full = gpu; long allTri = tri, allCalls = calls; Say($"everything: gpu {gpu:0.0} ms, cpu {cpu:0.0} ms, {tri / 1000} thousand triangles, {calls} draws, {GetViewport().GetVisibleRect().Size}");
+        var suns = at.GetChildren().OfType<DirectionalLight3D>().ToArray();
+        (string, Action<bool>)[] effects = [("ssil", b => air.SsilEnabled = b), ("ssao", b => air.SsaoEnabled = b), ("ssr", b => { if (stage == "night_dockyard") air.SsrEnabled = b; }), ("glow", b => air.GlowEnabled = b), ("shadow", b => suns[0].ShadowEnabled = b), ("lamps", b => { foreach (var l in at.FindChildren("*", "Light3D", true, false).OfType<OmniLight3D>()) l.Visible = b; }), ("anti-aliasing", b => GetViewport().Msaa3D = b ? was : Viewport.Msaa.Disabled)];
+        was = GetViewport().Msaa3D; foreach (var (name, set) in effects) { set(false); foreach (var x in Take()) yield return x; Say($"without {name}: {full - gpu:0.0} ms saved"); set(true); }
+        var groups = at.GetChildren().OfType<Node3D>().Where(n => n is not Light3D).ToList(); long Weight(Node n) => (n is MeshInstance3D { Mesh: { } m } ? Tri(m) : n is MultiMeshInstance3D { Multimesh: { } mm } ? Tri(mm.Mesh) * mm.InstanceCount : 0) + n.GetChildren().Sum(Weight);
+        static long Tri(Mesh m) { long t = 0; for (int i = 0; i < m.GetSurfaceCount(); i++) { if (m is ArrayMesh a) t += a.SurfaceGetArrayIndexLen(i) / 3; } return t; }
+        foreach (var (n, t) in groups.Select(g => (g, Weight(g))).OrderByDescending(g => g.Item2).Take(28)) { bool on = n.Visible; n.Visible = false; foreach (var x in Take()) yield return x; Say($"{n.GetType().Name} at {n.Position}, {t / 1000} thousand triangles, {n.GetChildCount()} children: {full - gpu:0.0} ms, {allCalls - calls} draws, {(allTri - tri) / 1000} thousand drawn"); n.Visible = on; }
+        foreach (var f in Game.FindChildren("*", "", true, false).OfType<FighterView>()) { f.Visible = false; } foreach (var x in Take()) yield return x; Say($"all fighters: {full - gpu:0.0} ms, {allCalls - calls} draws, {(allTri - tri) / 1000} thousand drawn");
+    }
+    Viewport.Msaa was;
 
     /// The rebuilt look with four players, which must hold 60 like everything else.
     IEnumerable<int> Fps()

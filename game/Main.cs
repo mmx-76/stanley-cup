@@ -163,7 +163,7 @@ public sealed partial class Main : Node3D
         {
             if (Directory.Exists(CustomDir))
                 foreach (var f in Directory.GetFiles(CustomDir, "*.json")) Data.Feels["custom/" + Path.GetFileNameWithoutExtension(f)] = GameData.Read<FeelDef>(f);
-            if (File.Exists(SettingsPath)) Prefs = GameData.Read<Settings>(SettingsPath);
+            if (File.Exists(SettingsPath)) Prefs = GameData.ReadSaved<Settings>(SettingsPath);
             Feel = (Data.Feels.Values.FirstOrDefault(f => f.Name == Prefs.Feel) ?? Feel).Clone();
         }
         catch (Exception e) { GD.PrintErr("Saved settings ignored: " + e.Message); Prefs = new(); }

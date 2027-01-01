@@ -435,7 +435,7 @@ public static class Models
         r.Joints(0.11f, 0.035f, 0.665f, 0.420f, 0.228f, 0.115f);
         // The curls turn about the middle of the head, a beat behind it
         var turn = Group(r.Head, 0, 0.22f, 0); r.Parts["hair"] = Group(turn, 0, -0.22f, 0); r.Springy(turn, 120, 7, (n, x, y, _) => { n.RotationDegrees = new(0, 0, x * -9); n.Scale = new(1, 1 + y * 0.10f, 1); });
-        r.Painted("ajay", 0.80f, 0.040f, 0.052f, new("ff9a7a")); foreach (var h in r.Parts["hair"].GetChildren().OfType<MeshInstance3D>()) { h.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; ((ShaderMaterial)h.MaterialOverride).With("shine", -0.40f).With("spark", 0.10f).With("edge", new Color(1, 0.7f, 0.55f, 0.10f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.06f)); }      // or his face would always be dark
+        r.Painted("ajay", 0.80f, 0.040f, 0.052f, new("ff9a7a")); foreach (var h in r.Parts["hair"].GetChildren().OfType<MeshInstance3D>()) { h.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; ((ShaderMaterial)h.MaterialOverride).With("colour", new Color(1.9f, 1.75f, 1.7f)).With("shine", -0.25f).With("spark", 0.22f).With("edge", new Color(1, 0.7f, 0.55f, 0.14f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.06f)); }      // or his face would always be dark
         return r;
     }
 

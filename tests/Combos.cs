@@ -7,6 +7,13 @@ static class Combos
     static readonly JsonDocumentOptions Loose = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
     static readonly string[] Parts = ["aR", "fR", "aL", "fL", "ch", "tR", "tL"];
 
+    class Two { public int Kept { get; set; } = 1; }
+    /// Settings saved by an older version must survive one of them being dropped.
+    public static void OldSettings(Action<bool, string> check)
+    {
+        string f = Path.GetTempFileName(); File.WriteAllText(f, "{\"kept\": 7, \"dropped\": true}"); check(GameData.ReadSaved<Two>(f).Kept == 7, "a dropped setting must not lose the others"); File.Delete(f);
+    }
+
     public static void Run(GameData data, string dir, Action<bool, string> check)
     {
         JsonElement Read(string id) => JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "poses", id + ".json")), Loose).RootElement;

@@ -20,12 +20,12 @@ public sealed partial class StageView
         // A balustrade along it, open in the middle
         var baluster = Shape(g => Real.Turned(g, null!, Vector3.Zero, (0.09f, 0), (0.09f, 0.06f), (0.05f, 0.10f), (0.10f, 0.28f), (0.055f, 0.50f), (0.085f, 0.60f), (0.085f, 0.66f))); var posts = new List<(Transform3D, Color)>(); for (float x = -40; x < 40; x += 0.42f) posts.Add((Put(new(x, Floor2 + 0.08f, -7.6f)), Colors.White.Darkened(R(0, 0.12f)))); Many(this, baluster, trim, posts); Real.Block(h.On(trim), null!, new(0, Floor2 + 0.80f, -7.6f), new(80, 0.14f, 0.34f), 0.05f); for (int i = -8; i <= 8; i++) { Real.Block(h.On(trim), null!, new(i * 4.6f, Floor2 + 0.45f, -7.6f), new(0.46f, 0.95f, 0.46f), 0.05f); Real.Turned(h.On(trim), null!, new(i * 4.6f, Floor2 + 0.92f, -7.6f), (0.16f, 0), (0.10f, 0.08f), (0.22f, 0.22f), (0.20f, 0.36f), (0.06f, 0.46f), (0.001f, 0.48f)); }
         h.Done(false);
-        string[] sorts = ["fruit", "flowers", "cheese", "bread", "fruit", "flowers"]; string[] cloths = ["3a5c86", "a8782c", "4a7350", "7d4a62", "3a5c86", "a8782c"]; float[] xs = wide > 1.2f ? [-23, -15.5f, -8, 8, 15.5f, 23] : [-15.8f, -9.6f, 9.6f, 15.8f]; for (int i = 0; i < xs.Length; i++) Stall(new(xs[i], Floor2, -11.5f - i % 2 * 1.3f), xs[i] * -0.5f, sorts[i], cloths[i], i);
-        Carousel(new(-7.5f * MathF.Min(wide, 1.3f), Floor2, -22)); Fountain(new(6.5f, Floor2, -19)); CafeTables(new(18 * MathF.Min(wide, 1.2f), Floor2, -21)); CafeTables(new(-20, Floor2, -22));
+        Done("square"); string[] sorts = ["fruit", "flowers", "cheese", "bread", "fruit", "flowers"]; string[] cloths = ["3a5c86", "a8782c", "4a7350", "7d4a62", "3a5c86", "a8782c"]; float[] xs = wide > 1.2f ? [-23, -15.5f, -8, 8, 15.5f, 23] : [-15.8f, -9.6f, 9.6f, 15.8f]; for (int i = 0; i < xs.Length; i++) Stall(new(xs[i], Floor2, -11.5f - i % 2 * 1.3f), xs[i] * -0.5f, sorts[i], cloths[i], i);
+        Done("stalls"); Carousel(new(-7.5f * MathF.Min(wide, 1.3f), Floor2, -22)); Done("carousel"); Fountain(new(6.5f, Floor2, -19)); Done("fountain"); CafeTables(new(18 * MathF.Min(wide, 1.2f), Floor2, -21)); CafeTables(new(-20, Floor2, -22));
         foreach (var n in GetChildren().Skip(near)) NoShadow(n);
-        int far = GetChildCount(); Town(); BigWheel(new(-21, Floor2 - 1, -60)); FeteChurch(Real.Make("stone", Hex("b3a284"), 0.30f, 1.0f, Hex("4f4434"), 1, inPlace: true), trim); FeteHills();
+        Done("cafe"); int far = GetChildCount(); Town(); Done("town"); BigWheel(new(-21, Floor2 - 1, -60)); Done("wheel"); FeteChurch(Real.Make("stone", Hex("b3a284"), 0.30f, 1.0f, Hex("4f4434"), 1, inPlace: true), trim); Done("church"); FeteHills(); Done("hills");
         for (int i = 0; i < 6; i++) { float x = (-33 + i * 13.2f) * 1.05f; LeafTree(x, Floor2, -30 + i % 2 * 1.5f, 1.35f + 0.1f * (i % 3), i % 2 == 0 ? "77822f" : "93832f", i * 3 + 1, 1000); }
-        foreach (var n in GetChildren().Skip(far)) { NoShadow(n); Behind(n); }
+        Done("trees"); foreach (var n in GetChildren().Skip(far)) { NoShadow(n); Behind(n); }
     }
 
     /// A market stall: poles, a striped awning with a scalloped edge, and trays full of things.
