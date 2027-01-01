@@ -17,9 +17,12 @@ public sealed partial class Rig
     /// A human face that moves: the pieces of it that carry the looks made in art/human.py, and how much of each look shows now.
     public readonly List<MeshInstance3D> Faces = []; static readonly string[] Looks = ["blink", "shout", "hurt", "strain", "worn"]; readonly float[] shown = new float[5];
 
+    /// For looking at one look up close in the self-tests.
+    public string? Only;
+
     void Express(string face, bool blink, bool yell, bool worn)
     {
-        string now = face is "hurt" or "dizzy" ? "hurt" : yell || face == "shout" ? "shout" : blink || face == "sleep" ? "blink" : face == "effort" ? "strain" : worn && face == "" ? "worn" : "";
+        string now = Only != null ? Only : face is "hurt" or "dizzy" ? "hurt" : yell || face == "shout" ? "shout" : blink || face == "sleep" ? "blink" : face == "effort" ? "strain" : worn && face == "" ? "worn" : "";
         for (int i = 0; i < Looks.Length; i++)
         {
             float to = Looks[i] == now ? 1 : 0; if (MathF.Abs(shown[i] - to) < 0.004f) { if (shown[i] == to) continue; shown[i] = to; } else shown[i] = Mathf.Lerp(shown[i], to, 0.45f);

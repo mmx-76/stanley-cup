@@ -144,7 +144,6 @@ def cal():
     B.add("chest", "skin", flesh, grid(lambda u, v: trunk(u * TURN, -0.12 + 0.25 * v), 70, 20), wear=0.1)
     B.add("chest", "cotton", line_paint(green, "1b4a31", lambda p: np.where(np.abs(p[:, 0] + 0.01) < 0.003, 0, 1)), grid(lambda u, v: trunk(u * TURN, 0.015 + 0.850 * v, 0.010), 130, 110, bend=lambda P, u, v: creases(P, pull, 3), thick=0.007), "s", wear=0.2)
     B.add("chest", "cotton", cream, grid(lambda u, v: trunk(u * TURN, 0.853 + 0.030 * v, 0.014 + 0.005 * np.sin(PI * v)), 60, 6, thick=0.007), wear=0.25)
-    neck(B, flesh, 0.80, 1.05, 1.52)
 
     # The gut hangs from its own joint so that it can wobble, and runs up into the chest without a step
     out = lambda y: curve(y, (-0.335, 0.05), (-0.315, 0.175), (-0.24, 0.320), (-0.11, 0.410), (0.02, 0.408), (0.15, 0.345), (0.27, 0.255), (0.36, 0.170), (0.42, 0.10)); across = lambda y: curve(y, (-0.335, 0.05), (-0.315, 0.190), (-0.24, 0.310), (-0.11, 0.378), (0.02, 0.385), (0.15, 0.370), (0.27, 0.340), (0.36, 0.290), (0.42, 0.20))
@@ -184,9 +183,9 @@ def cal():
     B.add("pint", "cotton", "fff6df", heads.thin(heads.weld("x", blobs, 0.005, 3, 0), 4000), wear=0.2)
     B.add("pint", "glass", "cfe0e6", pipe([(cx - 0.082, 0.080, 0), (cx - 0.120, 0.082, 0), (cx - 0.142, 0.050, 0), (cx - 0.142, -0.020, 0), (cx - 0.125, -0.062, 0), (cx - 0.074, -0.072, 0)], 0.014, 10), wear=1.0)
 
-    p = dict(heads.PEOPLE["cal"], iris="6f9099", adult=0.55, skin=flesh, rosy="c4604f", stubble="7d5a48", lip="a9564e", shadow=0.52, wide=1.02, long=0.022, face=(0.088, 0.156, 0.162, 0.162, 0.158), square=2.7, jaw_y=0.004, ears=0.95, eye=(0.160, 0.200, 0.070), eye_size=0.034, lid=0.42, lidcolour="cb8a70", nose=dict(len=1.12, wide=1.08, down=0.004), mouth=dict(wide=0.056, curve=0.010, tilt=0.008, lips=1.0, y=0.040))
-    grown_head(B, p, "2c1a12", 0.0100, 0.240)
-    old = heads.PEOPLE["cal"]["hair"]; B.add("head", "hair", None, heads.hair(dict(p, hair=dict(old, dark="22130b", light="5f3e28", cell=0.0044, smooth=1, faces=26000))), "", wear=0.8)
+    old = heads.PEOPLE["cal"]["hair"]; p = dict(heads.PEOPLE["cal"], iris="5f8a99", skin="d39a78", rosy="bd5f4e", stubble="5e4334", lip="a5544c", shadow=0.62, brow=dict(colour="2c1a12", thick=0.0105, high=1.05, arch=0.007, slant=0.006, hairs=190), hairline=[(0, 0.355), (35, 0.335), (60, 0.27), (74, 0.19), (100, 0.19), (125, 0.11), (180, 0.05)], scalp="2a190f")
+    f = human.head(B, p, dict(muscle=0.85, weight=0.80, eth=dict(caucasian=1), detail={"head/head-square": 0.85, "chin/chin-width-incr": 0.8, "chin/chin-prominent-incr": 0.35, "chin/chin-cleft-incr": 0.5, "nose/nose-scale-horiz-incr": 0.3, "mouth/mouth-scale-horiz-incr": 0.35, "both/eyes/*-eye-scale-incr": 0.5, "both/cheek/*-cheek-bones-incr": 0.3, "head/head-fat-incr": 0.55, "both/cheek/*-cheek-volume-incr": 0.5, "neck/neck-double-incr": 0.5}), {"mouth-corner-puller": 0.45}, thick=1.35)
+    B.add("head", "hair", None, heads.hair(dict(p, hair=dict(old, dark="22130b", light="5f3e28", cell=0.0036, smooth=1, faces=34000, line=p["hairline"], locks=[dict(q, r=q["r"] * 0.62, n=int(q["n"] * 1.7), len=q["len"] * 0.86, lift=q["lift"] * 0.8) for q in old["locks"]])), f.centre, f.size), "", wear=0.8)
     B.finish("cal", places(CH, (0.090, 0.930), (SH, SZ), U, F, 0.155, T, dict(belly=(0.10, 0.30, 0), pint=(0, CH + SH - U - F - 0.05, SZ + 0.10))))
 
 

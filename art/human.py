@@ -60,7 +60,7 @@ EXPRESS = dict(blink={"eye-left-closure": 1, "eye-right-closure": 1},
     worn={"eyebrows-left-inner-up": 0.9, "eyebrows-right-inner-up": 0.9, "mouth-depression": 0.5})
 
 
-def head(B, p, who, rest=None, tall=0.525, low=-0.074, squash=1.0, neck=0.15):
+def head(B, p, who, rest=None, tall=0.525, low=-0.074, squash=1.0, neck=0.15, thick=1.0):
     """Puts a human head on joint 'head'. who is given to person(), rest is the look on the face when nothing happens, tall and low place it from chin to crown.
     p: skin, rosy, lip, stubble, shadow, iris, brow (colour, thick, high, slant). Gives back a Face to lay hair and glasses on."""
     import bodies
@@ -75,7 +75,7 @@ def head(B, p, who, rest=None, tall=0.525, low=-0.074, squash=1.0, neck=0.15):
     def place(q):
         q = (game(q) - [back, chin, 0]) * k; q[..., 1] += low; q[..., 0] += -0.018; q[..., 2] *= squash
         # The neck stays slim all the way down, so that it goes inside the collar and not over the shoulders
-        cx = -0.040; d = np.hypot(q[..., 0] - cx, q[..., 2]); most = np.interp(q[..., 1], [low - neck, low - 0.02, low + 0.05], [0.112, 0.128, 0.40]); s = np.where((q[..., 0] < 0.06) & (q[..., 1] < low + 0.05), np.minimum(1, most / np.maximum(d, 1e-6)), 1.0); q[..., 0] = cx + (q[..., 0] - cx) * s; q[..., 2] *= s; return q
+        cx = -0.040; d = np.hypot(q[..., 0] - cx, q[..., 2]); most = np.interp(q[..., 1], [low - neck, low - 0.02, low + 0.05], [0.112 * thick, 0.128 * thick, 0.40]); s = np.where((q[..., 0] < 0.06) & (q[..., 1] < low + 0.05), np.minimum(1, most / np.maximum(d, 1e-6)), 1.0); q[..., 0] = cx + (q[..., 0] - cx) * s; q[..., 2] *= s; return q
     P0 = place(v0); cut = low - neck; keep = [f for f in body if min(P0[q][1] for q in faces[f]) > cut]
     ids = sorted({q for f in keep for q in faces[f]}); at = {q: i for i, q in enumerate(ids)}; poly = [[at[q] for q in faces[f]] for f in keep]
     def fine(v):
@@ -96,14 +96,20 @@ def head(B, p, who, rest=None, tall=0.525, low=-0.074, squash=1.0, neck=0.15):
     up = co[(y > ey + 0.06) & (b < 0.15 * 1.4)]; mid = V(((up[:, 0].min() + up[:, 0].max()) / 2, ey + 0.065, 0)); size = V(((up[:, 0].max() - up[:, 0].min()) / 2 + 0.004, y.max() - mid.y + 0.004, np.abs(up[:, 2]).max() + 0.004)); print("scalp", mid, size)
     if p.get("hairline"):      # the scalp is dark where hair grows, so nothing bald shows between curls
         edge = np.interp(np.degrees(np.abs(np.arctan2(z, x - mid.x))), [q[0] for q in p["hairline"]], [q[1] for q in p["hairline"]]); lay(L(p["scalp"]), 0.96 * step(-0.012, 0.014, y - edge + 0.016 * (noise(co * 60) - 0.5)) * (1 - step(size.z - 0.002, size.z + 0.010, b) * (y < ey + 0.06)))
+    # Inside the mouth it is dark: every point near the lips with skin in front of it
+    tree = heads.Face(o).t; inside = np.zeros(n); reach = abs(co[lips > 0.5][:, 2]).max() * 1.25
+    for i in np.where((b < reach) & (np.abs(y - ly) < 0.075) & (x > -0.08))[0]:
+        hit = tree.ray_cast(heads.put((1, y[i], z[i])), heads.put((-1, 0, 0)))[0]
+        if hit is not None and heads.back(hit).x - x[i] > 0.014 and y[i] < nose[1] - 0.030: inside[i] = 1
+    lay(L("1c0808"), inside)
     a = o.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.concatenate([np.clip(c, 0, 1), np.ones((n, 1))], 1).astype(np.float32).ravel())
     B.add("head", "skin", None, o, "m", False, 0.0)
-    o.shape_key_add(name="Basis", from_mix=False)
+    o.shape_key_add(name="Basis", from_mix=False); rest_at = np.array([tuple(q.co) for q in o.data.vertices]); moved = {}
     for name, parts in EXPRESS.items():
-        w = v0.copy(); [add(w, unit + q, m) for q, m in parts.items()]; t = fine(w); s = o.shape_key_add(name=name, from_mix=False); buf = np.empty(n * 3, np.float32); t.data.vertices.foreach_get("co", buf); s.data.foreach_set("co", buf); bpy.data.objects.remove(t, do_unlink=True)
+        w = v0.copy(); [add(w, unit + q, m) for q, m in parts.items()]; t = fine(w); s = o.shape_key_add(name=name, from_mix=False); buf = np.empty(n * 3, np.float32); t.data.vertices.foreach_get("co", buf); s.data.foreach_set("co", buf); moved[name] = buf.reshape(-1, 3) - rest_at; bpy.data.objects.remove(t, do_unlink=True)
     # Inside the mouth, for when it opens, and the teeth
-    for group, colour in (("helper-upper-teeth", "e9e0cf"), ("helper-lower-teeth", "ddd2be"), ("helper-tongue", "a04a48")):
-        f2 = [faces[f] for f in groups[group]]; i2 = sorted({q for f in f2 for q in f}); a2 = {q: i for i, q in enumerate(i2)}; t = heads.new_mesh("t", [tuple(q) for q in place(v0)[i2]], [[a2[q] for q in f] for f in f2]); B.add("head", "eye", colour, t, "m", False, 0); t.shape_key_add(name="Basis", from_mix=False)
+    for group, colour in (("helper-upper-teeth", "d9cfbc"), ("helper-lower-teeth", "a89d8a"), ("helper-tongue", "6e2c2b")):
+        f2 = [faces[f] for f in groups[group]]; i2 = sorted({q for f in f2 for q in f}); a2 = {q: i for i, q in enumerate(i2)}; t = heads.new_mesh("t", [tuple(q) for q in place(v0)[i2]], [[a2[q] for q in f] for f in f2]); B.add("head", "cotton", colour, t, "m", False, 0); t.shape_key_add(name="Basis", from_mix=False)
         for name, parts in EXPRESS.items():
             w = v0.copy(); [add(w, unit + q, m) for q, m in parts.items()]; s = t.shape_key_add(name=name, from_mix=False); s.data.foreach_set("co", np.array([tuple(heads.put(q)) for q in place(w)[i2]], np.float32).ravel())
     iris = L(p["iris"])
@@ -121,5 +127,7 @@ def head(B, p, who, rest=None, tall=0.525, low=-0.074, squash=1.0, neck=0.15):
             lean = math.radians(62 - 74 * min(1, t * 1.5) + 22 * (rng.random() - 0.5)); long = 0.017 * (0.8 + 0.4 * rng.random()); pts = [f.at((zz + math.cos(lean) * long * q) * s, yy + math.sin(lean) * long * q * (0.6 if u < 0 else 0.3), 0.0012 + 0.0025 * math.sin(math.pi * q)) for q in (0, 0.5, 1)]; parts.append(heads.tube(pts, [0.0026, 0.0024, 0.0008], n=4))
         vs, fs = [], []
         for a, b2 in parts: k2 = len(vs); vs += list(a); fs += [tuple(k2 + q for q in t) for t in b2]
-        q = heads.new_mesh(side, vs, fs); heads.pivot(q, f.at(ez * s, ridge)); B.add("head", "hair", w["colour"], q, side, False, 0)
+        q = heads.new_mesh(side, vs, fs); here = np.array([tuple(c.co) for c in q.data.vertices]); near = [int(np.argmin(((rest_at - c) ** 2).sum(1))) for c in here]; heads.pivot(q, f.at(ez * s, ridge)); B.add("head", "hair", w["colour"], q, side, False, 0)
+        q.shape_key_add(name="Basis", from_mix=False); own = np.array([tuple(c.co) for c in q.data.vertices])      # the brows go where the skin under them goes
+        for name, d in moved.items(): q.shape_key_add(name=name, from_mix=False).data.foreach_set("co", (own + d[near]).astype(np.float32).ravel())
     f.centre, f.size = mid, size; return f

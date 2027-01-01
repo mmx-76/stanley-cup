@@ -209,7 +209,7 @@ public sealed partial class Rig
         Shut.Visible = hurt || Blink || p.Face == "sleep"; Eyes.Visible = !Shut.Visible;
         MouthOpen.Visible = Yell || p.Face is "shout" or "hurt"; MouthShut.Visible = !MouthOpen.Visible; }
         float brow = p.Face is "shout" or "effort" ? 22 : hurt || plain && Worn ? -20 : BrowRest;
-        if (Brows.Length == 2) { Brows[0].RotationDegrees = new(-brow, 0, 0); Brows[1].RotationDegrees = new(brow, 0, 0); }
+        if (Brows.Length == 2 && Faces.Count == 0) { Brows[0].RotationDegrees = new(-brow, 0, 0); Brows[1].RotationDegrees = new(brow, 0, 0); }
     }
 
     public static Quaternion Rot(Vector3 a) =>
