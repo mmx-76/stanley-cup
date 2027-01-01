@@ -13,6 +13,7 @@ uniform float dents = 0.5;
 uniform float contrast = 1.0;
 uniform float shine = 0.0;        // above 0 smoother, below 0 rougher
 uniform float metal = 0.0;
+uniform float spark = 0.45;     // how much it mirrors a light: hair and wool hardly do
 uniform float under = 0.0;        // light that passes under the surface, for skin
 uniform float through = 0.0;      // light from behind, for leaves and canvas
 uniform float grime = 0.0;        // large uneven stains
@@ -55,7 +56,7 @@ void fragment() {
 	if (hue != 0.0) { vec3 k = vec3(0.57735); float cs = cos(hue), sn = sin(hue); own = max(own * cs + cross(k, own) * sn + k * dot(k, own) * (1.0 - cs), vec3(0.0)); }
 	c *= own; float rough = clamp(t.a - shine, 0.04, 1.0);
 	if (mud > 0.0) { float m = smoothstep(mud, 0.0, up + (t.b - 0.5) * mud * 1.4); c = mix(c, mud_colour.rgb * (0.6 + 0.8 * t.b), m * 0.75); rough = mix(rough, 0.95, m); }
-	ALBEDO = mix(c, flash_tint, flash); ROUGHNESS = rough; METALLIC = metal; SPECULAR = 0.45; AO = mix(1.0, clamp(t.b * 2.2, 0.35, 1.0), clamp(contrast, 0.0, 1.0)); AO_LIGHT_AFFECT = 0.25;
+	ALBEDO = mix(c, flash_tint, flash); ROUGHNESS = rough; METALLIC = metal; SPECULAR = spark; AO = mix(1.0, clamp(t.b * 2.2, 0.35, 1.0), clamp(contrast, 0.0, 1.0)); AO_LIGHT_AFFECT = 0.25;
 	SSS_STRENGTH = under; BACKLIGHT = c * through;
 	EMISSION = flash_tint * flash * 0.6 + own * glow + c * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * rim;
 	if (edge.a > 0.0) { vec3 back = normalize(vec3(-0.55, 0.62, -0.35)); float e = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0); EMISSION += edge.rgb * edge.a * smoothstep(0.52, 0.72, e) * smoothstep(0.15, 0.55, dot(NORMAL, back)) * (0.35 + c); EMISSION += edge_cool.rgb * edge_cool.a * smoothstep(0.50, 0.70, e) * smoothstep(0.10, 0.50, dot(NORMAL, normalize(vec3(0.80, 0.40, -0.35)))) * (0.35 + c); }

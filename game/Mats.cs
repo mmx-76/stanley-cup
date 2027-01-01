@@ -37,10 +37,10 @@ public static class Mats
     static readonly Dictionary<(Style, float), ShaderMaterial> styledLines = [];
 
     /// Fur: a skin with layers of hair standing on it. Every layer is added to the list, so they all light up together.
-    public static ShaderMaterial Fur(Color c, float length, List<ShaderMaterial> all, int layers = 9)
+    public static ShaderMaterial Fur(Color c, float length, List<ShaderMaterial> all, int layers = 14)
     {
         var skin = Styled(Style.Fur, c, 0, null, 0); all.Add(skin); var last = skin;
-        for (int i = 1; i <= layers; i++) { var f = new ShaderMaterial { Shader = FurLayer }; f.SetShaderParameter("colour", c); f.SetShaderParameter("layer", i / (float)layers); f.SetShaderParameter("long", length); last.NextPass = f; last = f; all.Add(f); }
+        for (int i = 1; i <= layers; i++) { var f = new ShaderMaterial { Shader = FurLayer }; f.SetShaderParameter("colour", c); f.SetShaderParameter("layer", i / (float)layers); f.SetShaderParameter("long", length); f.SetShaderParameter("locks", Mathf.Clamp(0.95f / length, 17, 27)); last.NextPass = f; last = f; all.Add(f); }
         return skin;
     }
 

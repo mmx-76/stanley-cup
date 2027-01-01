@@ -13,7 +13,7 @@ public sealed partial class Strands : Node3D
     public Strands(Rig r)
     {
         rig = r; var hair = r.M("231714", 0.014f);
-        if (StageView.Studio) { hair = Real.Make("hair", new("3a241b"), 2.2f, 0.4f, new Color("140c0a"), 0.8f, 0.05f).With("edge", new Color(1, 0.55f, 0.4f, 0.9f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.5f)); hair.NextPass = StanleyCup.Mats.Ink(0.0042f, new("1a0f12")); r.Mats.Add(hair); }
+        if (StageView.Studio) { hair = Real.Make("hair", new("3a241b"), 2.2f, 0.4f, new Color("140c0a"), 0.8f, -0.40f).With("spark", 0.10f).With("edge", new Color(1, 0.55f, 0.4f, 0.22f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.12f)); hair.NextPass = StanleyCup.Mats.Ink(0.0042f, new("1a0f12")); r.Mats.Add(hair); }
         for (int i = 0; i < Count; i++) AddChild(new MeshInstance3D { Mesh = ropes[i] = new ArrayMesh(), MaterialOverride = hair, ExtraCullMargin = 3 });
         AddChild(fist); r.Fist(fist, hair, 0.165f, 1, 0);
     }

@@ -168,15 +168,17 @@ public static class Models
     static Rig Pog(int skin)
     {
         var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.40f, Shin = 0.42f, Upper = 0.38f, Fore = 0.36f, Size = 0.98f, Stars = 2.4f, Swoosh = new(0.72f, 0.45f, 1), Stretch = false };
-        var fur = r.Fur("15151a"); var light = r.Fur("2b2a33", 0.022f); var mane = r.Fur("1d1c24", 0.075f); var pink = r.M("e58f9c", 0); var claw = r.M("f7f2e4", 0.008f);
+        var fur = r.Fur("25242d"); var light = r.Fur("37353f", 0.026f); var mane = r.Fur("2c2a35", 0.080f); var pink = r.M("e58f9c", 0); var claw = r.M("f7f2e4", 0.008f);
         ShaderMaterial cloth = null!, dark = null!, shirt = null!; r.Softly(0.12f, () => { cloth = r.Cloth("23222b"); dark = r.M("08080c"); shirt = r.M("f6f1ea"); }); var lapel = r.M("2c2b36"); var gold = r.M("ffc936", 0.008f);
+        if (StageView.Studio) { cloth = Wool("403e4c"); dark = Wool("1b1a22"); lapel = Wool("55526a"); shirt = Real.Make("cotton", new("e9e3d8"), 5, 0.5f, new Color("8f8a92"), 0.55f, -0.2f).With("spark", 0.15f); r.Mats.Add(shirt); }
+        ShaderMaterial Wool(string c) { var m = Real.Make("twill", new(c), 4.5f, 0.6f, new Color(c).Darkened(0.5f), 0.7f, -0.25f).With("spark", 0.12f).With("edge", new Color(1, 0.75f, 0.5f, 0.30f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.25f)); r.Mats.Add(m); return m; }
         r.Joints(0.12f, 0.09f, 0.70f, 0.52f, 0.42f, 0.15f);
         Sculptor.Blob(r.Hips, cloth, 0.12f, 0.03f, Clay.Egg(-0.01f, 0.06f, 0, 0.19f, 0.15f, 0.235f), Clay.Egg(-0.04f, -0.03f, 0.12f, 0.17f, 0.15f, 0.14f), Clay.Egg(-0.04f, -0.03f, -0.12f, 0.17f, 0.15f, 0.14f));
         Tailor.Suit(r, cloth, dark, lapel, shirt, gold, gold, fur, light);
         // Mane, sitting on the collar
         Sculptor.Blob(r.Chest, mane, 0.10f, 0.026f, Clay.Egg(0.03f, 0.67f, 0, 0.17f, 0.12f, 0.22f), Clay.Egg(-0.08f, 0.62f, 0, 0.15f, 0.13f, 0.23f), Clay.Egg(0.14f, 0.60f, 0, 0.07f, 0.08f, 0.10f));
         var h = r.Head; Color fu = new("ffffff"), li = new("c9c0d8");
-        Sculptor.Blob(h, r.Fur("1b1a21", 0.014f), 0.09f, 0.022f, Clay.Egg(-0.01f, 0.23f, 0, 0.235f, 0.225f, 0.245f, fu), Clay.Egg(0.06f, 0.14f, 0.13f, 0.15f, 0.12f, 0.13f, fu), Clay.Egg(0.06f, 0.14f, -0.13f, 0.15f, 0.12f, 0.13f, fu), Clay.Egg(0.205f, 0.115f, 0.050f, 0.075f, 0.062f, 0.070f, li), Clay.Egg(0.205f, 0.115f, -0.050f, 0.075f, 0.062f, 0.070f, li), Clay.Roll(new(0.10f, 0.30f, 0), new(0.255f, 0.175f, 0), 0.075f, 0.035f, fu), Clay.Egg(0.16f, 0.045f, 0, 0.09f, 0.055f, 0.085f, li));
+        Sculptor.Blob(h, r.Fur("2a2832", 0.022f), 0.09f, 0.022f, Clay.Egg(-0.01f, 0.23f, 0, 0.235f, 0.225f, 0.245f, fu), Clay.Egg(0.06f, 0.14f, 0.13f, 0.15f, 0.12f, 0.13f, fu), Clay.Egg(0.06f, 0.14f, -0.13f, 0.15f, 0.12f, 0.13f, fu), Clay.Egg(0.205f, 0.115f, 0.050f, 0.075f, 0.062f, 0.070f, li), Clay.Egg(0.205f, 0.115f, -0.050f, 0.075f, 0.062f, 0.070f, li), Clay.Roll(new(0.10f, 0.30f, 0), new(0.255f, 0.175f, 0), 0.075f, 0.035f, fu), Clay.Egg(0.16f, 0.045f, 0, 0.09f, 0.055f, 0.085f, li));
         foreach (int s in Both)
         {
             Sculptor.Blob(h, mane, 0.05f, 0.024f, Clay.Roll(new(0.0f, 0.16f, 0.20f * s), new(-0.06f, 0.03f, 0.31f * s), 0.085f, 0.025f), Clay.Roll(new(-0.02f, 0.22f, 0.20f * s), new(-0.09f, 0.16f, 0.33f * s), 0.075f, 0.020f));
@@ -190,7 +192,7 @@ public static class Models
         var tail = Group(r.Hips, -0.18f, 0.02f, 0); var links = new Node3D[7]; Node3D at = tail;
         for (int i = 0; i < 7; i++) { links[i] = at = Group(at, i == 0 ? 0 : -0.13f, 0, 0); }
         // One slim tail, drawn through the links every frame
-        var skinned = new ArrayMesh(); r.Hips.AddChild(new MeshInstance3D { Mesh = skinned, MaterialOverride = r.Fur("18171d", 0.040f) }); var spine = new Vector3[9];
+        var skinned = new ArrayMesh(); r.Hips.AddChild(new MeshInstance3D { Mesh = skinned, MaterialOverride = r.Fur("25242d", 0.045f) }); var spine = new Vector3[9];
         void Bend() { var t = tail.Transform; spine[0] = t * new Vector3(0.08f, 0, 0); for (int i = 0; i < 7; i++) { t *= links[i].Transform; spine[i + 1] = t.Origin; } spine[8] = t * new Vector3(-0.13f, 0, 0); Sculptor.Pipe(skinned, spine, t => (0.046f + 0.014f * MathF.Sin(MathF.PI * t)) * Sculptor.Ends(t, 0, 0.12f), rings: 36, round: 14); }
         Bend();
         r.Springy(tail, 90, 5, (_, x, y, m) =>
@@ -433,7 +435,7 @@ public static class Models
         r.Joints(0.11f, 0.035f, 0.665f, 0.420f, 0.228f, 0.115f);
         // The curls turn about the middle of the head, a beat behind it
         var turn = Group(r.Head, 0, 0.22f, 0); r.Parts["hair"] = Group(turn, 0, -0.22f, 0); r.Springy(turn, 120, 7, (n, x, y, _) => { n.RotationDegrees = new(0, 0, x * -9); n.Scale = new(1, 1 + y * 0.10f, 1); });
-        r.Painted("ajay", 0.80f, 0.040f, 0.052f, new("ff9a7a")); foreach (var h in r.Parts["hair"].GetChildren().OfType<MeshInstance3D>()) { h.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; ((ShaderMaterial)h.MaterialOverride).With("edge", new Color(1, 0.7f, 0.55f, 0.18f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.10f)); }      // or his face would always be dark
+        r.Painted("ajay", 0.80f, 0.040f, 0.052f, new("ff9a7a")); foreach (var h in r.Parts["hair"].GetChildren().OfType<MeshInstance3D>()) { h.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; ((ShaderMaterial)h.MaterialOverride).With("shine", -0.40f).With("spark", 0.10f).With("edge", new Color(1, 0.7f, 0.55f, 0.10f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.06f)); }      // or his face would always be dark
         return r;
     }
 
