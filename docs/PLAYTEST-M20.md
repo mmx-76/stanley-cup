@@ -9,10 +9,10 @@ The `saves` folder from M19 has been copied in, so players and records are kept.
 
 ## 2. The remodel (3 minutes)
 
-Start **TRY THE NEW LOOK.bat**. Cal has the big heavy body. Ajay has a real human head that blinks, shouts and winces, and shorter, rounder curls. The other fighters have not been remodelled yet.
+Start **TRY THE NEW LOOK.bat**. Cal has the big heavy body. Cal and Ajay have real human heads that blink, shout and wince, and Ajay has shorter, rounder curls. The other fighters have not been remodelled yet.
 
 ## 3. Questions
 
 - Does the dunk land when it looks like it should?
-- Does Ajay look like Ajay now?
+- Do Ajay and Cal look like themselves now?
 - Who should be remodelled next?
