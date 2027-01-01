@@ -104,7 +104,7 @@ class Body:
                     if h[0] is not None: hit += 1 - h[3] / 0.16 * 0.7
                 ao[i] = 1 - hit / len(rays)
             if flag.rstrip("o") in ("lids", "shut", "mouth", "mouth", "brow_r", "brow_l"): ao[:] = 0.92      # a face is lit by eye, not by how deep the sockets are
-            elif joint == "head" and mat == "skin": ao = 0.45 + 0.55 * ao      # hair close to a forehead should not leave it blotchy
+            elif joint == "head" and mat == "skin": ao = 0.72 + 0.28 * ao      # hair close to a forehead should not leave it blotchy
             count = np.zeros(n); np.add.at(count, e.ravel(), 1); count = np.maximum(count, 1)
             def spread(x):
                 s = np.zeros_like(x); np.add.at(s, e[:, 0], x[e[:, 1]]); np.add.at(s, e[:, 1], x[e[:, 0]]); return s / (count if x.ndim == 1 else count[:, None])
@@ -114,12 +114,12 @@ class Body:
             given = o.data.color_attributes.get("Col")
             if colour is None: base = np.empty(n * 4, np.float32); given.data.foreach_get("color", base); base = base.reshape(-1, 4)[:, :3].astype(float); o.data.color_attributes.remove(given)
             else: base = colour(p) if callable(colour) else np.tile(rgb(colour), (n, 1))
-            hill = hill / (np.percentile(np.abs(hill), 92) + 1e-9)
+            hill = hill / (np.percentile(np.abs(hill), 92) + 1e-9) * (0.25 if joint == "head" and mat == "skin" else 1)
             # Brush strokes: patches of slightly different paint, longer than they are wide
             brush = np.floor(noise(p * [26, 9, 26] + noise(p * 5)[:, None] * 2) * 4.99) / 4 - 0.5; fine = noise(p * [70, 22, 70]) - 0.5
             shade = np.clip(0.30 + 0.80 * ao ** 1.3 + 0.12 * up - 0.22 * np.clip(-hill, 0, 1.2), 0.14, 1.15); cool = np.array([0.80, 0.84, 1.10]); warm = np.array([1.10, 1.02, 0.90])
-            c = base * (shade * (1 + 0.16 * brush + 0.10 * fine))[:, None] * (cool * (1 - np.clip(shade, 0, 1))[:, None] + warm * np.clip(shade, 0, 1)[:, None])
-            rub = np.clip(hill - 0.35 + 0.5 * fine, 0, 1) * wear; c = c * (1 - rub[:, None]) + (base * 1.45 + 0.05) * rub[:, None]; c = np.clip(c, 0, 1)
+            c = base * (shade * (1 + 0.07 * brush + 0.09 * fine))[:, None] * (cool * (1 - np.clip(shade, 0, 1))[:, None] + warm * np.clip(shade, 0, 1)[:, None])
+            rub = np.clip(hill - 0.45 + 0.6 * fine, 0, 1) * wear * 0.45; c = c * (1 - rub[:, None]) + (base * 1.45 + 0.05) * rub[:, None]; c = np.clip(c, 0, 1)
             o.data.materials.clear(); a = o.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.concatenate([c, np.ones((n, 1))], 1).astype(np.float32).ravel())
             if sharp:
                 m = o.modifiers.new("e", "EDGE_SPLIT"); m.split_angle = math.radians(32); heads.bake(o)

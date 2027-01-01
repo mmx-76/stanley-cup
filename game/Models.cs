@@ -69,10 +69,10 @@ public static class Models
 
     static Rig CalReal(int skin)
     {
-        var r = new Rig(skin) { Look = Style.Comic, Thigh = 0.50f, Shin = 0.52f, Upper = 0.42f, Fore = 0.40f, Size = 0.96f, Stars = 2.5f, Swoosh = new(1, 0.72f, 0.2f), Stretch = false };
-        r.Joints(0.10f, 0.02f, 0.86f, 0.60f, 0.285f, 0.12f); var belly = r.Parts["belly"] = Group(r.Chest, 0.10f, 0.20f, 0); Wobble(r, belly, 1.72f);
+        var r = new Rig(skin) { Look = Style.Comic, Thigh = 0.40f, Shin = 0.43f, Upper = 0.43f, Fore = 0.42f, Size = 0.99f, Stars = 2.5f, Swoosh = new(1, 0.72f, 0.2f), Stretch = false };
+        r.Joints(0.10f, 0.085f, 0.930f, 0.690f, 0.330f, 0.155f); var belly = r.Parts["belly"] = Group(r.Chest, 0.10f, 0.20f, 0); Wobble(r, belly, 1.55f);
         var pint = r.Parts["pint"] = Group(r.J[10]); r.Extras.Add(_ => { if (pint.IsInsideTree()) pint.GlobalBasis = r.Body.GlobalBasis; }); Drives(r, pint);      // he never spills a drop
-        r.Painted("cal", 0.78f, 0.040f, 0.052f, new("ffb66b")); return r;
+        r.Painted("cal", 0.80f, 0.040f, 0.052f, new("ffb66b"), 1.5f); return r;
     }
 
     // ---------------------------------------------------------------- Cal (Bulk)
@@ -430,10 +430,10 @@ public static class Models
     static Rig AjayReal(int skin)
     {
         var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.39f, Shin = 0.41f, Upper = 0.32f, Fore = 0.30f, Size = 0.92f, Stars = 2.35f, Swoosh = new(1, 0.45f, 0.55f), Stretch = false };
-        r.Joints(0.11f, 0.03f, 0.70f, 0.428f, 0.262f, 0.115f);
+        r.Joints(0.11f, 0.035f, 0.665f, 0.420f, 0.228f, 0.115f);
         // The curls turn about the middle of the head, a beat behind it
         var turn = Group(r.Head, 0, 0.22f, 0); r.Parts["hair"] = Group(turn, 0, -0.22f, 0); r.Springy(turn, 120, 7, (n, x, y, _) => { n.RotationDegrees = new(0, 0, x * -9); n.Scale = new(1, 1 + y * 0.10f, 1); });
-        r.Painted("ajay", 0.80f, 0.040f, 0.052f, new("ff9a7a")); foreach (var h in r.Parts["hair"].GetChildren().OfType<MeshInstance3D>()) { h.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; ((ShaderMaterial)h.MaterialOverride).With("edge", new Color(1, 0.55f, 0.4f, 0.7f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.35f)); }      // or his face would always be dark
+        r.Painted("ajay", 0.80f, 0.040f, 0.052f, new("ff9a7a")); foreach (var h in r.Parts["hair"].GetChildren().OfType<MeshInstance3D>()) { h.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off; ((ShaderMaterial)h.MaterialOverride).With("edge", new Color(1, 0.7f, 0.55f, 0.18f)).With("edge_cool", new Color(0.55f, 0.74f, 1, 0.10f)); }      // or his face would always be dark
         return r;
     }
 
