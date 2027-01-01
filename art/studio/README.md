@@ -1,0 +1,58 @@
+# Photo to fighter
+
+Turns a photo of a friend (who has said yes) into a human model with skeleton, face shapes, clothes, hair and moves.
+Everything runs on this PC. Photos are never uploaded, never committed and never used as texture: only the shape of
+the face is measured from them, and colours are picked by hand.
+
+**Rule: max approves the look (pictures and clip) before a fighter goes into the game.**
+
+## Steps for a new friend
+
+The scripts expect a working folder holding downloads and photos: `tools/studio/lab` (ignored by git). Copy this folder's
+files there, and run from there in Git Bash.
+
+1. Put photos in `photos/` and write `photos/<name>.cfg.json`:
+   `{"lam":0.06,"deep":3,"views":[{"img":"<name>.jpg","box":[left,top,right,bottom],"f":1.6}]}`.
+   `box` is roughly the head, `f` the lens (1.6 is about a phone's normal lens). More views make a better head.
+   Best set: front, three-quarter, side; relaxed face, even light, hair off the forehead.
+2. `venv/Scripts/python fit.py <name>` matches the head (about 40 seconds). Aim for a mean gap under 1% of face width.
+   If the profile looks odd, raise `lam` or `deep`.
+3. Add an entry to `people.py`: body, skin, eyes, brows, clothes, hair, what they hold. `hair` takes a hairline (angle from
+   the front, height above the eyes) and a function giving length, lift and direction for each part of the head.
+4. Choose moves in `anims_list.py`. `time` retimes a move with (new frame, share of the old move) pairs, so a strike can
+   wind up, snap and settle. `chin` lifts the head. `tweak` in `anim.py`'s `bake` can change any bone for a unique attack.
+5. `bash go.sh <name>` builds, animates and films off screen (about a minute). It writes `out/<name>/<name>_human.glb`,
+   `cmp.png` (moves) and `cmp2.png` (face).
+6. `bash movie.sh <name>` makes the clip. Edit `show/clip.json` to choose shots.
+7. Show max. Change what they ask. Only then put the fighter in the game.
+
+`build.py` still borrows Tom's boots and swords from `models/perfect_tom_body.glb`; another friend needs their own.
+
+## Setting up the working folder again
+
+- Blender 5.3 in `tools/blender` and Godot in `tools/godot`, as for the rest of the game.
+- `blender_user/`: a private Blender profile with the MPFB 2.0.18 add-on.
+- `mhdata/`: MakeHuman asset packs unzipped together (system assets, bodyparts04, eyebrows01, eyelashes01, faceunits01,
+  hair01, shirts01, pants01, shoes01, skins01 to 03), and that folder set as MPFB's second data folder.
+- `packs/ual1`, `packs/ual2`: Universal Animation Library 1 and 2, Standard version.
+- `dl/face_landmarker.task`: Google's face finder.
+- `venv/`: Python 3.12 with mediapipe, opencv-contrib-python, scipy, trimesh, embreex, pillow, imageio-ffmpeg.
+- `bash run.sh setup_fit.py` once, for the plain head and its 392 shapes. `atlas.py` redraws `hair_atlas.png`.
+
+## Licences
+
+| What | Where from | Licence |
+| --- | --- | --- |
+| MPFB add-on | extensions.blender.org/add-ons/mpfb | GPL code, models made with it are CC0 |
+| MakeHuman packs listed above | static.makehumancommunity.org/assets/assetpacks.html | CC0 |
+| Universal Animation Library 1 and 2 | quaternius.com | CC0 |
+| MediaPipe face finder | Google | only a tool on this PC, nothing of it is in the game |
+
+Packs hair02, hair03, shirts02, shirts03, shoes02, shoes03 and pants02 hold CC-BY work: using any needs a credit in the
+game. The Bandai Namco motion set is non-commercial, so it is not used. Mixamo needs an account: ask max first.
+
+## Still to do before the first one goes in the game
+
+- Bring 102,000 triangles and 29 MB down (about 60,000 and 2K textures), then measure four fighters at 2560x1440.
+- Load a `Skeleton3D` fighter in the game: named clips, same face shape names, and the old 12 joints kept as real nodes
+  on the matching bones, so that hits, held things and effects still work.
