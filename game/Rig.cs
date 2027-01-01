@@ -35,6 +35,10 @@ public sealed partial class Rig
 
     public float Legs => Thigh + Shin;
 
+    /// Gives back a rig that was never put in a scene.
+    public void Discard() => Turn.Free();
+    public static PackedScene Packed(string path) => Shared.Get(Heads, path, () => GD.Load<PackedScene>(path));
+
     public Rig(int skin)
     {
         Skin = skin;
@@ -135,7 +139,7 @@ public sealed partial class Rig
     {
         float was = pattern; pattern = Look == Style.Knitted ? 0 : Look == Style.Lifelike ? 0.15f : Look == Style.Enamel ? 0.45f : Look is Style.Comic or Style.Anime or Style.Oils or Style.Console or Style.Sticker ? 0.2f : 1;
         var line = M("ffffff", 0.013f); var plain = M("ffffff", 0); Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * 1.2f;
-        if (!Heads.TryGetValue(id, out var packed)) Heads[id] = packed = GD.Load<PackedScene>($"res://models/{id}.glb"); var scene = packed.Instantiate();
+        var scene = Packed($"res://models/{id}.glb").Instantiate();
         foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
         {
             string name = piece.Name; bool big = name.StartsWith("skin") || name.StartsWith("hair") || name.StartsWith("hat");

@@ -122,8 +122,11 @@ public sealed partial class Main : Node3D
         Input.JoyConnectionChanged += PadChanged;
         if (t >= 0) AddChild(test = new SelfTest { Game = this, OutDir = t + 1 < args.Length ? args[t + 1] : SaveDir, Part = t + 2 < args.Length ? args[t + 2] : "all" });
         ToMenu();
+        if (test?.Part != "faces") Models.WarmUp(Slots.Select(s => s.Fighter).Concat(Roster));
         if (saveNote != "") Ui.Toast(saveNote, 600);
     }
+
+    public override void _ExitTree() => Models.StopWarming();
 
     void ReadData()
     {

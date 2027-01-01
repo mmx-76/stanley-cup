@@ -7,7 +7,7 @@ public static class Real
 {
     static readonly Shader Solid = GD.Load<Shader>("res://shaders/real.gdshader"), Thin = new() { Code = Solid.Code.Replace("specular_schlick_ggx;", "specular_schlick_ggx, cull_disabled;") };
     static readonly Dictionary<string, Texture2D> kept = [];
-    static Texture2D Tex(string id) => kept.TryGetValue(id, out var t) ? t : kept[id] = GD.Load<Texture2D>($"res://textures/{id}.png");
+    static Texture2D Tex(string id) => Shared.Get(kept, id, () => GD.Load<Texture2D>($"res://textures/{id}.png"));
 
     /// size is tiles per metre. deep is the colour of the dark parts, or a darker version of the same colour.
     public static ShaderMaterial Make(string texture, Color c, float size, float dents = 0.5f, Color? deep = null, float contrast = 1, float shine = 0, float metal = 0, bool inPlace = false, bool byUv = false, bool thin = false, float through = 0, float grime = 0)

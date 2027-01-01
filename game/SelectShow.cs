@@ -31,7 +31,7 @@ public sealed partial class Screens
     void ResetShow()
     {
         shards.Clear(); allAt = -999; wasAll = AllReady;
-        for (int i = 0; i < 4; i++) { joinAt[i] = clock + i * 5; pickAt[i] = turnAt[i] = -999; wasOn[i] = Slots[i].On; wasSet[i] = Slots[i].On && Slots[i].Ready; wasShown[i] = Slots[i].On ? Shown(i) : ""; share[i] = 1; }
+        for (int i = 0; i < 4; i++) { joinAt[i] = clock - 6 + i * 2; pickAt[i] = turnAt[i] = -999; wasOn[i] = Slots[i].On; wasSet[i] = Slots[i].On && Slots[i].Ready; wasShown[i] = Slots[i].On ? Shown(i) : ""; share[i] = 1; }
     }
 
     void TickShow()
@@ -158,7 +158,7 @@ public sealed partial class Screens
 
     void DrawCell(int i)
     {
-        int k = i; var home = CellRect(i); string id = Main.Roster[i]; float s = swell[i], enter = Pop((clock - opened - i % Cols * 2 - i / Cols * 3) / 14f); var c = home.Grow(9 * s - 40 * (1 - MathF.Min(1, enter))); var col = Lettering.Back(id); if (enter <= 0.05f) return;
+        int k = i; var home = CellRect(i); string id = Main.Roster[i]; float s = swell[i], enter = Pop((clock - opened + 3 - i % Cols * 0.7f - i / Cols * 1.5f) / 9f); var c = home.Grow(9 * s - 40 * (1 - MathF.Min(1, enter))); var col = Lettering.Back(id); if (enter <= 0.05f) return;
         int hit = Enumerable.Range(0, 4).Where(p => Slots[p].On && Shown(p) == id).Select(p => clock - pickAt[p]).Where(t => t >= 0).DefaultIfEmpty(999).Min(); var taken = Enumerable.Range(0, 4).Where(p => Slots[p].On && Slots[p].Ready && Slots[p].Fighter == id).ToArray();
         Slab(new(c.Position + new Vector2(5, 7), c.Size), new Color(0, 0, 0, 0.45f)); Slab(c.Grow(2.5f), taken.Length > 0 ? Panel(taken[0]) : col.Lightened(0.25f + 0.3f * s)); Slab(c, col.Darkened(0.55f - 0.35f * s), col.Lightened(0.08f * s));
         // A glint runs over the whole grid now and then, and across a cell when somebody comes to it

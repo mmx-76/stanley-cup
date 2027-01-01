@@ -8,3 +8,6 @@ obj/
 play/
 art/blend/
 __pycache__/
+
+# Drawn again by scripts/faces.ps1 for every build
+faces/

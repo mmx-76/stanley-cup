@@ -10,7 +10,7 @@ public sealed partial class Rig
     /// Replaces the open mouth, and the shut one too if asked. y is its height on the head, w half its width, lift how far off the surface it sits.
     public void Lips(string id, Node3D on, float y, float w, float lift = 0.004f, bool shut = false, bool teeth = true, float tall = 1)
     {
-        if (!Pressed.TryGetValue(id, out var m))
+        (ArrayMesh open, ArrayMesh teeth, ArrayMesh shut) m = Shared.Get(Pressed, id, () =>
         {
             var tris = new List<Vector3>(); Gather(on, Transform3D.Identity, tris, y, w * 1.6f);
             float X(float py, float pz)
@@ -35,10 +35,9 @@ public sealed partial class Rig
             }
             float Round(float s) => MathF.Sqrt(MathF.Max(0, 1 - s * s)); float wide = w * 0.78f, h = w * 0.95f * tall;
             float Top(float s) => h * 0.30f + h * 0.10f * s * s;
-            m = (Press(wide, Top, s => Top(s) - h * Round(s), lift), Press(wide * 0.80f, s => Top(s) - h * 0.02f, s => Top(s) - h * 0.24f * MathF.Pow(Round(s), 0.6f), lift + 0.002f),
+            return (Press(wide, Top, s => Top(s) - h * Round(s), lift), Press(wide * 0.80f, s => Top(s) - h * 0.02f, s => Top(s) - h * 0.24f * MathF.Pow(Round(s), 0.6f), lift + 0.002f),
                 Press(w * 0.9f, s => w * (0.24f * s * s - 0.06f) + 0.0045f * Round(s), s => w * (0.24f * s * s - 0.06f) - 0.0045f * Round(s), lift));
-            Pressed[id] = m;
-        }
+        });
         void Put(Node3D to, ArrayMesh mesh, string colour) => to.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = M(colour, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         foreach (var n in MouthOpen.GetChildren()) { MouthOpen.RemoveChild(n); n.Free(); }
         Put(MouthOpen, m.open, "3a1a1e"); if (teeth) Put(MouthOpen, m.teeth, "f1ece2");

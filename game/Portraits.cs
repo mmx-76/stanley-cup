@@ -99,10 +99,16 @@ public sealed partial class Portraits : Node
     readonly Dictionary<string, Texture2D?> done = [];
     readonly List<(string key, SubViewport view, int wait)> busy = [];
 
+    /// Faces drawn when the game was built (scripts/faces.ps1), so that Champion Selection opens at once. A face that is missing is drawn on the spot.
+    public static string Kept(string id) => $"res://faces/{(StageView.Studio ? "new" : "old")}/{id}.png";
+    /// Draws every face again instead of using the kept ones.
+    public bool Fresh;
+
     public Texture2D? Face(string id, int skin)
     {
         string key = $"{id}/{skin}";
         if (done.TryGetValue(key, out var t)) return t;
+        if (skin == 0 && !Fresh && ResourceLoader.Exists(Kept(id))) return done[key] = GD.Load<Texture2D>(Kept(id));
         done[key] = null;
         var s = new Stand(new(256, 256)); AddChild(s);
         s.Put(Game, id, skin); s.Face(Game); for (int i = 0; i < 30; i++) s.Draw(0.02f);

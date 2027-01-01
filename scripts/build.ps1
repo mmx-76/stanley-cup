@@ -7,6 +7,7 @@ $tests = Start-Process "$root\tests\bin\Release\net10.0\StanleyCup.Tests.exe" -A
 $null = $tests.Handle
 $out = "$root\build\StanleyCup"
 New-Item -ItemType Directory -Force $out | Out-Null
+& "$PSScriptRoot\faces.ps1"; if ($LASTEXITCODE) { exit 1 }
 & $godot --headless --path $root --import | Out-Null
 & $godot --headless --path $root --export-release Windows "$out\StanleyCup.exe"
 if ($LASTEXITCODE -or -not (Test-Path "$out\StanleyCup.exe")) { Write-Host 'Export failed'; exit 1 }

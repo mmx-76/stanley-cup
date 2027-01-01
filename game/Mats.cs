@@ -5,6 +5,17 @@ namespace StanleyCup;
 /// How a fighter is drawn. The numbers match "style" in shaders/toon.gdshader.
 public enum Style { Plain, Comic, Anime, Console, Enamel, Lifelike, Knitted, Ink, Fur, Watercolour, Oils, Clay, Sticker, Poster, Kit, Tabloid, Armour, Graph, Brush }
 
+/// Things made once and kept, asked for by the game and by the thread that gets the fighters ready.
+public static class Shared
+{
+    /// Nothing is made while holding the lock: making it may have to wait for the main thread, which may be waiting here. If both make it, the first one counts.
+    public static V Get<K, V>(Dictionary<K, V> kept, K key, Func<V> make) where K : notnull
+    {
+        lock (kept) if (kept.TryGetValue(key, out var old)) return old;
+        var made = make(); lock (kept) return kept.TryGetValue(key, out var first) ? first : kept[key] = made;
+    }
+}
+
 /// Shared materials: soft painted shading with a thin dark outline, and lights that don't need a lamp.
 public static class Mats
 {
@@ -20,7 +31,7 @@ public static class Mats
     public static ShaderMaterial Styled(Style style, Color c, float outline, Color? second, float check, float pattern = 1, float metal = 0)
     {
         var (w, ink, wobble) = inks[style]; var m = Make(c, 0, second, check, 0.05f, style == Style.Enamel ? 0.6f : 0.22f); m.SetShaderParameter("style", (int)style); m.SetShaderParameter("pattern", pattern); m.SetShaderParameter("metal", metal);
-        if (outline > 0 && w > 0) { var key = (style, outline); if (!styledLines.TryGetValue(key, out var l)) { l = new ShaderMaterial { Shader = Line }; l.SetShaderParameter("width", outline * w); l.SetShaderParameter("line", new Color(ink)); l.SetShaderParameter("wobble", wobble); styledLines[key] = l; } m.NextPass = l; }
+        if (outline > 0 && w > 0) { m.NextPass = Shared.Get(styledLines, (style, outline), () => { var l = new ShaderMaterial { Shader = Line }; l.SetShaderParameter("width", outline * w); l.SetShaderParameter("line", new Color(ink)); l.SetShaderParameter("wobble", wobble); return l; }); }
         return m;
     }
     static readonly Dictionary<(Style, float), ShaderMaterial> styledLines = [];
@@ -42,10 +53,7 @@ public static class Mats
 
     static ShaderMaterial Outline(float w)
     {
-        if (outlines.TryGetValue(w, out var m)) return m;
-        m = new ShaderMaterial { Shader = Line };
-        m.SetShaderParameter("width", w * 0.55f);
-        return outlines[w] = m;
+        return Shared.Get(outlines, w, () => { var m = new ShaderMaterial { Shader = Line }; m.SetShaderParameter("width", w * 0.55f); return m; });
     }
 
     public static ShaderMaterial Make(Color c, float outline = 0.022f, Color? second = null, float check = 0, float grain = 0.05f, float gloss = 0.22f, float fine = 7, bool bothSides = false)

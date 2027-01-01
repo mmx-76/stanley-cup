@@ -29,8 +29,7 @@ public static class Sculptor
     public static MeshInstance3D Blob(Node3D parent, Material m, float melt, float cell, params Clay[] clay)
     {
         var h = new HashCode(); h.Add(melt); h.Add(cell); foreach (var c in clay) h.Add(c); int key = h.ToHashCode();
-        lock (kept) if (!kept.TryGetValue(key, out _)) kept[key] = Shape(clay, melt, cell);
-        var n = new MeshInstance3D { Mesh = kept[key], MaterialOverride = m }; parent.AddChild(n); return n;
+        var n = new MeshInstance3D { Mesh = Shared.Get(kept, key, () => Shape(clay, melt, cell)), MaterialOverride = m }; parent.AddChild(n); return n;
     }
 
     static float Field(Clay[] clay, Vector3 p, float melt)

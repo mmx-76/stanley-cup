@@ -12,6 +12,18 @@ public static class Models
         "gog" => Gog(skin), "arun" => StageView.Studio ? ArunReal(skin) : Arun(skin), "luc" => StageView.Studio ? LucReal(skin) : Luc(skin), "james" => James(skin), "ajay" => StageView.Studio ? AjayReal(skin) : Ajay(skin), "zogggy" => Zogggy(skin), "marcus" => StageView.Studio ? MarcusReal(skin) : Marcus(skin), "ethan" => StageView.Studio ? EthanReal(skin) : Ethan(skin), "hannah" => StageView.Studio ? HannahReal(skin) : Hannah(skin), "dan" => StageView.Studio ? DanReal(skin) : Dan(skin), "amelia" => StageView.Studio ? AmeliaReal(skin) : Amelia(skin), "kieran" => StageView.Studio ? KieranReal(skin) : Kieran(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
     };
 
+    // ---------------------------------------------------------------- ready before they are asked for
+
+    static System.Threading.Thread? helper; static volatile bool enough; public static volatile int Warmed;
+    /// Builds every fighter once on a spare thread while the menu is up, and throws it away. What takes the time (sculpted shapes, files from the disk) is kept, so the first look at a fighter does not stop the picture.
+    public static void WarmUp(IEnumerable<string> ids)
+    {
+        if (helper != null) return; var list = ids.Distinct().ToArray();
+        helper = new(() => { foreach (string id in list) { if (enough) return; try { var r = Build(id, 0); r.Discard(); } catch (Exception e) { GD.PrintErr($"Could not get {id} ready: {e.Message}"); } Warmed++; } }) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal }; helper.Start();
+    }
+    /// Before the game closes: waits for the one being built, and answers it meanwhile, since it may be waiting for the drawing side.
+    public static void StopWarming() { enough = true; if (helper == null) return; for (int i = 0; i < 300 && !helper.Join(10); i++) RenderingServer.ForceSync(); }
+
     static readonly int[] Both = [-1, 1];
     /// Bonk has two looks: the wooden bat man by Eks.Art, and our own birch stump. This much is added to the skin number for the stump.
     public const int Other = 100;
@@ -198,7 +210,7 @@ public static class Models
         var r = new Rig(skin) { Look = Style.Plain, Thigh = 0.40f, Shin = 0.40f, Upper = 0.44f, Fore = 0.42f, Size = 1.0f, Stars = 2.45f, Swoosh = new(1, 0.62f, 0.2f), Stretch = false };
         r.Joints(0.04f, 0, 0.90f, 0.62f, 0.325f, 0.185f, 0.03f); foreach (int o in new[] { 0, 2 }) r.J[o].Position += new Vector3(-0.065f, 0, 0);
         var c = r.Chest; var body = r.M("ffffff"); var lid = r.M("8a5a34", 0.008f); var lash = r.M("20140e", 0); var wood = r.M("7a4c2a"); var grip = r.Cloth("c23b2e");
-        var scene = GD.Load<PackedScene>("res://models/eksart.glb").Instantiate();
+        var scene = Packed("res://models/eksart.glb").Instantiate();
         foreach (var piece in scene.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>())
         {
             string name = piece.Name; int o = name.StartsWith("arm_r") ? 0 : name.StartsWith("arm_l") ? 2 : name.StartsWith("leg_r") ? 4 : name.StartsWith("leg_l") ? 6 : -1;

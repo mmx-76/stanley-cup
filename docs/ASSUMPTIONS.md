@@ -217,3 +217,8 @@ Choices made without asking, all easy to change.
 - Skirts and Kieran's robe are pushed out by the legs under them.
 - Champion Selection and Learn to play have ten fighters in the top row and nine below.
 - "make arun have one sausage attack like arun" came just after the picture of Marcus's Bratwurst, so it was read as "like Marcus". It replaces the Charger Whip (side tilt) and keeps its numbers and hit area. The cable is still in his down tilt.
+
+## M18: a faster Champion Selection
+- The faces are drawn once when the game is built (`scripts/faces.ps1`, run by `scripts/build.ps1`), in both looks, and are not kept in Git. Drawing all nineteen used to hold up the page for nearly two seconds. Without them the game draws them itself, as before.
+- While the menu is up, a spare thread builds every fighter once, so that the first look at each does not stop the picture.
+- The pictures on the page now fall into place in about a quarter of a second instead of 0.6.

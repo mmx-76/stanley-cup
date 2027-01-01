@@ -17,7 +17,7 @@ public sealed partial class Rig
     /// A whole fighter from art/bodies.py. Each piece is named joint__surface__flags__number.
     public void Painted(string id, float headSize, float mouthY, float mouthW, Color edge)
     {
-        string path = $"res://models/{id}_body.glb"; if (!Heads.TryGetValue(path, out var packed)) Heads[path] = packed = GD.Load<PackedScene>(path); var scene = packed.Instantiate(); Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * headSize; var kept = new Dictionary<string, ShaderMaterial>();
+        var scene = Packed($"res://models/{id}_body.glb").Instantiate(); Brows = new Node3D[2]; BrowRest = 0; Head.Scale = Vector3.One * headSize; var kept = new Dictionary<string, ShaderMaterial>();
         ShaderMaterial Mat(string surface, string flag, bool line, bool limb)
         {
             string key = $"{surface}{flag.Contains('s')}{flag.Contains('c')}{line}{flag.Contains('p') && limb}{flag.Contains('p')}"; if (kept.TryGetValue(key, out var m)) return m; var s = Surfaces[surface];
