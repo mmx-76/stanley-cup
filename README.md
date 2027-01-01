@@ -27,6 +27,8 @@ While playing, edit a file in the build's `data` folder and press F6 to reload i
 
 ## Credits
 
+Human heads are shaped from the base mesh and targets of [MakeHuman](https://github.com/makehumancommunity/makehuman), released under CC0 1.0 (public domain).
+
 Bonk's main look uses "Tung Tung Tung Sahur" (https://skfb.ly/pvzUO) by Eks.Art, licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/). It was cut into parts, recoloured by vertex and given a new bat grip for this game.
 
 ## Movement data

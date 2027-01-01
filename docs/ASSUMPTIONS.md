@@ -232,3 +232,9 @@ Choices made without asking, all easy to change.
 - Ethan: max asked for a golf swing on the side tilt and for "a couple" of his attacks to be golf. The side tilt (Tee Shot, was Car Door), the down tilt (Bunker Shot, was Oil Change) and the forward throw (Fore!, was Hit the Road) are golf now. Everything else is still cars and planes. The hits kept their strength; the side tilt now starts low and rises.
 - Golf swings and skateboard riding are side-on to the camera, so they are mirrored when facing left ("sideon" in the pose files).
 - max stopped the balancing run and wants one only when he asks. So Alex's numbers are set by hand, close to Luc and Arun, and Ethan keeps the strength he had. Nobody else's numbers changed.
+
+## M20: Alex's dunk, and real human heads
+- max asked for Alex's "up tilt" to jump for the basketball hoop. The hoop is in the up smash (Ghost Hoop), not the up tilt (Spin the Ball), so the up smash was changed. Alex really leaves the ground; the hit sits round the hoop as before, and its strength is unchanged.
+- Alex's side air (Tomahawk) reaches out with the ball in the hand. The hit was moved with the arm by a few centimetres.
+- Heads are now shaped from MakeHuman's base body and shape files (CC0). `art/human.py` needs them in `tools/makehuman/files`, outside Git. The finished models in `models` are in Git, so the game builds without them.
+- Ajay's curls are shorter and rounder, because max said the wolf cut is not Ajay's. So far only the new look has them.

@@ -2,7 +2,7 @@
 #   tools\blender\blender.exe -b --factory-startup -P art\bodies.py -- cal luc
 import math
 import numpy as np
-import heads
+import heads, human
 from bodies import Body, PI, V, bump, creases, curve, grid, grown_head, line_paint, noise, pipe, rgb, ring, slab, step
 
 TURN = 2 * PI
@@ -343,7 +343,7 @@ def arun():
 # ------------------------------------------------------------------ Ajay: Arun's brother, a fitted black T-shirt and a great deal of hair
 
 def ajay():
-    B = Body(); U, F, T, S = 0.32, 0.30, 0.39, 0.41; flesh, black, red, navy, gold = "a67240", "24232b", "c9242c", "27314c", "94703f"; CH = 0.11
+    B = Body(); U, F, T, S = 0.32, 0.30, 0.39, 0.41; flesh, black, red, navy, gold = "9c6a48", "24232b", "c9242c", "27314c", "94703f"; CH = 0.11
     front = lambda y: curve(y, (-0.12, 0.128), (0.05, 0.124), (0.20, 0.138), (0.36, 0.172), (0.45, 0.146), (0.54, 0.092), (0.62, 0.068)); rear = lambda y: curve(y, (-0.12, 0.138), (0.05, 0.122), (0.24, 0.146), (0.40, 0.174), (0.49, 0.140), (0.56, 0.092), (0.62, 0.072))
     wide = lambda y: curve(y, (-0.12, 0.180), (0.05, 0.172), (0.20, 0.198), (0.37, 0.252), (0.44, 0.262), (0.495, 0.218), (0.54, 0.135), (0.58, 0.094), (0.62, 0.076))
     def trunk(a, y, fat=0.0):
@@ -351,7 +351,7 @@ def ajay():
     pull = [((0.08, 0.45, s * 0.19), (0.17, 0.36, s * 0.05), 0.013, 0.009) for s in (1, -1)] + [((0.02, 0.38, s * 0.24), (0.12, 0.26, s * 0.10), 0.014, 0.009) for s in (1, -1)] + [((0.05, 0.13, s * 0.17), (0.14, 0.05, s * 0.02), 0.012, 0.008) for s in (1, -1)] + [((-0.14, 0.42, s * 0.14), (-0.13, 0.20, s * 0.03), 0.015, 0.010) for s in (1, -1)] + [((-0.12, 0.08, s * 0.10), (0.0, 0.01, s * 0.17), 0.012, 0.009) for s in (1, -1)]
     cloth = lambda P: creases(P, pull, 5)
     B.add("chest", "cotton", line_paint(black, "0a0a0d", lambda p: np.where(np.abs(p[:, 0] + 0.005) < 0.004, 0, 1), lambda p: p[:, 1] + 0.080), grid(lambda u, v: trunk(u * TURN, -0.105 + 0.665 * v, 0.006), 130, 110, bend=lambda P, u, v: cloth(P), thick=0.006), wear=0.45)
-    B.add("chest", "cotton", red, grid(lambda u, v: trunk(u * TURN, 0.548 + 0.024 * v, 0.011 + 0.005 * np.sin(PI * v)), 60, 6, thick=0.007), "s", wear=0.5); neck(B, flesh, 0.50, 0.78, 1.14)
+    B.add("chest", "cotton", red, grid(lambda u, v: trunk(u * TURN, 0.548 + 0.024 * v, 0.011 + 0.005 * np.sin(PI * v)), 60, 6, thick=0.007), "s", wear=0.5)
     B.add("chest", "steel", "d2a24a", pipe([(lambda q: (float(q[0]), float(q[1]), float(q[2])))(trunk(a, 0.555 - 0.075 * math.cos(a / 2) ** 6, 0.017)) for a in np.linspace(-PI, PI, 60)], 0.0046, 6), wear=1.0)
     # The badge: a white pony rearing up on a red square, stitched on
     mid, half = 0.315, 0.088
@@ -374,7 +374,7 @@ def ajay():
 
     def arm(j, s):
         shape = arm_shape(U, F, s, 1.04, 1.06); folds = [((0.08, -0.01, 0.03 * s), (-0.03, -0.13, 0.09 * s), 0.012, 0.009), ((0.04, 0.03, 0.09 * s), (0.08, -0.14, 0.05 * s), 0.012, 0.008), ((-0.09, -0.03, 0), (0.0, -0.15, -0.09 * s), 0.012, 0.009)]
-        def tan(p): c = np.tile(rgb(flesh), (len(p), 1)); e = 0.35 * bump(p[:, 1], -U, 0.05)[:, None]; return c * (1 - e) + rgb("a06040") * e
+        def tan(p): c = np.tile(rgb(flesh), (len(p), 1)); e = 0.35 * bump(p[:, 1], -U, 0.05)[:, None]; return c * (1 - e) + rgb("8a5440") * e
         B.add(j, "skin", tan, grid(lambda u, v: shape(u * TURN, -0.10 - (U + F - 0.11) * v), 54, 80, bend=lambda P, u, v: 0.0028 * bump(np.mod(u * TURN, TURN), 1.2 + 1.5 * v, 0.12) * np.sin(PI * v)), wear=0.1)
         B.add(j, "cotton", black, grid(lambda u, v: shape(u * TURN, 0.057 - 0.232 * v, (0.010 + 0.005 * v) * np.minimum(1, v / 0.07)), 80, 56, bend=lambda P, u, v: creases(P, folds, 7 + s) * step(0.0, 0.2, v), thick=0.006), wear=0.45)
         B.add(j, "cotton", red, grid(lambda u, v: shape(u * TURN, -0.160 - 0.020 * v, 0.018 + 0.004 * np.sin(PI * v)), 60, 6, thick=0.006), "s", wear=0.5)
@@ -385,10 +385,12 @@ def ajay():
         jeans(B, j, s, T, S, 0.97, navy, gold, 0.94, None, 0.008)
     B.both("leg", leg); B.both("shin", lambda j, s: trainer(B, j, s, S, "f3f1ec", "fbf9f4", toe="e4e0d8", tongue="c9242c", gum="b9b4aa", k=1.02))
 
-    p = dict(heads.PEOPLE["ajay"], adult=0.6, skin="b27c44", rosy="a0623a", stubble="6b432a", lip="8a4a3c", shadow=0.28, long=0.018, face=(0.056, 0.114, 0.132, 0.148, 0.152), square=2.5, jaw_y=0.012, eye=(0.158, 0.200, 0.070), eye_size=0.036, lid=0.27, lidcolour="75522f", nose=dict(len=1.10, wide=1.02, down=0.003), mouth=dict(wide=0.062, curve=0.021, tilt=0.010, lips=1.05, y=0.040))
-    grown_head(B, p, "140d0c", 0.0108, 0.242); old = heads.PEOPLE["ajay"]["hair"]
-    # The curls swing on their own over a close layer that stays put
-    B.add("head", "hair", None, heads.hair(dict(p, hair=dict(old, close=0.018, coils=[], dark="0d0908", light="2a1b16"))), "", False, 0.3); B.add("hair", "hair", None, heads.hair(dict(p, hair=dict(old, dark="1c110e", light="5c3a2a", coils=[dict(c, n=int(c["n"] * 1.1), out=c["out"] * 1.35, fall=c["fall"] * 1.12, wide=c["wide"] * 1.12, r=c["r"] * 1.25) for c in old["coils"]]))), "", False, 0.25)
+    p = dict(heads.PEOPLE["ajay"], skin="9a6848", rosy="8c4f3a", stubble="35241c", lip="8a4a44", shadow=0.30, iris="3a2214", brow=dict(colour="140d0c", thick=0.0095, high=1.12, arch=0.011, slant=0.004, hairs=170))
+    # Full, springy curls that follow the shape of the head: shorter all round, nothing hanging down the neck
+    curls = dict(heads.PEOPLE["ajay"]["hair"], dark="100a09", light="35221b", close=0.016, line=[(0, 0.345), (30, 0.335), (55, 0.28), (72, 0.20), (100, 0.19), (125, 0.12), (180, 0.07)])
+    p.update(hairline=curls["line"], scalp="140c0a"); f = human.head(B, p, dict(muscle=0.65, weight=0.42, eth=dict(asian=0.25, african=0.2, caucasian=0.55), detail={"head/head-oval": 0.5, "nose/nose-scale-horiz-incr": 0.25, "mouth/mouth-scale-horiz-incr": 0.35, "mouth/mouth-upperlip-volume-incr": 0.5, "mouth/mouth-lowerlip-volume-incr": 0.45, "both/eyes/*-eye-scale-incr": 0.55, "chin/chin-width-incr": 0.2, "both/cheek/*-cheek-bones-incr": 0.4}), dict(**{"mouth-corner-puller": 0.35}))
+    B.add("head", "hair", None, heads.hair(dict(p, hair=dict(curls, coils=[])), f.centre, f.size), "", False, 0.3)
+    B.add("hair", "hair", None, heads.hair(dict(p, hair=dict(curls, coils=[dict(n=120, a=(0, 180), y=(0.36, 0.462), out=0.076, fall=0.080, turns=2.6, wide=0.018, r=0.0125, flat=0.85), dict(n=110, a=(62, 180), y=(0.23, 0.38), out=0.046, fall=0.075, turns=2.4, wide=0.017, r=0.0120, flat=0.85), dict(n=64, a=(96, 180), y=(0.10, 0.25), out=0.026, fall=0.045, turns=1.8, wide=0.014, r=0.0110, flat=0.85), dict(n=34, a=(0, 64), y=(0.355, 0.40), out=0.040, fall=0.050, turns=2.0, wide=0.016, r=0.0115, flat=0.85), dict(n=40, a=(0, 180), y=(0.44, 0.4635), out=0.084, fall=0.060, turns=2.2, wide=0.018, r=0.0125, flat=0.85)])), f.centre, f.size), "", False, 0.25)
     B.finish("ajay", places(CH, (0.035, 0.665), (0.420, 0.228), U, F, 0.115, T, dict(hair=(0.035, CH + 0.665, 0))))
 
 

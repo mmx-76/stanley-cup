@@ -86,8 +86,9 @@
       "active": 4,
       "recovery": 29,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
-      "hits": [{"x": -0.15, "y": 2.35, "x2": 0.45, "y2": 2.75, "r": 0.58, "damage": 15, "angle": 88, "base": 9, "growth": 0.39}],
-      "swooshes": [{"x": 0.1, "y": 1.6, "r": 2.0, "fromAngle": 40, "toAngle": 140}]
+      "motion": [{"from": 12, "to": 17, "vy": 9}, {"from": 18, "to": 22, "vy": 0}],
+      "hits": [{"x": -0.15, "y": 1.45, "x2": 0.45, "y2": 1.85, "r": 0.58, "damage": 15, "angle": 88, "base": 9, "growth": 0.39}],
+      "swooshes": [{"x": 0.1, "y": 1.1, "r": 1.6, "fromAngle": 130, "toAngle": 10}]
     },
     "smash_down": {
       "name": "Séance",
@@ -113,7 +114,7 @@
       "active": 4,
       "recovery": 16,
       "landLag": 9,
-      "hits": [{"x": 0.5, "y": 1.15, "x2": 1.3, "y2": 1.1, "r": 0.44, "damage": 7.2, "angle": 45, "base": 13, "growth": 0.36}],
+      "hits": [{"x": 0.45, "y": 1.2, "x2": 1.25, "y2": 1.28, "r": 0.44, "damage": 7.2, "angle": 45, "base": 13, "growth": 0.36}],
       "swooshes": [{"x": 0.1, "y": 1.05, "r": 1.45, "fromAngle": 100, "toAngle": -45}]
     },
     "air_back": {

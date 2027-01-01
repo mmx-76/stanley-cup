@@ -382,7 +382,8 @@ public sealed partial class FighterView : Node3D
         if (F.State != State.Attack || F.Move is not { } m || !looks.TryGetValue(m.Id, out var look) || look.Prop == "") return;
         if (look.Prop.StartsWith("hair_")) { DrawHair(m, look.Prop[5..], time); return; }
         int f = F.MoveFrame - m.Startup;
-        if (f < -3 || f > m.Active + 3) return;
+        bool dunk = look.Prop == "ghost_hoop" && m.Id == "smash_up"; if (F.Grounded || !dunk) hoopFrom = F.Pos.Y;
+        if (f < (dunk ? -8 : -3) || f > m.Active + (dunk ? 9 : 3)) return;
         if (!props.TryGetValue(look.Prop, out prop)) { props[look.Prop] = prop = Props.Build(look.Prop, R.Swoosh); if (prop != null) AddChild(prop); }
         if (prop == null) return;
         var h = m.Hits.Where(x => f <= x.To + 3 && f >= x.From - 3).OrderBy(x => Math.Abs(Math.Clamp(f, x.From, Math.Min(x.To, m.Active)) - f)).ThenByDescending(x => x.X2 ?? x.X).FirstOrDefault() ?? m.Hits.FirstOrDefault();
@@ -440,7 +441,9 @@ public sealed partial class FighterView : Node3D
             case "board_over": prop.Position = new(0.02f * F.Facing, 2.12f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(-70, 0, 8 * MathF.Sin(f * 0.9f) * F.Facing); return;
             case "board_sweep": prop.Position = new(0, 0.08f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, time * 800, 0); return;
             case "ball_finger": prop.Position = new(0.16f * F.Facing, 2.36f, 0.05f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, time * 1100, 14); return;
-            case "ghost_hoop": prop.Position = m.Id == "throw_up" ? new(0.30f * F.Facing, 2.9f, -0.1f) : new(0.15f * F.Facing, 2.62f, 0.05f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); if (prop.GetNodeOrNull<Node3D>("ball") is { } shot) { shot.Visible = m.Id == "smash_up"; shot.Position = new(-0.05f, 0.62f - 0.20f * Math.Clamp(f, -2, 5), 0); shot.RotationDegrees = new(0, 0, -time * 700); } break;
+            case "ghost_hoop":
+                // The hoop hangs still over the place Alex jumped from, while Alex goes up to it
+                prop.Position = dunk ? new(0.42f * F.Facing, 2.50f + hoopFrom - F.Pos.Y, 0.05f) : new(0.30f * F.Facing, 2.9f, -0.1f); prop.Scale = Vector3.One * (dunk ? Math.Clamp(f < 0 ? (f + 9) / 6f : (m.Active + 10 - f) / 5f, 0.05f, 1) : MathF.Max(0.05f, grow)); if (prop.GetNodeOrNull<Node3D>("ball") is { } shot) { shot.Visible = dunk && f >= 1 && f < 9; shot.Position = new(-0.05f, 0.14f - 0.16f * Math.Clamp(f - 1, 0, 9), 0); shot.RotationDegrees = new(0, 0, -time * 700); } break;
             case "seance": prop.Position = new(0, 0.02f, 0); prop.Scale = f > m.Active ? Vector3.One * MathF.Max(0.05f, grow) : new Vector3(1, f < 0 ? 0.15f : 0.85f + 0.15f * MathF.Sin(f * 2.2f), 1); prop.RotationDegrees = new(0, time * 40, 0); return;
             case "ghost_line": prop.Position = new(0.02f * F.Facing, F.Def.Height * 1.20f, 0); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, 0, F.Vel.LengthSquared() > 1 ? Mathf.RadToDeg(MathF.Atan2(F.Vel.Y, F.Vel.X)) : 90); return;
             case "gavel": prop.Position = new(0.03f * F.Facing, -0.05f, 0.15f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); break;
@@ -500,7 +503,7 @@ public sealed partial class FighterView : Node3D
         if (!helds.TryGetValue(id, out held)) { helds[id] = held = Props.Build(id, R.Swoosh); if (held != null) { R.J[10].AddChild(held); held.RotationDegrees = new(0, 0, -90); } }
         if (held != null) held.Visible = true; return held;
     }
-    Node3D? held; readonly Dictionary<string, Node3D?> helds = [];
+    float hoopFrom; Node3D? held; readonly Dictionary<string, Node3D?> helds = [];
 
     Strands? strands;
 

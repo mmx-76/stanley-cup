@@ -395,7 +395,7 @@
     "tilt_up": {"prop": "ball_finger"},
     "tilt_down": {"prop": "board_low", "puff": "dust"},
     "smash_side": {"held": "skateboard", "puff": "soul"},
-    "smash_up": {"prop": "ghost_hoop", "puff": "soul"},
+    "smash_up": {"prop": "ghost_hoop", "held": "basketball/", "puff": "soul"},
     "smash_down": {"prop": "seance", "puff": "soul"},
     "air_neutral": {"prop": "board_ring"},
     "air_forward": {"held": "basketball"},

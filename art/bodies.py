@@ -88,9 +88,11 @@ class Body:
     def finish(self, name, places):
         """Works out how shut in and how sharp every spot is, paints with that, and saves."""
         tree_v, tree_f = [], []; data = []
-        for o, joint, *_ in self.pieces:
+        for o, joint, _, _, flag, *_ in self.pieces:
             me = o.data; n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); no = np.empty(n * 3); me.vertices.foreach_get("normal", no); no = no.reshape(-1, 3); e = np.empty(len(me.edges) * 2, int); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2)
-            at = np.array(heads.put(places[joint])) + np.array(o.location); data.append((co, no, e, at)); b = len(tree_v); tree_v += [tuple(q) for q in co + at]; tree_f += [tuple(b + i for i in p.vertices) for p in me.polygons]
+            at = np.array(heads.put(places[joint])) + np.array(o.location); data.append((co, no, e, at)); b = len(tree_v)
+            if flag.rstrip("o") in ("lids", "shut", "mouth", "brow_r", "brow_l"): continue      # these lie on the skin, and would leave a dirty patch all round them
+            tree_v += [tuple(q) for q in co + at]; tree_f += [tuple(b + i for i in p.vertices) for p in me.polygons]
         tree = BVHTree.FromPolygons(tree_v, tree_f); rays = []
         for i in range(14): z = 1 - (i + 0.5) / 14 * 0.92; r = math.sqrt(1 - z * z); a = i * 2.39996; rays.append((r * math.cos(a), r * math.sin(a), z))
         for (o, joint, mat, colour, flag, wear, sharp), (co, no, e, at) in zip(self.pieces, data):
@@ -150,10 +152,11 @@ def line_paint(base, dark, *seams):
 
 def grown_head(B, p, brow, fat=0.0072, high=0.241, slant=0.0, nick=None):
     skull = heads.skull(p); f = heads.Face(skull); tone = heads.skin_colour(p)
+    own = p.get("light"); warm, pale = heads.linear("9c5a48"), heads.linear(own or "ffd9b8")      # light: what the skin goes to where the light catches it, for darker skin
     def face_paint(q):
         c = tone(q); b, y = abs(q.z), q.y; front = max(0, min(1, (q.x - 0.03) / 0.08)); m = heads.mix; g = heads.bump
-        c = m(c, heads.linear("9c5a48"), front * min(1, 0.50 * g(b, 0.112, 0.026) * g(y, 0.085, 0.034) + 0.55 * g(b, 0.066, 0.034) * g(y, 0.222, 0.012) + 0.40 * g(b, 0.030, 0.010) * g(y, 0.165, 0.045) + 0.45 * g(b, 0, 0.032) * g(y, 0.022, 0.007)))
-        return m(c, heads.linear("ffd9b8"), front * min(1, 0.45 * g(b, 0.112, 0.022) * g(y, 0.158, 0.012) + 0.45 * g(b, 0, 0.007) * g(y, 0.175, 0.050) + 0.30 * g(b, 0, 0.05) * g(y, 0.285, 0.03) + 0.35 * g(b, 0, 0.022) * g(y, -0.030, 0.016)))
+        c = m(c, warm, (0.5 if own else 1) * front * min(1, 0.50 * g(b, 0.112, 0.026) * g(y, 0.085, 0.034) + 0.55 * g(b, 0.066, 0.034) * g(y, 0.222, 0.012) + 0.40 * g(b, 0.030, 0.010) * g(y, 0.165, 0.045) + 0.45 * g(b, 0, 0.032) * g(y, 0.022, 0.007)))
+        return m(c, pale, front * min(1, 0.45 * g(b, 0.112, 0.022) * g(y, 0.158, 0.012) + 0.45 * g(b, 0, 0.007) * g(y, 0.175, 0.050) + 0.30 * g(b, 0, 0.05) * g(y, 0.285, 0.03) + 0.35 * g(b, 0, 0.022) * g(y, -0.030, 0.016)))
     heads.paint(skull, face_paint); B.add("head", "skin", None, skull, "", wear=0.15)
     for o in heads.mouth(p, f): B.add("head", "skin", None, o, "mouth", False, 0)
     lids, shut = heads.lids(p, f); B.add("head", "eye", None, lids, "lids", False, 0); B.add("head", "eye", None, shut, "shut", False, 0)
