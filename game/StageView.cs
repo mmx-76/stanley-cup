@@ -75,6 +75,7 @@ public sealed partial class StageView : Node3D
     {
         float w = p.Right - p.Left;
         if (studio && p.Model == "table") { FeteTable(Group(n, 0, 0, -0.95f), w, index); return; }
+        if (studio && p.Model == "balloon") { FeteBalloon(Group(n, 0, 0, -0.5f), w); return; }
         if (studio && p.Model == "marquee") { FeteTent(Group(n, 0, 0, -1.05f), w); return; }
         if (studio && p.Model == "container") { DockContainer(n, w, index); return; }
         // Set back so that nobody disappears behind a tablecloth or a container when they walk underneath
