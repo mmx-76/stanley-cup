@@ -13,7 +13,7 @@ public sealed partial class StageView
     void DockNew(StageDef s)
     {
         DockLight(); float w = s.Right - s.Left, cx = (s.Left + s.Right) / 2;
-        DockPier(s, w, cx); int near = GetChildCount(); DockQuay(); DockCranes(); DockShip(); foreach (var n in GetChildren().Skip(near)) NoShadow(n);      // too far off for anybody to see what they shade
+        DockPier(s, w, cx); int near = GetChildCount(); DockQuay(); DockCranes(); DockShip(); DockBoats(); DockBulbs(s, w); foreach (var n in GetChildren().Skip(near)) NoShadow(n);      // too far off for anybody to see what they shade
         DockFloodlights(s);
         AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new(420, 220) }, Position = new(0, -8.2f, -80), MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/water.gdshader") }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         // Mist lying on the water, and fine drops drifting through the light
@@ -25,7 +25,7 @@ public sealed partial class StageView
     {
         Light(new("03060d", "0a1a2b", "1f4650", "04080f", "3a6f7c", new(-0.30f, 0.27f, -1), 0.16f, "355a66", "070d16", 0.55f, 0.55f), "ffd9a2", 1.45f, new(-46, -34, 0), "58b4ff", 2.3f, new(-16, 154, 0), "5f8fae", 0.36f, 30, 170, 0.75f, 0.8f, 1.0f);
         air.TonemapMode = Godot.Environment.ToneMapper.Aces; air.TonemapWhite = 5.5f; air.AdjustmentContrast = 1.03f; air.AdjustmentSaturation = 1.05f;
-        air.SsaoRadius = 0.8f; air.SsaoIntensity = 3.0f; air.SsaoPower = 1.6f; air.SsaoLightAffect = 0.15f; air.SsilEnabled = true; air.SsilIntensity = 0.9f; air.SsilRadius = 4; air.GlowHdrThreshold = 1.1f;
+        air.SsaoRadius = 0.8f; air.SsaoIntensity = 3.0f; air.SsaoPower = 1.6f; air.SsaoLightAffect = 0.15f; air.SsilEnabled = true; air.SsilIntensity = 0.9f; air.SsilRadius = 4; air.GlowHdrThreshold = 1.1f; air.SsrEnabled = true; air.SsrMaxSteps = 40; air.SsrFadeIn = 0.1f; air.SsrFadeOut = 2;
         GetChildren().OfType<DirectionalLight3D>().Last().LightSpecular = 0.04f; studio = true; dimmed = this; RenderingServer.GlobalShaderParameterSet("painted_light", 0.66f);
     }
 
@@ -98,13 +98,7 @@ public sealed partial class StageView
 
     void DockPier(StageDef s, float w, float cx)
     {
-        float Slab(float x) => MathF.Abs(((x - s.Left) / 2.6f) % 1 - 0.5f) * 2;      // 1 at a joint between two slabs
-        var wet = Real.Make("concrete", Colors.White, 0.42f, 0.8f, Hex("20262b"), 1.0f, 0.04f, inPlace: true, grime: 0.35f);
-        Real.Sheet(this, wet, (int)(w * 9), 30, (u, v) => { float x = s.Left + u * w, z = -2.9f + v * 4.9f; return new(x, s.Top - 0.010f - 0.030f * Mathf.SmoothStep(0.975f, 1, Slab(x)) - 0.020f * Terrain.Layers(x * 0.7f, z * 0.8f, 31, 3), z); },
-            (u, v) => { float x = s.Left + u * w, z = -2.9f + v * 4.9f, stain = Terrain.Layers(x * 0.5f, z * 0.9f, 33, 4); return Hex("8d9294").Lerp(Hex("5b6569"), Mathf.SmoothStep(0.4f, 0.7f, stain)).Lerp(Hex("39352f"), 0.55f * Mathf.SmoothStep(0.62f, 0.75f, Terrain.Layers(x * 1.1f + 9, z * 1.3f, 35, 4))).Darkened(0.55f * Mathf.SmoothStep(0.95f, 1, Slab(x))); });
-        // Puddles that hold the lamps
-        var pool = Real.Make("skin", Hex("0c1c26"), 0.3f, 0.015f, Hex("081018"), 0.1f, 0.42f, 0.35f, inPlace: true);
-        for (int i = 0; i < (int)(w * 0.5f); i++) { float x = s.Left + 1.2f + (i + R(0.1f, 0.8f)) * (w - 2.6f) / (int)(w * 0.5f), z = R(-2.0f, 1.3f), rx = R(0.35f, 0.95f), rz = R(0.14f, 0.32f); int q = i; Real.Sheet(this, pool, 30, 2, (u, v) => { float a = u * MathF.Tau, r = v * (0.75f + 0.5f * Terrain.Noise(MathF.Cos(a) * 1.4f + q * 3, MathF.Sin(a) * 1.4f, 37)); return new(x + MathF.Cos(a) * rx * r, s.Top + 0.001f, z + MathF.Sin(a) * rz * r); }, shadow: false); }
+        DockSetts(s, w); DockGear(s, w);
         // Crane rails sunk in the deck, and the steel edge with its worn warning paint
         foreach (float z in new[] { -2.25f, -1.55f }) foreach (int k in Sides) Real.Block(this, Iron, new(cx, s.Top - 0.02f, z + 0.045f * k), new(w - 0.1f, 0.05f, 0.05f), 0.01f);
         int bars = (int)(w * 1.6f); var yellow = Painted("d99e18"); var black = Painted("1d2024"); for (int i = 0; i < bars; i++) { float x0 = s.Left + i * w / bars, x1 = x0 + w / bars; Real.Sheet(this, i % 2 == 0 ? yellow : black, 2, 1, (u, v) => new(Mathf.Clamp(Mathf.Lerp(x0, x1, u) + (0.5f - v) * 0.22f, s.Left, s.Right), s.Top - 0.012f - v * 0.27f, 2.075f)); }
@@ -141,7 +135,7 @@ public sealed partial class StageView
     {
         var stone = Real.Make("concrete", Hex("5d6468"), 0.12f, 1, Hex("171c20"), 1, inPlace: true, grime: 0.6f); Real.Block(this, stone, new(0, -7.6f, -38), new(260, 2.4f, 18), 0.1f); Real.Block(this, Painted("a87a22"), new(0, -6.5f, -28.9f), new(260, 0.28f, 0.2f), 0.05f);
         var paint = DockPaint.Select(c => Painted(Far(c))).ToArray();      // greyer and darker than the ones people fight on
-        for (int i = 0; i < 24; i++) for (int k = 0; k < 1 + i * 7 % 4; k++) { var at = new Vector3(-70 + i * 6.1f + R(-0.10f, 0.10f), -6.4f + 1.25f + k * 2.52f, -32.5f - i % 3 * 2.4f + R(-0.10f, 0.10f)); SteelBox(this, paint[(i * 3 + k * 2) % 7], at, 5.7f, 2.5f, 2.5f); if ((i + k) % 7 == 0) Stencil(this, new[] { "HARBOUR LINE", "NORTH QUAY", "TIDEWAY" }[(i + k) / 7 % 3], at + new Vector3(0, 0.15f, 1.27f), 0.62f, "8f9a98", 0.5f); }
+        for (int i = 0; i < 24; i++) for (int k = 0; k < (i % 5 == 3 ? 0 : 1 + i * 7 % 3); k++) { var at = new Vector3(-70 + i * 6.1f + R(-0.10f, 0.10f), -6.4f + 1.25f + k * 2.52f, -32.5f - i % 3 * 2.4f + R(-0.10f, 0.10f)); SteelBox(this, paint[(i * 3 + k * 2) % 7], at, 5.7f, 2.5f, 2.5f); if ((i + k) % 7 == 0) Stencil(this, new[] { "HARBOUR LINE", "NORTH QUAY", "TIDEWAY" }[(i + k) / 7 % 3], at + new Vector3(0, 0.15f, 1.27f), 0.62f, "8f9a98", 0.5f); }
         // A brick warehouse with lit loft windows and a big open door
         var brick = Real.Make("stone", Hex("6e463a"), 0.35f, 0.9f, Hex("1e1210"), 1, inPlace: true); var slate = Real.Make("tiles", Hex("3c4650"), 0.3f, 1, Hex("10151a"), 1, 0.1f, byUv: true); var lit = Mats.Lamp("ffb45c", 2.4f); var glass = Real.Make("steel", Hex("26323a"), 0.6f, 0.05f, null, 0.6f, 0.18f, 0.3f);
         foreach (var (x0, n) in new[] { (-34f, 3), (30f, 4) }) for (int i = 0; i < n; i++)
@@ -156,9 +150,7 @@ public sealed partial class StageView
             float x = -58 + i * 13; bool cold = i % 4 == 0; string c = cold ? "9fd4ff" : "ff9636"; var post = Group(this, x, -6.4f, -29.6f); Real.Turned(post, Iron, V0, (0.26f, 0), (0.24f, 0.6f), (0.12f, 0.8f), (0.08f, 9.4f)); Rod(post, Iron, new(0, 9.3f, 0), new(0.0f, 9.8f, 1.0f), 0.06f); Real.Block(post, Iron, new(0, 9.82f, 1.3f), new(0.42f, 0.16f, 0.9f), 0.06f); NoShadow(Box(post, Mats.Lamp(c, 9), 0, 9.72f, 1.3f, 0.32f, 0.06f, 0.7f));
             Lamp(new(x, 2.6f, -28), c, 9, 15); Mats.Beam(this, c, 0.13f, new(x, 3.2f, -28.2f), new(x, -6.3f, -28.2f), 7.5f, 0.05f); Mats.Beam(this, c, 0.24f, new(x, -7.9f, -26), new(x, -17, -26), 1.3f, 0.8f);
         }
-        // The town on the far shore: dark roofs and a scatter of windows
-        var night = Real.Make("concrete", Hex("1a2a34"), 0.05f, 0.4f, Hex("0b141b"), 0.8f, inPlace: true); for (int i = 0; i < 40; i++) Real.Block(this, night, new(-160 + i * 8.2f, -6 + (3 + i * 7 % 9) * 0.5f, -120 - i % 3 * 6), new(R(5, 9), 7 + i * 7 % 9, 6), 0.05f);
-        for (int i = 0; i < 110; i++) { int b = i % 40; NoShadow(Box(this, Mats.Lamp(i % 5 == 0 ? "cfe6ff" : "ffb45c", 1.8f), -160 + b * 8.2f + R(-2, 2), -6 + R(0.5f, 6.5f), -116.5f - b % 3 * 6, 0.5f, 0.65f, 0.05f)); }
+        DockTown();
     }
 
     // ---------------------------------------------------------------- cranes, a ship, floodlights

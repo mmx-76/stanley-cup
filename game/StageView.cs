@@ -60,7 +60,7 @@ public sealed partial class StageView : Node3D
         AddChild(new WorldEnvironment { Environment = air, CameraAttributes = lens });
     }
 
-    public void Quality(bool full) { air.SsaoEnabled = full; air.SsilEnabled = full && studio; air.GlowEnabled = full; lens.DofBlurFarEnabled = full; foreach (var l in lamps) l.Visible = full; }
+    public void Quality(bool full) { air.SsaoEnabled = full; air.SsilEnabled = full && studio; if (!full) air.SsrEnabled = false; air.GlowEnabled = full; lens.DofBlurFarEnabled = full; foreach (var l in lamps) l.Visible = full; }
     /// Everything well behind the fight goes softly out of focus, wherever the camera is.
     public void Focus(float camera) => lens.DofBlurFarDistance = camera + 13;
 
