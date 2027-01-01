@@ -43,6 +43,9 @@ legs were liked. Still clearly the friend, through hair, colouring, brows, face 
 - `bash head.sh <name>` builds and shows the head from the front, three-quarter, side and back, with its expressions.
 - `caricature` exaggerates what makes the face theirs, `head_size` the head, `shape` adds muscle and bolder features.
 - `clean` paints the skin smoother. `browshape` sets how strong the brows are (`brows.py`).
+- `hair` with a `layer` function is the style for every human: three overlapping layers of curved sheets (`hair.sheets`), each
+  painted with fine strands that part into points. `layer(angle, up, x, height, n)` sets length, width, lift and sweep for layer n;
+  each friend keeps their own cut and colour. `lock_atlas.py lock_atlas.png` draws the strands; run it once before the first build.
 - `hair` with a `lock` function gives solid, tapered locks (`hair.locks`); with `zone` alone it gives thin strands.
 - `gilet` cuts a quilted gilet from the shirt itself (`gilet.py`), so it fits and bends with any body.
 
@@ -75,6 +78,6 @@ game. The Bandai Namco motion set is non-commercial, so it is not used. Mixamo n
 
 ## Still to do before the first one goes in the game
 
-- Bring 149,000 triangles (31,000 of them hair) and 26 MB down (about 60,000 and 2K textures), then measure four fighters at 2560x1440.
+- Bring 139,000 triangles (21,000 of them hair) and 26 MB down (about 60,000 and 2K textures), then measure four fighters at 2560x1440.
 - Load a `Skeleton3D` fighter in the game: named clips, same face shape names, and the old 12 joints kept as real nodes
   on the matching bones, so that hits, held things and effects still work.

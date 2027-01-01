@@ -40,8 +40,8 @@ class Face:
         s.warp(); s.plane(cyl, n)
     def outline(s, P):
         """Shorter and narrower below the eyes, down to a neat chin; the neck takes up the difference."""
-        P = np.array(P, float); z = P[:, 2]; L = s.eye - s.chin; t = (s.eye - z) / L; front = ss(s.cy + 0.055, s.cy + 0.005, P[:, 1]); neck = ss(s.chin - 0.075, s.chin - 0.008, z)
-        sx = 1 - s.st.get("jaw", 0.15) * ss(0.12, 1.0, t) * front * neck; up = s.st.get("short", 0.10) * L * np.clip(t, 0, 1) * neck; q = P.copy(); q[:, 0] *= np.where(np.abs(P[:, 0]) < 0.14, sx, 1); q[:, 2] += np.where(np.abs(P[:, 0]) < 0.14, up, 0); return q
+        P = np.array(P, float); z = P[:, 2]; L = s.eye - s.chin; t = (s.eye - z) / L; front = ss(s.cy + 0.055, s.cy + 0.005, P[:, 1]); neck = ss(s.chin - 0.115, s.chin - 0.004, z)
+        sx = 1 - s.st.get("jaw", 0.15) * ss(-0.25, 1.08, t) * front * neck; up = s.st.get("short", 0.10) * L * np.clip(t, 0, 1) * neck * (1 - ss(0.55, 1.0, t) * (1 - ss(s.cy + 0.060, s.cy - 0.030, P[:, 1]))); q = P.copy(); q[:, 0] *= np.where(np.abs(P[:, 0]) < 0.14, sx, 1); q[:, 2] += np.where(np.abs(P[:, 0]) < 0.14, up, 0); return q
     def cyl(s, P): a = np.arctan2(P[:, 0], -(P[:, 1] - s.cy)); return np.stack([a * R0, P[:, 2], np.hypot(P[:, 0], P[:, 1] - s.cy)], 1)
     def back(s, C): a = C[:, 0] / R0; return np.stack([np.sin(a) * C[:, 2], s.cy - np.cos(a) * C[:, 2], C[:, 1]], 1)
     # ---- the drawing: eye and mouth lines in (u, z)
@@ -80,8 +80,8 @@ class Face:
     def shell(s, u, z):
         S = s.st; u, z = np.asarray(u, float), np.asarray(z, float); r = s.terms(u, z) @ s.co; au = np.abs(u); g = lambda x, w: np.exp(-(x / w) ** 2)
         brow = s.ez + 0.021; r = r - 0.0052 * g(au - s.eu * 0.92, 0.021) * ss(brow + 0.003, brow - 0.009, z) * ss(s.ez - 0.024, s.ez - 0.004, z)      # the eyes sit under the brow
-        r = r - 0.0022 * g(au - 0.030, 0.012) * g(z - (s.mz2 + 0.004), 0.018) - s.st.get('cheek', 0.0045) * g(au - 0.058, 0.026) * g(z - (s.mz2 + 0.006), 0.028)          # a slight hollow beside the mouth
-        r = r + 0.0024 * g(au, 0.018) * g(z - (s.mz2 + 0.001), 0.009) - 0.0012 * g(au, 0.011) * g(z - (s.mz2 - 0.0078), 0.0030) + 0.0042 * g(au, 0.016) * g(z - (s.c2 + 0.011), 0.009)
+        r = r - 0.0008 * g(au - 0.030, 0.012) * g(z - (s.mz2 + 0.004), 0.018) - s.st.get('cheek', 0.0020) * g(au - 0.058, 0.026) * g(z - (s.mz2 + 0.006), 0.028)          # a slight hollow beside the mouth
+        r = r + 0.0016 * g(au, 0.016) * g(z - (s.mz2 + 0.0025), 0.0045) + 0.0012 * g(au, 0.013) * g(z - (s.mz2 - 0.0035), 0.0035) - 0.0012 * g(au, 0.011) * g(z - (s.mz2 - 0.0078), 0.0030) + 0.0042 * g(au, 0.016) * g(z - (s.c2 + 0.011), 0.009)
         r = r - S.get('tuck', 0.0065) * ss(s.nz2 + 0.006, s.mz2, z) * g(au, 0.052)
         top_ = s.ez + 0.010; nt = s.nz2; H = S.get("nose_h", 0.0150); k = np.clip((top_ - z) / (top_ - nt), 0, None); rise = np.where(z > nt, H * (0.16 * ss(-0.35, 0.15, (top_ - z) / (top_ - nt)) + 0.84 * np.clip(k, 0, 1) ** 1.45), H * ss(nt - 0.0085, nt - 0.0008, z)); wide = 0.0056 + 0.0036 * np.clip(k, 0, 1) ** 1.6; side = np.exp(-(au / (wide * 1.15)) ** 2) * 0.80 + 0.20 * np.clip(1 - au / (wide * 1.7), 0, 1); return r + rise * side
     def weight(s, u, z): return ss(0.118, 0.082, np.abs(u)) * ss(s.c2 - 0.001, s.c2 + 0.012, z) * ss(s.eye + 0.085, s.eye + 0.055, z)
@@ -121,8 +121,8 @@ def eyepatch(F, side, n=22):
     return X, np.array(uv), Q
 def eyepicture(S, size=1024):
     """The eye as painted: warm white, a large iris with a dark rim, lighter below, and one clear highlight."""
-    w, h = S.get("eye_w", 0.038) * 1.30, S.get("eye_h", 0.0215) * 1.55; yy, xx = np.mgrid[0:size, 0:size] / size - 0.5; x, y = xx * w, yy * h - 0.0008; R = S.get("iris_r", 0.0098); d = np.hypot(x, y / 1.12); aa = 0.00022; s_ = lambda q: np.clip(q / aa + 0.5, 0, 1)[..., None]; im = np.ones((size, size, 3)) * np.array([0.93, 0.93, 0.95]); c0, c1, rim = [np.array(S[k]) for k in ("iris_top", "iris_low", "iris_rim")]
-    v = np.clip((y / R + 0.9) / 1.6, 0, 1)[..., None]; col = c1 * (1 - v) + c0 * v; ray = 1 + 0.05 * np.sin(np.arctan2(y, x) * 34) * np.clip(d / R * 1.6 - 0.5, 0, 1); col = col * ray[..., None]; glow = np.exp(-((x / (R * 0.62)) ** 2 + ((y + R * 0.52) / (R * 0.34)) ** 2))[..., None]; col = col * (1 - 0.45 * glow) + np.minimum(1, c1 * 1.5) * 0.45 * glow; im = im * (1 - s_(R - d)) + col * s_(R - d); ring = s_(R - d) * s_(d - R * 0.86); im = im * (1 - ring * 0.85) + rim * ring * 0.85; pu = s_(R * 0.40 - d); im = im * (1 - pu) + np.array([0.03, 0.03, 0.04]) * pu
+    w, h = S.get("eye_w", 0.038) * 1.30, S.get("eye_h", 0.0215) * 1.55; yy, xx = np.mgrid[0:size, 0:size] / size - 0.5; x, y = xx * w, yy * h - 0.0008; R = S.get("iris_r", 0.0098); d = np.hypot(x, y / 1.12); aa = 0.00022; s_ = lambda q: np.clip(q / aa + 0.5, 0, 1)[..., None]; im = np.ones((size, size, 3)) * np.array([0.88, 0.86, 0.84]); c0, c1, rim = [np.array(S[k]) for k in ("iris_top", "iris_low", "iris_rim")]
+    v = np.clip((y / R + 0.9) / 1.6, 0, 1)[..., None]; v = v ** 0.85; col = c1 * (1 - v) + c0 * v; ray = 1 + 0.05 * np.sin(np.arctan2(y, x) * 34) * np.clip(d / R * 1.6 - 0.5, 0, 1); col = col * ray[..., None]; glow = np.exp(-((x / (R * 0.62)) ** 2 + ((y + R * 0.52) / (R * 0.34)) ** 2))[..., None]; col = col * (1 - 0.45 * glow) + np.minimum(1, c1 * 1.5) * 0.45 * glow; im = im * (1 - s_(R - d)) + col * s_(R - d); ring = s_(R - d) * s_(d - R * 0.86); im = im * (1 - ring * 0.85) + rim * ring * 0.85; pu = s_(R * 0.40 - d); im = im * (1 - pu) + np.array([0.03, 0.03, 0.04]) * pu
     top_ = np.clip((y - h * 0.10) / (h * 0.22), 0, 1)[..., None]; im = im * (1 - top_ * np.array([0.42, 0.40, 0.34]))
     for hx, hy, hr in ((0.34, 0.38, 0.25), (-0.36, -0.42, 0.11)): q = s_(R * hr - np.hypot(x - R * hx, y - R * hy)); im = im * (1 - q) + q
     return im

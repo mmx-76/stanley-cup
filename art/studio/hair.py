@@ -68,3 +68,48 @@ def locks(name, verts, faces, eye, style):
     for i in range(len(me.loops)): uv.data[i].uv = flat[i]
     for i, c in enumerate(C): col.data[i].color = (*c, 1)
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons)); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); me.update(); import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); print("hair locks", len(roots), "triangles", len(F) * 2); return o
+def sheets(name, verts, faces, eye, style):
+    """Layered hair as the big fighting games build it: broad curved sheets over one another, each painted with fine strands
+    that part into points. style["layer"](a, up, x, h, n) gives the sheet for a place on the head in layer n, or None."""
+    rng = np.random.default_rng(style.get("seed", 1)); T = BVHTree.FromPolygons([V(v) for v in verts], faces); head = verts[verts[:, 2] > eye - 0.02]; cen = V((0, (head[:, 1].min() + 0.02 + head[:, 1].max()) / 2, eye + 0.035)); top = verts[:, 2].max()
+    az = lambda p: math.degrees(math.atan2(abs(p[0]), -(p[1] - cen.y))); line = style["line"]; c = style["crown"]; u0 = V((c[0], c[1], 0.3)).normalized(); crown, _, _, _ = T.ray_cast(cen + u0 * 0.5, -u0)
+    def near(p): a, n, _, _ = T.find_nearest(p); n = V(n); return a, (n if n.dot(a - cen) > 0 else -n)
+    spots = []
+    for _ in range(9000):
+        d = V(rng.normal(size=3)).normalized(); d.z = abs(d.z) * 1.5 - 0.75; h, _, _, _ = T.ray_cast(cen + d.normalized() * 0.5, -d.normalized())
+        if h is None: continue
+        a = az(h); hh = h.z - eye - interp(a, line)
+        if hh > 0.002: spots.append((h, a, min(1, max(0, (h.z - eye - 0.045) / (top - eye - 0.045))), hh))
+    P, F, UV, C, N = [], [], [], [], []; lo, hi = [np.array(q) for q in style["colour"]]; SEG, X = 11, (-1, -0.5, 0, 0.5, 1); count = []; VV = lambda i: 0.006 + 0.975 * i / SEG
+    for n in range(style.get("layers", 3)):
+        roots = []
+        for h, a, up, hh in spots:
+            k = style["layer"](a, up, h.x, hh, n)
+            if k and all((h - q[0]).length > k["gap"] for q in roots): roots.append((h, k))
+        count.append(len(roots))
+        for q, k in roots:
+            L = k["long"] * rng.uniform(0.82, 1.15); wd = k["wide"] * rng.uniform(0.8, 1.15); _, m0 = near(q); big = noise.noise(q * 30 + V((3, 1, 7 + n))); p = q - m0 * 0.002; pts, nor = [p], [m0]; d = None; step = L / SEG; twist = rng.normal(0, 0.10)
+            for s in range(SEG):
+                t = s / SEG; _, m = near(p); flow = p - crown; flow -= m * flow.dot(m); flow = flow.normalized() if flow.length > 0.006 else V((0.3, -1, 0)); w = V(k.get("sweep", (0, 0, 0))); flow += w - m * w.dot(m); side = m.cross(flow); flow = (flow + side * (k.get("mess", 0.2) * big * 2 + twist)).normalized()
+                want = (flow + m * (k["lift"] * (1 - t) ** 1.3 - k.get("fall", 0.3) * t + k.get("flick", 0) * max(0, t - 0.55) * 2) + V((0, 0, -1)) * k.get("heavy", 0) * t).normalized(); d = want if d is None else (d * 0.6 + want * 0.4).normalized(); p = p + d * step; g, m = near(p); need = k["off"] * min(1, 0.25 + t * 2.2); gap_ = (p - g).dot(m)
+                if gap_ < need: p = p + m * (need - gap_)
+                elif k.get("hug") and gap_ > k["off"] + k["hug"]: p = p - m * (gap_ - k["off"] - k["hug"]); d = (p - pts[-1]).normalized()
+                pts.append(p.copy()); nor.append(m)
+            if k.get("hug") and max((p - T.find_nearest(p)[0]).length for p in pts) > k["off"] + 0.016: continue      # the ears are not in the surface it follows
+            tile = int(rng.choice(k.get("tiles", (0, 1, 2)))); flip = rng.random() < 0.5; b = len(P); tone = lo * (1 - (sh := rng.uniform(0.35, 0.95))) + hi * sh
+            for i, p in enumerate(pts):
+                t = i / SEG; d = (pts[min(i + 1, SEG)] - pts[max(i - 1, 0)]).normalized(); s = d.cross(nor[i]).normalized(); u = s.cross(d).normalized()
+                for x in X:
+                    o = p + s * x * wd * min(1, 0.40 + 2.4 * t) / 2 - u * (x * x * wd * k.get("cup", 0.20)); g, m = near(o); low = (o - g).dot(m); need = k["off"] * min(1, 0.25 + t * 2.2) * (1 - 0.25 * x * x)
+                    if low < need: o = o + m * (need - low)
+                    P.append(o); N.append((u + s * x * 0.55 + (o - cen).normalized() * 0.9).normalized()); C.append(tone * k.get("shade", 1.0) * (0.62 + 0.38 * min(1, t * 3)))
+                if i:
+                    for j in range(4):
+                        a0 = b + (i - 1) * 5 + j; a1 = b + i * 5 + j; F.append((a0, a0 + 1, a1 + 1, a1)); f = lambda x: (tile + 0.02 + 0.96 * ((1 - x) if flip else x)) / 4; UV.append([(f(j / 4), 1 - VV(i - 1)), (f((j + 1) / 4), 1 - VV(i - 1)), (f((j + 1) / 4), 1 - VV(i)), (f(j / 4), 1 - VV(i))])
+    me = bpy.data.meshes.new(name); me.from_pydata(P, [], F); uv = me.uv_layers.new(name="UVMap"); col = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); flat = [q for f in UV for q in f]
+    for i in range(len(me.loops)): uv.data[i].uv = flat[i]
+    for i, c in enumerate(C): col.data[i].color = (*c, 1)
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    flipf = sum(me.polygons[i].normal.dot(N[me.polygons[i].vertices[0]]) for i in range(len(me.polygons))) < 0
+    if flipf: me.flip_normals()
+    me.normals_split_custom_set_from_vertices([tuple(q) for q in N]); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); me.update(); print("hair locks: sheets per layer", count, "triangles", len(F) * 2); return o
