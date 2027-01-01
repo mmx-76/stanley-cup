@@ -223,3 +223,12 @@ Choices made without asking, all easy to change.
 - The stage choice pictures are kept the same way. They show the stages as they were when the game was built, so a change to a file in `data/stages` shows in the match but not in its picture.
 - While the menu is up, a spare thread builds every fighter once, so that the first look at each does not stop the picture.
 - The pictures on the page now fall into place in about a quarter of a second instead of 0.6.
+
+## M19: Alex, fighter 20, and Ethan's golf swings
+- max gave Alex three themes: skateboard, basketball and Deadlock. Alex is Nimble, because that class had the fewest fighters.
+- "Deadlock themed" was read as the Valve game Deadlock. Only the mood is used: a haunted city at night, cold green ghost light, chalk circles and a line of light to travel along. No characters, moves, names or artwork come from it. The board's artwork (a moon with an open eye) was made for this game.
+- The look follows the two photos: glasses, moustache and goatee, silver rings in the ears, curb chain, a big lilac T-shirt with its pocket coming off, and a steel watch. The green skate shoes are made up, because shoes do not show in the photos.
+- Alex's art style is night-time comic: two hard steps of shade with a gritty edge. The lettering looks scratched into a board.
+- Ethan: max asked for a golf swing on the side tilt and for "a couple" of his attacks to be golf. The side tilt (Tee Shot, was Car Door), the down tilt (Bunker Shot, was Oil Change) and the forward throw (Fore!, was Hit the Road) are golf now. Everything else is still cars and planes. The hits kept their strength; the side tilt now starts low and rises.
+- Golf swings and skateboard riding are side-on to the camera, so they are mirrored when facing left ("sideon" in the pose files).
+- max stopped the balancing run and wants one only when he asks. So Alex's numbers are set by hand, close to Luc and Arun, and Ethan keeps the strength he had. Nobody else's numbers changed.

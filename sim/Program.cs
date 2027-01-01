@@ -142,6 +142,7 @@ int Tune(int rounds, int each)
     var start = ids.Select(id => GameData.Read<FighterDef>($"sim/start/{id}.json")).ToArray(); foreach (var f in start) foreach (var (id, m) in f.Moves) m.Id = id; KnowProjectiles(start);
     const int K = Knobs.Count; string saved = "sim/knobs.json"; var named = args.FirstOrDefault(a => a.StartsWith("new="))?[4..].Split(',') ?? []; var fresh = ids.Select(id => named.Contains(id)).ToArray(); bool some = named.Length > 0;
     var x = File.Exists(saved) && !args.Contains("fresh") ? JsonSerializer.Deserialize<double[][]>(File.ReadAllText(saved))! : ids.Select(_ => new double[K]).ToArray();
+    if (some && x.Length == Lot.All - named.Length) { int at = 0; x = fresh.Select(f => f ? new double[K] : x[at++]).ToArray(); }     // somebody new starts in the middle
     for (int round = 1; round <= rounds; round++)
     {
         bool fine = args.Contains("fine"); double spread = args.Contains("slopes") ? 0.5 : fine ? 0.22 : round < rounds ? 0.45 : 0.3;

@@ -1,5 +1,7 @@
 # Balance report
 
+Made before Alex was added and before Ethan's golf swings. Alex is not balanced yet.
+
 1,000 matches for each of the 171 pairings (171,000 in all), level 9 computer players, Stock with 3 lives, spread evenly over the three stages, sides swapped, items and hazards off. Made by `scripts\balance.ps1`.
 
 **122 of 171 pairings are inside 45 to 55%.** With this many matches a rate is accurate to about ±3.1 points.
