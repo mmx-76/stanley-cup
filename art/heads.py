@@ -450,26 +450,6 @@ def marcus_extra(p, f):
     return [group("hat", parts)]
 
 
-# A plain white carnival face, drawn for this game, pushed up on top of the head out of the way
-MASK_OUT, MASK_UP, MASK_AT = V((0.78, 0.62, 0)).normalized(), V((-0.62, 0.78, 0)).normalized(), V((0.150, 0.462, 0))
-
-def mask_at(w, h, d): return MASK_AT + MASK_UP * h + MASK_OUT * d + V((0, 0, w))
-def mask_shape(a, t):
-    w, h = 0.122 * t * math.copysign(abs(math.cos(a)) ** 0.92, math.cos(a)), 0.160 * t * math.sin(a); w *= 1 + 0.10 * math.sin(a); n = math.exp(-(w / 0.016) ** 2) * (math.exp(-((h + 0.010) / 0.040) ** 2) if h > -0.030 else math.exp(-((h + 0.030) / 0.012) ** 2) * 0.78)
-    eye = math.exp(-((abs(w) - 0.048) / 0.026) ** 2 - ((h - 0.028) / 0.016) ** 2); cheek = math.exp(-((abs(w) - 0.056) / 0.030) ** 2 - ((h + 0.030) / 0.028) ** 2); return mask_at(w, h, 0.105 * (1 - t ** 2.2) - 0.046 + 0.038 * n - 0.012 * eye + 0.012 * cheek)
-def mask_colour(q):
-    o = V(q) - MASK_AT; w, h = abs(o.z), o.dot(MASK_UP); near = lambda d, k: max(0.0, min(1.0, 1.5 - abs(d) / k)); c = linear("f4f0e4"); c = mix(c, linear("e5647a"), 0.75 * max(0, min(1, 1.6 - math.hypot((w - 0.066) / 0.020, (h + 0.030) / 0.019))))
-    if 0.022 < w < 0.076: c = mix(c, linear("15131a"), max(0, min(1, (0.0085 - abs(h - 0.028 - 0.30 * max(0, w - 0.05))) / 0.003 + 0.5)))
-    if 0.018 < w < 0.088: c = mix(c, linear("15131a"), near(h - 0.068 - 0.016 * math.sin((w - 0.018) / 0.070 * math.pi), 0.0042))
-    if w < 0.062: c = mix(c, linear("b3202c"), near(h + 0.086 - 5.2 * w * w, 0.0062))
-    return c
-def mask(nu=72, nv=26):
-    vs = [mask_shape(math.tau * i / nu, (j + 0.35) / (nv - 0.65)) for j in range(nv) for i in range(nu)]; vs += [v - MASK_OUT * 0.010 for v in vs]; k = nu * nv; f = []
-    for j in range(nv - 1):
-        for i in range(nu): a, b, c, d = j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i; f += [(a, b, c, d), (a + k, d + k, c + k, b + k)]
-    f += [((nv - 1) * nu + i, (nv - 1) * nu + (i + 1) % nu, (nv - 1) * nu + (i + 1) % nu + k, (nv - 1) * nu + i + k) for i in range(nu)] + [tuple(range(nu))[::-1], tuple(range(k, k + nu))]; return outwards(new_mesh("hat", vs, f), MASK_AT - MASK_OUT * 0.3)
-def dan_extra(p, f):
-    strap = [V((-0.025 + 0.222 * math.cos(a), 0.395 - 0.085 * (0.5 - 0.5 * math.cos(a)), 0.200 * math.sin(a))) for a in [1.0 + i / 30 * (math.tau - 2.0) for i in range(31)]]; return [group("hat", [paint(mask(), mask_colour), paint(weld("strap", [tube(strap, [0.007] * 31, n=6)], 0.003, 1, 0), lambda q: linear("1a181f"))])]
 
 
 PEOPLE = {
@@ -544,8 +524,8 @@ PEOPLE = {
         brow=dict(colour="6d4e36", y=0.257, arch=0.013, thick=0.0074, slant=0.006), mouth=dict(wide=0.066, curve=0.014, tilt=0.008, lips=1.1, y=0.046),
         hair=dict(dark="6b4a30", light="cfa878", roots=0.20, seed=163, close=0.024, line=[(0, 0.36), (30, 0.345), (55, 0.29), (72, 0.20), (100, 0.19), (125, 0.09), (180, 0.0)], faces=21000, locks=[
             dict(n=54, a=(3, 74), y=(0.365, 0.41), r=0.014, len=0.36, lift=0.022, flow=curtain(), messy=0.02), dict(n=70, a=(4, 64), y=(0.40, 0.457), r=0.014, len=0.40, lift=0.020, flow=curtain(), messy=0.025), dict(n=84, a=(70, 125), y=(0.28, 0.42), r=0.015, len=0.52, lift=0.022, free=True, flow=lambda q, s, t: (-0.12, -1, 0.10 * math.copysign(1, s.z)), messy=0.03), dict(n=94, a=(115, 180), y=(0.26, 0.44), r=0.016, len=0.62, lift=0.022, free=True, flow=lambda q, s, t: (-0.12, -1, 0.05 * s.z), messy=0.03)])),
-    # Faded at the sides, a few wet strands over the forehead, and a mask he has finished with for now
-    "dan": dict(iris="5f86ab", extra=dan_extra,
+    # Faded at the sides, and a few wet strands over the forehead
+    "dan": dict(iris="5f86ab",
         skin="f2c0a2", rosy="ea8270", stubble="b98a70", lip="cf7772", shadow=0.26, wide=0.99, long=0.020, face=(0.060, 0.120, 0.136, 0.148, 0.154), square=2.55, jaw_y=0.016, chin=0.5, ears=1.15, eye=(0.146, 0.198, 0.073), eye_size=0.044, lid=0.34, nose=dict(len=1.22, wide=1.05, down=0.002),
         brow=dict(colour="2a1b13", y=0.250, arch=0.007, thick=0.0125), mouth=dict(wide=0.070, curve=0.012, teeth=0.018, lips=0.95, y=0.046),
         hair=dict(dark="1d120c", light="553624", seed=141, close=0.012, line=[(0, 0.345), (35, 0.33), (60, 0.27), (74, 0.19), (100, 0.20), (125, 0.11), (180, 0.03)], faces=19000, locks=[

@@ -209,7 +209,7 @@ Choices made without asking, all easy to change.
 - They wear what they wear in the photos max sent. The photos are not in the repository or the game. Anything the photos cut off is made up: leggings and boots for Hannah and Amelia, trousers and trainers for Dan and Kieran, and the rope belt on Kieran's robe.
 - max gave themes, a class for Dan (Heavy), Hannah (Ranged) and Amelia ("standard", read as All-rounder). Kieran's class (Nimble), every height and every number are proposals.
 - Hannah's insults are mild and silly on purpose ("MUPPET!", "WALLY!", "DONUT!"). The list is `Insults` in `game/Props.cs`. There are no voice lines: the shouts are noises with no words in them.
-- Dan has a mask pushed up on his head, because he does in the photo. It is a plain white carnival face drawn for this game, not the film mask in the photo, which belongs to somebody. His tank carries no army's markings.
+- Dan has no mask. He had a plain one on his head at first, and max asked for it to go. His tank carries no army's markings.
 - "A luc attack like the guy in the game already" was read as the mirror of Luc's Rocket Sled: there Amelia rides it, here Luc does. She is the same Amelia in both, so her eyes are now hazel on the sled too.
 - Eating people is only a picture. Bites hurt, and do not heal her.
 - "JJK" is a published comic, so Kieran uses only the general idea of cursed energy: ink, paper slips, hands put together before anything big, and an arena that opens round him. No names, techniques, characters or designs come from it.

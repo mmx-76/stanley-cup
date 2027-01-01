@@ -541,7 +541,7 @@ def boot_low(B, j, s, S, T, colour, sole):
 
 
 def dan():
-    """A dark ribbed jumper over a white T-shirt, a silver chain, a black satin cloak with the hood down, and a mask pushed up on his head."""
+    """A dark ribbed jumper over a white T-shirt, a silver chain, and a black satin cloak with the hood down."""
     B = Body(); U, F, T, S = 0.34, 0.32, 0.41, 0.42; flesh, wool, white, satin, lining, cloth = "ecb59c", "3d4047", "eceae4", "1d1b22", "2a2731", "33363f"; CH = 0.12
     front = lambda y: curve(y, (-0.13, 0.156), (0.03, 0.160), (0.20, 0.172), (0.35, 0.188), (0.46, 0.156), (0.54, 0.100), (0.62, 0.080)); rear = lambda y: curve(y, (-0.13, 0.156), (0.05, 0.142), (0.24, 0.160), (0.40, 0.186), (0.49, 0.152), (0.56, 0.100), (0.62, 0.082))
     wide = lambda y: curve(y, (-0.13, 0.202), (0.05, 0.202), (0.22, 0.232), (0.37, 0.272), (0.46, 0.262), (0.515, 0.190), (0.56, 0.116), (0.62, 0.082))
@@ -568,7 +568,6 @@ def dan():
     B.both("arm", arm); B.both("fore", lambda j, s: fist(B, j, s, F, "skin", flesh, 1.34, 0.15)); B.both("leg", lambda j, s: slacks(B, j, s, T, S, 1.10, "twill", cloth, 0.010)); B.both("shin", lambda j, s: trainer(B, j, s, S, "1f1e24", "d9d5ca", ("eceae4", "eceae4"), toe="17161b", lace="eceae4", gum="4a4038", k=1.14, flag="s"))
     p = dict(heads.PEOPLE["dan"], adult=0.85, skin=flesh, rosy="d5705f", stubble="a87a62", lip="b9645f", shadow=0.34, long=0.022, face=(0.066, 0.126, 0.138, 0.146, 0.151), square=2.6, jaw_y=0.006, eye=(0.158, 0.199, 0.069), eye_size=0.0350, lid=0.33, lidcolour="d1917c", nose=dict(len=1.16, wide=1.02, down=0.002), mouth=dict(wide=0.060, curve=0.008, tilt=0.004, lips=0.95, y=0.038))
     grown_head(B, p, "22150f", 0.0102, 0.239); old = heads.PEOPLE["dan"]["hair"]; B.add("head", "hair", None, heads.hair(dict(p, hair=dict(old, cell=0.0042, smooth=1, faces=26000))), "", wear=0.7)
-    B.add("head", "leather", lambda P: np.array([heads.mask_colour(q) for q in P]), heads.mask(96, 34), wear=0.3); B.add("head", "cotton", "17161b", pipe([(-0.025 + 0.222 * math.cos(a), 0.395 - 0.085 * (0.5 - 0.5 * math.cos(a)), 0.198 * math.sin(a)) for a in np.linspace(1.0, TURN - 1.0, 31)], 0.006, 6), wear=0.4)
     B.finish("dan", places(CH, (0.03, 0.70), (0.446, 0.290), U, F, 0.118, T, dict(cape=(0, CH + low, 0))))
 
 
