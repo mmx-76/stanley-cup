@@ -245,7 +245,7 @@ public sealed partial class SelfTest : Node
 
     IEnumerable<int> Poses(int group)
     {
-        foreach (var id in Main.Roster.Skip(group * 3).Take(3))
+        foreach (var id in Main.Roster.Where((_, i) => i % 5 == group))
         {
             var cells = new List<Image>(); var d = Game.Data.Fighters[id];
             void Grab() => RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight(); im = im.GetRegion(new((im.GetWidth() - h) / 2, 0, h, h)); im.Resize(300, 300, Image.Interpolation.Bilinear); cells.Add(im); }), (uint)ConnectFlags.OneShot);
