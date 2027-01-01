@@ -53,6 +53,20 @@ legs were liked. Still clearly the friend, through hair, colouring, brows, face 
 
 Trails: the model has `blade_r_base`, `blade_r_tip`, `blade_l_base` and `blade_l_tip`, which move with the hands.
 
+## Cal, Luc and Ajay
+
+Everyone but Tom gets their clothes from `outfit.py`: each garment is cut and measured on the person's own body, and the
+choices (colours, trims, cap, badge, stripes, pint) are the `outfit` part of their entry in `people.py`. Their moves are in
+`anims_list.py`. Ajay has no photo, so that head is made by hand from earlier pictures.
+
+- `bash trio.sh cal luc ajay` builds them, with a check sheet each (`c_<person>.png`).
+- `bash moves.sh <person>` shows every move from two sides (`m_<person>.png`) and writes the clip plan.
+- `film.ps1 <person> film`, then `bash movie.sh <person> film`, makes the clip.
+- `python lineup.py 1`, then `lineup.ps1`, films everyone side by side.
+
+Known faults: Luc's trousers still look like pale jeans, not linen, and the moustache sits close to the lip; Cal's shirt hem
+creases in big moves; Ajay's arms still cut 11 mm into the body in the roll.
+
 ## Setting up the working folder again
 
 - Blender 5.3 in `tools/blender` and Godot in `tools/godot`, as for the rest of the game.

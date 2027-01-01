@@ -126,3 +126,13 @@ def eyepicture(S, size=1024):
     top_ = np.clip((y - h * 0.10) / (h * 0.22), 0, 1)[..., None]; im = im * (1 - top_ * np.array([0.42, 0.40, 0.34]))
     for hx, hy, hr in ((0.34, 0.38, 0.25), (-0.36, -0.42, 0.11)): q = s_(R * hr - np.hypot(x - R * hx, y - R * hy)); im = im * (1 - q) + q
     return im
+def moustache(F, side, n=18, m=7):
+    """Two soft wings under the nose, thicker in the middle and drooping a little at the ends."""
+    S = F.st; w = S.get("tache_w", 0.0235); P, Q = [], []
+    for i in range(n):
+        t = i / (n - 1); u = -0.0010 + w * t; c = F.mz2 + S.get("tache_z", 0.0102) - S.get("tache_droop", 0.0058) * t ** 2.2; h = S.get("tache_h", 0.0042) * (1 - 0.15 * (1 - t) ** 3) * max(0.0, 1 - t ** 3.2) ** 0.8 + 0.0002
+        for j in range(m): v = 2 * j / (m - 1) - 1; z = c + h * v; P.append((u * side, z, 0.0004 + 0.0034 * (1 - v * v) ** 0.6 * (1 - 0.6 * t) + 0.0003 * math.sin(t * 46 + v)))
+    P = np.array(P); X = F.back(np.c_[P[:, :2], F.shell(P[:, 0], P[:, 1]) + P[:, 2]])
+    for i in range(n - 1):
+        for j in range(m - 1): q = (i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1); Q.append(q if side > 0 else q[::-1])
+    return X, Q

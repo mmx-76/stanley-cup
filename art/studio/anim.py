@@ -26,9 +26,11 @@ def frames(h, d):
 me_h, me_d = dirs(arm, {n: n for n in order if n in HUM}); me_f = frames(me_h, me_d); made = {}; CURL = dict(index=(62, 80, 45), middle=(68, 82, 48), ring=(72, 82, 48), pinky=(76, 82, 48), thumb=(18, 30, 35))
 # ---- arms stay outside the body: the trunk as a stack of ovals measured from the clothes, the thighs as thick rods
 TR = ["pelvis", "spine_01", "spine_02", "spine_03"]; cl = bpy.data.objects["clothes"]; gname = {g.index: g.name for g in cl.vertex_groups}; cv = coords(cl); dom = [gname[max(v.groups, key=lambda g: g.weight).group] if v.groups else "" for v in cl.data.vertices]
-gl_ = coords(bpy.data.objects["gilet"]) if "gilet" in bpy.data.objects else cv[:0]; tv = cv[[d in TR or d.startswith("thigh") for d in dom]]; tv = np.concatenate([tv, gl_]); zs = np.arange(rest["pelvis"].translation.z - 0.10, rest["neck_01"].translation.z - 0.10, 0.02); OV = []
+gl_ = coords(bpy.data.objects["gilet"]) if "gilet" in bpy.data.objects else cv[:0]; tv = cv[[d in TR or d.startswith("thigh") for d in dom]]; gd = bpy.data.objects.get("gilet"); gn = {g.index: g.name for g in gd.vertex_groups} if gd else {}; gl_ = gl_[[not (v.groups and gn[max(v.groups, key=lambda g: g.weight).group].startswith(("upperarm", "lowerarm", "hand"))) for v in gd.data.vertices]] if gd and who != "tom" else gl_; tv = np.concatenate([tv, gl_]); zs = np.arange(rest["pelvis"].translation.z - 0.10, rest["neck_01"].translation.z - 0.10, 0.02); OV = []
 for z_ in zs: s_ = tv[np.abs(tv[:, 2] - z_) < 0.02]; s_ = s_ if len(s_) > 8 else tv; OV.append((np.percentile(np.abs(s_[:, 0]), 97), (np.percentile(s_[:, 1], 97) - np.percentile(s_[:, 1], 3)) / 2, (np.percentile(s_[:, 1], 97) + np.percentile(s_[:, 1], 3)) / 2))
-OV = np.array(OV); print("trunk half widths", np.round(OV[::4, 0], 3), "depths", np.round(OV[::4, 1], 3)); th_r = 0.082
+OV = np.array(OV); print("trunk half widths", np.round(OV[::4, 0], 3), "depths", np.round(OV[::4, 1], 3)); th_r = 0.082; ra = 1.0
+if who != "tom":      # thighs and arms as thick as this person really has them
+    pa_ = lambda P_, a, b: (lambda d: np.linalg.norm(np.cross(P_ - a, d), axis=1))((b - a) / np.linalg.norm(b - a)); hj = lambda n: np.array(rest[n].translation); q = cv[[d == "thigh_l" for d in dom]]; q = q[q[:, 2] < hj("thigh_l")[2] - 0.12]; th_r = float(np.median(pa_(q, hj("thigh_l"), hj("calf_l")))); al = [coords(bpy.data.objects[n_])[[bool(v.groups) and bpy.data.objects[n_].vertex_groups[max(v.groups, key=lambda g: g.weight).group].name == "lowerarm_l" for v in bpy.data.objects[n_].data.vertices]] for n_ in ("gilet", "skin")]; al = np.concatenate(al); ra = float(np.clip(np.percentile(pa_(al, hj("lowerarm_l"), hj("hand_l")), 80) / 0.046, 1.0, 1.8)); print("thigh radius %.3f, arm thickness %.2f of Tom's" % (th_r, ra))
 def push(p, done, r, legs=True):
     best = V((0, 0, 0)); use = None
     for b in TR:
@@ -43,7 +45,7 @@ def push(p, done, r, legs=True):
             h_, k_ = done["thigh_" + s].translation, done["calf_" + s].translation; d = k_ - h_; t = min(1, max(0.12, (p - h_).dot(d) / d.length_squared)); w = p - (h_ + d * t); l = w.length
             if 1e-5 < l < th_r + r and (th_r + r - l) > best.length: best = w / l * (th_r + r - l)
     return best
-def spots(done, s): E, W_ = done["lowerarm_" + s].translation, done["hand_" + s].translation; K = done["middle_01_" + s].translation; return E, W_, [(E, 0.048, 1, 0), (E.lerp(W_, 0.5), 0.046, 0.5, 0.5), (W_, 0.040, 0, 1), (K, 0.046, 0, 1)]
+def spots(done, s): E, W_ = done["lowerarm_" + s].translation, done["hand_" + s].translation; K = done["middle_01_" + s].translation; return E, W_, [(E, 0.048 * ra, 1, 0), (E.lerp(W_, 0.5), 0.046 * ra, 0.5, 0.5), (W_, 0.040 * ra, 0, 1), (K, 0.046, 0, 1)]
 def clash(poses, name): return max(push(p, d, r).length for d in poses for s in "lr" for p, r, _, _ in spots(d, s)[2])
 def turn(a, b): return a.normalized().rotation_difference(b.normalized()).to_matrix()
 def part(poses):
@@ -120,7 +122,7 @@ def bake(A, act, which, a0, a1, name, tweak=None, speed=None, root=True, grip=Tr
     cut0 = [blade_in(d, s)[0] for d in poses for s in TIP]
     for _ in range(5): part(poses)
     for _ in range(4): blades(poses)
-    cut1 = [blade_in(d, s)[0] for d in poses for s in TIP]; print("%-11s blades through the body: %3d of %3d frames, worst %4.0f mm; after %3d, worst %4.0f mm" % (name, sum(q > 0.01 for q in cut0), len(cut0), max(cut0) * 1000, sum(q > 0.01 for q in cut1), max(cut1) * 1000))
+    cut1 = [blade_in(d, s)[0] for d in poses for s in TIP]; cut0 and print("%-11s blades through the body: %3d of %3d frames, worst %4.0f mm; after %3d, worst %4.0f mm" % (name, sum(q > 0.01 for q in cut0), len(cut0), max(cut0) * 1000, sum(q > 0.01 for q in cut1), max(cut1) * 1000))
     print("%-11s arms inside the body by mm: before %5.1f after %5.1f" % (name, worst * 1000, clash(poses, name) * 1000))
     for i, done in enumerate(poses):
         for b in order:
@@ -128,7 +130,7 @@ def bake(A, act, which, a0, a1, name, tweak=None, speed=None, root=True, grip=Tr
             if b == "pelvis": pb.location = lo.translation; pb.keyframe_insert("location", frame=i, group=b)
     new.use_fake_user = True; made[name] = n; return new
 cache = {}
-for c in anims_list.CLIPS:
+for c in anims_list.FOR.get(who, anims_list.CLIPS):
     lib, src = c["from"].split(":")
     if lib not in cache: cache[lib] = load(lib)
     A, acts, _ = cache[lib]; act = acts[src]; a, b = act.frame_range; bake(A, act, LIB[lib][1], a, b, c["name"], speed=[(t, a + (b - a) * f) for t, f in c["time"]] if "time" in c else None, root=c.get("root", True), grip=c.get("grip", True), chin=c.get("chin", 0))

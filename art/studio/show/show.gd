@@ -27,6 +27,7 @@ func _ready():
 		for f in frames:
 			if not shot.has("at"): player.advance(1.0 / plan.fps)
 			var t = float(f) / max(1, frames - 1); t = t * t * (3 - 2 * t); var look = v3(shot.look).lerp(v3(shot.get("look2", shot.look)), t); var hip = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("pelvis")).origin; if shot.get("waist", false): look.y = hip.y + 0.08
+			if shot.get("head", false): look.y = (skel.global_transform * skel.get_bone_global_pose(skel.find_bone("head")).origin).y + 0.095
 			if shot.get("follow", true): look += Vector3(hip.x, 0, hip.z)
 			var yaw = deg_to_rad(lerp(float(shot.yaw), float(shot.get("yaw2", shot.yaw)), t)); var far = lerp(float(shot.far), float(shot.get("far2", shot.far)), t); var pitch = deg_to_rad(shot.get("pitch", 4)); cam.position = look + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * far; cam.look_at(look)
 			for m in faces:
@@ -60,6 +61,7 @@ func trail(on):
 	ribbon.surface_end()
 func paint(m, i):
 	var n = String(m.name); var old = m.mesh.surface_get_material(i); if old == null: return
+	if n.begins_with("cap") or n.begins_with("gold") or n.begins_with("prop"): old.vertex_color_use_as_albedo = true; old.cull_mode = 2; old.roughness = 0.85 if n.begins_with("cap") else 0.3 if n.begins_with("gold") else 0.12; old.metallic = 0.7 if n.begins_with("gold") else 0.0; return
 	if old is BaseMaterial3D: old.albedo_texture = sharp(old.albedo_texture); old.normal_texture = sharp(old.normal_texture)
 	if n.begins_with("hair") and not String(old.resource_name).contains("locks"): var h = ShaderMaterial.new(); h.shader = load("res://hair.gdshader"); h.set_shader_parameter("locks", old.albedo_texture); m.set_surface_override_material(i, h); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return
 	if old is BaseMaterial3D:
@@ -70,7 +72,7 @@ func paint(m, i):
 		elif n.begins_with("eyeb") or n.begins_with("eyel"): old.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS; m.cast_shadow = 0
 		elif n.begins_with("held"): old.vertex_color_use_as_albedo = true; old.metallic = 0.75; old.roughness = 0.28
 		elif n.begins_with("gilet"): old.vertex_color_use_as_albedo = true; old.roughness = 0.72; old.metallic_specular = 0.3; old.rim_enabled = true; old.rim = 0.2; old.rim_tint = 0.6; old.cull_mode = 2
-		elif n.begins_with("boot"): old.vertex_color_use_as_albedo = true; old.roughness = 0.75
+		elif n.begins_with("boot"): old.vertex_color_use_as_albedo = true; old.roughness = 0.75; old.cull_mode = 2 if n.begins_with("boots") else 0
 		elif n.begins_with("clothes") or n.begins_with("cuff"): old.normal_scale = 1.1; old.rim_enabled = true; old.rim = 0.18; old.rim_tint = 0.8
 func set_scene(w):
 	var e = Environment.new(); e.background_mode = Environment.BG_SKY; var sk = Sky.new(); var p = ProceduralSkyMaterial.new(); p.sky_top_color = Color(0.05, 0.08, 0.15); p.sky_horizon_color = Color(0.24, 0.23, 0.28); p.ground_horizon_color = Color(0.20, 0.18, 0.20); p.ground_bottom_color = Color(0.07, 0.06, 0.06); p.sun_angle_max = 1; sk.sky_material = p; e.sky = sk; e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; e.ambient_light_energy = 1.1; e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 1.1; e.ssao_enabled = true; e.ssao_radius = 0.5; e.ssao_intensity = 2.0; e.ssil_enabled = true; e.glow_enabled = true; e.glow_intensity = 0.15; e.glow_bloom = 0.0; e.glow_hdr_threshold = 1.3; e.adjustment_enabled = true; e.adjustment_contrast = 1.08; e.adjustment_saturation = 1.04; e.fog_enabled = true; e.fog_light_color = Color(0.15, 0.15, 0.19); e.fog_density = 0.035; var we = WorldEnvironment.new(); we.environment = e; w.add_child(we)

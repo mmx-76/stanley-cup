@@ -1,6 +1,6 @@
 # Hair as a few hundred thin cards with painted strands, combed over the skull the way a hairdresser would describe it.
 import bpy, math, numpy as np
-from mathutils import Vector as V, noise
+from mathutils import Matrix, Vector as V, noise
 from mathutils.bvhtree import BVHTree
 def interp(x, keys): return float(np.interp(x, [k[0] for k in keys], [k[1] for k in keys]))
 def grow(name, verts, faces, eye, style, atlas):
@@ -91,7 +91,9 @@ def sheets(name, verts, faces, eye, style):
             L = k["long"] * rng.uniform(0.82, 1.15); wd = k["wide"] * rng.uniform(0.8, 1.15); _, m0 = near(q); big = noise.noise(q * 30 + V((3, 1, 7 + n))); p = q - m0 * 0.002; pts, nor = [p], [m0]; d = None; step = L / SEG; twist = rng.normal(0, 0.10)
             for s in range(SEG):
                 t = s / SEG; _, m = near(p); flow = p - crown; flow -= m * flow.dot(m); flow = flow.normalized() if flow.length > 0.006 else V((0.3, -1, 0)); w = V(k.get("sweep", (0, 0, 0))); flow += w - m * w.dot(m); side = m.cross(flow); flow = (flow + side * (k.get("mess", 0.2) * big * 2 + twist)).normalized()
-                want = (flow + m * (k["lift"] * (1 - t) ** 1.3 - k.get("fall", 0.3) * t + k.get("flick", 0) * max(0, t - 0.55) * 2) + V((0, 0, -1)) * k.get("heavy", 0) * t).normalized(); d = want if d is None else (d * 0.6 + want * 0.4).normalized(); p = p + d * step; g, m = near(p); need = k["off"] * min(1, 0.25 + t * 2.2); gap_ = (p - g).dot(m)
+                want = (flow + m * (k["lift"] * (1 - t) ** 1.3 - k.get("fall", 0.3) * t + k.get("flick", 0) * max(0, t - 0.55) * 2) + V((0, 0, -1)) * k.get("heavy", 0) * t).normalized(); d = want if d is None else ((Matrix.Rotation(k["curl"] / SEG, 3, spin) @ d).normalized() if k.get("curl") else (d * 0.6 + want * 0.4).normalized())
+                if k.get("curl") and s == 0: ph = rng.uniform(-1.1, 1.1); spin = (d.cross(m).normalized() * -math.cos(ph) + m * math.sin(ph)).normalized()
+                p = p + d * step; g, m = near(p); need = k["off"] * min(1, 0.25 + t * 2.2); gap_ = (p - g).dot(m)
                 if gap_ < need: p = p + m * (need - gap_)
                 elif k.get("hug") and gap_ > k["off"] + k["hug"]: p = p - m * (gap_ - k["off"] - k["hug"]); d = (p - pts[-1]).normalized()
                 pts.append(p.copy()); nor.append(m)
