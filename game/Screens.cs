@@ -41,7 +41,7 @@ public sealed partial class Screens : Control
     {
         if (remember) back.Push(Page); else if (p is Page.None or Page.Main) back.Clear();
         if (Page == Page.Finish && p != Page.Finish) CloseFinish();
-        Page = p; index = 0; hot.Clear(); listening = false; opened = clock; note = "";
+        Page = p; index = 0; hot.Clear(); buttons.Clear(); listening = false; opened = clock; note = "";
         if (p != Page.Pause) LostPad = -1;
         Game.Keys?.Clear();
         items = p switch { Page.Main => MainItems(), Page.Rules => RuleItems(), Page.Pause => PauseItems(), Page.Options => OptionItems(), Page.Learned => LearnedItems(), _ => [] };
@@ -148,7 +148,7 @@ public sealed partial class Screens : Control
 
     List<Item> MainItems() =>
     [
-        new("Fight", null, () => { back.Clear(); FirstDevice(); Go(Page.Select); }, null, "2 to 4 players, any mix of people and computer players"),
+        new("Fight", null, () => { back.Clear(); FirstPlace(); Go(Page.Select); }, null, "2 to 4 players, any mix of people and computer players"),
         .. ExtraMain(),
         new("Tutorial", null, () => { FirstDevice(); learnPick = Array.IndexOf(Main.Roster, Game.Slots[0].Fighter); Go(Page.Learn, true); }, null, "Learn every move of one fighter, one at a time"),
         new("Training", null, () => { FirstDevice(); Game.StartPractice(); }, null, "Try moves on a dummy, count combos, and tune how the game feels"),
@@ -164,6 +164,13 @@ public sealed partial class Screens : Control
     {
         if (Game.Slots.Any(s => s.On)) return;
         Game.Slots[0].On = true; Game.Slots[0].Device = Math.Max(0, who); Game.Slots[0].Cpu = 0; Game.Slots[0].Loose = who < 0;
+    }
+
+    /// A controller that chose Fight is player 1. From the keyboard or the mouse it could be anyone, so the place waits for whoever presses attack.
+    void FirstPlace()
+    {
+        if (Game.Slots.Any(s => s.On)) return;
+        var s = Game.Slots[0]; s.On = true; s.Ready = s.Loose = false; s.Cpu = 0; s.Device = who >= 2 ? who : -1;
     }
 
     static string OnOff(bool b) => b ? "On" : "Off";
@@ -243,7 +250,7 @@ public sealed partial class Screens : Control
     public void PadChanged(int device, bool connected)
     {
         if (Page == Page.Pause && LostPad == device && connected) { LostPad = -2; }
-        if (Page == Page.Select && !connected) foreach (var s in Game.Slots) if (s.On && s.Cpu == 0 && s.Device == device) Clear(s);
+        if (Page == Page.Select && !connected) foreach (var s in Game.Slots) if (s.On && s.Cpu == 0 && s.Device == device) { marks.Remove(device); if (InTournament) Clear(s); else { s.Device = -1; Note($"Player {Array.IndexOf(Game.Slots, s) + 1} lost their controller. Press A on it to take the place again"); } }
     }
 
     Rect2 ItemRect(int i)
@@ -296,8 +303,11 @@ public sealed partial class Screens : Control
     {
         Plate(r, Over(r) ? new("e0602f") : c ?? new("3b3352"), 0, null, 8);
         Text(Bold, new(r.Position.X, r.GetCenter().Y + size * 0.36f), label, size, Colors.White, HorizontalAlignment.Center, r.Size.X, 5);
-        hot.Add((r, act));
+        hot.Add((r, act)); buttons.Add((r, label));
     }
+    readonly List<(Rect2 r, string label)> buttons = [];
+    /// The button with these words inside a champion box, for the self-test.
+    public Rect2 ButtonIn(int panel, string label) => buttons.FirstOrDefault(b => b.label == label && PanelRect(panel).Grow(20).HasPoint(b.r.GetCenter())).r;
 
     void Heading(string s, string under = "") { Text(Bold, new(0, 74), s, 52, Gold, HorizontalAlignment.Center, 1600, 14); if (under != "") Text(Body, new(0, 108), under, 20, Colors.White, HorizontalAlignment.Center, 1600); }
     void Foot(string s) => Text(Body, new(0, 884), s, 18, Faint, HorizontalAlignment.Center, 1600, 5);
@@ -305,7 +315,7 @@ public sealed partial class Screens : Control
     public override void _Draw()
     {
         if (Page == Page.None) return;
-        hot.Clear(); if (Page == Page.Finish) { DrawFinish(); DrawSetTransform(Vector2.Zero, 0, Vector2.One); return; }
+        hot.Clear(); buttons.Clear(); if (Page == Page.Finish) { DrawFinish(); DrawSetTransform(Vector2.Zero, 0, Vector2.One); return; }
         float shade = Page switch { Page.Main => 0.18f, Page.Results => 0.62f, Page.Pause => 0.5f, _ => 0.78f };
         DrawRect(new(Vector2.Zero, Size), new(0.09f, 0.07f, 0.2f, shade));
         DrawSetTransform(Shift, 0, Vector2.One * Fit);
@@ -332,7 +342,7 @@ public sealed partial class Screens : Control
             default: DrawExtra(); break;
         }
         if (Page is not (Page.Main or Page.Pause or Page.Results or Page.Trophy or Page.Learned)) Button(ExitAt, "Exit", Back, new("a8431c"), 22);
-        if (noteLeft > 0) { float ny = Page == Page.Bracket ? 112 : 770; Plate(new(400, ny, 800, 54), new("a83232")); Text(Bold, new(0, ny + 35), note, 22, Colors.White, HorizontalAlignment.Center, 1600); }
+        if (noteLeft > 0 && note != "") { float ny = Page == Page.Bracket ? 112 : Page == Page.Select ? 846 : 770; Plate(new(400, ny, 800, 54), new("a83232")); Text(Bold, new(0, ny + 35), note, 22, Colors.White, HorizontalAlignment.Center, 1600); }
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
 

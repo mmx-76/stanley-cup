@@ -368,7 +368,7 @@ public sealed partial class Screens
         int i = free.FindIndex(p => p.Id == s.Who) + 1;
         if (i >= free.Count) { s.Who = null; s.Name = ""; return; }
         s.Who = free[i].Id; s.Name = free[i].Name;
-        int slot = Array.IndexOf(Game.Slots, s); if (!s.Ready) { s.Fighter = free[i].Favourite; MarkOf(slot).Cell = CellOf(s.Fighter); }
+        int slot = Array.IndexOf(Game.Slots, s); if (!s.Ready) { s.Fighter = free[i].Favourite; if (!s.Open) MarkOf(slot).Cell = CellOf(s.Fighter); else if (HostOn(slot) is { } h) h.Cell = CellOf(s.Fighter); }
     }
 
     void DrawName(int i, Rect2 r)
@@ -376,7 +376,7 @@ public sealed partial class Screens
         var s = Game.Slots[i]; var p = Rec.Find(s.Who); var b = new Rect2(r.Position + new Vector2(14, 82), new(128, 40)); string n = s.Name != "" ? s.Name : "Guest";
         Plate(b, Over(b) ? new("e0602f") : new("3b3352"), p != null ? 2 : 0, p != null ? Overlay.Colours[p.Colour % 12] : null, 8);
         Text(Bold, b.Position + new Vector2(0, 27), n, n.Length > 9 ? 13 : 18, Colors.White, HorizontalAlignment.Center, 128, 5); hot.Add((b, () => NextName(s)));
-        if (!InTournament) Text(Body, r.Position + new Vector2(18, 140), "Grab: change", 13, Faint, HorizontalAlignment.Left, -1, 4);
+        if (!InTournament && !s.Open) Text(Body, r.Position + new Vector2(18, 140), "Grab: change", 13, Faint, HorizontalAlignment.Left, -1, 4);
     }
 
     // ---------------------------------------------------------------- the trophy

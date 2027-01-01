@@ -10,8 +10,8 @@ public enum Mode { Menu, Fight, Practice }
 public sealed class Slot
 {
     public bool On, Ready;
-    public bool Loose;           // set up with the mouse or Enter, so the first person to press something takes it
-    public bool Used;            // has pressed something on Champion Selection
+    public bool Loose;           // in training or the tutorial without having said which controls, so the first thing pressed decides
+    public bool Open => On && Cpu == 0 && Device < 0;      // a person's place that is waiting for whoever presses attack
     public int Device = -1;      // which controls a person is using, or -1
     public int Cpu;              // 0 for a person, 1 to 9 for a computer player
     public string Fighter = "perfect_tom";
@@ -245,17 +245,17 @@ public sealed partial class Main : Node3D
     /// Everyone's own controls, unless two people on the keyboard would share a key.
     const int SideSwitch = 4;      // presses in a row on the free side of the keyboard before somebody is moved to it
 
-    /// One person on the keyboard who keeps using the other side is moved to that side. With two people on it, nobody is ever moved.
+    /// In training and the tutorial there is nobody else, so somebody who keeps using the other side of the keyboard is moved to it. In a fight a place never changes hands.
     void FollowKeyboard()
     {
-        if (Ui.Blocking || Mode == Mode.Menu && Screens.Page is not (Page.Select or Page.Stage) || Mode != Mode.Menu && Screens.Page != Page.None || Mode == Mode.Practice && Lesson == null && Practice.Mode == DummyMode.Player2) return;
+        if (Ui.Blocking || Mode != Mode.Practice || Screens.Page != Page.None || Lesson == null && Practice.Mode == DummyMode.Player2) return;
         for (int side = 0; side < 2; side++)
         {
             if (Keys.SideRun(side) < SideSwitch) continue;
-            var here = Slots.Where(s => s.On && s.Cpu == 0 && s.Device is 0 or 1).ToList(); Keys.ForgetSides();
-            if (here.Count != 1 || here[0].Device == side || Mode != Mode.Menu && !Playing.Contains(here[0])) return;
-            var s = here[0]; Screens.Moved(s.Device, side); s.Device = side; s.Loose = false;
-            if (Mode != Mode.Menu) GiveControls(Playing);
+            var s = Slots[0]; Keys.ForgetSides();
+            if (s.Cpu > 0 || s.Device is not (0 or 1) || s.Device == side) return;
+            s.Device = side; s.Loose = false;
+            GiveControls(Playing);
             Screens.Tell($"{(s.Name != "" ? s.Name : $"Player {Array.IndexOf(Slots, s) + 1}")} is now on the {(side == 0 ? "left side of the keyboard (WASD)" : "right side of the keyboard (arrow keys)")}"); Sfx.Play("ready", -10, 0); return;
         }
     }
@@ -307,7 +307,7 @@ public sealed partial class Main : Node3D
     public void StartPractice()
     {
         Mode = Mode.Practice; Lesson = null; Paused = false; Match = null;
-        if (Slots[0].Device < 0) Slots[0].Device = 0;
+        if (Slots[0].Device < 0) { Slots[0].Device = 0; Slots[0].Loose = true; }
         GiveControls([Slots[0]]); NewWorld(); Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
     }
 
@@ -318,7 +318,7 @@ public sealed partial class Main : Node3D
     public void StartLesson()
     {
         Mode = Mode.Practice; Paused = false; SlowBy = 1; ShowBoxes = false; Match = null;
-        if (Slots[0].Device < 0) Slots[0].Device = 0;
+        if (Slots[0].Device < 0) { Slots[0].Device = 0; Slots[0].Loose = true; }
         var body = Data.Fighters["bonk"]; var me = Data.Fighters[Slots[0].Fighter]; Lesson = new Lesson(me);
         // The bot is the wooden stump, at an ordinary weight
         var bot = new FighterDef { Name = "Training bot", Weight = 95, Height = body.Height, Width = body.Width, Moves = body.Moves, Projectiles = body.Projectiles };

@@ -39,7 +39,7 @@ public sealed partial class Screens
         var waiting = Waiting; int empty = 0;
         for (int i = 0; i < Places; i++)
         {
-            var s = Slots[i]; float want = s.On ? s.Ready ? 1.08f : 1 : InTournament ? 1 : empty++ < waiting.Count ? 0.66f : 0.44f; share[i] += (want - share[i]) * 0.14f;
+            var s = Slots[i]; float want = s.On ? s.Ready ? 1.08f : 1 : InTournament ? 1 : empty++ < waiting.Count ? 0.66f : 0.58f; share[i] += (want - share[i]) * 0.14f;
             if (s.On && !wasOn[i]) { joinAt[i] = clock; var r = PanelRect(i); Burst(r.GetCenter(), Panel(i), 16, 9); }
             string id = s.On ? Shown(i) : ""; if (s.On && id != wasShown[i]) turnAt[i] = clock;
             bool set = s.On && s.Ready; if (set && (!wasSet[i] || id != wasShown[i])) Picked(i, id);
@@ -139,7 +139,7 @@ public sealed partial class Screens
             float k = 1 - s.Age / (float)s.Life; var a = new Vector2(MathF.Cos(s.Turn), MathF.Sin(s.Turn)) * s.Size * (0.4f + k); var b = new Vector2(-a.Y, a.X) * 0.34f; DrawColoredPolygon([s.P + a, s.P + b, s.P - a * 0.7f, s.P - b], s.C with { A = MathF.Min(1, k * 1.6f) });
         }
         if (AllReady && wasAll) DrawReady();
-        Foot("Join: attack (G or L) or A.   Attack picks, special goes back, jump picks at random, grab changes who you are.   Esc leaves.");
+        Foot($"Attack ({Game.Keys.Cap(0, "attack")} or {Game.Keys.Cap(1, "attack")}) or A joins, then picks.   Special goes back, jump picks at random.   The mouse can set up every box.   Esc leaves.");
     }
 
     /// The colours of whoever is there, each above their own box, always drifting.
@@ -169,7 +169,7 @@ public sealed partial class Screens
         if (taken.Length == 0) { string kind = Game.Data.Fighters[id].Class; Badge(new(c.End.X - (kind.Length > 7 ? 96 : 78), c.Position.Y + 5, kind.Length > 7 ? 90 : 72, 20), kind); }
         for (int q = 0; q < taken.Length; q++) { var tag = new Rect2(c.End.X - 50 - q * 44, c.Position.Y - 6, 42, 24); Slab(tag, Panel(taken[q])); Text(Bold, tag.Position + new Vector2(0, 19), Slots[taken[q]].Cpu > 0 ? "CPU" : $"P{taken[q] + 1}", 15, Colors.White, HorizontalAlignment.Center, 42, 4); }
         if (hit < 26) { float t = hit / 26f; var ring = Shape(c.Grow(64 * Ease(t))); DrawPolyline([.. ring, ring[0], ring[1]], Lettering.Fill(id) with { A = 1 - t }, 12 * (1 - t) + 1, true); Slab(c, new Color(1, 1, 1, 0.24f * (1 - t))); }
-        hot.Add((home, () => Click((m, me) => { if (m.Zone != Zone.Grid) { if (m.Target == me) Slots[me].Ready = false; m.Zone = Zone.Grid; } m.Cell = k; Choose(m, me); }, true)));
+        hot.Add((home, () => ClickFighter(k)));
     }
 
     Color Panel(int i) => TeamsOn ? Overlay.Palette[Slots[i].Team] : Game.SideColours(Slots)[i];
@@ -184,9 +184,9 @@ public sealed partial class Screens
     void DrawPanel(int i)
     {
         var s = Slots[i]; int k = i, t = clock - pickAt[i]; var r = PanelRect(i); float arrive = Pop((clock - joinAt[i]) / 16f); r.Position += new Vector2(0, 60 * (1 - arrive)); if (t is >= 16 and < 28) r.Position += new Vector2(MathF.Sin(t * 2.6f) * 5, MathF.Cos(t * 3.1f) * 6) * (1 - (t - 16) / 12f);
-        var on = marks.Where(m => m.Value.Zone == Zone.Panels && m.Value.Panel == i).Select(m => SlotOf(m.Key)).Where(x => x >= 0).ToList(); float pulse = 0.5f + 0.5f * MathF.Sin(clock * 0.09f + i);
-        hot.Add((PanelRect(i), () => Click((m, me) => { m.Panel = k; if (Slots[k] is { On: true, Cpu: 0 } && k != me) return; if (k == me && Slots[me].Ready) { Slots[me].Ready = false; m.Target = me; m.Zone = Zone.Grid; m.Cell = CellOf(Slots[me].Fighter); return; } m.Zone = Zone.Panels; PressPanel(m, me); })));
-        if (on.Count > 0) Slab(r.Grow(8), Overlay.Palette[on[0]].Lightened(0.35f * pulse));
+        var on = marks.Where(m => m.Value.Zone == Zone.Panels && m.Value.Panel == i).Select(m => m.Key == Host ? Host : SlotOf(m.Key)).OrderByDescending(x => x).ToList(); float pulse = 0.5f + 0.5f * MathF.Sin(clock * 0.09f + i);
+        hot.Add((PanelRect(i), () => ClickBox(k)));
+        if (on.Count > 0) Slab(r.Grow(8), on[0] == Host ? Colors.White with { A = 0.5f + 0.4f * pulse } : Overlay.Palette[on[0]].Lightened(0.35f * pulse));
         if (!s.On) { DrawEmpty(i, r, pulse); return; }
 
         string id = Shown(i); var f = Game.Data.Fighters[id]; var mine = Panel(i); var col = Lettering.Back(id); var fill = Lettering.Fill(id); var box = Shape(r); var mid = new Vector2(r.GetCenter().X, r.Position.Y + 165);
@@ -212,7 +212,7 @@ public sealed partial class Screens
         if (t is >= 3 and < 17) { float q = Ease((t - 3) / 6f), fade = 1 - Math.Clamp((t - 9) / 8f, 0, 1); var a = new Vector2(r.End.X + 60, r.Position.Y - 20); var b = a.Lerp(new(r.Position.X - 60, r.End.Y - 60), q); var n = (b - a).Orthogonal().Normalized() * 15 * fade; if (a.DistanceTo(b) > 5) DrawColoredPolygon([a, a.Lerp(b, 0.5f) + n, b, a.Lerp(b, 0.5f) - n], new(1, 1, 1, 0.95f)); }
         if (t is >= 0 and < 12) Slab(r, new Color(1, 1, 1, 0.24f * (1 - t / 12f)));
 
-        DrawBio(id, r, r.End.Y - 74);
+        if (s.Open) DrawCall(i, r, pulse); else DrawBio(id, r, r.End.Y - 74);
         // Their name lands on the bottom of the box
         var foot = new Rect2(r.Position.X, r.End.Y - 74, r.Size.X, 74); DrawPolygon([Lean(r, r.Position.X, foot.Position.Y), Lean(r, r.End.X, foot.Position.Y), Lean(r, r.End.X, r.End.Y), Lean(r, r.Position.X, r.End.Y)], [mine.Darkened(0.5f) with { A = 0.80f }, mine.Darkened(0.5f) with { A = 0.80f }, mine.Darkened(0.72f), mine.Darkened(0.72f)]);
         if (t is < 0 or >= 10)
@@ -220,21 +220,26 @@ public sealed partial class Screens
             float land = t is >= 0 and < 17 ? 1 + 2.2f * (1 - (t - 10) / 7f) : t is >= 17 and < 26 ? 1 - 0.10f * MathF.Sin((t - 17) / 9f * MathF.PI) : 1; float room = r.Size.X - 40;
             Zoomed(new(r.GetCenter().X - 5, foot.Position.Y + 38), land, s.Ready ? -0.03f : 0, () => Lettering.Name(this, id, f.Name, new(-room / 2, s.Ready ? 7 : 4), s.Ready ? 52 : 40, HorizontalAlignment.Center, room, 0.34f));
         }
-        if (!s.Ready) Text(Body, new(r.Position.X + 6, r.End.Y - 9), "choosing" + new string('.', 1 + clock / 20 % 3), 16, Gold, HorizontalAlignment.Center, r.Size.X - 60, 5);
+        if (!s.Ready && !s.Open) Text(Body, new(r.Position.X + 6, r.End.Y - 9), "choosing" + new string('.', 1 + clock / 20 % 3), 16, Gold, HorizontalAlignment.Center, r.Size.X - 60, 5);
         Badge(new(r.End.X - 146, r.Position.Y + 34, 138, 34), f.Class);
 
         // Who it is
         var tag = new Rect2(r.Position + new Vector2(22, -14), new(s.Cpu > 0 ? 96 : 78, 48)); Slab(tag.Grow(3), Colors.White); Slab(tag, mine, mine.Darkened(0.25f)); Text(Bold, tag.Position + new Vector2(0, 37), s.Cpu > 0 ? "CPU" : $"P{i + 1}", 34, Colors.White, HorizontalAlignment.Center, tag.Size.X);
-        if (s.Ready && t > 26) { float q = Pop((t - 26) / 10f); var ok = new Rect2(r.End.X - 122, r.Position.Y - 12, 118, 34); Zoomed(ok.GetCenter(), q, 0.05f, () => { var b = new Rect2(-59, -17, 118, 34); Slab(b, Gold); Text(Bold, new(-59, 9), "READY", 24, Colors.White, HorizontalAlignment.Center, 118); }); }
+        if (s.Ready && !s.Open && t > 26) { float q = Pop((t - 26) / 10f); var ok = new Rect2(r.End.X - 122, r.Position.Y - 12, 118, 34); Zoomed(ok.GetCenter(), q, 0.05f, () => { var b = new Rect2(-59, -17, 118, 34); Slab(b, Gold); Text(Bold, new(-59, 9), "READY", 24, Colors.White, HorizontalAlignment.Center, 118); }); }
         var at0 = r.Position + new Vector2(14, 0);
-        if (s.Cpu == 0) { Text(Body, at0 + new Vector2(8, 58), Controls.DeviceName(s.Device), 15, Colors.White, HorizontalAlignment.Left, 150, 5); DrawName(i, new(at0 + new Vector2(-8, -14), r.Size)); }
+        if (s.Cpu == 0)
+        {
+            Text(Body, at0 + new Vector2(8, 58), s.Open ? "Nobody yet" : Controls.DeviceName(s.Device), 15, s.Open ? Gold : Colors.White, HorizontalAlignment.Left, 150, 5); DrawName(i, new(at0 + new Vector2(-8, -14), r.Size));
+            if (!InTournament && !s.Open) Button(new(at0 + new Vector2(6, 134), new(128, 32)), "Change controls", () => LetGo(k), null, 14);
+            if (s.Open) { Button(new(at0 + new Vector2(6, 118), new(128, 32)), "Make computer", () => { SetKind(k, 3); Point(k); }, null, 14); Button(new(at0 + new Vector2(6, 156), new(94, 32)), "Remove", () => Empty(k), null, 16); }
+        }
         else
         {
             Text(Body, at0 + new Vector2(8, 60), $"Level {s.Cpu}", 20, Colors.White); if (InTournament) Text(Bold, at0 + new Vector2(8, 90), s.Name, 20, Colors.White);
             if (!InTournament)
             {
                 Button(new(at0 + new Vector2(6, 72), new(44, 36)), "-", () => s.Cpu = Math.Max(1, s.Cpu - 1)); Button(new(at0 + new Vector2(56, 72), new(44, 36)), "+", () => s.Cpu = Math.Min(9, s.Cpu + 1));
-                Button(new(at0 + new Vector2(2, 160), new(94, 32)), "Remove", () => { foreach (var m in marks.Values) if (m.Target == k) { m.Target = SlotOf(marks.First(x => x.Value == m).Key); m.Zone = Zone.Panels; } Clear(s); }, null, 16);
+                Button(new(at0 + new Vector2(6, 118), new(128, 32)), "Make person", () => { SetKind(k, 0); Point(k); }, null, 14); Button(new(at0 + new Vector2(6, 156), new(94, 32)), "Remove", () => Empty(k), null, 16);
             }
         }
         if (Models.HasOther(id)) { Button(new(r.End.X - 154, r.Position.Y + 76, 146, 34), s.Alt ? "Look: stump" : "Look: main", () => OtherLook(k), mine.Darkened(0.35f), 16); if (s.Cpu == 0 || !s.Ready) Text(Body, new(r.End.X - 154, r.Position.Y + 128), "Shield: other look", 14, Colors.White, HorizontalAlignment.Center, 146, 5); }
@@ -253,11 +258,31 @@ public sealed partial class Screens
         if (nth < waiting.Count)
         {
             var c = new Color("3a7fd8"); Slab(r.Grow(3), c.Lightened(0.4f * pulse) with { A = 0.6f + 0.4f * pulse }); Slab(r, c.Darkened(0.72f), c.Darkened(0.45f)); float at = (clock * 2.4f) % (r.Size.X + 200) - 100; Strip(r, at, at + 50, new(1, 1, 1, 0.02f), new(1, 1, 1, 0.12f)); DrawPad(new(r.GetCenter().X, r.Position.Y + 128 + 5 * MathF.Sin(clock * 0.08f)), 1 + 0.05f * pulse, c.Lightened(0.55f));
-            string who = Controls.DeviceName(waiting[nth]); Text(Bold, new(x, r.Position.Y + 236), who, Lettering.Fit(Bold, who, 28, w - 30), Colors.White, HorizontalAlignment.Center, w); Text(Body, new(x, r.Position.Y + 266), "is connected", 18, Faint, HorizontalAlignment.Center, w, 5); Text(Bold, new(x, r.Position.Y + 312), "Press A to join", Lettering.Fit(Bold, "Press A to join", 26, w - 30), Gold with { A = 0.55f + 0.45f * pulse }, HorizontalAlignment.Center, w);
+            string who = Controls.DeviceName(waiting[nth]); Text(Bold, new(x, r.Position.Y + 236), who, Lettering.Fit(Bold, who, 28, w - 30), Colors.White, HorizontalAlignment.Center, w); Text(Body, new(x, r.Position.Y + 266), "is connected", 18, Faint, HorizontalAlignment.Center, w, 5); Text(Bold, new(x, r.Position.Y + 312), "Press A to join", Lettering.Fit(Bold, "Press A to join", 26, w - 30), Gold with { A = 0.55f + 0.45f * pulse }, HorizontalAlignment.Center, w); Kinds(i, new(x + 8, r.End.Y - 46, w - 16, 36), true);
             return;
         }
         Slab(r, new Color(0.10f, 0.08f, 0.17f, 0.62f), new Color(0.06f, 0.05f, 0.10f, 0.72f)); Text(Bold, new(x, r.Position.Y + 160), "+", 92, Faint with { A = 0.35f + 0.25f * pulse }, HorizontalAlignment.Center, w);
-        string[] lines = ["Attack or A", "to join", "", "Or pick this box", "for a computer", "player"]; for (int q = 0; q < lines.Length; q++) Text(Body, new(x, r.Position.Y + 212 + q * 23), lines[q], q < 2 ? 20 : 17, q < 2 ? Colors.White : Faint, HorizontalAlignment.Center, w, 5);
+        Kinds(i, new(x + 12, r.Position.Y + 186, w - 24, 104), false);
+        string[] lines = ["Or just press", JoinKeys]; for (int q = 0; q < lines.Length; q++) Text(Body, new(x, r.Position.Y + 320 + q * 23), lines[q], Lettering.Fit(Body, lines[q], 18, w - 20), q == 1 ? Colors.White : Faint, HorizontalAlignment.Center, w, 5);
+    }
+
+    /// Who should fill an empty box: a person or a computer player.
+    void Kinds(int i, Rect2 r, bool across)
+    {
+        int lit = marks.Values.FirstOrDefault(m => m.Zone == Zone.Panels && m.Panel == i)?.Kind ?? -1;
+        for (int q = 0; q < 2; q++)
+        {
+            int k = q; var b = across ? new Rect2(r.Position.X + q * (r.Size.X + 6) / 2, r.Position.Y, (r.Size.X - 6) / 2, r.Size.Y) : new Rect2(r.Position.X, r.Position.Y + q * (r.Size.Y + 8) / 2, r.Size.X, (r.Size.Y - 8) / 2);
+            if (lit == q) Plate(b.Grow(4), Gold); string word = q == 0 ? "Person" : "Computer"; Button(b, word, () => Add(i, k == 1), lit == q ? new("e0602f") : null, Lettering.Fit(Bold, word, across ? 17 : 24, b.Size.X - 12));
+        }
+    }
+
+    /// On a person's box that nobody has taken: what to press, large enough to read from the sofa.
+    void DrawCall(int i, Rect2 r, float pulse)
+    {
+        bool next = i == FirstOpen; var b = new Rect2(r.Position.X, r.End.Y - 74 - 92, r.Size.X, 92); float w = r.Size.X - 36; var at = Lean(r, r.Position.X, b.GetCenter().Y).X + 14;
+        DrawPolygon([Lean(r, b.Position.X, b.Position.Y), Lean(r, b.End.X, b.Position.Y), Lean(r, b.End.X, b.End.Y), Lean(r, b.Position.X, b.End.Y)], [.. Enumerable.Repeat(next ? new Color("e0602f").Lerp(new("b8341f"), pulse) : new Color(0.04f, 0.03f, 0.08f, 0.8f), 4)]);
+        string top = next ? $"Player {i + 1}, press" : "Then the next person", low = next ? JoinKeys : "presses attack"; if (next) Text(Body, new(at, b.Position.Y + 84), JoinWho, Lettering.Fit(Body, JoinWho, 18, w), Colors.White, HorizontalAlignment.Center, w, 5); Text(Bold, new(at, b.Position.Y + (next ? 27 : 34)), top, Lettering.Fit(Bold, top, 24, w), Colors.White, HorizontalAlignment.Center, w); Text(Bold, new(at, b.Position.Y + (next ? 62 : 74)), low, Lettering.Fit(Bold, low, 36, w), next ? Gold : Colors.White, HorizontalAlignment.Center, w);
     }
 
     /// A game controller, drawn by hand.
