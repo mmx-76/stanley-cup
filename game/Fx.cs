@@ -67,19 +67,7 @@ public sealed partial class Fx : Node3D
             var p = new Vector3(e.Pos.X, e.Pos.Y, 0.5f);
             switch (e.Type)
             {
-                case Ev.Hit:
-                {
-                    float s = 0.35f + e.Value * 0.055f;
-                    Add(p, default, Vector3.One * s * 0.38f, 5, new(1, 1, 0.85f, 0.85f), 0.7f);
-                    int n = 5 + (int)(e.Value * 0.6f);
-                    for (int i = 0; i < n; i++)
-                    {
-                        float a = i * 360f / n + R(-12, 12); float ra = Mathf.DegToRad(a);
-                        var d = new Vector3(MathF.Cos(ra), MathF.Sin(ra), 0);
-                        Add(p + d * s * 0.5f, d * (6 + e.Value * 0.7f), new(s * R(0.4f, 0.75f), 0.045f + s * 0.04f, 0.03f), R(9, 15), i % 2 == 0 ? new(1, 0.85f, 0.25f) : new(1, 0.5f, 0.2f), 0, 0.86f, new(0, 0, a));
-                    }
-                    break;
-                }
+                case Ev.Hit: HitFlash(w, e); break;
                 case Ev.Launched when e.Value > 20:
                     for (int i = 0; i < 6; i++) Add(p, new(R(-3, 3), R(-1, 3), 0), Vector3.One * R(0.12f, 0.25f), 20, new(1, 1, 1, 0.8f));
                     break;
@@ -119,7 +107,7 @@ public sealed partial class Fx : Node3D
                 Add(new(f.Pos.X, f.Pos.Y + 1, -0.35f), new(R(-0.6f, 0.6f), R(-0.6f, 0.6f), 0), Vector3.One * s, 26, Overlay.SideOf(f) with { A = 0.8f });
             }
         }
-        TickBlasts();
+        TickBlasts(); TickFlashes();
         for (int i = live.Count - 1; i >= 0; i--)
         {
             var b = live[i];
@@ -253,5 +241,5 @@ public sealed partial class Fx : Node3D
     public List<Color> Colours = [];     // each fighter's own effect colour
     Color Own(int i) => i >= 0 && i < Colours.Count ? Colours[i] : Colors.White;
 
-    public void Clear() { ClearExtras(); foreach (var n in models.Values) n.QueueFree(); models.Clear(); foreach (var b in live) { b.Node.Visible = false; (b.Soft ? clouds : spare).Push(b); } live.Clear(); }
+    public void Clear() { ClearExtras(); while (flashes.Count > 0) Drop(flashes[0]); foreach (var n in models.Values) n.QueueFree(); models.Clear(); foreach (var b in live) { b.Node.Visible = false; (b.Soft ? clouds : spare).Push(b); } live.Clear(); }
 }

@@ -3,10 +3,10 @@ using StanleyCup.Core;
 
 namespace StanleyCup;
 
-/// Light attacks as painted strokes in each fighter's own way. The strokes are laid along the real hit areas, so what you see is what hits.
+/// Light attacks as painted strokes in each fighter's own way. The trail itself is in Trails.cs; here are the loose pieces that fly off it.
 public sealed partial class FighterView
 {
-    ImmediateMesh strokes = null!, bits = null!; readonly List<(float at, Vector3 grip, Vector3 tip)>[] trail = [[], []]; readonly List<Label3D> letters = []; bool spinning; float spinWidth; int warm = 6, letterCount, bitCount, strokeCount;
+    ImmediateMesh strokes = null!, bits = null!; readonly List<Label3D> letters = []; bool spinning; float spinWidth; int warm = 6, letterCount, bitCount, strokeCount;
     public static bool HasStrikes(string name) => StageView.Studio && Paints.ContainsKey(name);
     public bool Strikes => HasStrikes(F.Def.Name);
 
@@ -22,7 +22,7 @@ public sealed partial class FighterView
     /// A strip of paint along any line. grow is how much of it has been drawn, gone how far it has faded, way how the paint behaves and shade which of the three colours it is.
     void Paint(Func<float, Vector3> line, Func<float, float> width, float grow, float gone, float seed, int way, float shade, int n = 26)
     {
-        if (gone >= 0.995f) return; if (strokeCount++ == 0) strokes.SurfaceBegin(Mesh.PrimitiveType.Triangles);
+        if (gone >= 0.995f || warm <= 0) return; if (strokeCount++ == 0) strokes.SurfaceBegin(Mesh.PrimitiveType.Triangles);
         var tint = new Color(seed % 1, way / 8f, shade, 1 - gone); Vector3 a0 = default, b0 = default; float u0 = 0; var side = Vector3.Up;
         for (int i = 0; i <= n; i++)
         {
@@ -45,15 +45,6 @@ public sealed partial class FighterView
     {
         strokes.ClearSurfaces(); bits.ClearSurfaces(); bitCount = strokeCount = letterCount = 0; float face = F.Facing;
         bool on = F.State == State.Attack && F.Move is { Charge: null } mv && mv.Swooshes.Count > 0 && mv.Hits.Count > 0;
-        // Where Tom's blades have just been
-        if (F.Def.Name == "Perfect Tom") for (int s = 0; s < 2; s++)
-        {
-            var t = trail[s]; var j = R.J[10 + s]; float now = clock + k; if (!on || F.MoveFrame < F.Move!.Startup - 1) { t.Clear(); continue; }
-            var g = GlobalTransform.AffineInverse() * j.GlobalTransform; if (F.Hitstop == 0 || t.Count == 0) t.Add((now, g * new Vector3(0, -0.16f, 0), g * new Vector3(0, -0.56f, 0))); t.RemoveAll(q => now - q.at > 5.5f); if (t.Count < 4) continue;
-            float length = 0; for (int i = 1; i < t.Count; i++) length += t[i].tip.DistanceTo(t[i - 1].tip); if (length < 0.35f) continue; if (strokeCount++ == 0) strokes.SurfaceBegin(Mesh.PrimitiveType.Triangles);
-            void Put(int i, int v) { float u = i / (t.Count - 1f); strokes.SurfaceSetColor(new(0.3f + s * 0.2f, 0, 0, 0.35f + 0.55f * u)); strokes.SurfaceSetUV(new(u, v)); strokes.SurfaceAddVertex(v == 0 ? t[i].tip : t[i].grip.Lerp(t[i].tip, 0.35f)); }
-            for (int i = 1; i < t.Count; i++) { Put(i - 1, 0); Put(i - 1, 1); Put(i, 0); Put(i, 0); Put(i - 1, 1); Put(i, 1); }
-        }
         if (on)
         {
             var m = F.Move!; float f = F.MoveFrame - m.Startup + (F.Hitstop > 0 ? 0 : k - 1); int n = 0;

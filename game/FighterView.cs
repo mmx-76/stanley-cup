@@ -87,19 +87,19 @@ public sealed partial class FighterView : Node3D
         swooshMesh = new ImmediateMesh();
         var m = Mats.Flat(new(1, 1, 1, 0.9f)); m.VertexColorUseAsAlbedo = true;
         swoosh = new MeshInstance3D { Mesh = swooshMesh, MaterialOverride = m, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-        AddChild(swoosh); MakeStrikes();
+        AddChild(swoosh); MakeTrails(); MakeStrikes();
     }
 
     // ---------------------------------------------------------------- one fight frame
 
     static float EaseOut(float t) => 1 - (1 - t) * (1 - t);
 
-    Pose MovePose(MoveDef m)
+    Pose MovePose(MoveDef m, float? moment = null)
     {
         var p = book.Move(m.Id); if (F.Facing < 0 && p?.Left is { } turned) p = turned;
         var guard = F.Grounded ? book["guard"] : book["fall"];
         if (p == null) return guard;
-        int f = F.MoveFrame;
+        float f = moment ?? F.MoveFrame;
         int strikeAt = Math.Max(1, m.Startup - 2);
         if (f <= strikeAt)
         {
@@ -115,11 +115,11 @@ public sealed partial class FighterView : Node3D
             float past = f - strikeAt - 3;
             // Then it carries on a little past the end, so nothing stops dead
             var s = past <= 0 ? Pose.Lerp(p.Windup, p.Strike, (f - strikeAt) / 3f) : Pose.Past(p.Windup, p.Strike, 0.09f * EaseOut(MathF.Min(1, past / 5)));
-            float turnBy = Math.Clamp((f - strikeAt) / (float)(end - strikeAt), 0, 1);
+            float turnBy = Math.Clamp((f - strikeAt) / (end - strikeAt), 0, 1);
             s.Spin = p.Strike.Spin * turnBy; s.Flip = p.Strike.Flip * turnBy;
             return s;
         }
-        float r = (f - end) / (float)Math.Max(1, m.Recovery);
+        float r = (f - end) / Math.Max(1, m.Recovery);
         var done = Pose.Past(p.Windup, p.Strike, 0.09f * EaseOut(Math.Clamp((end - strikeAt - 3) / 5f, 0, 1))); done.Spin = done.Flip = 0;
         var rec = p.Recover; 
         return r < 0.45f ? Pose.Lerp(done, rec, EaseOut(r / 0.45f)) : Pose.Lerp(rec, guard, (r - 0.45f) / 0.55f);
@@ -289,6 +289,7 @@ public sealed partial class FighterView : Node3D
         Position = new(at.X + shake, at.Y, 0);
         var p = k >= 1 ? cur : Pose.Lerp(last, cur, k);
         float sq = Mathf.Lerp(lastSquash, squash, k);
+        if (attack && m!.Hits.Count > 0) TrailsOf(m);      // worked out once for each move, before the model is posed for real
 
         R.Show(p, F.Grounded || F.State is State.LedgeClimb); R.Climb(Won);
         float roll = F.Tumbling ? Mathf.Lerp(lastTumble, tumbleSpin, k) : 0;
@@ -550,36 +551,7 @@ public sealed partial class FighterView : Node3D
 
     void DrawSwoosh(float k)
     {
-        if (Strikes) { DrawStrikes(k); if (F.Move?.Charge == null) return; }
-        if (F.State != State.Attack || F.Move is not { } m || m.Swooshes.Count == 0) return;
-        float f = F.MoveFrame - m.Startup + (F.Hitstop > 0 ? 0 : k - 1);
-        int length = Math.Max(3, m.Active);
-        if (f <= 0 || f > length + 5) return;
-        float grow = Math.Clamp((f + 1.2f) / 3, 0, 1);
-        if (m.Active > 8) grow = Math.Clamp(f / m.Active, 0, 1);
-        float fade = f <= length ? 1 : 1 - (f - length) / 5f;
-        bool big = m.Charge != null;
-        var tint = F.Zone is { } z && F.ChargeFrames >= F.Move!.Charge!.Zones[0].Until ? new Color(z.Colour) : big ? new Color(1, 0.55f, 0.1f) : R.Swoosh;
-        float wide = F.Zone?.Size ?? 1;
-        foreach (var s in m.Swooshes)
-        {
-            const int N = 26;
-            swooshMesh.SurfaceBegin(Mesh.PrimitiveType.TriangleStrip);
-            float tail = f <= length ? 0 : (f - length) / 5f * 0.6f;
-            for (int i = 0; i <= N; i++)
-            {
-                float u = i / (float)N;
-                float ang = Mathf.DegToRad(Mathf.Lerp(s.FromAngle, s.ToAngle, Mathf.Lerp(tail, grow, u)));
-                float w = MathF.Sin(MathF.PI * MathF.Pow(u, 1.7f)) * s.R * wide * 0.36f + 0.01f;
-                foreach (float r in new[] { s.R * wide, s.R * wide - w })
-                {
-                    // White at the cutting edge, strong colour on the inside
-                    var c = r == s.R * wide ? Colors.White : tint; c.A = MathF.Sqrt(u) * 0.95f * fade;
-                    swooshMesh.SurfaceSetColor(c);
-                    swooshMesh.SurfaceAddVertex(new((s.X + MathF.Cos(ang) * r) * F.Facing, s.Y + MathF.Sin(ang) * r, 0.45f));
-                }
-            }
-            swooshMesh.SurfaceEnd();
-        }
+        if (Strikes) DrawStrikes(k);
+        DrawTrails(k);
     }
 }

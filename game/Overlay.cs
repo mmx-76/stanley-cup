@@ -94,7 +94,6 @@ public sealed partial class Overlay : Control
         var w = Game.World;
         if (w == null || Game.Mode == Mode.Menu || Game.Screens.HideHud) return;
         if (Game.Finisher.Wash > 0) DrawRect(new(Vector2.Zero, Size), Game.Finisher.Colour.Lightened(0.35f) with { A = Game.Finisher.Wash });
-        if (Game.Prefs.HitFlash && !Game.ShowBoxes) DrawFlashes(w);
         if (Game.ShowBoxes) DrawBoxes(w);
         bool alone = Game.Finisher.Bars > 0.4f;      // nothing but the two of them on the last hit
         if (!alone || Game.Finisher.Age < 16) Pops?.Draw(this, P, Size);
@@ -242,31 +241,6 @@ public sealed partial class Overlay : Control
     }
 
     static StyleBoxFlat Panel(Color c) => new() { BgColor = new(0.10f, 0.08f, 0.14f, 0.82f), BorderColor = c, BorderWidthLeft = 8, CornerRadiusTopLeft = 14, CornerRadiusBottomLeft = 14, CornerRadiusBottomRight = 14, CornerRadiusTopRight = 14 };
-
-    static bool Light(string id) => id.StartsWith("jab") || id.StartsWith("tilt_") || id.StartsWith("air_") || id is "dash_attack" or "ledge_attack" or "getup_attack";
-
-    /// Lights up exactly where a light attack hits: bright on the frame each hit starts, then fading while it lasts. A move that hits three times flashes three times.
-    void DrawFlashes(World w)
-    {
-        foreach (var f in w.Fighters)
-        {
-            if (f.State != State.Attack || f.Move is not { } m || !Light(m.Id) || FighterView.HasStrikes(f.Def.Name)) continue;
-            int t = f.MoveFrame - m.Startup - 1; const int after = 4;
-            foreach (var h in m.Hits)
-            {
-                if (h.Effect is "wind" or "grab" || t < h.From || t > h.To + after) continue;
-                float a = t > h.To ? 0.22f * (1 - (t - h.To) / (after + 1f)) : MathF.Max(0.26f, 0.85f - (t - h.From) * 0.12f);
-                Glow(Fighter.Shape(h, f.Pos, f.Facing), a);
-            }
-        }
-    }
-
-    void Glow(in Capsule c, float a)
-    {
-        Vector2 p = P(c.A), q = P(c.B); float r = (P(c.A + new System.Numerics.Vector2(c.R, 0)) - p).Length(), ang = p.DistanceTo(q) < 0.5f ? 0 : (q - p).Angle(); const int N = 14; var ring = new Vector2[N * 2 + 2];
-        for (int i = 0; i <= N; i++) { float u = MathF.PI * i / N; ring[i] = q + Vector2.FromAngle(ang - MathF.PI / 2 + u) * r; ring[N + 1 + i] = p + Vector2.FromAngle(ang + MathF.PI / 2 + u) * r; }
-        DrawColoredPolygon(ring, new(1, 1, 1, a * 0.62f)); DrawPolyline([.. ring, ring[0]], new(1, 1, 1, MathF.Min(1, a * 1.25f)), 3.5f, true);
-    }
 
     void Shape(in Capsule c, Color col)
     {

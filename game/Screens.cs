@@ -207,7 +207,6 @@ public sealed partial class Screens : Control
             new("Smooth motion", () => OnOff(s.SmoothMotion), null, _ => Game.ToggleSmooth(), "Draws in-between frames on a fast monitor. The fight itself always runs at 60."),
             new("Right stick", () => s.StickTilts ? "Tilts" : "Smashes", null, _ => { s.StickTilts = !s.StickTilts; Game.SaveSettings(); }, "What the right stick does on a controller. A saved player can have their own choice, under Players."),
             new("Direction pad", () => s.PadEmotes ? "Emotes" : "Moves", null, _ => { s.PadEmotes = !s.PadEmotes; Game.SaveSettings(); Game.Keys.PadEmotes = s.PadEmotes; }, "In a fight: four emotes, or moving like the left stick. On the keyboard, 1 to 4 and 7 to 0 do the emotes."),
-            new("Light attack flash", () => OnOff(s.HitFlash), null, _ => { s.HitFlash = !s.HitFlash; Game.SaveSettings(); }, "Lights up the exact area a light attack hits, once for every hit"),
             new("Lighting", () => s.FullLighting ? "Full" : "Simple", null, _ => Game.ToggleLighting(), "Simple turns off glow, soft corners and the blurred distance, for a slower computer"),
             new("Feel", () => Game.Feel.Name, null, d => { var ids = Game.Data.Feels.Keys.OrderBy(x => x).ToList(); int i = ids.FindIndex(k => Game.Data.Feels[k].Name == Game.Feel.Name); Game.PickFeel(ids[(i + d + ids.Count) % ids.Count]); }, "Make your own in the practice yard with F2"),
             new("Done", null, Back, null),

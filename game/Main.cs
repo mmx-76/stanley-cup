@@ -29,7 +29,6 @@ public sealed class Settings
     public bool FullLighting { get; set; } = true;
     public bool PadEmotes { get; set; } = true;      // the direction pad does emotes in a fight; off, it moves like the left stick
     public bool StickTilts { get; set; }             // the right stick does tilts instead of smashes
-    public bool HitFlash { get; set; } = true;       // light attacks light up the area they hit
     public float Volume { get; set; } = 0.8f;
     public float Music { get; set; } = 0.6f;
     public bool Timed { get; set; }

@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "intro" => Intros(), "blast" => Blasts(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "intro" => Intros(), "blast" => Blasts(), "hits" => Hits(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -350,18 +350,20 @@ public sealed partial class SelfTest : Node
     /// Every light attack of some fighters in the new look, caught just after it lands: strikes:cal,glug. One sheet each.
     IEnumerable<int> StrikeSheets(string who)
     {
-        StageView.Studio = true; string[] slots = ["jab1", "jab2", "jab3", "dash_attack", "tilt_side", "tilt_up", "tilt_down", "air_neutral", "air_forward", "air_back", "air_up", "air_down", "ledge_attack", "getup_attack"];
+        StageView.Studio = true; string[] slots = ["jab1", "jab2", "jab3", "dash_attack", "tilt_side", "tilt_up", "tilt_down", "air_neutral", "air_forward", "air_back", "air_up", "air_down", "ledge_attack", "getup_attack", "smash_side", "smash_up", "smash_down", "special_neutral", "special_side", "special_up", "special_down"];
+        bool oldLook = who.StartsWith("old+"); if (oldLook) { StageView.Studio = false; who = who[4..]; } bool boxes = who.StartsWith("box+"); if (boxes) who = who[4..];
         foreach (var id in who.Split(','))
         {
-            var cells = new List<Image>(); Game.PracticeStage = "village_fete"; Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, 9, 40); Game.Ui.Hide(); Game.Overlay.Hide(); Game.World.PlatformsOn = false; Game.CloseUp = (new(0, 1.7f, 6.4f), new(0, 1.35f, 0)); yield return 30; var f = Game.World.Fighters[0]; int want = 0;
+            var cells = new List<Image>(); Game.PracticeStage = "village_fete"; Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, 9, 40); Game.Ui.Hide(); if (!boxes) Game.Overlay.Hide(); Game.World.PlatformsOn = false; Game.CloseUp = (new(0, 1.7f, 7.4f), new(0, 1.35f, 0)); yield return 30; var f = Game.World.Fighters[0]; int want = 0;
             foreach (var slot in slots.Where(f.Def.Moves.ContainsKey))
             {
                 var m = f.Def.Moves[slot]; f.Set(State.Idle); f.Place(new(0, 0), 1); Game.World.Fighters[1].Place(new(9, 0), -1); yield return 8; if (slot.StartsWith("air")) { f.Place(new(0, 0.5f), 1); f.Grounded = false; f.Set(State.Air); f.Vel = new(0, 4); }
-                f.StartMove(m); for (int g = 0; g < 90 && f.Move == m && f.MoveFrame < m.Startup + 2; g++) yield return 1; want++;
+                f.StartMove(m); int first = m.Hits.Count > 0 ? m.Hits[0].From : 0; for (int g = 0; g < 150 && f.Move == m && f.MoveFrame < m.Startup + first + 2; g++) yield return 1; want++; if (boxes) Game.ShowBoxes = true;
+                foreach (var (tr, hi) in f.Move == m ? Game.Views[0].TrailNow.Zip(m.Hits) : []) if (tr.R > 0) { float hit = MathF.Max(tr.A.Dot(tr.Along), tr.B.Dot(tr.Along)) + tr.R, drawn = tr.Points.Count > 0 ? tr.Points.Max(p => p.o.Dot(tr.Along)) : hit; string what = $"{id} {slot}: {tr.Kind}, {tr.Limb}, drawn to {drawn:0.00}, hits to {hit:0.00}"; if (MathF.Abs(drawn - hit) > 0.12f) Check(false, what); else Say(what); }
                 RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight(); var r = im.GetRegion(new((im.GetWidth() - h * 5 / 4) / 2, 0, h * 5 / 4, h)); r.Resize(600, 480); cells.Add(r); }), (uint)ConnectFlags.OneShot); yield return 2;
-                for (int g = 0; g < 60 && f.Move == m; g++) yield return 1;
+                for (int g = 0; g < 60 && f.Move == m; g++) yield return 1; Game.ShowBoxes = false; Game.World.Entities.Clear();
             }
-            Check(cells.Count == want, $"{id}: {want} light attacks drawn"); var sheet = Image.CreateEmpty(600 * 5, 480 * 3, false, cells[0].GetFormat()); for (int i = 0; i < cells.Count; i++) sheet.BlitRect(cells[i], new(0, 0, 600, 480), new(i % 5 * 600, i / 5 * 480)); sheet.SavePng(Path.Combine(OutDir, $"strikes_{id}.png")); shots++;
+            Check(cells.Count == want, $"{id}: {want} attacks drawn"); var sheet = Image.CreateEmpty(600 * 5, 480 * 5, false, cells[0].GetFormat()); for (int i = 0; i < cells.Count; i++) sheet.BlitRect(cells[i], new(0, 0, 600, 480), new(i % 5 * 600, i / 5 * 480)); sheet.SavePng(Path.Combine(OutDir, $"strikes_{id}.png")); shots++;
         }
         Game.CloseUp = null; Game.PracticeStage = "practice_yard";
     }
@@ -942,6 +944,21 @@ public sealed partial class SelfTest : Node
     }
 
     /// The KO blast from every side, with four fighters, on each stage.
+    /// The flash where a hit lands: small for a jab, big for a smash, on the spot, and soon gone.
+    IEnumerable<int> Hits()
+    {
+        Game.PracticeStage = "village_fete"; float before = 0;
+        foreach (var (id, slot, gap) in new[] { ("perfect_tom", "jab1", 1.2f), ("cal", "tilt_side", 1.5f), ("luc", "smash_side", 1.9f), ("mr_pog", "air_forward", 1.3f) })
+        {
+            Yard(id, "ajay", 0, gap, 20); Game.Practice.Mode = DummyMode.Stand; Game.World.PlatformsOn = false; Game.CloseUp = (new(0.8f, 1.5f, 6.0f), new(0.8f, 1.25f, 0)); yield return 30; var f = Game.World.Fighters[0]; var t = Game.World.Fighters[1];
+            f.Place(new(0, 0), 1); t.Place(new(gap, 0), -1); yield return 5; if (slot.StartsWith("air")) { f.Place(new(0, 0.7f), 1); f.Grounded = false; f.Set(State.Air); f.Vel = new(0, 3); }
+            f.StartMove(f.Def.Moves[slot]); int g = 0; while (Game.Fx.Flashes == 0 && g++ < 90) yield return 1; Check(Game.Fx.Flashes > 0, $"{id} {slot}: a flash where it lands"); if (Game.Fx.Flashes == 0) continue;
+            float off = MathF.Abs(Game.Fx.FlashAt.X - t.Pos.X); Check(off < 0.9f, $"{id} {slot}: it is on them, {off:0.00} away"); Say($"size {Game.Fx.FlashSize:0.00}"); if (slot == "jab1") before = Game.Fx.FlashSize; if (slot == "smash_side") Check(Game.Fx.FlashSize > before * 1.9f, "a smash flashes more than twice as big as a jab");
+            foreach (int at in new[] { 2, 3, 5 }) { yield return at; Shot($"hits_{id}_{slot}_{at}"); } yield return 14; Check(Game.Fx.Flashes == 0, $"{id} {slot}: gone within {24 / 60f:0.0} s");
+        }
+        Game.CloseUp = null; Game.PracticeStage = "practice_yard";
+    }
+
     IEnumerable<int> Blasts()
     {
         foreach (var stage in Main.StageIds.Take(3))
