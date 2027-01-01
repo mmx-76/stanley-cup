@@ -23,6 +23,7 @@ func _ready():
 			var hh = who.find_child(h, true, false); if hh: hh.visible = not shot.get("bare", false)
 		var frames = int(shot.get("frames", 1)); if shot.get("cut", false): trails.clear()
 		if shot.has("at"): player.seek(shot.at, true)
+		if shot.get("rest", false): player.stop(); skel.reset_bone_poses(); hide_hands(shot)
 		for f in frames:
 			if not shot.has("at"): player.advance(1.0 / plan.fps)
 			var t = float(f) / max(1, frames - 1); t = t * t * (3 - 2 * t); var look = v3(shot.look).lerp(v3(shot.get("look2", shot.look)), t); var hip = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("pelvis")).origin; if shot.get("waist", false): look.y = hip.y + 0.08
@@ -36,6 +37,9 @@ func _ready():
 			if frames == 1: for q in 3: await RenderingServer.frame_post_draw
 			view.get_texture().get_image().save_jpg(a[2] + "/%05d.jpg" % n, 0.96); n += 1
 	print("frames ", n); get_tree().quit()
+func hide_hands(_s):
+	for h in ["held_l", "held_r"]:
+		var hh = who.find_child(h, true, false); if hh: hh.visible = false
 func v3(a): return Vector3(a[0], a[1], a[2])
 func trail(on):
 	# The path of the blade over the last few frames
@@ -60,8 +64,8 @@ func paint(m, i):
 	if n.begins_with("hair") and not String(old.resource_name).contains("locks"): var h = ShaderMaterial.new(); h.shader = load("res://hair.gdshader"); h.set_shader_parameter("locks", old.albedo_texture); m.set_surface_override_material(i, h); return
 	if old is BaseMaterial3D:
 		old.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		if n.begins_with("hair"): old.vertex_color_use_as_albedo = true; old.roughness = 0.52; old.metallic_specular = 0.35; old.rim_enabled = true; old.rim = 0.25; old.rim_tint = 0.7; old.normal_scale = 0.5
-		elif n.begins_with("skin"): old.subsurf_scatter_enabled = true; old.subsurf_scatter_strength = 0.14; old.subsurf_scatter_skin_mode = true; old.rim_enabled = false; old.normal_scale = 0.8; old.roughness = 1.0
+		if n.begins_with("hair"): old.vertex_color_use_as_albedo = true; old.roughness = 0.6; old.metallic_specular = 0.28; old.rim_enabled = true; old.rim = 0.15; old.rim_tint = 0.8; old.normal_scale = 0.5
+		elif n.begins_with("skin"): old.subsurf_scatter_enabled = true; old.subsurf_scatter_strength = 0.10; old.subsurf_scatter_skin_mode = true; old.rim_enabled = false; old.normal_scale = 0.8; old.roughness = 1.0
 		elif n.begins_with("eyes"): old.roughness = 0.08; old.metallic_specular = 0.6; old.clearcoat_enabled = true; old.clearcoat = 1.0; old.clearcoat_roughness = 0.03
 		elif n.begins_with("eyeb") or n.begins_with("eyel"): old.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS; m.cast_shadow = 0
 		elif n.begins_with("held"): old.vertex_color_use_as_albedo = true; old.metallic = 0.75; old.roughness = 0.28

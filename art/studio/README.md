@@ -32,9 +32,15 @@ files there, and run from there in Git Bash.
 
 ## The look max asked for (1 January 2027)
 
-A character from a polished fighting game, not a copy of a real person: still clearly the friend, but with slightly bolder
-shapes, clean surfaces and more detail in the costume. In `people.py`:
+Anime-like, for every friend: mostly flat, smooth faces with no detail but a small clear nose, a thin mouth and large clean
+eyes; solid pointed locks of hair; a simple top half; clothes may keep real material detail. Real jeans shape and realistic
+legs were liked. Still clearly the friend, through hair, colouring, brows, face shape and outfit. In `people.py`:
 
+- `anime` turns the drawn face on (`anime.py`). The head keeps its own outline from the photo; then eyes, nose, mouth and brows
+  are redrawn from a few sizes in metres: `eye_w`, `eye_h`, `eye_out`, `eye_down`, `iris_r`, `lash`, `brow_w`, `brow_t`, `brow_z`, `brow_tilt`,
+  `nose_h`, `nose_w`, `nose_lift`, `mouth_w`, `mouth_at`, `jaw`, `short`, `cheek`, `tuck`, and the colours. Skin, eyes and mouth are painted,
+  nothing comes from the photo or a skin picture. Blink, shout, hurt, strain, worn and smile still work.
+- `bash head.sh <name>` builds and shows the head from the front, three-quarter, side and back, with its expressions.
 - `caricature` exaggerates what makes the face theirs, `head_size` the head, `shape` adds muscle and bolder features.
 - `clean` paints the skin smoother. `browshape` sets how strong the brows are (`brows.py`).
 - `hair` with a `lock` function gives solid, tapered locks (`hair.locks`); with `zone` alone it gives thin strands.
@@ -69,6 +75,6 @@ game. The Bandai Namco motion set is non-commercial, so it is not used. Mixamo n
 
 ## Still to do before the first one goes in the game
 
-- Bring 164,000 triangles (60,000 of them hair) and 26 MB down (about 60,000 and 2K textures), then measure four fighters at 2560x1440.
+- Bring 149,000 triangles (31,000 of them hair) and 26 MB down (about 60,000 and 2K textures), then measure four fighters at 2560x1440.
 - Load a `Skeleton3D` fighter in the game: named clips, same face shape names, and the old 12 joints kept as real nodes
   on the matching bones, so that hits, held things and effects still work.

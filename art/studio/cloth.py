@@ -31,7 +31,7 @@ def islands(o):
 def smooth(x, a, b): t = np.clip((np.asarray(x) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def check(u, v):
     """Buffalo check woven from red and near-black yarn, with a thin pale line. u and v in metres."""
-    s = 0.064; f = lambda q: (smooth(np.abs(((q / s) % 2) - 1), 0.47, 0.53)); a, b = f(u), f(v); tw = ((u + v) / 0.0075) % 1 > 0.5; yarn = np.where(tw, a, b); dark = 0.5 * (a + b) + (tw - 0.5) * 0.02 * (np.abs(a - b) > 0.5)
+    s = 0.088; f = lambda q: (smooth(np.abs(((q / s) % 2) - 1), 0.47, 0.53)); a, b = f(u), f(v); tw = ((u + v) / 0.0075) % 1 > 0.5; yarn = np.where(tw, a, b); dark = 0.5 * (a + b) + (tw - 0.5) * 0.02 * (np.abs(a - b) > 0.5)
     red = np.array([0.58, 0.040, 0.035]); black = np.array([0.045, 0.035, 0.04]); c = red * (1 - dark[..., None]) + black * dark[..., None]; line = np.maximum(np.exp(-((((u / s) % 2) - 1.0) / 0.035) ** 2), np.exp(-((((v / s) % 2) - 1.0) / 0.035) ** 2)) * 0.28; return c * (1 - line[..., None]) + np.array([0.80, 0.68, 0.50]) * line[..., None]
 def recolour(o, arm, out, size=2048):
     me = o.data; n = len(me.vertices); co = coords(o); loop = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", loop); isl = islands(o); cen = np.array([co[list(p.vertices)].mean(0) for p in me.polygons]); hip = arm.data.bones["pelvis"].head_local.z

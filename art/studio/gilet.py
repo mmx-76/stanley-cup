@@ -53,14 +53,14 @@ def make(co, tri, W, names, neck, hip, cy, arms):
     for t in tri: a = root(t[0]); par[root(t[1])] = a; par[root(t[2])] = root(a)
     r = [root(i) for i in range(len(co))]; best = max(set(r), key=r.count); ok = [i for i in range(len(co)) if r[i] == best]; at = {v: i for i, v in enumerate(ok)}; tri = [tuple(at[i] for i in t) for t in tri if t[0] in at]; co, W = co[ok], W[ok]
     W = W[:, :-1]; rim = np.zeros(len(co), bool); rim[[i for e in edges(tri) for i in e]] = True
-    flat = smooth(co, tri, 22, ~rim); E = edges(tri); nb = {}
+    flat = smooth(co, tri, 60, ~rim); E = edges(tri); nb = {}
     for a, b in E: nb.setdefault(a, []).append(b); nb.setdefault(b, []).append(a)
     two = np.array([i for i, n in nb.items() if len(n) == 2]); na = np.array([nb[i] for i in two])
     for _ in range(40): q = flat.copy(); q[two] = flat[two] * 0.5 + (flat[na[:, 0]] + flat[na[:, 1]]) * 0.25; flat = smooth(q, tri, 2, ~rim)
-    N = smooth(normals(flat, tri), tri, 3); N /= np.linalg.norm(N, axis=1, keepdims=True); zz = (flat[:, 2] - hip) / 0.055; puff = np.abs(np.sin(np.pi * zz)) ** 0.55
+    N = smooth(normals(flat, tri), tri, 3); N /= np.linalg.norm(N, axis=1, keepdims=True); zz = (flat[:, 2] - hip) / 0.085; puff = np.abs(np.sin(np.pi * zz)) ** 0.55
     far = np.ones(len(co)) * 1.0; far[rim] = 0; far = smooth(np.repeat(far[:, None], 3, 1), tri, 3)[:, 0]
-    gap = smooth(np.repeat(np.clip(((co - flat) * N).sum(1), 0, 0.02)[:, None], 3, 1), tri, 6)[:, :1]; out = flat + N * gap + N * (0.009 + 0.0125 * puff * far)[:, None]; inn = flat + N * gap * 0.5 + N * 0.001; n = len(co)
-    F = list(tri) + [(a + n, c + n, b + n) for a, b, c in tri] + [(b, a, a + n, b + n) for a, b in E]; col = np.concatenate([0.28 + 0.72 * puff, np.full(n, 0.4)])
+    gap = smooth(np.repeat(np.clip(((co - flat) * N).sum(1), 0, 0.02)[:, None], 3, 1), tri, 6)[:, :1]; out = flat + N * gap + N * (0.009 + 0.0045 * puff * far)[:, None]; inn = flat + N * gap * 0.5 + N * 0.001; n = len(co)
+    F = list(tri) + [(a + n, c + n, b + n) for a, b, c in tri] + [(b, a, a + n, b + n) for a, b in E]; col = np.concatenate([0.72 + 0.28 * puff, np.full(n, 0.4)])
     parts = [("gilet_body", np.concatenate([out, inn]), F, np.concatenate([W, W]), np.array([0.098, 0.105, 0.045]) * col[:, None])]
     P, FF, WW = [], [], []     # a corded edge all the way round
     for l in rims(out, tri):
