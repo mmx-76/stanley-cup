@@ -238,3 +238,8 @@ Choices made without asking, all easy to change.
 - Alex's side air (Tomahawk) reaches out with the ball in the hand. The hit was moved with the arm by a few centimetres.
 - Heads are now shaped from MakeHuman's base body and shape files (CC0). `art/human.py` needs them in `tools/makehuman/files`, outside Git. The finished models in `models` are in Git, so the game builds without them.
 - Ajay's curls are shorter and rounder, because max said the wolf cut is not Ajay's. So far only the new look has them.
+
+## M21: the Night Dockyard in small pieces
+- max asked for more realistic stages, "using smaller shapes to make it less blocky or different styles or applications to the stages". The Night Dockyard is the sample, in the new look only. Platforms, edges and the crane hook are where they were.
+- Everything is made in code. Nothing was downloaded for it, and the names on containers are made up.
+- The home screen keeps its old dockyard, because max likes it.
