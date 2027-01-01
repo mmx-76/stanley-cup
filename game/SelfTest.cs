@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "intro" => Intros(), "blast" => Blasts(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -809,8 +809,8 @@ public sealed partial class SelfTest : Node
         // A rivalry, with one of them using their own keys
         var (max, sam) = (Game.Records.Players[0], Game.Records.Players[1]); int met = Game.Records.Between(max.Id, sam.Id).matches; max.Controls = Game.Keys.Shared(); max.Controls["keyboard1"]["jump"] = ["Q"]; max.Cups = 1;
         for (int i = met; i < 7; i++) foreach (var x in Quick(i % 3 == 0 ? 0 : 1)) yield return x;
-        Check(Game.Records.Between(max.Id, sam.Id).matches == 7, "seven meetings between two players"); Pair(); Game.StartMatch("village_fete"); yield return 60;
-        Check(Game.Overlay.Rivals == (0, 1) && Game.Match!.Frame < 0, "old rivals get an introduction"); Shot("night_8_rivals"); for (int g = 0; g < 500 && Game.Match!.Phase == Phase.Countdown; g++) yield return 1;
+        Check(Game.Records.Between(max.Id, sam.Id).matches == 7, "seven meetings between two players"); Pair(); Game.Intro = true; Game.StartMatch("village_fete"); yield return 60;
+        Check(Game.Overlay.Rivals == (0, 1) && Game.Match!.Frame < 0, "old rivals get an introduction"); Shot("night_8_rivals"); Game.Intro = false; for (int g = 0; g < 500 && Game.Match!.Phase == Phase.Countdown; g++) yield return 1;
         Send(Key.F, true); yield return 8; Check(Game.World.Fighters[0].Grounded, "the shared jump key does nothing for somebody with their own"); Send(Key.F, false); Send(Key.Q, true); yield return 8; Check(!Game.World.Fighters[0].Grounded, "their own key jumps"); Send(Key.Q, false); yield return 3;
         Game.SaveRecords(); Game.ToMenu(); Game.Screens.Go(Page.Players); yield return 2; foreach (var x in Tap(Key.S)) yield return x; yield return 3; Shot("night_9_records"); yield return 3;
         // Bigger brackets, played by computer players
@@ -915,6 +915,56 @@ public sealed partial class SelfTest : Node
 
     // ---------------------------------------------------------------- speed: four computer players for twenty seconds
 
+    /// The versus screen and the countdown, for two, three and four, then every fighter on the versus screen.
+    IEnumerable<int> Intros()
+    {
+        string[] cast = ["cal", "ajay", "james", "zogggy"]; Game.Intro = true; Game.Prefs.Lives = 3;
+        foreach (int n in new[] { 2, 3, 4 })
+        {
+            for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = i < n; s.Cpu = 3; s.Fighter = cast[i]; }
+            var clock = System.Diagnostics.Stopwatch.StartNew(); Game.StartMatch(n == 3 ? "village_fete" : "night_dockyard"); Say($"{n}: the versus screen was up in {clock.ElapsedMilliseconds} ms"); long most = 0; int early = 0; while (Game.Loading) { early++; clock.Restart(); yield return 1; most = Math.Max(most, clock.ElapsedMilliseconds); } Say($"{n}: the match was made ready behind it in {most} ms"); Check(Game.Versus.Showing, $"{n}: the versus screen shows");
+            var danced = new HashSet<int>(); int shown = 0; float far = 0;
+            while (Game.Match!.Phase == Phase.Countdown)
+            {
+                int f = Game.Match.Frame; if (Game.Versus.Showing) shown++; for (int i = 0; i < n; i++) if (Game.Views[i].Emoting) { danced.Add(i); Check(f > 170 ? false : true, "nobody dances late"); }
+                if (f is -192 or -186 or -100 or -26 || f > 0 && f % 20 == 10 || f == 179) Shot($"intro_{n}_{(f < 0 ? "a" : "b")}{Math.Abs(f):000}"); yield return 1;
+            }
+            Check(early + shown is > 165 and < 190, $"{n}: shown for {early + shown} steps"); Check(danced.Count == n, $"{n}: everyone danced"); Check(Enumerable.Range(0, n).All(i => !Game.Views[i].Emoting), "all in their stance for GO!");
+            far = Game.Cam.Position.Z; foreach (int at in new[] { 3, 9, 12, 6, 6, 8 }) { yield return at; if (at == 3) { Check(MathF.Abs(Game.Cam.Position.Z - far) < 1.2f, $"{n}: the view is back by GO! {far:0.0} {Game.Cam.Position.Z:0.0}"); } Shot($"intro_{n}_go{Game.Match.Frame:00}"); } yield return 20; Check(!Game.Overlay.Big.Busy, "GO! is gone");
+        }
+        for (int k = 0; k < Main.Roster.Length; k += 4)
+        {
+            for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Fighter = Main.Roster[k + i]; } Game.StartMatch("night_dockyard"); while (Game.Loading) yield return 1; yield return 50; Shot($"intro_all_{k / 4}"); yield return 2;
+            Send(Key.Enter, true); yield return 2; Send(Key.Enter, false); yield return 16; Check(!Game.Versus.Showing, "a press goes straight on"); yield return 5;
+        }
+        Game.Intro = false; Game.ToMenu(); yield return 5;
+    }
+
+    /// The KO blast from every side, with four fighters, on each stage.
+    IEnumerable<int> Blasts()
+    {
+        foreach (var stage in Main.StageIds.Take(3))
+        {
+            for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 1; s.Fighter = new[] { "cal", "ajay", "foxy", "alex" }[i]; }
+            Game.Prefs.Lives = 5; Game.StartMatch(stage); while (Game.Match!.Phase == Phase.Countdown) yield return 1; yield return 60;
+            int who = 0; var st = Game.World.Stage;
+            foreach (var (side, x, y, vx, vy) in new[] { ("right", st.BlastRight - 0.5f, 3f, 40f, 0f), ("bottom", st.Left - 3, st.BlastBottom + 1, 0f, -40f), ("left", st.BlastLeft + 0.5f, 5f, -40f, 0f), ("top", 3f, st.BlastTop - 1.2f, 0f, 60f) })
+            {
+                var f = Game.World.Fighters[who++]; f.Place(new(x, y), 1); f.Grounded = false; f.Set(State.Hitstun); f.Hitstun = 90; f.Vel = new(vx, vy); f.Launch = new(vx, vy); int g = 0; while (Game.Fx.Blasting == 0 && g++ < 30) yield return 1;
+                Check(Game.Fx.Blasting > 0, $"{stage}: a blast at the {side}"); foreach (int at in new[] { 3, 5, 8, 14, 15 }) { yield return at; if (Game.Fx.Blasting > 0) Shot($"blast_{stage}_{side}_{at:00}"); } Check(Game.Overlay.Reminding, "everyone's lives are shown");
+                yield return 75; Check(Game.Fx.Blasting == 0 && !Game.Overlay.Reminding, $"{stage}: and it is over");
+            }
+        }
+        // One on one, with few lives and with nine
+        foreach (int lives in new[] { 3, 9 })
+        {
+            for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = i < 2; s.Cpu = 1; s.Fighter = i == 0 ? "cal" : "ajay"; }
+            Game.Prefs.Lives = lives; Game.StartMatch("night_dockyard"); while (Game.Match!.Phase == Phase.Countdown) yield return 1; yield return 30; var st = Game.World.Stage;
+            var f = Game.World.Fighters[1]; f.Place(new(st.Right + 2, st.BlastBottom + 1), 1); f.Grounded = false; f.Set(State.Hitstun); f.Vel = f.Launch = new(0, -40); int g = 0; while (Game.Fx.Blasting == 0 && g++ < 30) yield return 1;
+            foreach (int at in new[] { 8, 12, 20, 40 }) { yield return at; Shot($"stocks_{lives}_{at:00}"); } yield return 60; Check(!Game.Overlay.Reminding, "the reminder goes away");
+        }
+    }
+
     /// The fighters' panels: all twenty, with few lives, many lives, high damage and one fighter out.
     IEnumerable<int> Panels()
     {
@@ -939,6 +989,10 @@ public sealed partial class SelfTest : Node
             Game.StartMatch(st); yield return 200; frames.Clear(); yield return 600; Report(st + ", locked to 60", true);
             Game.ToggleSmooth(); yield return 20; frames.Clear(); yield return 240; Report(st + ", smooth motion", false); Game.ToggleSmooth(); yield return 5;
         }
+        // The busiest moments: the versus screen, the countdown with GO!, and two blasts at once
+        Game.Intro = true; Game.StartMatch("night_dockyard"); while (Game.Loading) yield return 1; yield return 8; frames.Clear(); while (Game.Versus.Showing) yield return 1; Report("the versus screen", true);
+        frames.Clear(); while (Game.Match!.Phase == Phase.Countdown) yield return 1; yield return 70; Report("the countdown and GO!", true); Game.Intro = false; frames.Clear();
+        for (int i = 0; i < 2; i++) { var f = Game.World.Fighters[i]; f.Place(new(Game.World.Stage.BlastRight - 0.4f, 2 + 2 * i), 1); f.Grounded = false; f.Set(State.Hitstun); f.Hitstun = 90; f.Vel = new(30, 0); } yield return 90; Report("two blasts at once", true);
     }
 
     /// The rebuilt look with four players, which must hold 60 like everything else.

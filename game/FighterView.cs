@@ -23,6 +23,8 @@ public sealed partial class FighterView : Node3D
     /// Only for show: it changes nothing in the fight, and anything the fighter does or suffers ends it.
     public void Emote(Dance d) { if (F.State != State.Idle || F.Hitstop > 0 || Won || Lost) return; emote = d; emoted = 0; blendFrom = cur; blend = 9; }
     public bool Emoting => emote != null;
+    /// Stops a dance and goes back to their normal stance.
+    public void Calm() { if (emote == null) return; emote = null; blendFrom = cur; blend = 9; }
     public bool Won, Lost;       // poses for the end of a match
 
     Pose cur = null!, last = null!, blendFrom = null!;

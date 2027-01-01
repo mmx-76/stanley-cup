@@ -71,7 +71,9 @@ public sealed partial class Main : Node3D
     public event Action? FeelChanged;
 
     StageView? stage;
-    Fx fx = null!;
+    /// Shows the versus screen before a match. The self-tests go straight to the countdown unless they ask for it.
+    public bool Intro; public Versus Versus = null!;
+    Fx fx = null!; public Fx Fx => fx;
     public Finisher Finisher = null!;
     public Ui Ui = null!;
     public Overlay Overlay = null!;
@@ -123,11 +125,12 @@ public sealed partial class Main : Node3D
         // Slightly darker corners draw the eye to the fight
         var corners = new ColorRect { Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/vignette.gdshader") }, MouseFilter = Control.MouseFilterEnum.Ignore }; layer.AddChild(corners); corners.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(Overlay = new Overlay { Game = this });
+        layer.AddChild(Versus = new Versus { Game = this });
         layer.AddChild(Screens = new Screens { Game = this });
         layer.AddChild(Ui = new Ui { Game = this });
         Input.JoyConnectionChanged += PadChanged;
         if (t >= 0) AddChild(test = new SelfTest { Game = this, OutDir = t + 1 < args.Length ? args[t + 1] : SaveDir, Part = t + 2 < args.Length ? args[t + 2] : "all" });
-        ToMenu();
+        Intro = test == null; ToMenu();
         if (test?.Part != "faces") Models.WarmUp(Slots.Select(s => s.Fighter).Concat(Roster));
         if (saveNote != "") Ui.Toast(saveNote, 600);
     }
@@ -284,7 +287,7 @@ public sealed partial class Main : Node3D
         if (stage == null || stage.Id != stageId || stage.Def != World.Stage || stage.Home != (Mode == Mode.Menu)) { stage?.QueueFree(); AddChild(stage = new StageView { Home = Mode == Mode.Menu }); stage.Build(stageId, World.Stage); stage.Quality(Prefs.FullLighting); }
         StageId = stageId;
         foreach (var v in Views) v.QueueFree();
-        Views.Clear(); fx.Clear(); Finisher.Stop(); koFrames = endHold = 0;
+        Views.Clear(); fx.Clear(); Finisher.Stop(); dancing = -1; if (loading == null) Versus.End(); koFrames = endHold = 0;
         for (int i = 0; i < 4; i++) Overlay.Side[i] = teams && i < slots.Length ? Overlay.Palette[slots[i].Team] : SideColours(slots)[i];
         for (int i = 0; i < slots.Length; i++)
         {
@@ -301,12 +304,25 @@ public sealed partial class Main : Node3D
 
     public void StartMatch(string stageId)
     {
+        if (!Intro) { Load(stageId); return; }
+        // The versus screen comes first and the match is made ready behind it, once it has stopped moving
+        var who = Slots.Where(s => s.On).ToArray(); Paused = false; loading = stageId; loadIn = Versus.Settled; GiveControls(who);
+        for (int i = 0; i < 4; i++) Overlay.Side[i] = Prefs.Teams && !Screens.InTournament && i < who.Length ? Overlay.Palette[who[i].Team] : SideColours(who)[i];
+        Overlay.Rivals = Records.BiggestRivalry(who.Select(s => s.Cpu == 0 ? s.Who : null).ToArray());
+        Screens.Go(Page.None); Keys.Clear(); Ui.Refresh(); Versus.Begin(who, Rules()); if (Overlay.Rivals != null) Sfx.Play("cheer", -4, 0);
+    }
+
+    string? loading; int loadIn;
+    /// The versus screen is up and the match behind it isn't there yet.
+    public bool Loading => loading != null;
+
+    void Load(string stageId)
+    {
         Mode = Mode.Fight; Paused = false;
         Begin(Slots.Where(s => s.On).ToArray(), Rules(), stageId, test != null ? 12345 : rng.Next());
         GiveControls(Playing);
-        // Old rivals get an introduction before the countdown
         Overlay.Rivals = Records.BiggestRivalry(Playing.Select(s => s.Cpu == 0 ? s.Who : null).ToArray());
-        if (Overlay.Rivals != null) { Match!.Frame = -Overlay.IntroFrames; Sfx.Play("cheer", -4, 0); Sfx.Play("dazzle", -6, 0); }
+        if (Versus.Showing) Match!.Frame = -Versus.Steps + Versus.Settled;
         Screens.Go(Page.None); Keys.Clear(); Ui.Refresh();
     }
 
@@ -448,6 +464,8 @@ public sealed partial class Main : Node3D
         { Slots[0].Loose = false; if (Slots[0].Device != first.Device) { Slots[0].Device = first.Device; GiveControls(Playing); } }
         if (Ui.Blocking) { if (nav.Any(n => n.Device < 0 && n.Kind == Nav.Back)) Ui.ToggleKeyTester(); }
         else if (Screens.Page != Page.None) foreach (var n in nav) Screens.Press(n);
+        else if (loading != null) { Versus.Tick(); if (--loadIn <= 0) { Load(loading); loading = null; } Keys.EndFrame(); Overlay.Clock++; test?.Tick(); return; }
+        else if (Versus.Showing && nav.Count > 0) { if (Match!.Frame > -Versus.Steps + 24 && Match.Frame < -Versus.Lead - 14) Match.Frame = -Versus.Lead - 14; }
         else if (nav.Any(n => n.Device < 0 && n.Kind == Nav.Back || n.Device >= 2 && n.Kind == Nav.Start)) Screens.Go(Page.Pause);
 
         bool run = Mode == Mode.Menu ? Screens.Demo : Screens.Page == Page.None && !Ui.Blocking && (!Paused || stepOnce);
@@ -494,7 +512,7 @@ public sealed partial class Main : Node3D
         }
         ShowStep();
         if (Mode != Mode.Menu) Sfx.OnEvents(World);
-        Overlay.Tick(World);
+        Overlay.Tick(World); Versus.Tick();
         // The finish screen follows soon after the last knockout; behind the menu the next fight simply begins
         if (Match is { Phase: Phase.Over } && Mode == Mode.Fight ? Match.Frame > 90 : Match is { Done: true }) { if (Mode == Mode.Menu) Demo(); else Screens.Finished(Match!); }
     }
@@ -504,7 +522,7 @@ public sealed partial class Main : Node3D
     {
         if (Match == null || Match.Phase != Phase.Over)
             for (int i = 0; i < Playing.Length && i < Views.Count; i++) if (Playing[i].Cpu == 0 && Keys.Emote(Playing[i].Device) is >= 0 and var emote) Views[i].Emote(Emotes(Playing[i].Fighter)[emote]);
-        foreach (var v in Views) v.Tick(World.Events);
+        DanceInTurn(); foreach (var v in Views) v.Tick(World.Events);
         fx.OnEvents(World); fx.Puffs(World, Views);
         foreach (var e in World.Events)
         {
@@ -521,6 +539,19 @@ public sealed partial class Main : Node3D
                 if (f.AboutToLeave(3) && Finisher.Ends(World, Match, f) && !Finisher.Shown(World, f))
                 { var go = f.Vel + f.Launch; Finisher.Start(World, new GameEvent(Ev.Finisher, f.Pos + new System.Numerics.Vector2(0, f.Def.Height / 2), f.Id, MathF.Atan2(go.Y, go.X), "late", f.LastHitBy), Match); shake = MathF.Max(shake, 0.3f); break; }
         if (World.Hazards && (World.HazardWarning > 0 || World.HazardOn) && World.Stage.Hazard?.Kind == "avalanche") shake = MathF.Max(shake, 0.09f);
+    }
+
+    /// How long the view stays with each fighter: a second, or three quarters of one with four.
+    int VisitLong => Playing.Length > 3 ? 45 : 60;
+    int Visited(int t) => Math.Clamp(t / VisitLong, 0, Playing.Length - 1);
+    /// The countdown, while the view is close to one fighter after another.
+    public bool Visiting => Mode == Mode.Fight && Match is { Phase: Phase.Countdown } m && m.Frame + Versus.Lead < VisitLong * Playing.Length;
+    int dancing = -1;
+    void DanceInTurn()
+    {
+        int now = Visiting && Match!.Frame + Versus.Lead >= 0 ? Visited(Match.Frame + Versus.Lead) : -1; if (now == dancing) return;
+        if (dancing >= 0 && dancing < Views.Count) Views[dancing].Calm();
+        if (now >= 0) Views[now].Emote(Dance(Playing[now].Fighter)); dancing = now;
     }
 
     void MoveCamera()
@@ -544,6 +575,13 @@ public sealed partial class Main : Node3D
         // The number panels cover the bottom of the picture, so the view sits a little low
         var want = new Vector3(mid.X * 0.9f, MathF.Max(mid.Y * 0.85f + 0.75f - height * 0.035f, -2.5f), dist);
         float speed = want.Z > camPos.Z ? 0.16f : 0.07f;
+        // Before the fight the view calls on everybody in turn while they dance, and is back in its place in time for GO!
+        if (Visiting)
+        {
+            int t = Match!.Frame + Versus.Lead, i = Visited(t); var v = World.Fighters[i]; const float near = 4.2f;
+            want = new Vector3(v.Pos.X, v.Pos.Y + 1.38f, near / (2 * MathF.Tan(Mathf.DegToRad(Cam.Fov / 2)))); speed = t <= 1 ? 1 : 0.24f;
+        }
+        else if (Match is { Phase: Phase.Countdown } && Mode == Mode.Fight) speed = 0.2f;
         if (koFrames > 0)
         {
             koFrames--;

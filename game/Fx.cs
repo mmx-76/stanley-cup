@@ -104,7 +104,7 @@ public sealed partial class Fx : Node3D
                 case Ev.ShieldBreak: for (int i = 0; i < 26; i++) { float a = i * MathF.Tau / 26; Add(p + new Vector3(0, 0.6f, 0), new(MathF.Cos(a) * R(5, 11), MathF.Sin(a) * R(5, 11), 0), new(0.16f, 0.09f, 0.03f), R(18, 32), new(0.6f, 0.9f, 1), 0, 0.92f, new(0, 0, Mathf.RadToDeg(a))); } break;
                 case Ev.Reflect: for (int i = 0; i < 10; i++) { float a = i * MathF.Tau / 10; Add(p, new(MathF.Cos(a) * 7, MathF.Sin(a) * 7, 0), Vector3.One * 0.08f, 12, new(1, 0.95f, 0.5f)); } break;
                 case Ev.Grab: case Ev.Ledge: Add(p, default, Vector3.One * 0.16f, 8, new(1, 1, 0.8f, 0.9f), 0.8f); break;
-                case Ev.Ko: KoBlast(e.Pos, w.Stage); break;
+                case Ev.Ko: KoBlast(e.Pos, w.Stage, Overlay.SideOf(w.Fighters[e.Fighter])); break;
                 case Ev.Item: ItemEvent(e, w); break;
             }
         }
@@ -119,6 +119,7 @@ public sealed partial class Fx : Node3D
                 Add(new(f.Pos.X, f.Pos.Y + 1, -0.35f), new(R(-0.6f, 0.6f), R(-0.6f, 0.6f), 0), Vector3.One * s, 26, Overlay.SideOf(f) with { A = 0.8f });
             }
         }
+        TickBlasts();
         for (int i = live.Count - 1; i >= 0; i--)
         {
             var b = live[i];
@@ -127,21 +128,6 @@ public sealed partial class Fx : Node3D
             b.Pos += b.Vel / 60; b.Vel *= b.Drag;
             Place(b);
         }
-    }
-
-    void KoBlast(System.Numerics.Vector2 p, StageDef s)
-    {
-        // A cone of light pointing back in from whichever edge they crossed
-        var dir = p.Y <= s.BlastBottom ? Vector3.Up : p.Y >= s.BlastTop ? Vector3.Down : p.X < 0 ? Vector3.Right : Vector3.Left;
-        var from = new Vector3(Math.Clamp(p.X, s.BlastLeft + 1, s.BlastRight - 1), Math.Clamp(p.Y, s.BlastBottom + 1, s.BlastTop - 1), 0);
-        var side = new Vector3(-dir.Y, dir.X, 0);
-        for (int i = 0; i < 70; i++)
-        {
-            float t = R(0, 1);
-            var c = rng.Next(3) switch { 0 => new Color(1, 0.95f, 0.6f), 1 => new Color(1, 0.55f, 0.25f), _ => new Color(1, 1, 1) };
-            Add(from + side * R(-0.6f, 0.6f), dir * R(8, 62) + side * R(-7, 7) * (1 - t * 0.5f), Vector3.One * R(0.2f, 0.75f), R(24, 48), c, 0, 0.92f);
-        }
-        for (int i = 0; i < 3; i++) Add(from + dir * i * 2, dir * 12, Vector3.One * (2.2f - i * 0.4f), 16 + i * 4, new(1, 1, 0.9f, 0.7f), 0.9f);
     }
 
     /// The steam, paint, snow and so on that a move throws off while it is out.

@@ -243,3 +243,10 @@ Choices made without asking, all easy to change.
 - max asked for more realistic stages, "using smaller shapes to make it less blocky or different styles or applications to the stages". The Night Dockyard is the sample, in the new look only. Platforms, edges and the crane hook are where they were.
 - Everything is made in code. Nothing was downloaded for it, and the names on containers are made up.
 - The home screen keeps its old dockyard, because max likes it.
+
+## M22: versus screen, countdown, KO blast, panels
+- max sent pictures of another game for the layout of these. Everything here is drawn by us: lettering, shapes, effects, portraits and the 20 small heads (art/icons.py).
+- The versus screen lasts about three seconds and the match is loaded behind it. The view visits each fighter for 1 second, or 0.75 with four; it starts a third of a second before "3" so it is back in time for GO!
+- The announcer is the male voice that comes with Windows (Microsoft George), made deep and rough by art/announcer.py. Nothing was downloaded. Replace it with a recorded person before any public release, because the licence for giving that voice out with a game has not been checked.
+- The stocks reminder is for stock matches only. The KO blast is drawn behind the fighters so it hides nobody.
+- The last hit of a match keeps its own slow effect; the blast follows when they leave the picture.

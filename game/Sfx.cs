@@ -16,6 +16,7 @@ public sealed partial class Sfx : Node
 
     public override void _Ready()
     {
+        foreach (var w in new[] { "3", "2", "1", "go" }) if (ResourceLoader.Exists($"res://sounds/announcer_{w}.wav")) bank["announcer_" + w] = GD.Load<AudioStreamWav>($"res://sounds/announcer_{w}.wav");
         for (int i = 0; i < 20; i++) { var p = new AudioStreamPlayer(); AddChild(p); players.Add(p); }
         var n = new Random(11);
         float Noise() => (float)n.NextDouble() * 2 - 1;

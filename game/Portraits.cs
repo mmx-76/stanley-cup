@@ -69,6 +69,15 @@ public sealed partial class Stand : SubViewport
         cam.Fov = 20; cam.LookAtFromPosition(new(0, y + 0.15f, d), new(0.02f, y, 0));
     }
 
+    bool hero;
+    /// In the middle of their strongest blow, seen from close by and a little below.
+    public void Hero(Main game, float aspect)
+    {
+        hero = true; var m = book!.Move("smash_side"); bool calm = Id is "cal" or "mr_pog" or "bonk";      // their strongest blow hides their faces
+        lift = (calm ? book["guard"] : m?.Strike ?? book["win"]).Copy(); if (calm) lift.Face = "shout"; lift.X = 0; cur = lift.Copy(); rig!.Turn.RotationDegrees = new(0, Id is "bonk" or "james" ? -88 : -66, 0);
+        float h = game.Data.Fighters[Id].Height, tallView = MathF.Max(h * 1.02f, 1.30f / aspect), y = h * 0.92f - 0.27f * tallView; cam.Fov = 34; float d = tallView / (2 * MathF.Tan(Mathf.DegToRad(17))); cam.LookAtFromPosition(new(0.15f, y - 0.30f, d), new(0.10f, y + 0.02f, 0));
+    }
+
     public void Draw(float dt)
     {
         if (rig == null || book == null) return;
@@ -88,7 +97,7 @@ public sealed partial class Stand : SubViewport
         cur = dances && steps > 0.3f ? p : StanleyCup.Pose.Lerp(cur, p, hit ? 0.5f : 0.2f);
         rig.Show(cur, true);
         if (dances) { rig.Turn.RotationDegrees = new(0, -78 + cur.Spin, 0); rig.Tip(cur.Flip, tall / 2 / rig.Size); }
-        foreach (var x in rig.Extras) x(new(time, dt, default, true, hit, wind, wind || hit ? "smash_side" : "", Core.State.Idle));
+        foreach (var x in rig.Extras) x(new(time, dt, default, true, hit || hero, wind, wind || hit || hero ? "smash_side" : "", Core.State.Idle));
     }
 }
 
