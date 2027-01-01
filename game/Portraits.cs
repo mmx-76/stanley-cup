@@ -75,7 +75,9 @@ public sealed partial class Stand : SubViewport
     {
         hero = true; var m = book!.Move("smash_side"); bool calm = Id is "cal" or "mr_pog" or "bonk";      // their strongest blow hides their faces
         lift = (calm ? book["guard"] : m?.Strike ?? book["win"]).Copy(); if (calm) lift.Face = "shout"; lift.X = 0; cur = lift.Copy(); rig!.Turn.RotationDegrees = new(0, Id is "bonk" or "james" ? -88 : -66, 0);
-        float h = game.Data.Fighters[Id].Height, tallView = MathF.Max(h * 1.02f, 1.30f / aspect), y = h * 0.92f - 0.27f * tallView; cam.Fov = 34; float d = tallView / (2 * MathF.Tan(Mathf.DegToRad(17))); cam.LookAtFromPosition(new(0.15f, y - 0.30f, d), new(0.10f, y + 0.02f, 0));
+        // Hats and big hair stand above the fighter's height, and arms, blades and bats reach out to the sides: both stay in the picture
+        float above = Id switch { "james" => 0.09f, "gog" => 0.12f, "arun" or "ajay" => 0.07f, "luc" or "kieran" or "alex" or "amelia" => 0.05f, _ => 0.02f }, across = Id switch { "gog" => 1.95f, "bonk" => 1.85f, "cal" or "perfect_tom" => 1.75f, "glug" or "mr_pog" => 1.7f, _ => 1.48f };
+        float h = game.Data.Fighters[Id].Height, tallView = MathF.Max(h * (1.16f + above + (Id switch { "glug" => 0.22f, "gog" => 0.14f, "bonk" => 0.12f, _ => 0 })), across / aspect), y = h * (0.92f + above) - 0.235f * tallView; cam.Fov = 34; float d = tallView / (2 * MathF.Tan(Mathf.DegToRad(17))); cam.LookAtFromPosition(new(0.15f, y - 0.30f, d), new(0.10f, y + 0.02f, 0));
     }
 
     public void Draw(float dt)

@@ -935,6 +935,7 @@ public sealed partial class SelfTest : Node
         for (int k = 0; k < Main.Roster.Length; k += 4)
         {
             for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Fighter = Main.Roster[k + i]; } Game.StartMatch("night_dockyard"); while (Game.Loading) yield return 1; yield return 50; Shot($"intro_all_{k / 4}"); yield return 2;
+            for (int pair = 0; pair < 2; pair++) { for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = i < 2; s.Fighter = Main.Roster[k + (i + 2 * pair) % 4]; } Game.StartMatch("night_dockyard"); while (Game.Loading) yield return 1; yield return 50; Shot($"intro_pair_{k / 2 + pair}"); yield return 2; }
             Send(Key.Enter, true); yield return 2; Send(Key.Enter, false); yield return 16; Check(!Game.Versus.Showing, "a press goes straight on"); yield return 5;
         }
         Game.Intro = false; Game.ToMenu(); yield return 5;

@@ -4,7 +4,7 @@ The `saves` folder from M21 has been copied in. Start **TRY THE NEW LOOK.bat**. 
 
 ## New
 
-- **Versus screen** before each match: everyone in their colour, with the time limit and stocks. Any button skips it.
+- **Versus screen** before each match: everyone in their colour, seen nearly head to toe, with the time limit and stocks. Any button skips it.
 - **Countdown**: the view visits each fighter while they dance, with a huge burning 3, 2, 1 and a deep announcer. GO! has lightning, then explodes.
 - **KO blast**: a huge beam from the edge a fighter left by, in their colour.
 - **Stocks left** shown across the middle after each KO.
