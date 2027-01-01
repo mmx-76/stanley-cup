@@ -1,0 +1,261 @@
+{
+  "name": "Kieran",
+  "class": "Nimble",
+  "weight": 88,
+  "speed": 109,
+  "damage": 94,
+  "fallSpeed": 103,
+  "jump": 106,
+  "height": 1.8,
+  "width": 0.42,
+  "timing": {"hitstopMax": 13},
+  "moves": {
+    "jab1": {
+      "name": "Point",
+      "startup": 4,
+      "active": 3,
+      "recovery": 12,
+      "next": "jab2",
+      "nextFrom": 9,
+      "hits": [{"x": 0.35, "y": 1.12, "x2": 0.9, "y2": 1.12, "r": 0.34, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
+      "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.0, "fromAngle": 50, "toAngle": -25}]
+    },
+    "jab2": {
+      "name": "Counterpoint",
+      "startup": 4,
+      "active": 3,
+      "recovery": 12,
+      "next": "jab3",
+      "nextFrom": 9,
+      "hits": [{"x": 0.35, "y": 1.12, "x2": 0.9, "y2": 1.12, "r": 0.34, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
+      "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.0, "fromAngle": -35, "toAngle": 45}]
+    },
+    "jab3": {
+      "name": "Rebuttal",
+      "startup": 6,
+      "active": 4,
+      "recovery": 19,
+      "hits": [{"x": 0.45, "y": 1.15, "x2": 1.15, "y2": 1.15, "r": 0.42, "damage": 4.2, "angle": 42, "base": 17, "growth": 0.22}],
+      "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.25, "fromAngle": 50, "toAngle": -25}]
+    },
+    "dash_attack": {
+      "name": "Opening Statement",
+      "startup": 8,
+      "active": 10,
+      "recovery": 17,
+      "motion": [{"from": 1, "to": 18, "vx": 10.5}],
+      "hits": [{"x": 0.2, "y": 0.9, "x2": 1.05, "y2": 0.95, "r": 0.42, "damage": 7.6, "angle": 50, "base": 17, "growth": 0.285}],
+      "swooshes": [{"x": 0.2, "y": 0.8, "r": 1.3, "fromAngle": 60, "toAngle": -20}]
+    },
+    "tilt_side": {
+      "name": "Point of Order",
+      "startup": 9,
+      "active": 4,
+      "recovery": 15,
+      "hits": [{"x": 0.4, "y": 1.1, "x2": 1.55, "y2": 1.1, "r": 0.38, "damage": 8.2, "angle": 38, "base": 13, "growth": 0.37}],
+      "swooshes": [{"x": 0.1, "y": 1.05, "r": 1.8, "fromAngle": 65, "toAngle": -35}]
+    },
+    "tilt_up": {
+      "name": "Raise the Issue",
+      "startup": 8,
+      "active": 4,
+      "recovery": 15,
+      "hits": [{"x": 0.1, "y": 1.9, "x2": 0.25, "y2": 2.5, "r": 0.44, "damage": 8, "angle": 90, "base": 16, "growth": 0.28}],
+      "swooshes": [{"x": 0, "y": 1.05, "r": 1.55, "fromAngle": -10, "toAngle": 150}]
+    },
+    "tilt_down": {
+      "name": "Undermine",
+      "startup": 8,
+      "active": 4,
+      "recovery": 14,
+      "hits": [{"x": 0.35, "y": 0.22, "x2": 1.25, "y2": 0.22, "r": 0.33, "damage": 7.4, "angle": 40, "base": 8, "growth": 0, "effect": "trip", "effectFrames": 30}],
+      "swooshes": [{"x": 0.1, "y": 0.4, "r": 1.4, "fromAngle": 25, "toAngle": -15}]
+    },
+    "smash_side": {
+      "name": "Closing Argument",
+      "startup": 21,
+      "active": 4,
+      "recovery": 30,
+      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "hits": [{"x": 0.65, "y": 1.1, "x2": 2.05, "y2": 1.1, "r": 0.58, "damage": 16.6, "angle": 38, "base": 9, "growth": 0.43}],
+      "swooshes": [{"x": 0.3, "y": 1.15, "r": 2.0, "fromAngle": 45, "toAngle": -45}]
+    },
+    "smash_up": {
+      "name": "Moral High Ground",
+      "startup": 21,
+      "active": 4,
+      "recovery": 29,
+      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "hits": [{"x": 0.15, "y": 2.15, "x2": 0.2, "y2": 2.85, "r": 0.55, "damage": 16, "angle": 88, "base": 9, "growth": 0.4}],
+      "swooshes": [{"x": 0.1, "y": 1.6, "r": 2.0, "fromAngle": 40, "toAngle": 140}]
+    },
+    "smash_down": {
+      "name": "Both Sides",
+      "startup": 21,
+      "active": 4,
+      "recovery": 29,
+      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "hits": [{"x": 0.4, "y": 0.45, "x2": 1.3, "y2": 0.45, "r": 0.45, "damage": 16.6, "angle": 35, "base": 8.8, "growth": 0.41, "away": true}, {"x": -0.4, "y": 0.45, "x2": -1.3, "y2": 0.45, "r": 0.45, "damage": 16.6, "angle": 35, "base": 8.8, "growth": 0.41, "away": true}],
+      "swooshes": [{"x": 0, "y": 0.4, "r": 1.6, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 1.6, "fromAngle": 130, "toAngle": 185}]
+    },
+    "air_neutral": {
+      "name": "Circular Argument",
+      "startup": 9,
+      "active": 12,
+      "recovery": 13,
+      "landLag": 7,
+      "hits": [{"x": -0.72, "y": 0.9, "x2": 0.72, "y2": 0.9, "r": 0.55, "damage": 5.8, "angle": 45, "base": 13, "growth": 0.31, "away": true}],
+      "swooshes": [{"x": 0, "y": 0.95, "r": 1.2, "fromAngle": 170, "toAngle": -150}]
+    },
+    "air_forward": {
+      "name": "Strong Point",
+      "startup": 9,
+      "active": 4,
+      "recovery": 16,
+      "landLag": 9,
+      "hits": [{"x": 0.5, "y": 1.15, "x2": 1.3, "y2": 1.1, "r": 0.44, "damage": 7.2, "angle": 45, "base": 13, "growth": 0.36}],
+      "swooshes": [{"x": 0.1, "y": 1.05, "r": 1.45, "fromAngle": 100, "toAngle": -45}]
+    },
+    "air_back": {
+      "name": "With Hindsight",
+      "startup": 9,
+      "active": 4,
+      "recovery": 16,
+      "landLag": 9,
+      "hits": [{"x": -0.45, "y": 1.1, "x2": -1.35, "y2": 1.1, "r": 0.43, "damage": 7.8, "angle": 142, "base": 13, "growth": 0.4}],
+      "swooshes": [{"x": -0.1, "y": 1.05, "r": 1.5, "fromAngle": 200, "toAngle": 165}]
+    },
+    "air_up": {
+      "name": "Over Your Head",
+      "startup": 9,
+      "active": 4,
+      "recovery": 14,
+      "landLag": 9,
+      "hits": [{"x": -0.5, "y": 2.2, "x2": 0.6, "y2": 2.25, "r": 0.48, "damage": 6.4, "angle": 80, "base": 16, "growth": 0.27}],
+      "swooshes": [{"x": 0, "y": 1.05, "r": 1.75, "fromAngle": 15, "toAngle": 160}]
+    },
+    "air_down": {
+      "name": "Case Closed",
+      "startup": 12,
+      "active": 14,
+      "recovery": 22,
+      "landLag": 16,
+      "through": true,
+      "hits": [{"x": 0, "y": 0.15, "x2": 0.04, "y2": -0.5, "r": 0.43, "damage": 8.6, "angle": 285, "base": 12, "growth": 0.3}],
+      "swooshes": [{"x": 0, "y": 0.3, "r": 1.1, "fromAngle": -50, "toAngle": -130}]
+    },
+    "grab": {
+      "name": "Hold That Thought",
+      "startup": 7,
+      "active": 3,
+      "recovery": 28,
+      "hits": [{"x": 0.4, "y": 1.05, "x2": 1.0, "y2": 1.05, "r": 0.34, "effect": "grab"}]
+    },
+    "pummel": {
+      "name": "Actually...",
+      "startup": 4,
+      "active": 2,
+      "recovery": 8,
+      "hits": [{"damage": 1.1}]
+    },
+    "throw_forward": {
+      "name": "Dismissed",
+      "startup": 7,
+      "active": 1,
+      "recovery": 18,
+      "holdX": 1.2,
+      "holdY": 0.4,
+      "hits": [{"damage": 7.8, "angle": 40, "base": 19, "growth": 0.208}]
+    },
+    "throw_back": {
+      "name": "Turn It Around",
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "holdX": -1.2,
+      "holdY": 0.6,
+      "hits": [{"damage": 7.8, "angle": 140, "base": 18, "growth": 0.267}]
+    },
+    "throw_up": {
+      "name": "Elevated Discourse",
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "holdX": 0.3,
+      "holdY": 1.7,
+      "hits": [{"damage": 8.9, "angle": 88, "base": 19, "growth": 0.192}]
+    },
+    "throw_down": {
+      "name": "Shut Down",
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "holdX": 0.94,
+      "holdY": 0.05,
+      "hits": [{"damage": 6.7, "angle": 70, "base": 19, "growth": 0.112}]
+    },
+    "special_neutral": {"name": "Loaded Question", "startup": 17, "active": 1, "recovery": 24, "spawn": "question"},
+    "special_side": {"name": "Straw Man", "startup": 18, "active": 1, "recovery": 24, "spawn": "straw_man"},
+    "special_up": {
+      "name": "Leap of Logic",
+      "startup": 9,
+      "active": 14,
+      "recovery": 18,
+      "landLag": 14,
+      "helpless": true,
+      "oncePerAir": true,
+      "motion": [{"from": 1, "to": 9, "vx": 0, "vy": 0}],
+      "aim": {"from": 10, "to": 23, "speed": 15.2, "tilt": 45},
+      "hits": [{"x": 0, "y": 0.5, "x2": 0.1, "y2": 1.4, "r": 0.5, "damage": 6, "angle": 70, "base": 18, "growth": 0.22}]
+    },
+    "special_down": {
+      "name": "Debate Chamber",
+      "startup": 21,
+      "active": 10,
+      "recovery": 27,
+      "hits": [{"x": -1.05, "y": 0.95, "x2": 1.05, "y2": 0.95, "r": 0.85, "damage": 9.6, "angle": 60, "base": 18, "growth": 0.25, "away": true}]
+    },
+    "ledge_attack": {
+      "name": "Late Entry",
+      "startup": 19,
+      "active": 4,
+      "recovery": 21,
+      "invincible": 23,
+      "hits": [{"x": 0.34, "y": 0.65, "x2": 1.35, "y2": 0.65, "r": 0.47, "damage": 8.4, "angle": 45, "base": 18, "growth": 0.14}],
+      "swooshes": [{"x": 0.1, "y": 0.7, "r": 1.6, "fromAngle": 60, "toAngle": -20}]
+    },
+    "getup_attack": {
+      "name": "I Object",
+      "startup": 19,
+      "active": 8,
+      "recovery": 23,
+      "invincible": 21,
+      "hits": [{"x": -1.25, "y": 0.32, "x2": 1.25, "y2": 0.32, "r": 0.41, "damage": 7.3, "angle": 45, "base": 18, "growth": 0.126, "away": true}],
+      "swooshes": [{"x": 0, "y": 0.35, "r": 1.5, "fromAngle": 180, "toAngle": -100}]
+    }
+  },
+  "projectiles": {
+    "question": {
+      "model": "question",
+      "x": 0.9,
+      "y": 1.15,
+      "speed": 6.6,
+      "aim": 20,
+      "gravity": false,
+      "seek": 2.2,
+      "life": 72,
+      "vanishOnHit": true,
+      "hit": {"x": 0, "y": 0, "r": 0.34, "damage": 6.4, "angle": 48, "base": 16, "growth": 0.19}
+    },
+    "straw_man": {
+      "model": "straw_man",
+      "x": 0.9,
+      "y": 0.02,
+      "speed": 6.2,
+      "gravity": false,
+      "life": 52,
+      "vanishOnHit": true,
+      "hit": {"x": 0, "y": 0.35, "x2": 0.05, "y2": 1.15, "r": 0.38, "damage": 7.6, "angle": 46, "base": 18, "growth": 0.22}
+    }
+  }
+}

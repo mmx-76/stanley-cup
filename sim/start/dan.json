@@ -1,0 +1,260 @@
+{
+  "name": "Dan",
+  "class": "Heavy",
+  "weight": 122,
+  "speed": 86,
+  "damage": 106,
+  "fallSpeed": 104,
+  "jump": 92,
+  "height": 1.92,
+  "width": 0.5,
+  "timing": {"hitstopMax": 15},
+  "moves": {
+    "jab1": {
+      "name": "Fend Off",
+      "startup": 6,
+      "active": 3,
+      "recovery": 12,
+      "next": "jab2",
+      "nextFrom": 10,
+      "hits": [{"x": 0.35, "y": 1.15, "x2": 0.85, "y2": 1.15, "r": 0.37, "damage": 3.5, "angle": 60, "base": 6, "growth": 0.02}],
+      "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.0, "fromAngle": 50, "toAngle": -25}]
+    },
+    "jab2": {
+      "name": "Other Arm",
+      "startup": 6,
+      "active": 3,
+      "recovery": 12,
+      "next": "jab3",
+      "nextFrom": 10,
+      "hits": [{"x": 0.35, "y": 1.15, "x2": 0.85, "y2": 1.15, "r": 0.37, "damage": 3.5, "angle": 60, "base": 6, "growth": 0.02}],
+      "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.0, "fromAngle": -35, "toAngle": 45}]
+    },
+    "jab3": {
+      "name": "Hand-Off",
+      "startup": 7,
+      "active": 4,
+      "recovery": 19,
+      "hits": [{"x": 0.45, "y": 1.15, "x2": 1.05, "y2": 1.15, "r": 0.46, "damage": 4.8, "angle": 42, "base": 17, "growth": 0.23}],
+      "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.25, "fromAngle": 50, "toAngle": -25}]
+    },
+    "dash_attack": {
+      "name": "Flying Tackle",
+      "startup": 10,
+      "active": 12,
+      "recovery": 19,
+      "motion": [{"from": 1, "to": 22, "vx": 9}],
+      "hits": [{"x": 0.2, "y": 0.45, "x2": 1.1, "y2": 0.45, "r": 0.44, "damage": 9.4, "angle": 50, "base": 17, "growth": 0.29}],
+      "swooshes": [{"x": 0.2, "y": 0.8, "r": 1.3, "fromAngle": 60, "toAngle": -20}]
+    },
+    "tilt_side": {
+      "name": "Gun Barrel",
+      "startup": 12,
+      "active": 4,
+      "recovery": 17,
+      "hits": [{"x": 0.4, "y": 1.05, "x2": 1.65, "y2": 1.05, "r": 0.43, "damage": 10.6, "angle": 38, "base": 13, "growth": 0.4}],
+      "swooshes": [{"x": 0.1, "y": 1.05, "r": 1.8, "fromAngle": 65, "toAngle": -35}]
+    },
+    "tilt_up": {
+      "name": "Hatch",
+      "startup": 12,
+      "active": 4,
+      "recovery": 15,
+      "hits": [{"x": -0.45, "y": 2.25, "x2": 0.65, "y2": 2.25, "r": 0.47, "damage": 10.2, "angle": 90, "base": 16, "growth": 0.29}, {"x": 0.65, "y": 1.0, "x2": 0.65, "y2": 1.95, "r": 0.45, "damage": 10.2, "angle": 90, "base": 16, "growth": 0.29}],
+      "swooshes": [{"x": 0, "y": 1.05, "r": 1.55, "fromAngle": -10, "toAngle": 150}]
+    },
+    "tilt_down": {
+      "name": "Grubber Kick",
+      "startup": 12,
+      "active": 4,
+      "recovery": 14,
+      "hits": [{"x": 0.35, "y": 0.22, "x2": 1.25, "y2": 0.22, "r": 0.34, "damage": 8.8, "angle": 40, "base": 8, "growth": 0, "effect": "trip", "effectFrames": 30}],
+      "swooshes": [{"x": 0.1, "y": 0.4, "r": 1.4, "fromAngle": 25, "toAngle": -15}]
+    },
+    "smash_side": {
+      "name": "Main Gun",
+      "startup": 23,
+      "active": 4,
+      "recovery": 33,
+      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "hits": [{"x": 0.7, "y": 1.05, "x2": 2.3, "y2": 1.05, "r": 0.58, "damage": 19.8, "angle": 38, "base": 9, "growth": 0.445}],
+      "swooshes": [{"x": 0.3, "y": 1.15, "r": 2.0, "fromAngle": 45, "toAngle": -45}]
+    },
+    "smash_up": {
+      "name": "Conversion",
+      "startup": 22,
+      "active": 6,
+      "recovery": 31,
+      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "hits": [{"x": 0, "y": 2.2, "x2": 0.15, "y2": 3.2, "r": 0.5, "damage": 18.4, "angle": 88, "base": 9, "growth": 0.405}],
+      "swooshes": [{"x": 0.1, "y": 1.6, "r": 2.0, "fromAngle": 40, "toAngle": 140}]
+    },
+    "smash_down": {
+      "name": "Caterpillar Tracks",
+      "startup": 22,
+      "active": 5,
+      "recovery": 31,
+      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "hits": [{"x": 0.35, "y": 0.38, "x2": 1.25, "y2": 0.38, "r": 0.46, "damage": 19.2, "angle": 35, "base": 8.8, "growth": 0.42, "away": true}, {"x": -0.35, "y": 0.38, "x2": -1.25, "y2": 0.38, "r": 0.46, "damage": 19.2, "angle": 35, "base": 8.8, "growth": 0.42, "away": true}],
+      "swooshes": [{"x": 0, "y": 0.4, "r": 1.6, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 1.6, "fromAngle": 130, "toAngle": 185}]
+    },
+    "air_neutral": {
+      "name": "Loose Ball",
+      "startup": 9,
+      "active": 12,
+      "recovery": 13,
+      "landLag": 8,
+      "hits": [{"x": -0.72, "y": 0.95, "x2": 0.72, "y2": 0.95, "r": 0.56, "damage": 7.2, "angle": 45, "base": 13, "growth": 0.315, "away": true}],
+      "swooshes": [{"x": 0, "y": 0.95, "r": 1.2, "fromAngle": 170, "toAngle": -150}]
+    },
+    "air_forward": {
+      "name": "Try!",
+      "startup": 11,
+      "active": 4,
+      "recovery": 16,
+      "landLag": 11,
+      "hits": [{"x": 0.5, "y": 1.5, "x2": 1.15, "y2": 0.75, "r": 0.48, "damage": 9, "angle": 45, "base": 13, "growth": 0.375}],
+      "swooshes": [{"x": 0.1, "y": 1.05, "r": 1.45, "fromAngle": 100, "toAngle": -45}]
+    },
+    "air_back": {
+      "name": "Reversing",
+      "startup": 10,
+      "active": 4,
+      "recovery": 16,
+      "landLag": 10,
+      "hits": [{"x": -0.45, "y": 1, "x2": -1.4, "y2": 1, "r": 0.45, "damage": 9.2, "angle": 142, "base": 13, "growth": 0.41}],
+      "swooshes": [{"x": -0.1, "y": 1.05, "r": 1.5, "fromAngle": 200, "toAngle": 165}]
+    },
+    "air_up": {
+      "name": "Line-out Catch",
+      "startup": 10,
+      "active": 4,
+      "recovery": 14,
+      "landLag": 9,
+      "hits": [{"x": -0.5, "y": 2.35, "x2": 0.6, "y2": 2.45, "r": 0.5, "damage": 7.6, "angle": 80, "base": 16, "growth": 0.28}],
+      "swooshes": [{"x": 0, "y": 1.05, "r": 1.75, "fromAngle": 15, "toAngle": 160}]
+    },
+    "air_down": {
+      "name": "Touchdown",
+      "startup": 14,
+      "active": 14,
+      "recovery": 22,
+      "landLag": 18,
+      "through": true,
+      "hits": [{"x": 0, "y": 0.15, "x2": 0.06, "y2": -0.5, "r": 0.45, "damage": 9.8, "angle": 285, "base": 12, "growth": 0.31}],
+      "swooshes": [{"x": 0, "y": 0.3, "r": 1.1, "fromAngle": -50, "toAngle": -130}]
+    },
+    "grab": {
+      "name": "Maul",
+      "startup": 7,
+      "active": 3,
+      "recovery": 28,
+      "hits": [{"x": 0.4, "y": 1.05, "x2": 1.0, "y2": 1.05, "r": 0.34, "effect": "grab"}]
+    },
+    "pummel": {
+      "name": "Scrum Shove",
+      "startup": 4,
+      "active": 2,
+      "recovery": 8,
+      "hits": [{"damage": 1.1}]
+    },
+    "throw_forward": {
+      "name": "Drop Goal",
+      "startup": 7,
+      "active": 1,
+      "recovery": 18,
+      "holdX": 1.15,
+      "holdY": 0.35,
+      "hits": [{"damage": 8.6, "angle": 40, "base": 19, "growth": 0.212}]
+    },
+    "throw_back": {
+      "name": "Offload",
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "holdX": -1.2,
+      "holdY": 0.6,
+      "hits": [{"damage": 8.2, "angle": 140, "base": 18, "growth": 0.27}]
+    },
+    "throw_up": {
+      "name": "Lifted",
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "holdX": 0.3,
+      "holdY": 1.7,
+      "hits": [{"damage": 9.2, "angle": 88, "base": 19, "growth": 0.195}]
+    },
+    "throw_down": {
+      "name": "Pile-on",
+      "startup": 7,
+      "active": 1,
+      "recovery": 20,
+      "holdX": 0.94,
+      "holdY": 0.05,
+      "hits": [{"damage": 7.4, "angle": 70, "base": 19, "growth": 0.115}]
+    },
+    "special_neutral": {"name": "Shell", "startup": 20, "active": 1, "recovery": 27, "spawn": "shell"},
+    "special_side": {
+      "name": "Dan the Tank",
+      "startup": 18,
+      "active": 26,
+      "recovery": 22,
+      "motion": [{"from": 17, "to": 42, "vx": 6.6}],
+      "hits": [{"from": 0, "to": 8, "x": 0.5, "y": 0.6, "x2": 1.3, "y2": 0.7, "r": 0.55, "damage": 3, "angle": 55, "base": 9, "growth": 0, "group": 0}, {"from": 9, "to": 17, "x": 0.5, "y": 0.6, "x2": 1.3, "y2": 0.7, "r": 0.55, "damage": 3, "angle": 55, "base": 9, "growth": 0, "group": 1}, {"from": 18, "to": 25, "x": 0.5, "y": 0.65, "x2": 1.5, "y2": 0.8, "r": 0.58, "damage": 6.4, "angle": 42, "base": 19, "growth": 0.24, "group": 2}]
+    },
+    "special_up": {
+      "name": "Up and Under",
+      "startup": 11,
+      "active": 18,
+      "recovery": 19,
+      "landLag": 15,
+      "helpless": true,
+      "oncePerAir": true,
+      "motion": [{"from": 1, "to": 11, "vx": 0, "vy": 0}],
+      "aim": {"from": 12, "to": 29, "speed": 11.9, "tilt": 28},
+      "hits": [{"x": 0, "y": 1.3, "x2": 0.15, "y2": 2.4, "r": 0.52, "damage": 7, "angle": 80, "base": 18, "growth": 0.24}]
+    },
+    "special_down": {
+      "name": "Armour Plate",
+      "startup": 8,
+      "active": 20,
+      "recovery": 23,
+      "guard": {"from": 9, "to": 28, "x": 0.6, "y": 0.5, "x2": 0.7, "y2": 1.8, "r": 0.7, "reflect": true},
+      "hits": [{"x": 0.45, "y": 0.75, "x2": 1.0, "y2": 1.05, "r": 0.45, "damage": 6.4, "angle": 55, "base": 18, "growth": 0.14}]
+    },
+    "ledge_attack": {
+      "name": "Over the Line",
+      "startup": 19,
+      "active": 4,
+      "recovery": 21,
+      "invincible": 23,
+      "hits": [{"x": 0.34, "y": 0.6, "x2": 1.4, "y2": 0.6, "r": 0.48, "damage": 9, "angle": 45, "base": 18, "growth": 0.14}],
+      "swooshes": [{"x": 0.1, "y": 0.7, "r": 1.6, "fromAngle": 60, "toAngle": -20}]
+    },
+    "getup_attack": {
+      "name": "Turret Turn",
+      "startup": 19,
+      "active": 8,
+      "recovery": 23,
+      "invincible": 21,
+      "hits": [{"x": -1.3, "y": 0.35, "x2": 1.3, "y2": 0.35, "r": 0.42, "damage": 8, "angle": 45, "base": 18, "growth": 0.126, "away": true}],
+      "swooshes": [{"x": 0, "y": 0.35, "r": 1.5, "fromAngle": 180, "toAngle": -100}]
+    }
+  },
+  "projectiles": {
+    "shell": {
+      "model": "shell",
+      "x": 1.15,
+      "y": 1.25,
+      "speed": 11.5,
+      "vy": 3.0,
+      "aim": 24,
+      "gravity": true,
+      "heaviness": 0.55,
+      "life": 70,
+      "vanishOnHit": true,
+      "hit": {"x": 0, "y": 0, "r": 0.36, "damage": 10.4, "angle": 45, "base": 18, "growth": 0.24}
+    }
+  }
+}

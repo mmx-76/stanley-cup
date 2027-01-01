@@ -204,3 +204,16 @@ Choices made without asking, all easy to change.
 - Marcus plays the saxophone in his win dance. `data/dances.json` can now put a thing in a dancer's hand for part of the dance ("hold").
 - Champion Selection and Learn to play have eight fighters in the top row and seven below.
 - "Make Cal's side heavy a car, Toyota Celica" was read as his side special, which already rolled along the ground (Barrel Roll, now Rally Run). It is a cream 1970s fastback coupe with rally lamps, from memory of the shape, with no badge or name on it. Its hit area was reshaped to the car: a little longer in front and lower than the rolling barrel. He puts his pint away before he drives.
+
+## M16: Hannah, Dan, Amelia and Kieran, fighters 16 to 19
+- They wear what they wear in the photos max sent. The photos are not in the repository or the game. Anything the photos cut off is made up: leggings and boots for Hannah and Amelia, trousers and trainers for Dan and Kieran, and the rope belt on Kieran's robe.
+- max gave themes, a class for Dan (Heavy), Hannah (Ranged) and Amelia ("standard", read as All-rounder). Kieran's class (Nimble), every height and every number are proposals.
+- Hannah's insults are mild and silly on purpose ("MUPPET!", "WALLY!", "DONUT!"). The list is `Insults` in `game/Props.cs`. There are no voice lines: the shouts are noises with no words in them.
+- Dan has a mask pushed up on his head, because he does in the photo. It is a plain white carnival face drawn for this game, not the film mask in the photo, which belongs to somebody. His tank carries no army's markings.
+- "A luc attack like the guy in the game already" was read as the mirror of Luc's Rocket Sled: there Amelia rides it, here Luc does. She is the same Amelia in both, so her eyes are now hazel on the sled too.
+- Eating people is only a picture. Bites hurt, and do not heal her.
+- "JJK" is a published comic, so Kieran uses only the general idea of cursed energy: ink, paper slips, hands put together before anything big, and an arena that opens round him. No names, techniques, characters or designs come from it.
+- Art styles: Hannah is cheap newsprint with shade printed in lines, Dan a painted wargame miniature, Amelia squared paper, Kieran brush and ink. All four have a new-look body as well.
+- Skirts and Kieran's robe are pushed out by the legs under them.
+- Champion Selection and Learn to play have ten fighters in the top row and nine below.
+- "make arun have one sausage attack like arun" came just after the picture of Marcus's Bratwurst, so it was read as "like Marcus". It replaces the Charger Whip (side tilt) and keeps its numbers and hit area. The cable is still in his down tilt.

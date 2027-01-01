@@ -389,7 +389,8 @@ public sealed partial class FighterView : Node3D
         Vector3 to; float size = 1;
         if (h != null) { float x = h.X2 ?? h.X, y = h.Y2 ?? h.Y; to = new(Mathf.Lerp(h.X, x, 0.75f) * F.Facing, Mathf.Lerp(h.Y, y, 0.75f), 0.5f); size = Math.Clamp(h.R / 0.42f, 0.7f, 1.6f); }
         else to = new(0.9f * F.Facing, F.Def.Height * 0.6f, 0.4f);
-        bool round = look.Prop is "brackets" or "duvet" or "cosy" or "planets" or "leaf_ring" or "rope_ring"; if (round) to = new(0, F.Def.Height / 2, 0);
+        if (h is { X: 0, Y: 0, X2: null }) to = new(0.85f * F.Facing, F.Def.Height * 0.75f, 0.5f);
+        bool round = look.Prop is "brackets" or "duvet" or "cosy" or "planets" or "leaf_ring" or "rope_ring" or "pi_ring" or "blah_ring" or "slip_ring"; if (round) to = new(0, F.Def.Height / 2, 0);
         float grow = f < 0 ? 0.3f + (f + 3) * 0.2f : f > m.Active ? 1 - (f - m.Active) * 0.28f : 1;
         prop.Visible = true; prop.Position = to; prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * (round ? 1 : size);
         float dir = m.Id is "air_back" or "throw_back" ? -F.Facing : F.Facing;
@@ -419,6 +420,34 @@ public sealed partial class FighterView : Node3D
             case "cuckoo": prop.Position = new(0.15f * F.Facing, 2.18f, 0.15f); prop.Scale = Vector3.One; if (prop.GetNodeOrNull<Node3D>("bird") is { } bird) bird.Scale = new(1, f < 0 ? 0.15f : f <= m.Active ? 1 : MathF.Max(0.15f, grow), 1); break;
             case "crash_mat": prop.Position = new(0.72f * F.Facing, 0, 0.05f); prop.Scale = new Vector3(1, f < 0 ? 0.35f + 0.2f * (f + 3) : f > m.Active ? MathF.Max(0.1f, grow) : 1, 1); break;
             case "crampons": prop.Scale = Vector3.One; prop.Position = new(0.03f * F.Facing, 0.02f, 0.05f); break;
+            // Words are as wide as the area they hit
+            case var said when said.StartsWith("shout:") || said.StartsWith("slip:"):
+            {
+                // The far edge of the words is the far edge of the hit. Throws have no area of their own, so the word goes by his or her face
+                bool area = h != null && (h.X != 0 || h.Y != 0); float x2 = area ? h!.X2 ?? h.X : 0, y2 = area ? h!.Y2 ?? h.Y : 0, span = area ? MathF.Abs(x2 - h!.X) + 1.3f * h.R : 1.0f, big = Math.Clamp(span / 1.95f, 0.52f, 1.30f), side = area && x2 < 0 && h!.X < 0 ? -1 : 1, half = 1.05f * big;
+                prop.Position = !area ? new(1.05f * F.Facing, F.Def.Height * 1.08f, 0.55f) : MathF.Abs(x2 - h!.X) > 1.1f || MathF.Sign(x2) != MathF.Sign(h.X) || h.Y > 1.7f ? new((h.X + x2) / 2 * F.Facing, (h.Y + y2) / 2, 0.55f) : new(side * (MathF.Max(MathF.Abs(x2), MathF.Abs(h.X)) + h.R - half * 0.92f) * F.Facing, (h.Y + y2) / 2, 0.72f);
+                prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * big * (1 + 0.05f * MathF.Sin(f * 2.6f)); Fx.Speak(prop, side * F.Facing < 0); return;
+            }
+            case var both when both.StartsWith("shouts:"): prop.Position = new(0, 0.45f, 0.55f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * (1 + 0.05f * MathF.Sin(f * 2.6f)); prop.RotationDegrees = Vector3.Zero; return;
+            case "chamber": { float wide_open = f < 0 ? 0.25f + 0.25f * (f + 3) : 1; prop.Position = new(0, 0.02f, 0); prop.Scale = Vector3.One * (f > m.Active ? MathF.Max(0.05f, grow) : wide_open); prop.RotationDegrees = Vector3.Zero; if (prop.GetNodeOrNull<Node3D>("slips") is { } seats) seats.RotationDegrees = new(0, time * 140, 0); return; }
+            case "high_ground": prop.Position = new(0.18f * F.Facing, 0, -0.50f); prop.Scale = new Vector3(1, f < 0 ? 0.2f + 0.2f * (f + 3) : f > m.Active ? MathF.Max(0.1f, grow) : 1, 1); break;
+            case "two_sides": prop.Position = new(0, 0.45f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = Vector3.Zero; return;
+            case "gavel": prop.Position = new(0.03f * F.Facing, -0.05f, 0.15f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); break;
+            case "ink_trail": prop.Position = new(0, 0.9f, -0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, 0, Mathf.RadToDeg(MathF.Atan2(F.Vel.Y, F.Vel.X))); return;
+            case "scream": prop.Position = new(0.05f * F.Facing, 0.25f, 0.2f); prop.Scale = new(1 + 0.10f * MathF.Sin(f * 2.9f), MathF.Max(0.05f, grow), 1); break;
+            case "cookie_dunk" or "under_ball" or "fork_down": prop.Position = new(0.03f * F.Facing, 0.02f, 0.12f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); break;
+            case "big_hand" or "armour": prop.Position = new(0.78f * F.Facing, 0, 0.1f); prop.Scale = new Vector3(1, 1, 1) * (f > m.Active ? MathF.Max(0.1f, grow) : Math.Clamp(0.4f + 0.2f * (f + 3), 0.3f, 1)); break;
+            case "main_gun": prop.Position = new(0.62f * F.Facing - (f is >= 0 and < 4 ? 0.10f * (4 - f) / 4f * F.Facing : 0), 1.05f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); if (prop.GetNodeOrNull<Node3D>("blast") is { } bang) { bang.Visible = f >= 0 && f <= m.Active + 1; bang.Scale = Vector3.One * (f < 2 ? 1 : 1.15f); } break;
+            case "goal_posts": prop.Position = new(0.08f * F.Facing, 0, -0.45f); prop.Scale = new Vector3(1, f < 0 ? 0.3f + 0.2f * (f + 3) : f > m.Active ? MathF.Max(0.1f, grow) : 1, 1); if (prop.GetNodeOrNull<Node3D>("ball") is { } kicked) kicked.Position = new(0, 1.9f + 1.15f * Math.Clamp((f + 2) / 5f, 0, 1), 0.3f); break;
+            case "tracks": prop.Position = new(0, 0.38f, 0.15f); prop.Scale = new Vector3(MathF.Max(0.3f, grow), 1, 1); foreach (int s in Two) if (prop.GetNodeOrNull<Node3D>(s > 0 ? "track_a" : "track_b") is { } track) { int k = 0; foreach (var c in track.GetChildren().OfType<Node3D>().Where(c => c.Name.ToString().StartsWith("link"))) Props.Link(c, (k++ / 14f + s * time * 1.6f) % 1f); } prop.RotationDegrees = Vector3.Zero; return;
+            case "loose_ball": prop.Position = new(0, 0.95f, -0.42f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, 0, -time * 900 * F.Facing); return;
+            case "up_ball": prop.Position = new(0.10f * F.Facing, 2.35f, 0); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, time * 700, 68 * F.Facing); return;
+            case "dan_tank": prop.Position = new(0.28f * F.Facing, 0.015f * MathF.Sin(time * 70), 0); prop.Scale = Vector3.One * (f < 0 ? 0.6f + (f + 3) * 0.14f : f > m.Active ? MathF.Max(0.05f, grow) : 1); break;
+            case "low_ball": prop.Position = new((0.55f + 0.16f * Math.Clamp(f, 0, 6)) * F.Facing, 0.22f, 0.3f); prop.RotationDegrees = new(0, 0, -time * 800 * F.Facing); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); return;
+            case "chomp": { float at = m.Id == "pummel" ? 0.95f : to.X * F.Facing; prop.Position = new(at * F.Facing, m.Id == "pummel" ? 1.25f : to.Y, 0.45f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * (m.Id == "pummel" ? 0.8f : size); foreach (int s in Two) if (prop.GetNodeOrNull<Node3D>(s > 0 ? "jaw_a" : "jaw_b") is { } jaw) jaw.RotationDegrees = new(0, 0, s * (f < 0 ? 46 : f < 2 ? 46 - 21 * f : 3)); break; }
+            case "plus_minus" or "equals_wide": prop.Position = new(0, 0.48f, 0.3f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, 0, 6 * MathF.Sin(f * 1.6f)); return;
+            case "cubed" or "sq_root": prop.RotationDegrees = Vector3.Zero; if (look.Prop == "cubed") prop.Position = new(0.08f * F.Facing, 2.65f, 0.3f); return;
+            case "curve": prop.Position = new(0, 0.1f, -0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); break;
             case "muffin": prop.Position = new(0.80f * F.Facing, 1.22f, 0.35f); break;
             case "muffins_wide": prop.Position = new(0, 0.42f, 0.25f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); break;
             case "oven":
@@ -430,7 +459,7 @@ public sealed partial class FighterView : Node3D
         }
         if (look.Prop is "slick" or "beer_puddle" or "oil_slick") prop.Position = new(to.X, 0.05f, 0.1f);
         prop.RotationDegrees = new(0, dir > 0 ? 0 : 180, round ? 0 : m.Id is "smash_up" or "tilt_up" && look.Prop is "flame" ? 90 : 0);
-        if (round) prop.RotationDegrees = new(8, time * 900, 0);
+        if (round) prop.RotationDegrees = new(8, time * (look.Prop is "blah_ring" or "pi_ring" or "slip_ring" ? 420 : 900), 0);
         if (look.Prop == "knife_body") prop.RotationDegrees = Vector3.Zero;
         if (look.Prop is "wrecking_ball" or "pint" or "pillow" or "bone") prop.RotationDegrees += new Vector3(0, 0, f < 0 ? 40 : -10 * Math.Min(f, 4));
     }

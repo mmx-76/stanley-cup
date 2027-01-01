@@ -4,7 +4,7 @@
   "jab2": "reach1",
   "jab3": "push2",
   "dash_attack": "knees",
-  "tilt_side": "swipe",
+  "tilt_side": {"use": "bat_swing"},
   "tilt_up": "reach_l",
   "tilt_down": "kick_low",
   "smash_side": "cast",

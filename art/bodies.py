@@ -104,6 +104,7 @@ class Body:
                     if h[0] is not None: hit += 1 - h[3] / 0.16 * 0.7
                 ao[i] = 1 - hit / len(rays)
             if flag.rstrip("o") in ("lids", "shut", "mouth", "mouth", "brow_r", "brow_l"): ao[:] = 0.92      # a face is lit by eye, not by how deep the sockets are
+            elif joint == "head" and mat == "skin": ao = 0.45 + 0.55 * ao      # hair close to a forehead should not leave it blotchy
             count = np.zeros(n); np.add.at(count, e.ravel(), 1); count = np.maximum(count, 1)
             def spread(x):
                 s = np.zeros_like(x); np.add.at(s, e[:, 0], x[e[:, 1]]); np.add.at(s, e[:, 1], x[e[:, 0]]); return s / (count if x.ndim == 1 else count[:, None])

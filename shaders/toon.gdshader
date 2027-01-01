@@ -11,7 +11,7 @@ uniform float fine = 7.0;    // size of the grain, in bumps per metre
 uniform float gloss = 0.22;
 global uniform float painted_light;     // turned down on stages whose light is made for the rebuilt look
 uniform float rim = 1.0;     // how much edge light it catches; scenery gets next to none, or flat ground would shine
-uniform int style = 0;       // 0 plain, 1 comic, 2 anime, 3 old console, 4 metal and enamel, 5 lifelike, 6 knitted, 7 pen and ink, 8 fur, 9 watercolour, 10 oils, 11 clay, 12 sticker, 13 airbrushed poster, 14 plastic model kit
+uniform int style = 0;       // 0 plain, 1 comic, 2 anime, 3 old console, 4 metal and enamel, 5 lifelike, 6 knitted, 7 pen and ink, 8 fur, 9 watercolour, 10 oils, 11 clay, 12 sticker, 13 airbrushed poster, 14 plastic model kit, 15 cheap newsprint, 16 painted wargame miniature, 17 squared paper, 18 brush and ink
 uniform float pattern = 1.0; // how strongly the style's own texture shows
 uniform float metal = 0.0;
 varying vec3 p; varying vec3 mn; varying float lift;
@@ -58,6 +58,10 @@ void fragment() {
 	else if (style == 12) { float speck = noise(vec3(FRAGCOORD.xy * 0.35, 0.0)); float g = dot(c, vec3(0.3, 0.59, 0.11)); c = max(mix(vec3(g), c, 1.06), vec3(0.0)) * (0.97 + 0.05 * speck); }
 	else if (style == 13) { NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(mn, 0.0)).xyz), 0.6)); c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.12) + vec3(0.012, 0.008, 0.0); }
 	else if (style == 14) { float worn = smoothstep(0.62, 0.82, noise(p * 26.0) * 0.5 + noise(p * 7.0) * 0.5); c = mix(c, c * 1.5 + 0.05, worn * 0.22 * pattern); ROUGHNESS = 0.34; SPECULAR = 0.55; bump = noise(p * 9.0); amount = 0.002; }
+	else if (style == 15) { float g = dot(c, vec3(0.3, 0.59, 0.11)); c = max(mix(vec3(g), c, 1.16), vec3(0.0)) * (0.965 + 0.05 * noise(vec3(FRAGCOORD.xy * 0.5, 0.0))); }
+	else if (style == 16) { float brush = noise(p * vec3(16.0, 60.0, 16.0)), high = smoothstep(0.55, 0.90, brush * 0.6 + noise(p * 6.0) * 0.5); c = mix(c, c * 1.30 + 0.012, high * 0.30 * pattern); c *= mix(1.0, 0.72, smoothstep(0.55, 0.80, noise(p * 9.0 + 3.0)) * 0.5 * pattern); bump = brush; amount = 0.004; }
+	else if (style == 18) { float wash = noise(p * 5.0) * 0.6 + noise(p * 17.0) * 0.4; c = mix(c, c * mix(0.72, 1.16, wash), 0.75 * pattern); c = mix(c, vec3(0.97, 0.94, 0.88), 0.06); }
+	else if (style == 17) { c = mix(c, vec3(1.0, 0.99, 0.95), 0.05); }
 	else if (style == 3) { NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(mn, 0.0)).xyz); c = floor(sqrt(max(c, vec3(0.0))) * 9.0 + bayer(floor(FRAGCOORD.xy / 2.0)) * 0.9) / 9.0; c *= c; }
 	else if (grain > 0.0) {
 		bump = noise(p * fine) * 0.55 + noise(p * fine * 2.7 + 5.0) * 0.30 + noise(p * fine * 0.31 + 9.0) * 0.15;
@@ -99,6 +103,10 @@ void light() {
 	else if (style == 12) { s = 0.46 + 0.42 * smoothstep(0.20, 0.24, d + (1.0 - pattern) * 0.2); shine = 0.0; glint = 0.0; s += 0.12 * smoothstep(0.90, 0.92, d); }     // flat print, one soft step of shade and a gloss patch
 	else if (style == 13) { float speck = fract(sin(dot(floor(FRAGCOORD.xy / max(1.0, VIEWPORT_SIZE.y / 900.0)), vec2(12.9898, 78.233))) * 43758.5453); s = 0.22 + 0.78 * smoothstep(-0.10, 0.12, d - 0.22 + (speck - 0.5) * 0.62 * mix(0.5, 1.0, pattern) + (1.0 - pattern) * 0.18); shine = 0.0; glint = 0.16; }     // colour sprayed through a stencil: a soft speckled edge between light and shade
 	else if (style == 14) { s = smoothstep(-0.12, 0.90, d); shine = 0.38 * pattern + 0.04; tight = 40.0; glint = 0.7; }
+	else if (style == 15) { float k = clamp(d * 0.85 + 0.22, 0.0, 1.0), q = fract((FRAGCOORD.y + FRAGCOORD.x * 0.18) / (VIEWPORT_SIZE.y / 190.0)); s = mix(0.52, 1.0, smoothstep(-0.10, 0.10, k * 1.5 - 0.10 - abs(q - 0.5) * 1.5 + (1.0 - pattern) * 0.22)); shine = 0.0; glint = 0.0; }     // shade printed as a screen of lines
+	else if (style == 16) { s = 0.12 + 0.88 * smoothstep(-0.05, 0.75, d); shine = 0.05; tight = 14.0; glint = 0.55; }     // bright edges, as if dry-brushed
+	else if (style == 18) { float dry = noise(vec3(FRAGCOORD.x + FRAGCOORD.y * 0.35, FRAGCOORD.y * 0.10, 0.0) * 0.16 * 1080.0 / VIEWPORT_SIZE.y); float k = d + (dry - 0.5) * 0.55 * mix(0.35, 1.0, pattern); s = mix(0.34, 0.68, smoothstep(-0.34, -0.24, k)); s = mix(s, 1.0, smoothstep(0.04, 0.13, k)); shine = 0.0; glint = 0.25; }     // two washes with a dry-brushed edge
+	else if (style == 17) { vec2 q = abs(fract(FRAGCOORD.xy / (VIEWPORT_SIZE.y / 130.0)) - 0.5); float line = smoothstep(0.36, 0.44, max(q.x, q.y)); float k = smoothstep(0.02, 0.10, d + (1.0 - pattern) * 0.20); s = mix(mix(0.66, mix(0.60, 0.36, pattern), line), 0.98, k); shine = 0.0; glint = 0.12; }     // shade filled in with a grid
 	else if (style == 11) { s = smoothstep(-0.18, 0.95, d); shine = 0.30; tight = 22.0; }
 	else s = mix(smoothstep(-0.12, 0.95, d), smoothstep(0.08, 0.24, d) * 0.85, 0.38);
 	DIFFUSE_LIGHT += s * painted_light * ATTENUATION * LIGHT_COLOR / PI;

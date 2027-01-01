@@ -265,6 +265,20 @@ def horizon(g):
     """A thin sloping gap right across, the way chrome lettering catches the skyline, and a wing swept off the left of the first letter's middle."""
     if g.ch.isalnum(): g.cut(0.5 + (abs(g.Y - 0.47 - 0.10 * (g.X - g.w / 2)) - 0.024) / g.pw)
 
+def shouted(g):
+    """Short strokes knocked out near the right-hand edge, like lettering still shaking from being shouted."""
+    if not g.ch.isalnum(): return
+    for i, y in enumerate((0.80, 0.52, 0.24)): g.cut(g.segment((g.w - 0.20 - 0.05 * ((g.seed + i) % 2), y + 0.03), (g.w + 0.2, y - 0.02), 0.019, 0.004))
+
+def crate(g):
+    """Bridges left in every letter, as on a crate or a turret."""
+    if g.ch.isalnum(): g.cut(0.5 + np.where(abs(g.Y - 0.5) > 0.0, (abs(g.X - g.w / 2) - 0.030) / g.pw, 9))
+
+def squared(g):
+    """Ruled lines showing through, like chalk on squared paper."""
+    if not g.ch.isalnum(): return
+    for k in range(1, 7): g.cut(0.5 + np.where(g.d < 0.42, (abs(g.Y - k / 7) - 0.0075) / g.pw, 9)); g.cut(0.5 + np.where(g.d < 0.42, (abs(g.X - k / 7) - 0.0075) / g.pw, 9))
+
 def shot(g):
     """Two clean bullet holes in each letter, with a short crack or two."""
     if not g.ch.isalnum(): return
@@ -321,6 +335,14 @@ FONTS = {
     "marcus": dict(name="Stanley Marcus", wide=0.50, stem=0.225, bar=0.120, corner="cut", radius=0.24, space=0.055, effects=[serifs(0.035, 0.130, 0.8), points(0.05, "all")], facet=1.4, small=1),
     # The badge on the back of a fast red car
     "ethan": dict(name="Stanley Ethan", wide=0.72, stem=0.205, bar=0.185, corner="round", radius=0.24, space=0.050, warp=[lean(0.30)], effects=[horizon], small=1),
+    # A word balloon at full volume
+    "hannah": dict(name="Stanley Hannah", wide=0.60, stem=0.265, bar=0.215, corner="cut", radius=0.10, space=0.045, warp=[tilt(0.11), lean(0.14)], effects=[shouted], facet=1.2, small=1),
+    # Painted on the side of a turret through a stencil
+    "dan": dict(name="Stanley Dan", wide=0.66, stem=0.275, bar=0.225, corner="cut", radius=0.20, space=0.070, effects=[crate], facet=0.9, small=1),
+    # Chalk on a squared board, a little curly
+    "amelia": dict(name="Stanley Amelia", wide=0.60, stem=0.190, bar=0.135, corner="round", radius=0.28, caps="round", space=0.060, effects=[serifs(0.045, 0.085), squared], small=1),
+    # Written fast with a loaded brush that is running dry
+    "kieran": dict(name="Stanley Kieran", wide=0.58, stem=0.235, bar=0.130, corner="cut", radius=0.22, space=0.045, warp=[lean(0.12), rough(0.020, 5)], effects=[points(0.07, "all"), streaks], facet=1.3, small=1),
 }
 FONTS["cal"]["effects"] = []
 

@@ -14,5 +14,9 @@
   "ajay":        { "tags": ["Voluminous", "Conditioned", "Fitted ASF"], "pro": "Hair hits from a distance", "con": "Slow to escape" },
   "zogggy":      { "tags": ["Pocket-sized", "Loaded", "Dead Shot"], "pro": "Hard to hit, hits from afar", "con": "Tiny reach up close" },
   "marcus":      { "tags": ["Deutsch", "Send It", "Saxy"], "pro": "Climbs back from anywhere", "con": "Big moves are loud and slow" },
-  "ethan":       { "tags": ["Red Paint", "Cleared to Land", "Cosy"], "pro": "Hits hard, takes a beating", "con": "Slow off the lights" }
+  "ethan":       { "tags": ["Red Paint", "Cleared to Land", "Cosy"], "pro": "Hits hard, takes a beating", "con": "Slow off the lights" },
+  "hannah":      { "tags": ["Shut Up", "Loud", "Tough Cookie"], "pro": "Wins arguments from a distance", "con": "Little to say up close" },
+  "dan":         { "tags": ["The Tank", "Front Row", "Immovable"], "pro": "Hits like a cannon", "con": "Turns like a tank" },
+  "amelia":      { "tags": ["Calculated", "Hungry", "Plus One"], "pro": "Has an answer for everything", "con": "No one big finisher" },
+  "kieran":      { "tags": ["Actually", "Cursed Logic", "Devil's Advocate"], "pro": "Always has a comeback", "con": "Loses the long arguments" }
 }

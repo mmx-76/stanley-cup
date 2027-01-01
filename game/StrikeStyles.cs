@@ -23,7 +23,8 @@ public sealed partial class FighterView
         ["Gog"] = ("ffffff", ["bfe6ff", "ffffff", "ff5a8a"], "2b5f8f", "ffffff", 1.6f), ["James"] = ("ffd834", ["4b2a86", "1c1238", "28d8e8"], "0c0618", "ffd834", 1.6f),
         ["Luc"] = ("fff6d8", ["ff8a1e", "d83412", "59b8ff"], "2a1512", "ffd060", 2.6f), ["Mr. Pog"] = ("fff6b8", ["2a2833", "f7d53a", "0e0d14"], "000000", "ffe86a", 1.3f),
         ["Zogggy"] = ("ffffff", ["ffd76a", "f6f3ea", "8fb4ff"], "3a3a63", "fff6cf", 1.6f),
-        ["Marcus"] = ("fff4cc", ["f0b23a", "4a8ff0", "f7f4ee"], "1a1016", "ffe08a", 1.8f), ["Ethan"] = ("ffffff", ["d81e28", "f4f1ea", "7fb6e8"], "22060a", "ffc45a", 1.8f)
+        ["Marcus"] = ("fff4cc", ["f0b23a", "4a8ff0", "f7f4ee"], "1a1016", "ffe08a", 1.8f), ["Ethan"] = ("ffffff", ["d81e28", "f4f1ea", "7fb6e8"], "22060a", "ffc45a", 1.8f),
+        ["Hannah"] = ("ffffff", ["ffe14a", "ff3d8f", "5fe0ff"], "1c0a22", "fff07a", 1.5f), ["Dan"] = ("fff3cf", ["6d7a40", "8a6a42", "ffb03a"], "14160e", "ffc060", 1.7f), ["Amelia"] = ("ffffff", ["f7f3e6", "7fe0a0", "ffd23f"], "14301f", "ffffff", 1.6f), ["Kieran"] = ("efe6ff", ["2a1245", "a57bff", "efe6ff"], "120a1e", "c9a8ff", 1.6f)
     };
     Color Hue(int i) => new(Paints[F.Def.Name].body[i]);
 
@@ -33,7 +34,7 @@ public sealed partial class FighterView
         switch (F.Def.Name)
         {
             case "Perfect Tom": Steel(m); break; case "Ajay": Curls(m); break; case "Arun": Terminal(m); break; case "Bonk": Timber(m); break; case "Cal (Bulk)": Lager(m); break; case "Foxy": Claws(m); break;
-            case "Freddy": Volley(m); break; case "Glug": Gloss(m); break; case "Gog": Snow(m); break; case "James": Cape(m); break; case "Luc": Thrust(m); break; case "Mr. Pog": Fur(m); break; case "Zogggy": Fizz(m); break; case "Marcus": Brass(m); break; case "Ethan": Racing(m); break;
+            case "Freddy": Volley(m); break; case "Glug": Gloss(m); break; case "Gog": Snow(m); break; case "James": Cape(m); break; case "Luc": Thrust(m); break; case "Mr. Pog": Fur(m); break; case "Zogggy": Fizz(m); break; case "Marcus": Brass(m); break; case "Ethan": Racing(m); break; case "Hannah": Racket(m); break; case "Dan": Tracks(m); break; case "Amelia": Working(m); break; case "Kieran": Brushwork(m); break;
         }
     }
 
@@ -89,7 +90,7 @@ public sealed partial class FighterView
         var l = letters[letterCount++]; l.Visible = true; l.Text = text; l.Font = font; l.PixelSize = size / 96; l.Position = at; l.Rotation = new(0, 0, tilt); l.Modulate = c; l.OutlineModulate = new Color(Paints[F.Def.Name].ink) with { A = c.A };
     }
 
-    // ---------------------------------------------------------------- the fifteen
+    // ---------------------------------------------------------------- the nineteen
 
     /// Tom: the cut, a thinner one crossing under it from the other knife, a glint where the points land, sparks, and cut grass when it is low.
     void Steel(Mark m)
@@ -135,11 +136,16 @@ public sealed partial class FighterView
     void Terminal(Mark m)
     {
         var green = new Color(0.30f, 1.0f, 0.62f, m.Left); var cyan = Hue(2) with { A = m.Left };
-        if (m.Is("tilt_side", "tilt_down", "ledge_attack"))
+        if (m.Is("tilt_down", "ledge_attack"))
         {
             Vector3 wire(float t) => m.At(t * m.Grow, 0) + m.Up * MathF.Sin(t * 9 - m.T * 1.3f) * m.R * 0.55f * (1 - t * 0.6f); Thread(wire, 0.040f, new Color(Paints["Arun"].ink) with { A = m.Left }, 34); Thread(t => wire(t) + new Vector3(0, 0, 0.004f), 0.022f, new Color(0.92f, 0.96f, 0.97f, m.Left), 34);
             var end = wire(1); Block(end + m.D * 0.08f, m.D, 0.11f, 0.07f, new Color("e9f2f2") with { A = m.Left }); Bit(end + m.D * 0.26f + m.Up * 0.03f, m.D, 0.07f, 0.014f, new Color("c9a640") with { A = m.Left }); Bit(end + m.D * 0.26f - m.Up * 0.03f, m.D, 0.07f, 0.014f, new Color("c9a640") with { A = m.Left });
             for (int i = 0; i < 4; i++) Zap(end, end + new Vector3(MathF.Cos(i * 1.7f + m.T), MathF.Sin(i * 1.7f + m.T), 0) * m.R * 0.75f, i + (int)(m.T / 1.5f), 0.014f, cyan); return;
+        }
+        if (m.Is("tilt_side"))      // the sausage itself is the picture, so only sparks from its plug
+        {
+            var tip = m.At(0.92f * m.Grow, 0) + m.Up * 0.16f + new Vector3(0, 0, 0.05f); for (int i = 0; i < 7; i++) Zap(tip, tip + new Vector3(MathF.Cos(i * 0.9f + m.T * 0.5f), MathF.Sin(i * 0.9f + m.T * 0.5f), 0) * m.R * (0.8f + 0.5f * Rnd(i, m.N, 23)), i + (int)(m.T / 1.5f), 0.022f, i % 2 == 0 ? green : cyan);
+            foreach (var (i, x, y, z, at, v) in Thrown(m, 12, 0.10f, 0.004f)) Bit(at, v, 0.05f + 0.05f * z, 0.022f, new Color("3dff9a").Lerp(new("b8502a"), i % 2) with { A = m.Left }); return;
         }
         if (m.Id == "air_forward") for (int i = 0; i < 3; i++) Zap(m.At(0, (i - 1) * 0.3f), m.At(m.Grow, (i - 1) * 0.35f), i * 5 + (int)(m.T / 1.4f), 0.034f - 0.008f * i, i == 0 ? new(1.6f, 2.2f, 1.9f, m.Left) : i == 1 ? green : cyan);
         else Paint(Line(m, 0, 0.12f), t => m.R * 0.82f * Crescent(t), m.Grow, m.Gone, m.Seed, Code, 1);
@@ -235,6 +241,38 @@ public sealed partial class FighterView
     {
         if (c.A < 0.03f) return; var up = new Vector3(-MathF.Sin(lean), MathF.Cos(lean), 0); var right = new Vector3(up.Y, -up.X, 0); var ink = new Color(Paints["Marcus"].ink) with { A = c.A };
         for (int pass = 0; pass < 2; pass++) { float g = pass == 0 ? 0.020f : 0; var k = pass == 0 ? ink : c; var o = at + new Vector3(0, 0, pass * 0.004f); Disc(o, r * 0.62f + g, k, 1.32f, 0); Block(o + right * r * 0.72f + up * r * 1.05f, up, r * 1.05f + g, r * 0.11f + g, k); Block(o + right * r * 1.12f + up * r * 1.85f, (right - up * 0.75f).Normalized(), r * 0.52f + g, r * 0.16f + g, k); }
+    }
+
+    /// Hannah: rings of noise that spread as they go, jagged at the edge, with stray punctuation knocked loose.
+    void Racket(Mark m)
+    {
+        if (m.Spin) { foreach (float a in new[] { -0.5f, 0.5f }) Paint(Line(m, a, 0.2f, a), t => m.R * 0.16f * MathF.Sqrt(Crescent(t)), m.Grow, m.Gone, m.Seed + a, Liquid, a > 0 ? 1 : 0); }
+        else for (int i = 0; i < 4; i++) { float t = 0.12f + 0.28f * i; if (t > m.Grow + 0.15f) continue; var at = m.P.Lerp(m.Q, t); float r = m.R * (0.45f + 0.20f * i) * (1 + 0.03f * m.Age), turn = MathF.Atan2(m.D.Y, m.D.X); Thread(u => { float a = turn + (u * 2 - 1) * 1.05f, q = r * (1 + 0.10f * ((int)(u * 14) % 2 == 0 ? 1 : -1)); return at + new Vector3(MathF.Cos(a) * q, MathF.Sin(a) * q, -0.05f); }, 0.034f * m.Left + 0.006f, Hue(i % 3) with { A = m.Left }, 28); }
+        int n = 0; foreach (var (i, x, _, z, at, _) in Thrown(m, m.Jab ? 3 : 5, 0.06f, 0.0008f)) Letter("!?!"[(i + m.N) % 3].ToString(), Lettering.Of("hannah"), at, 0.15f + 0.12f * z, Hue(n++ % 3) with { A = m.Left }, (x - 0.5f) * 1.2f);
+    }
+
+    /// Dan: a slab of olive with a mud edge, clods and turf when it is low, and a hot flash where steel lands.
+    void Tracks(Mark m)
+    {
+        Paint(Line(m, 0, 0.20f), t => m.R * (m.Is("tilt_side", "tilt_up", "tilt_down") ? 0.50f : 0.82f) * Crescent(t), m.Grow, m.Gone, m.Seed, Bristle, 0); Paint(t => Line(m, -0.22f, 0.20f)(t) + new Vector3(0, 0, 0.02f), t => m.R * 0.24f * Crescent(t), m.Grow, m.Gone, m.Seed + 0.3f, Bristle, 1);
+        foreach (var (i, x, _, z, at, _) in Thrown(m, m.Low ? 18 : 9, 0.07f, 0.0030f)) { float w = m.Age * (0.2f + z) + i; Bit(at, new(MathF.Cos(w), MathF.Sin(w), 0), 0.035f + 0.06f * z, 0.025f + 0.04f * z, new Color("4a3620").Lerp(new("8a6a42"), x) with { A = m.Left }); } if (m.Low) Grass(m);
+        if (m.Jab || m.Is("tilt_side", "tilt_up")) Burst(m.Q, m.R * 0.55f * MathF.Min(1, m.T * 0.4f + 0.5f) * m.Left, 8, Hue(2) with { A = m.Left }, m.Seed); if (m.Is("tilt_side", "tilt_up", "air_back")) Sparks(m, 11, new(1, 0.55f, 0.2f));
+    }
+
+    /// Amelia: four clean lines behind the fork, or chalk with the working shown next to it.
+    void Working(Mark m)
+    {
+        bool fork = m.Jab || m.Is("dash_attack", "tilt_side", "tilt_up", "tilt_down", "air_down", "ledge_attack");
+        if (fork) { for (int i = 0; i < 4; i++) { float a = (i - 1.5f) * 0.30f; Paint(Line(m, a, 0.16f, i * 0.06f), t => m.R * 0.11f * MathF.Sqrt(Crescent(t)), Math.Clamp(m.Grow * 1.1f - 0.03f * i, 0.05f, 1), m.Gone, m.Seed + i * 0.1f, Liquid, i == 1 ? 2 : 0); } Glint(m.Q - m.D * m.R * 0.2f, m.Age, 0.45f); return; }
+        Paint(Line(m, 0, 0.2f), t => m.R * 0.55f * Crescent(t), m.Grow, m.Gone, m.Seed, Powder, 0);
+        int k = 0; foreach (var (i, x, _, z, at, _) in Thrown(m, 7, 0.04f, 0.0006f)) Letter("3X7N214"[(i + m.N) % 7].ToString(), Lettering.Of("amelia"), at, 0.15f + 0.10f * z, Hue(k++ % 3) with { A = m.Left }, (x - 0.5f) * 0.9f);
+    }
+
+    /// Kieran: one loaded brush stroke, a second, paler one that arrives a moment late, and flicked ink.
+    void Brushwork(Mark m)
+    {
+        Paint(Line(m, 0, 0.24f), t => m.R * (m.Jab ? 0.55f : 0.74f) * Crescent(t), m.Grow, m.Gone, m.Seed, Bristle, 0); float late = Math.Clamp((m.Age - 3) / 4f, 0, 1); if (late > 0) Paint(t => Line(m, 0.16f, 0.24f)(t) + new Vector3(0, 0, 0.03f), t => m.R * 0.30f * Crescent(t), late, m.Gone, m.Seed + 0.4f, Bristle, 1);
+        foreach (var (i, x, _, z, at, _) in Thrown(m, m.Jab ? 5 : 10, 0.05f, 0.0016f)) Disc(at, 0.020f + 0.045f * z, Hue(i % 3 == 0 ? 1 : 0) with { A = m.Left }); if (!m.Jab && m.Age is >= 3 and < 8) Burst(m.Q, m.R * 0.6f * m.Left, 9, Hue(2) with { A = m.Left }, m.Seed);
     }
 
     /// Ethan: on the ground a stripe of red paint with white lines and rubber smoke, in the air vapour trails.

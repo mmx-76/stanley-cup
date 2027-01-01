@@ -28,10 +28,10 @@ public sealed partial class Screens
         Heading("Tutorial", "Pick a fighter. You will try every move they have, then knock a training bot off the stage.");
         for (int i = 0; i < Main.Roster.Length; i++)
         {
-            int k = i; string id = Main.Roster[i]; var r = new Rect2((i < Cols ? 66 : 158) + (i < Cols ? i : i - Cols) * 184, 170 + i / Cols * 320, 172, 296); if (Over(r)) learnPick = i; bool on = learnPick == i;
+            int k = i; string id = Main.Roster[i]; var r = new Rect2(66 + RowGap(i) * 147.6f + i % Cols * 147.6f, 170 + i / Cols * 320, 138, 296); if (Over(r)) learnPick = i; bool on = learnPick == i;
             Plate(r, on ? new Color("e0602f") : Card, on ? 5 : 0);
-            if (Pics.Face(id, 0) is { } face) DrawTextureRect(face, new(r.Position + new Vector2(2, 30), new(168, 168)), false);
-            Lettering.Name(this, id, Game.Data.Fighters[id].Name, r.Position + new Vector2(10, 262), 30, HorizontalAlignment.Center, 152);
+            if (Pics.Face(id, 0) is { } face) DrawTextureRect(face, new(r.Position + new Vector2(2, 42), new(134, 134)), false);
+            Lettering.Name(this, id, Game.Data.Fighters[id].Name, r.Position + new Vector2(8, 262), 26, HorizontalAlignment.Center, 122);
             hot.Add((r, () => { learnPick = k; Learn(); }));
         }
         Foot("Attack or A to start, special or B to go back.");

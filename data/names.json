@@ -15,5 +15,9 @@
   "ajay":        { "fill": "ff5b6b", "edge": "14080c", "back": "241a2c", "size": 1.05 },
   "zogggy":      { "fill": "ffd23f", "edge": "1a1d44", "back": "3a49a8", "size": 1.00 },
   "marcus":      { "fill": "f3c33c", "edge": "120d10", "back": "8c1a22", "size": 1.00 },
-  "ethan":       { "fill": "f4f1ea", "edge": "3a0508", "back": "b3121d", "size": 1.05 }
+  "ethan":       { "fill": "f4f1ea", "edge": "3a0508", "back": "b3121d", "size": 1.05 },
+  "hannah":      { "fill": "ffe14a", "edge": "1a0a1e", "back": "e0267d", "size": 1.00 },
+  "dan":         { "fill": "e9e2c8", "edge": "12160e", "back": "55632f", "size": 1.10 },
+  "amelia":      { "fill": "f7f3e6", "edge": "14301f", "back": "8c1740", "size": 1.00 },
+  "kieran":      { "fill": "efe6ff", "edge": "120a1e", "back": "7a45e0", "size": 1.00 }
 }
