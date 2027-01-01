@@ -59,7 +59,9 @@ def make(co, tri, W, names, neck, hip, cy, arms):
     for _ in range(40): q = flat.copy(); q[two] = flat[two] * 0.5 + (flat[na[:, 0]] + flat[na[:, 1]]) * 0.25; flat = smooth(q, tri, 2, ~rim)
     N = smooth(normals(flat, tri), tri, 3); N /= np.linalg.norm(N, axis=1, keepdims=True); zz = (flat[:, 2] - hip) / 0.085; puff = np.abs(np.sin(np.pi * zz)) ** 0.55
     far = np.ones(len(co)) * 1.0; far[rim] = 0; far = smooth(np.repeat(far[:, None], 3, 1), tri, 3)[:, 0]
-    gap = smooth(np.repeat(np.clip(((co - flat) * N).sum(1), 0, 0.02)[:, None], 3, 1), tri, 6)[:, :1]; out = flat + N * gap + N * (0.009 + 0.0045 * puff * far)[:, None]; inn = flat + N * gap * 0.5 + N * 0.001; n = len(co)
+    raw_ = np.clip(((co - flat) * N).sum(1), 0, 0.045); gap = raw_.copy()
+    for _ in range(4): gap = np.maximum(smooth(np.repeat(gap[:, None], 3, 1), tri, 4)[:, 0], raw_)
+    gap = gap[:, None]; out = flat + N * gap + N * (0.009 + 0.0045 * puff * far)[:, None]; inn = flat + N * gap * 0.5 + N * 0.001; n = len(co)
     F = list(tri) + [(a + n, c + n, b + n) for a, b, c in tri] + [(b, a, a + n, b + n) for a, b in E]; col = np.concatenate([0.72 + 0.28 * puff, np.full(n, 0.4)])
     parts = [("gilet_body", np.concatenate([out, inn]), F, np.concatenate([W, W]), np.array([0.098, 0.105, 0.045]) * col[:, None])]
     P, FF, WW = [], [], []     # a corded edge all the way round
