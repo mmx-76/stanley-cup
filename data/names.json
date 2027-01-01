@@ -19,5 +19,6 @@
   "hannah":      { "fill": "ffe14a", "edge": "1a0a1e", "back": "e0267d", "size": 1.00 },
   "dan":         { "fill": "e9e2c8", "edge": "12160e", "back": "55632f", "size": 1.10 },
   "amelia":      { "fill": "f7f3e6", "edge": "14301f", "back": "8c1740", "size": 1.00 },
-  "kieran":      { "fill": "efe6ff", "edge": "120a1e", "back": "7a45e0", "size": 1.00 }
+  "kieran":      { "fill": "efe6ff", "edge": "120a1e", "back": "7a45e0", "size": 1.00 },
+  "alex":        { "fill": "e8dcff", "edge": "0d1a1c", "back": "1fae8c", "size": 1.00 }
 }

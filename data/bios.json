@@ -18,5 +18,6 @@
   "hannah":      { "tags": ["Shut Up", "Loud", "Tough Cookie"], "pro": "Wins arguments from a distance", "con": "Little to say up close" },
   "dan":         { "tags": ["The Tank", "Front Row", "Immovable"], "pro": "Hits like a cannon", "con": "Turns like a tank" },
   "amelia":      { "tags": ["Calculated", "Hungry", "Plus One"], "pro": "Has an answer for everything", "con": "No one big finisher" },
-  "kieran":      { "tags": ["Actually", "Cursed Logic", "Devil's Advocate"], "pro": "Always has a comeback", "con": "Loses the long arguments" }
+  "kieran":      { "tags": ["Actually", "Cursed Logic", "Devil's Advocate"], "pro": "Always has a comeback", "con": "Loses the long arguments" },
+  "alex":        { "tags": ["Night Skater", "Nothing But Net", "Slightly Haunted"], "pro": "Never stops rolling", "con": "Brings a ball to a sword fight" }
 }

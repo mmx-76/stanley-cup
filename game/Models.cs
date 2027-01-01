@@ -3,13 +3,13 @@ using static StanleyCup.Rig;
 
 namespace StanleyCup;
 
-/// The nineteen fighters, built from simple shapes on the shared rig.
+/// The twenty fighters, built from simple shapes on the shared rig.
 public static class Models
 {
     public static Rig Build(string id, int skin) => id switch
     {
         "cal" => StageView.Studio ? CalReal(skin) : Cal(skin), "foxy" => Foxy(skin), "freddy" => Freddy(skin), "mr_pog" => Pog(skin), "bonk" => skin >= Other ? Bonk(skin - Other) : Eksart(skin), "glug" => Glug(skin),
-        "gog" => Gog(skin), "arun" => StageView.Studio ? ArunReal(skin) : Arun(skin), "luc" => StageView.Studio ? LucReal(skin) : Luc(skin), "james" => James(skin), "ajay" => StageView.Studio ? AjayReal(skin) : Ajay(skin), "zogggy" => Zogggy(skin), "marcus" => StageView.Studio ? MarcusReal(skin) : Marcus(skin), "ethan" => StageView.Studio ? EthanReal(skin) : Ethan(skin), "hannah" => StageView.Studio ? HannahReal(skin) : Hannah(skin), "dan" => StageView.Studio ? DanReal(skin) : Dan(skin), "amelia" => StageView.Studio ? AmeliaReal(skin) : Amelia(skin), "kieran" => StageView.Studio ? KieranReal(skin) : Kieran(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
+        "gog" => Gog(skin), "arun" => StageView.Studio ? ArunReal(skin) : Arun(skin), "luc" => StageView.Studio ? LucReal(skin) : Luc(skin), "james" => James(skin), "ajay" => StageView.Studio ? AjayReal(skin) : Ajay(skin), "zogggy" => Zogggy(skin), "marcus" => StageView.Studio ? MarcusReal(skin) : Marcus(skin), "ethan" => StageView.Studio ? EthanReal(skin) : Ethan(skin), "hannah" => StageView.Studio ? HannahReal(skin) : Hannah(skin), "dan" => StageView.Studio ? DanReal(skin) : Dan(skin), "amelia" => StageView.Studio ? AmeliaReal(skin) : Amelia(skin), "alex" => StageView.Studio ? AlexReal(skin) : Alex(skin), "kieran" => StageView.Studio ? KieranReal(skin) : Kieran(skin), _ => StageView.Studio ? TomReal(skin) : Tom(skin),
     };
 
     // ---------------------------------------------------------------- ready before they are asked for
@@ -647,6 +647,28 @@ public static class Models
         r.Sculpt("amelia", 0.046f, 0.070f);
         Tailor.Surface(r.Head, paper, (a, v) => { float u = a / MathF.Tau + 0.5f, t = MathF.Abs(u * 7 % 1 * 2 - 1), h = v * (0.060f + 0.075f * t), k = 1 + 0.10f * v, x = 0.190f * k * MathF.Cos(a), z = 0.182f * k * MathF.Sin(a); return new(x * 0.990f - h * 0.139f - 0.030f, 0.372f + x * 0.139f + h * 0.990f, z); }, 0, 1, round: 112, rows: 5);
         r.Arms(velvet, velvet, flesh, 0.066f, 0.052f, 0.094f, 0.05f, 1.94f, 0.014f, 0.010f); r.LegPair(tights, boot, boot, 0.080f, 0.070f, 0.156f, 0.090f, 0.106f, 0.12f, 1.93f, 0.006f, 0.008f, sole); return r;
+    }
+
+    // ---------------------------------------------------------------- Alex
+
+    static Rig AlexReal(int skin)
+    {
+        var r = new Rig(skin) { Look = Style.Lifelike, Thigh = 0.40f, Shin = 0.41f, Upper = 0.32f, Fore = 0.30f, Size = 0.895f, Stars = 2.25f, Swoosh = new(0.36f, 0.95f, 0.77f), Stretch = false };
+        r.Joints(0.12f, 0.03f, 0.69f, 0.425f, 0.262f, 0.115f); r.Painted("alex", 0.80f, 0.040f, 0.055f, new("7ff5d2")); return r;
+    }
+
+    static Rig Alex(int skin)
+    {
+        // A lilac T-shirt two sizes too big, its pocket coming off, a silver chain and watch, black trousers and skate shoes
+        var r = new Rig(skin) { Look = Style.Noir, Thigh = 0.38f, Shin = 0.39f, Upper = 0.31f, Fore = 0.29f, Size = 0.835f, Stars = 2.25f, Swoosh = new(0.36f, 0.95f, 0.77f), Stretch = false };
+        var flesh = r.M("eebb95"); var tee = r.Cloth("cdb9e0"); var seam = r.M("9c87b5", 0.008f); var trousers = r.M("2a2b34"); var shoe = r.M("1f7a6c"); var sole = r.M("f1e8d4", 0.012f); var silver = r.M("e3e8ee", 0.008f); var dial = r.M("1a2230", 0); var thread = r.M("c22b33", 0);
+        r.Joints(0.12f, 0.03f, 0.72f, 0.48f, 0.300f, 0.115f); Sculptor.Blob(r.Hips, trousers, 0.12f, 0.03f, Clay.Egg(0, 0.05f, 0, 0.158f, 0.13f, 0.192f), Clay.Egg(-0.02f, -0.03f, 0.09f, 0.138f, 0.13f, 0.122f), Clay.Egg(-0.02f, -0.03f, -0.09f, 0.138f, 0.13f, 0.122f));
+        var body = new Tailor.Trunk([(0, 0.212f), (0.3f, 0.200f), (0.65f, 0.200f), (0.88f, 0.150f), (1, 0.090f)], [(0, 0.262f), (0.3f, 0.250f), (0.72f, 0.285f), (0.88f, 0.238f), (1, 0.100f)], -0.17f, 0.71f, 0.014f); Tailor.Wear(r, tee, body, 0.006f, folds: 0.014f); Tube(r.Chest, flesh, 0.02f, 0.65f, 0, 0.082f, 0.24f);
+        Vector3[] loop(float v, float fat) => Enumerable.Range(0, 41).Select(i => body.At(MathF.IEEERemainder(i * MathF.Tau / 40, MathF.Tau), v, fat)).ToArray(); Sculptor.Pipe(r.Chest, seam, loop(0.965f, 0.014f), _ => 0.020f, rings: 64); Sculptor.Pipe(r.Chest, seam, loop(0.012f, 0.010f), _ => 0.012f, rings: 64);
+        Tailor.Surface(r.Chest, seam, (a, v) => body.At(-(0.62f + 0.26f * a), 0.46f + 0.19f * v - 0.05f * v * MathF.Max(0, a), 0.022f + 0.030f * v * MathF.Max(0, a)), 0, 1, -1, 1, 12, 10);
+        for (int i = 0; i < 30; i++) { float a = (i + 0.5f) * MathF.Tau / 30; var q = new Vector3(0.015f + 0.108f * MathF.Cos(a), 0.610f - 0.026f * MathF.Cos(a), 0.108f * MathF.Sin(a)); Ball(r.Chest, silver, q.X, q.Y, q.Z, 0.013f, 0.012f, 0.017f, 0, -Mathf.RadToDeg(a), 20); }
+        r.Sculpt("alex", 0.047f, 0.066f); r.Arms(tee, flesh, flesh, 0.072f, 0.064f, 0.108f, 0.25f, 0.96f, 0.052f, 0.014f); r.LegPair(trousers, trousers, shoe, 0.100f, 0.082f, 0.166f, 0.088f, 0.116f, 0.15f, 1.92f, 0.014f, 0.012f, sole);
+        var wrist = r.J[3]; for (int i = 0; i < 14; i++) { float a = i * MathF.Tau / 14; Ball(wrist, silver, 0.072f * MathF.Cos(a), -r.Fore + 0.045f, 0.072f * MathF.Sin(a), 0.016f, 0.019f, 0.016f); } Ball(wrist, silver, 0, -r.Fore + 0.045f, -0.080f, 0.036f, 0.036f, 0.014f); Ball(wrist, dial, 0, -r.Fore + 0.045f, -0.088f, 0.026f, 0.026f, 0.010f); Ring(wrist, thread, 0, -r.Fore + 0.085f, 0, 0.070f, 0.006f); return r;
     }
 
     // ---------------------------------------------------------------- Kieran

@@ -341,6 +341,8 @@ FONTS = {
     "dan": dict(name="Stanley Dan", wide=0.66, stem=0.275, bar=0.225, corner="cut", radius=0.20, space=0.070, effects=[crate], facet=0.9, small=1),
     # Chalk on a squared board, a little curly
     "amelia": dict(name="Stanley Amelia", wide=0.60, stem=0.190, bar=0.135, corner="round", radius=0.28, caps="round", space=0.060, effects=[serifs(0.045, 0.085), squared], small=1),
+    # Scratched into a deck with a key
+    "alex": dict(name="Stanley Alex", wide=0.64, stem=0.215, bar=0.165, corner="cut", radius=0.30, space=0.055, warp=[lean(0.10), rough(0.014, 9)], effects=[spurs(0.075), slices(0.35)], facet=1.2, small=1),
     # Written fast with a loaded brush that is running dry
     "kieran": dict(name="Stanley Kieran", wide=0.58, stem=0.235, bar=0.130, corner="cut", radius=0.22, space=0.045, warp=[lean(0.12), rough(0.020, 5)], effects=[points(0.07, "all"), streaks], facet=1.3, small=1),
 }

@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -364,6 +364,27 @@ public sealed partial class SelfTest : Node
             Check(cells.Count == want, $"{id}: {want} light attacks drawn"); var sheet = Image.CreateEmpty(600 * 5, 480 * 3, false, cells[0].GetFormat()); for (int i = 0; i < cells.Count; i++) sheet.BlitRect(cells[i], new(0, 0, 600, 480), new(i % 5 * 600, i / 5 * 480)); sheet.SavePng(Path.Combine(OutDir, $"strikes_{id}.png")); shots++;
         }
         Game.CloseUp = null; Game.PracticeStage = "practice_yard";
+    }
+
+    /// Seven moments of each move, one row a move. film:ethan,tilt_side,tilt_side< (the second one facing left)
+    IEnumerable<int> Film(string what)
+    {
+        var bits = what.Split(','); var id = bits[0]; var d = Game.Data.Fighters[id]; var cells = new List<Image>(); const int Wide = 340, Tall = 300;
+        foreach (var slot in bits.Skip(1))
+        {
+            var m = d.Moves[slot.TrimEnd('<')]; int face = slot.EndsWith('<') ? -1 : 1; bool thrown = m.Id.StartsWith("throw") || m.Id == "pummel";
+            Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, thrown ? 0.9f : 7); Game.Practice.Mode = DummyMode.Stand; Game.Ui.Hide(); Game.Overlay.Hide(); Game.CloseUp = (new(0.3f * face, 1.6f, 7.2f), new(0.3f * face, 1.3f, 0)); yield return 20;
+            var f = Game.World.Fighters[0]; if (thrown) { if (face < 0) { Game.World.Fighters[1].Place(new(-0.9f, 0), 1); f.Place(new(0, 0), -1); } f.StartMove(d.Moves["grab"]); for (int g = 0; g < 40 && f.State != State.Holding; g++) yield return 1; } else f.Place(new(0, m.Id.StartsWith("air") ? 0.6f : 0), face);
+            if (m.Id.StartsWith("air")) { f.Grounded = false; f.Set(State.Air); f.Vel = new(0, 5); }
+            f.StartMove(m); foreach (int at in new[] { m.Startup - 4, m.Startup - 1, m.Startup, m.Startup + 1, m.Startup + m.Active / 2 + 1, m.Startup + m.Active + 2, m.Startup + m.Active + m.Recovery / 2 })
+            {
+                for (int g = 0; g < 90 && f.MoveFrame < at && f.Move == m; g++) yield return 1;
+                RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight(), w = h * Wide / Tall; im = im.GetRegion(new((im.GetWidth() - w) / 2, 0, w, h)); im.Resize(Wide, Tall, Image.Interpolation.Bilinear); cells.Add(im); }), (uint)ConnectFlags.OneShot); yield return 1;
+            }
+            yield return 2;
+        }
+        var sheet = Image.CreateEmpty(7 * Wide, (cells.Count + 6) / 7 * Tall, false, cells[0].GetFormat()); for (int i = 0; i < cells.Count; i++) sheet.BlitRect(cells[i], new(0, 0, Wide, Tall), new(i % 7 * Wide, i / 7 * Tall));
+        sheet.SavePng(Path.Combine(OutDir, $"film_{id}.png")); shots++; Check(cells.Count == 7 * (bits.Length - 1), $"{id}: {bits.Length - 1} moves filmed"); Game.CloseUp = null;
     }
 
     /// Large pictures of a model from the front, the side and behind. look:luc,cal for some of them.

@@ -188,7 +188,10 @@ public sealed partial class Fx : Node3D
             case "bubble": Add(p, new(dir * R(-1, 4), R(1, 5), 0), Vector3.One * R(0.06f, 0.16f) * s, R(18, 36), rng.Next(3) switch { 0 => new(1, 1, 1, 0.85f), 1 => new(1, 0.72f, 0.86f, 0.8f), _ => new(0.70f, 0.88f, 1, 0.8f) }, 0.4f, 0.95f); break;
             case "strand": Add(p, new(R(-5, 5), R(0, 6), 0), new(R(0.10f, 0.22f), 0.016f, 0.016f), R(16, 32), new(0.10f, 0.07f, 0.06f), 0, 0.92f, new(0, 0, R(0, 180))); break;
             case "feather": Add(p, new(R(-4, 4), R(0, 4), 0), new(R(0.08f, 0.15f), 0.04f, 0.02f), R(24, 44), new(1, 1, 1), 0, 0.92f, new(0, 0, R(0, 180))); break;
+            case "soul": Add(p, new(dir * R(0, 3), R(1, 5), 0), Vector3.One * R(0.05f, 0.15f) * s, R(14, 28), new(rng.Next(3) switch { 0 => "dffff3", 1 => "5cf2c4", _ => "1b7f78" }), 0.5f, 0.92f); break;
             case "ink": Add(p, new(dir * R(0, 5), R(-1, 4), 0), Vector3.One * R(0.06f, 0.18f) * s, R(12, 26), new(rng.Next(3) == 0 ? "a57bff" : "2a1245"), 0.3f, 0.9f); break;
+            case "sand": Add(p, new(dir * R(1, 7), R(2, 7), 0), Vector3.One * R(0.03f, 0.10f) * s, R(14, 28), new(rng.Next(3) switch { 0 => "f3dca0", 1 => "dcb871", _ => "c79f58" }), -0.6f, 0.93f); break;
+            case "grass": Add(p - new Vector3(0, 0.25f, 0), new(dir * R(1, 6), R(2, 6), 0), new Vector3(0.12f, 0.03f, 0.03f) * s, R(14, 26), new(rng.Next(2) == 0 ? "5fa83a" : "8ccf52"), 0, 0.93f, new(0, 0, R(0, 180))); break;
             case "straw": Add(p, new(dir * R(-1, 4), R(2, 6), 0), new Vector3(0.14f, 0.03f, 0.03f) * s, R(18, 34), new(rng.Next(2) == 0 ? "e0b650" : "b5862e"), 0, 0.95f); break;
             case "chalk": Add(p, new(dir * R(0, 5), R(0, 3), 0), Vector3.One * R(0.05f, 0.13f) * s, R(14, 26), new(1, 1, 1, 0.7f), 0.9f, 0.9f); break;
             case "smoke": { float g = R(0.55f, 0.85f); Add(p, new(-dir * R(-1, 4), R(0.5f, 3), 0), Vector3.One * R(0.10f, 0.26f) * s, R(18, 34), new(g, g, g * 1.03f, 0.7f), 1.1f, 0.94f); break; }
@@ -216,7 +219,7 @@ public sealed partial class Fx : Node3D
             string id = e.Def.Model;
             n.Position = new(e.Pos.X + back.X, e.Pos.Y - (id == "snare" ? 0.1f : id == "puddle" ? e.Def.Y - 0.02f : id == "stag" ? 0 : 0) + back.Y, 0);
             float t = e.Age + k;
-            float pop = MathF.Min(1, e.Age / 5f);
+            float pop = id == "bank_ball" ? 1 : MathF.Min(1, e.Age / 5f);
             n.Scale = Vector3.One * (e.Def.ArmDelay > 0 && !e.Armed ? 0.3f + 0.7f * e.Age / e.Def.ArmDelay : MathF.Max(0.05f, pop));
             if (e.Def.Life - e.Age < 30 && e.Def.Speed == 0) n.Visible = e.Age % 6 < 4;
             switch (id)
@@ -237,6 +240,8 @@ public sealed partial class Fx : Node3D
                 case "insult": n.Scale *= 1 + 0.07f * MathF.Sin(t * 1.3f); Speak(n, e.Vel.X < 0); break;
                 case "shell": n.RotationDegrees = new(0, e.Vel.X >= 0 ? 0 : 180, Mathf.RadToDeg(MathF.Atan2(e.Vel.Y, MathF.Abs(e.Vel.X) + 0.01f))); if (e.Hitstop == 0) Puff("smoke", n.Position, 0, Colors.White, -0.2f); break;
                 case "sine": n.RotationDegrees = new(0, e.Vel.X >= 0 ? 0 : 180, 0); if (e.Hitstop == 0 && e.Age % 2 == 0) Puff("chalk", n.Position + new Vector3(-0.3f * e.Facing, 0, 0), 0, Colors.White, -0.45f); break;
+                case "bank_ball": n.RotationDegrees = new(0, 0, -t * 13 * e.Facing); break;
+                case "hex_mark": { float up = e.Armed ? 0.82f + 0.10f * MathF.Sin(t * 0.14f) : 0.05f; if (n.GetNodeOrNull<Node3D>("hand") is { } hand) { hand.Scale = new(1, up, 1); hand.RotationDegrees = new(0, 0, 6 * MathF.Sin(t * 0.09f)); } if (n.GetNodeOrNull<Node3D>("ring") is { } ring) ring.RotationDegrees = new(0, t * 2, 0); if (e.Age % 9 == 0) Puff("soul", n.Position, 0, Colors.White, -0.4f); break; }
                 case "question": n.RotationDegrees = new(0, 0, 9 * MathF.Sin(t * 0.35f)); if (e.Hitstop == 0 && e.Age % 2 == 0) Puff("ink", n.Position, 0, Colors.White, -0.3f); break;
                 case "straw_man": { n.RotationDegrees = new(0, e.Vel.X >= 0 ? 0 : 180, -8 + 5 * MathF.Sin(t * 0.9f)); n.Position += new Vector3(0, 0.10f * MathF.Abs(MathF.Sin(t * 0.45f)), 0); foreach (int s in new[] { -1, 1 }) if (n.GetNodeOrNull<Node3D>(s > 0 ? "leg_a" : "leg_b") is { } leg) leg.RotationDegrees = new(0, 0, s * 42 * MathF.Sin(t * 0.45f)); break; }
                 case "pi_pie": n.RotationDegrees = new(0, 0, e.Armed ? 5 * MathF.Sin(t * 0.5f) : 0); break;

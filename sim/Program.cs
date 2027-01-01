@@ -373,4 +373,4 @@ static class Knobs
 }
 
 /// How many fighters there are, and how many pairs that makes.
-static class Lot { public const int All = 19, Pairs = All * (All - 1) / 2; }
+static class Lot { public const int All = 20, Pairs = All * (All - 1) / 2; }

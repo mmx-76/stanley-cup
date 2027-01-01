@@ -41,7 +41,11 @@ public sealed class Pose
 /// Every pose of one fighter: the shared ones, then Perfect Tom's, then changes from the fighter's own file.
 public sealed class PoseBook
 {
-    public sealed record MovePoses(Pose Windup, Pose Strike, Pose Recover);
+    public sealed record MovePoses(Pose Windup, Pose Strike, Pose Recover)
+    {
+        /// For moves made side-on to the camera, such as a golf swing ("sideon" in the file): the same move the other way round, for facing left.
+        public MovePoses? Left { get; init; }
+    }
     readonly Dictionary<string, JsonElement> raw = [];
     readonly Dictionary<string, Pose> poses = [];
     readonly Dictionary<string, MovePoses> moves = [];
@@ -81,7 +85,8 @@ public sealed class PoseBook
             var p = Read(from.GetProperty(name), guard);
             return change.ValueKind == JsonValueKind.Object && change.TryGetProperty(name, out var c) ? Read(c, p) : p;
         }
-        return new(Part("windup"), Part("strike"), Part("recover"));
+        Pose a = Part("windup"), b = Part("strike"), c = Part("recover"); bool side = change.ValueKind == JsonValueKind.Object && change.TryGetProperty("sideon", out _) || from.TryGetProperty("sideon", out _);
+        return new(a, b, c) { Left = side ? new(Dance.Flipped(a, true), Dance.Flipped(b, true), Dance.Flipped(c, true)) : null };
     }
 
     public static Pose Read(JsonElement e, Pose from)

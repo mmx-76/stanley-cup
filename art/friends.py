@@ -599,6 +599,47 @@ def amelia():
     B.finish("amelia", places(CH, (0.028, 0.595), (0.400, 0.200), U, F, 0.094, T, dict(skirt=(0, 0, 0))))
 
 
+def alex():
+    """A heavy lilac T-shirt two sizes too big with its pocket coming off, a chunky silver chain and watch, black trousers and skate shoes."""
+    B = Body(); U, F, T, S = 0.32, 0.30, 0.40, 0.41; flesh, lilac, deep, black, silver = "efbf9c", "bba8c9", "8d7a9f", "212228", "d5dade"; CH = 0.12
+    front = lambda y: curve(y, (-0.20, 0.215), (0.0, 0.180), (0.20, 0.164), (0.35, 0.164), (0.45, 0.134), (0.53, 0.090), (0.60, 0.072)); rear = lambda y: curve(y, (-0.20, 0.205), (0.05, 0.160), (0.24, 0.156), (0.39, 0.168), (0.48, 0.136), (0.55, 0.092), (0.60, 0.074))
+    wide = lambda y: curve(y, (-0.20, 0.262), (0.05, 0.232), (0.22, 0.226), (0.36, 0.246), (0.445, 0.232), (0.50, 0.166), (0.545, 0.106), (0.60, 0.076))
+    def trunk(a, y, fat=0.0): c = np.cos(a); x, z = ring(np.where(c > 0, front(y), rear(y)) + fat, wide(y) + fat, a, 2.3); return x, y, z
+    folds = [((0.10, 0.45, s * 0.19), (0.17, 0.16, s * 0.05), 0.020, 0.013) for s in (1, -1)] + [((0.03, 0.40, s * 0.23), (0.13, -0.02, s * 0.15), 0.022, 0.014) for s in (1, -1)] + [((-0.14, 0.44, s * 0.15), (-0.16, 0.02, s * 0.06), 0.022, 0.014) for s in (1, -1)] + [((0.16, 0.06, -0.12), (0.17, -0.06, 0.08), 0.018, 0.012), ((-0.02, 0.10, 0.22), (0.10, -0.08, 0.17), 0.018, 0.012), ((-0.02, 0.10, -0.22), (0.10, -0.08, -0.17), 0.018, 0.012)]
+    hem = lambda a: -0.150 + 0.012 * np.sin(a * 3 + 0.6)
+    def tee(u, v): a = u * TURN; return trunk(a, hem(a) + (0.520 - hem(a)) * v, 0.006 + 0.010 * bump(v, 0.0, 0.05))
+    B.add("chest", "cotton", lilac, grid(tee, 160, 130, bend=lambda P, u, v: creases(P, folds, 31), thick=0.009), "s", wear=0.45)
+    B.add("chest", "cotton", deep, grid(lambda u, v: trunk(u * TURN, 0.505 + 0.040 * v, 0.016 + 0.006 * np.sin(PI * v)), 90, 8, bend=lambda P, u, v: 0.0016 * np.sin(u * TURN * 40), thick=0.009), wear=0.4); B.add("chest", "cotton", deep, grid(lambda u, v: trunk(u * TURN, hem(u * TURN) + 0.003 + 0.016 * v, 0.024 + 0.003 * np.sin(PI * v)), 110, 5, thick=0.005), wear=0.5); neck(B, flesh, 0.47, 0.80, 1.00)
+    # The chest pocket hangs open at the outer corner
+    def pocket(u, v): a = -(0.34 + 0.56 * u); drop = 0.050 * step(0.35, 1.0, u) * v; q = trunk(a, 0.215 + 0.150 * v - drop, 0.024 + 0.034 * step(0.45, 1.0, v) * step(0.2, 0.8, u) + 0.006 * np.sin(PI * u)); return q
+    B.add("chest", "cotton", "a794b6", grid(pocket, 30, 26, False, thick=0.008), "s", wear=0.6); B.add("chest", "cotton", "6f5f80", grid(lambda u, v: trunk(-(0.37 + 0.50 * u), 0.235 + 0.125 * v, 0.021), 16, 12, False, thick=0.003), inked=False, wear=0.2)
+    # A flat curb chain, close to the neck, with its clasp showing at the side
+    line = [V(tuple(float(q) for q in trunk(a, 0.556 - 0.050 * math.cos(a / 2) ** 4, 0.020))) for a in np.linspace(-PI, PI, 61)]
+    for i in range(60):
+        p, q = line[i], line[i + 1]; m = (p + q) / 2; way = (q - p); out = V((m.x, 0, m.z)).normalized(); up = V((0, 1, 0)); k = 0.0115; ringed = [m + way * 1.05 * math.cos(t) + (up * math.sin(t) + way.normalized() * 0.5 * math.sin(t)) * k + out * 0.003 * math.sin(t + i) for t in np.linspace(0, TURN, 11)]
+        B.add("chest", "steel", silver, pipe(ringed, 0.0042, 5), inked=False, wear=0.7)
+    c = line[41]; B.add("chest", "steel", "eef1f3", slab((0.008, 0.013, 0.020), (c.x * 1.06, c.y, c.z * 1.06), 1.0, 0.5, 4), wear=0.5)
+    pelvis(B, "twill", black, "0e0e12", 0.96, 0.96)
+    def arm(j, s):
+        shape = arm_shape(U, F, s, 0.94, 0.98); f = [((0.08, 0.0, 0.03 * s), (-0.03, -0.17, 0.10 * s), 0.018, 0.013), ((0.05, 0.02, 0.09 * s), (0.09, -0.20, 0.06 * s), 0.018, 0.012), ((-0.09, -0.04, 0), (0.01, -0.22, -0.10 * s), 0.018, 0.013)]
+        def skin(p): c = np.tile(rgb(flesh), (len(p), 1)); e = 0.32 * bump(p[:, 1], -U, 0.05)[:, None]; c = c * (1 - e) + rgb("c0714f") * e; h = (0.22 * step(-U - 0.04, -U - 0.12, p[:, 1]) * step(0.62, 0.75, noise(p * [170, 40, 170])))[:, None]; return c * (1 - h) + rgb("5a3f30") * h
+        B.add(j, "skin", skin, grid(lambda u, v: shape(u * TURN, -0.10 - (U + F - 0.11) * v), 50, 76), wear=0.1)
+        B.add(j, "cotton", lilac, grid(lambda u, v: shape(u * TURN, 0.082 - 0.385 * v, (0.014 + 0.034 * v ** 0.8) * np.minimum(1, v / 0.06)), 90, 76, bend=lambda P, u, v: creases(P, f, 11 + s) * step(0.0, 0.2, v) + 0.005 * np.sin(u * TURN * 5 + s) * v ** 2, thick=0.009), "s", wear=0.45)
+        B.add(j, "cotton", deep, grid(lambda u, v: shape(u * TURN, 0.082 - 0.118 - 0.006 * v, 0.030), 70, 3, thick=0.004), inked=False, wear=0.4)      # the dropped shoulder seam
+        if s < 0:
+            y = -U - F + 0.070
+            for i in range(18): q = shape(np.array(i * TURN / 18), y, 0.009); B.add(j, "steel", (silver, "aeb6bd")[i % 2], slab((0.0105, 0.016, 0.0105), (float(q[0]), y, float(q[2])), i * TURN / 18, 0.35, 4), inked=False, wear=0.6)
+            q = shape(np.array(-PI / 2), y, 0.018); B.add(j, "steel", silver, slab((0.027, 0.027, 0.008), (float(q[0]), y, float(q[2])), 0, 0.85, 5), wear=0.6); B.add(j, "eye", "1a2230", slab((0.020, 0.020, 0.008), (float(q[0]), y, float(q[2]) - 0.003), 0, 0.85, 4), inked=False)
+            B.add(j, "cotton", "b3242c", pipe([tuple(float(w) for w in shape(np.array(a), y + 0.030, 0.005)) for a in np.linspace(0, TURN, 30)], 0.0036, 5), inked=False, wear=0.3)
+    B.both("arm", arm); B.both("fore", lambda j, s: fist(B, j, s, F, "skin", flesh, 1.20, 0.15)); B.both("leg", lambda j, s: slacks(B, j, s, T, S, 1.06, "twill", black, 0.010)); B.both("shin", lambda j, s: trainer(B, j, s, S, "1f5d55", "efe6d2", ("efe6d2",), toe="184a44", tongue="bba8c9", lace="efe6d2", gum="b9824a", k=1.08, flag="s"))
+    p = dict(heads.PEOPLE["alex"], adult=0.62, skin=flesh, rosy="c9715a", stubble="7d5a42", lip="b3625a", shadow=0.46, long=0.018, face=(0.056, 0.114, 0.130, 0.147, 0.152), square=2.4, jaw_y=0.010, eye=(0.158, 0.199, 0.070), eye_size=0.0355, lid=0.34, lidcolour="b57f62", nose=dict(len=1.16, wide=1.02, down=0.004), mouth=dict(wide=0.060, curve=0.014, teeth=0.006, lips=1.05, y=0.038),
+        tache=dict(dark="1d120c", light="4f3625", wide=0.040, y=0.080, thick=0.0075), beard=dict(dark="1a100b", light="45301f", wide=0.044, y=0.004, tall=0.026, patch=0.022, n=190), specs=dict(at=(0.226, 0.194, 0.072), r=0.054, colour="16232f", low="54706a", rim=0.0056))
+    f = grown_head(B, p, "1a100b", 0.0125, 0.246); B.add("head", "hair", None, heads.tache(p, f), "", False, 0.3); goatee, specs, rings = heads.alex_extra(p, f)
+    B.add("head", "hair", None, goatee, "", False, 0.3); B.add("head", "leather", None, specs, "", False, 0.2); B.add("head", "steel", None, rings, "", False, 0.5)
+    old = heads.PEOPLE["alex"]["hair"]; B.add("head", "hair", None, heads.hair(dict(p, hair=dict(old, dark="170e0a", light="5e3a27", cell=0.0042, smooth=1, faces=27000))), "", wear=0.8)
+    B.finish("alex", places(CH, (0.03, 0.69), (0.425, 0.262), U, F, 0.115, T))
+
+
 def kieran():
     """A brown hooded robe tied with rope over a black T-shirt, wide sleeves, and black trainers underneath."""
     B = Body(); U, F, T, S = 0.32, 0.30, 0.40, 0.41; flesh, robe, black, rope, cloth = "edb79c", "5c3a29", "19181d", "b79a6a", "26252b"; CH = 0.12

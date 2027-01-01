@@ -20,5 +20,6 @@
   "hannah": { "dance": "own", "wide": 6, "emotes": ["own", "laugh", "strut", "traffic"] },
   "dan": { "dance": "own", "wide": 8, "emotes": ["own", "shadow_box", "delighted", "bow"] },
   "amelia": { "dance": "own", "wide": 6, "emotes": ["own", "cheers", "charleston", "groove"] },
-  "kieran": { "dance": "own", "wide": 6, "emotes": ["own", "bow", "laugh", "groove"] }
+  "kieran": { "dance": "own", "wide": 6, "emotes": ["own", "bow", "laugh", "groove"] },
+  "alex": { "dance": "own", "wide": 6, "emotes": ["own", "groove", "laugh", "bow"] }
 }

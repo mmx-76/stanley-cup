@@ -450,6 +450,27 @@ def marcus_extra(p, f):
     return [group("hat", parts)]
 
 
+def alex_extra(p, f):
+    """A short goatee and a patch under the lip, glasses that are flat along the top and round below, and silver rings in the ears."""
+    rng = random.Random(21); locks = []; t = p["beard"]; dark, light = linear(t["dark"]), linear(t["light"]); parts = []; g = p["specs"]
+    for i in range(t.get("n", 170)):
+        s = rng.uniform(-1, 1); z = s * t["wide"]; y = t["y"] - rng.uniform(0, 1) * t["tall"] + 0.012 * s * s; locks.append(tube([f.at(z * (1 - 0.15 * u), y - u * 0.016, 0.003 + 0.006 * math.sin(math.pi * min(1, u + 0.25))) for u in (0, 0.33, 0.66, 1)], [0.0040, 0.0050, 0.0036, 0.0012], n=6))
+    for i in range(26): z = rng.uniform(-1, 1) * 0.013; y = t["patch"] - rng.uniform(0, 1) * 0.014; locks.append(tube([f.at(z, y - u * 0.012, 0.003 + 0.003 * u) for u in (0, 0.5, 1)], [0.0034, 0.0038, 0.0012], n=6))
+    o = weld("goatee", locks, 0.0030, 1, 0); thin(o, 5000); out = [paint(o, lambda q: mix(dark, light, max(0, min(1, 0.5 + noise.noise(V((q.x * 60, q.y * 50, q.z * 90)))))))]
+    x, y, z = g["at"]; rad = g["r"]; rim = g.get("rim", 0.0066)
+    def edge(a, s):
+        c, k = math.cos(a), math.sin(a); flat = abs(c) ** 0.72 * math.copysign(1, c) if k > 0 else c; tall = 0.80 * abs(k) ** 0.62 if k > 0 else 0.98 * k
+        zz = z + flat * rad * (1.06 if k > 0 else 1.0); return V((x - 0.30 * max(0, zz - 0.04) ** 1.15, y + tall * rad, zz * s))
+    for s in (-1, 1):
+        parts.append(tube([edge(math.tau * i / 48, s) for i in range(49)], [rim * (1.25 if 0 < i < 24 else 0.85) for i in range(49)], n=8)); far = edge(0.35, s); parts.append(tube([far, V((far.x - 0.05, y + 0.030, 0.186 * s)), V((0.01, y + 0.028, 0.200 * s)), V((-0.060, y - 0.010, 0.196 * s))], [rim, rim * 1.05, rim * 0.95, rim * 0.7], n=8))
+    a, b = edge(math.pi - 0.45, -1), edge(math.pi - 0.45, 1); parts.append(tube([a, V((x + 0.010, a.y + 0.006, 0)), b], [rim * 1.1] * 3, n=8)); top, low = linear(g["colour"]), linear(g["low"])
+    out.append(paint(new_mesh("glasses", *join(parts)), lambda q: mix(low, top, max(0, min(1, (q.y - y + 0.03) / 0.05)))))
+    rings = []
+    for s in (-1, 1):
+        ex, ey, ez = p["lobe"]
+        for dx, r in ((0.0, 0.017), (-0.012, 0.014)): rings.append(new_mesh("ring", *tube([V((ex + dx + 0.25 * r * math.cos(a), ey - r * 0.6 + r * math.sin(a), (ez + r * math.cos(a)) * s)) for a in [math.tau * i / 20 for i in range(21)]], [0.0040] * 21, n=6)))
+        if s < 0: rings.append(new_mesh("ring", *tube([V((ex, ey - 0.028, (ez + 0.004) * s)), V((ex, ey - 0.062, (ez + 0.006) * s))], [0.0030, 0.0062], n=6)))
+    out.append(paint(group("studs", rings), lambda q: linear("e6ebf2"))); return out
 
 
 PEOPLE = {
@@ -530,6 +551,12 @@ PEOPLE = {
         brow=dict(colour="2a1b13", y=0.250, arch=0.007, thick=0.0125), mouth=dict(wide=0.070, curve=0.012, teeth=0.018, lips=0.95, y=0.046),
         hair=dict(dark="1d120c", light="553624", seed=141, close=0.012, line=[(0, 0.345), (35, 0.33), (60, 0.27), (74, 0.19), (100, 0.20), (125, 0.11), (180, 0.03)], faces=19000, locks=[
             dict(n=11, a=(0, 34), y=(0.37, 0.40), r=0.0100, len=0.135, lift=0.020, flow=lambda q, s, t: (0.25, -1.0, 0.25 * s.z / 0.1), messy=0.26), dict(n=90, a=(0, 180), y=(0.38, 0.458), r=0.0130, len=0.125, lift=0.020, flow=lambda q, s, t: (0.45, -0.45, 0.6 * s.z / 0.1), messy=0.28), dict(n=120, a=(76, 180), y=(0.19, 0.36), r=0.0068, len=0.042, lift=0.004, flow=sides, messy=0.14)])),
+    # Dark brown waves pushed up and forward with loose ends over the forehead, heavy eyebrows, glasses, a moustache and a small goatee
+    "alex": dict(iris="3b2517", extra=alex_extra, lobe=(-0.014, 0.100, 0.172), specs=dict(at=(0.232, 0.196, 0.076), r=0.060, colour="1b2a3a", low="5f7470"), beard=dict(dark="1c120d", light="4a3222", wide=0.046, y=0.006, tall=0.026, patch=0.030),
+        skin="eebb95", rosy="e07f6c", stubble="a87d5c", lip="cf766c", shadow=0.34, wide=0.98, long=0.016, face=(0.050, 0.106, 0.128, 0.146, 0.153), square=2.35, jaw_y=0.018, chin=0.4, ears=1.1, eye=(0.146, 0.198, 0.073), eye_size=0.043, lid=0.36, nose=dict(len=1.18, wide=1.08),
+        brow=dict(colour="1d120d", y=0.258, arch=0.008, thick=0.0150), mouth=dict(wide=0.066, curve=0.014, teeth=0.016, lips=1.05, y=0.046), tache=dict(dark="20140e", light="553a28", wide=0.046, y=0.082, thick=0.0078),
+        hair=dict(dark="1f130e", light="5c3826", seed=233, close=0.016, line=[(0, 0.352), (35, 0.338), (58, 0.28), (72, 0.19), (100, 0.19), (125, 0.09), (180, 0.02)], faces=21000, locks=[
+            dict(n=40, a=(0, 56), y=(0.375, 0.42), r=0.0125, len=0.175, lift=0.046, flow=lambda q, s, t: (1.0 - 1.1 * t, 0.75 - 2.1 * t, 0.55 - 0.2 * t), messy=0.26), dict(n=110, a=(0, 180), y=(0.39, 0.458), r=0.0140, len=0.165, lift=0.044, flow=lambda q, s, t: (0.85, 0.30 - 1.0 * t, 0.45 + 0.8 * s.z), messy=0.34), dict(n=9, a=(0, 44), y=(0.37, 0.40), r=0.0085, len=0.15, lift=0.022, flow=lambda q, s, t: (0.25, -1.0, 0.4 - 0.9 * t), messy=0.28), dict(n=90, a=(58, 180), y=(0.30, 0.43), r=0.0115, len=0.105, lift=0.016, flow=lambda q, s, t: (0.35 - 0.3 * t, -0.8, 0.22 * math.copysign(1, s.z)), messy=0.30), dict(n=110, a=(74, 180), y=(0.10, 0.32), r=0.0100, len=0.080, lift=0.008, flow=lambda q, s, t: (0.15, -1, 0.1 * s.z), messy=0.22)])),
     # Brown, cut by the wind: a loose fringe, longer at the neck, and a smile that means he has thought of a reply
     "kieran": dict(iris="7d8f86",
         skin="f2c0a4", rosy="ec8273", stubble="b58a68", lip="d4766f", shadow=0.30, wide=1.03, long=0.004, face=(0.064, 0.126, 0.144, 0.155, 0.157), square=2.25, jaw_y=0.014, chin=0.3, ears=1.1, eye=(0.146, 0.198, 0.074), eye_size=0.043, lid=0.36, nose=dict(len=1.08, wide=1.18),

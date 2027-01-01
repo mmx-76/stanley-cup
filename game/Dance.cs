@@ -66,7 +66,7 @@ public sealed class Dance
         if (keys[0].at != 0 || keys[^1].at >= beats || keys.Zip(keys.Skip(1)).Any(x => x.Second.at <= x.First.at)) throw new InvalidDataException($"Dance '{Name}': the keys must start at 0, go up, and end before {beats}");
     }
 
-    static Pose Flipped(Pose p, bool arms)
+    public static Pose Flipped(Pose p, bool arms)
     {
         var q = p.Copy(); static Vector3 M(Vector3 v) => new(v.X, -v.Y, -v.Z);
         foreach (var (a, b) in new[] { (0, 2), (1, 3), (4, 6), (5, 7), (10, 11) }) { if (!arms && a is 0 or 1 or 10 && !arms) continue; q.A[a] = M(p.A[b]); q.A[b] = M(p.A[a]); }

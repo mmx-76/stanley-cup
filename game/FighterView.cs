@@ -94,7 +94,7 @@ public sealed partial class FighterView : Node3D
 
     Pose MovePose(MoveDef m)
     {
-        var p = book.Move(m.Id);
+        var p = book.Move(m.Id); if (F.Facing < 0 && p?.Left is { } turned) p = turned;
         var guard = F.Grounded ? book["guard"] : book["fall"];
         if (p == null) return guard;
         int f = F.MoveFrame;
@@ -390,7 +390,7 @@ public sealed partial class FighterView : Node3D
         if (h != null) { float x = h.X2 ?? h.X, y = h.Y2 ?? h.Y; to = new(Mathf.Lerp(h.X, x, 0.75f) * F.Facing, Mathf.Lerp(h.Y, y, 0.75f), 0.5f); size = Math.Clamp(h.R / 0.42f, 0.7f, 1.6f); }
         else to = new(0.9f * F.Facing, F.Def.Height * 0.6f, 0.4f);
         if (h is { X: 0, Y: 0, X2: null }) to = new(0.85f * F.Facing, F.Def.Height * 0.75f, 0.5f);
-        bool round = look.Prop is "brackets" or "duvet" or "cosy" or "planets" or "leaf_ring" or "rope_ring" or "pi_ring" or "blah_ring" or "slip_ring"; if (round) to = new(0, F.Def.Height / 2, 0);
+        bool round = look.Prop is "brackets" or "duvet" or "cosy" or "planets" or "leaf_ring" or "rope_ring" or "pi_ring" or "blah_ring" or "slip_ring" or "board_ring"; if (round) to = new(0, F.Def.Height / 2, 0);
         float grow = f < 0 ? 0.3f + (f + 3) * 0.2f : f > m.Active ? 1 - (f - m.Active) * 0.28f : 1;
         prop.Visible = true; prop.Position = to; prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * (round ? 1 : size);
         float dir = m.Id is "air_back" or "throw_back" ? -F.Facing : F.Facing;
@@ -432,6 +432,17 @@ public sealed partial class FighterView : Node3D
             case "chamber": { float wide_open = f < 0 ? 0.25f + 0.25f * (f + 3) : 1; prop.Position = new(0, 0.02f, 0); prop.Scale = Vector3.One * (f > m.Active ? MathF.Max(0.05f, grow) : wide_open); prop.RotationDegrees = Vector3.Zero; if (prop.GetNodeOrNull<Node3D>("slips") is { } seats) seats.RotationDegrees = new(0, time * 140, 0); return; }
             case "high_ground": prop.Position = new(0.18f * F.Facing, 0, -0.50f); prop.Scale = new Vector3(1, f < 0 ? 0.2f + 0.2f * (f + 3) : f > m.Active ? MathF.Max(0.1f, grow) : 1, 1); break;
             case "two_sides": prop.Position = new(0, 0.45f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = Vector3.Zero; return;
+            case "board_ride": prop.Position = new(0.02f * F.Facing, 0.01f, 0.02f); prop.Scale = Vector3.One * (f < 0 ? 1 : MathF.Max(0.05f, grow)); break;
+            case "board_grind": prop.Position = new(0.02f * F.Facing, 0.01f, 0.02f); prop.Scale = Vector3.One * (f < 0 ? 1 : MathF.Max(0.05f, grow)); if (prop.GetNodeOrNull<Node3D>("rail") is { } rail) { rail.Visible = f >= 0; rail.Scale = new(Math.Clamp(f / 5f, 0.05f, 1), 1, 1); } break;
+            case "board_flip": prop.Position = new((0.45f + 0.50f * Math.Clamp((f + 2) / 4f, 0, 1)) * F.Facing, 0.72f, 0.25f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * 1.15f; prop.RotationDegrees = new(-time * 1300, 0, 12 * F.Facing); return;
+            case "board_low": prop.Position = new((0.55f + 0.06f * Math.Clamp(f, 0, 5)) * F.Facing, 0.03f, 0.25f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow) * 1.1f; prop.RotationDegrees = new(0, -time * 900 * F.Facing, 0); return;
+            case "board_under": prop.Position = new(0, -0.05f, 0.02f); prop.Scale = Vector3.One * (f < 0 ? 1 : MathF.Max(0.05f, grow)); break;
+            case "board_over": prop.Position = new(0.02f * F.Facing, 2.12f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(-70, 0, 8 * MathF.Sin(f * 0.9f) * F.Facing); return;
+            case "board_sweep": prop.Position = new(0, 0.08f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, time * 800, 0); return;
+            case "ball_finger": prop.Position = new(0.16f * F.Facing, 2.36f, 0.05f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, time * 1100, 14); return;
+            case "ghost_hoop": prop.Position = m.Id == "throw_up" ? new(0.30f * F.Facing, 2.9f, -0.1f) : new(0.15f * F.Facing, 2.62f, 0.05f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); if (prop.GetNodeOrNull<Node3D>("ball") is { } shot) { shot.Visible = m.Id == "smash_up"; shot.Position = new(-0.05f, 0.62f - 0.20f * Math.Clamp(f, -2, 5), 0); shot.RotationDegrees = new(0, 0, -time * 700); } break;
+            case "seance": prop.Position = new(0, 0.02f, 0); prop.Scale = f > m.Active ? Vector3.One * MathF.Max(0.05f, grow) : new Vector3(1, f < 0 ? 0.15f : 0.85f + 0.15f * MathF.Sin(f * 2.2f), 1); prop.RotationDegrees = new(0, time * 40, 0); return;
+            case "ghost_line": prop.Position = new(0.02f * F.Facing, F.Def.Height * 1.20f, 0); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, 0, F.Vel.LengthSquared() > 1 ? Mathf.RadToDeg(MathF.Atan2(F.Vel.Y, F.Vel.X)) : 90); return;
             case "gavel": prop.Position = new(0.03f * F.Facing, -0.05f, 0.15f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); break;
             case "ink_trail": prop.Position = new(0, 0.9f, -0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.RotationDegrees = new(0, 0, Mathf.RadToDeg(MathF.Atan2(F.Vel.Y, F.Vel.X))); return;
             case "scream": prop.Position = new(0.05f * F.Facing, 0.25f, 0.2f); prop.Scale = new(1 + 0.10f * MathF.Sin(f * 2.9f), MathF.Max(0.05f, grow), 1); break;
@@ -479,9 +490,9 @@ public sealed partial class FighterView : Node3D
     {
         if (held != null) held.Visible = false; held = null;
         string dancing = Won ? moves.Holds(won / 60f) : emote?.Holds(emoted / 60f) ?? "";
-        if (dancing != "") { if (Hold(dancing) is { } toy) toy.RotationDegrees = new(0, 0, -90); return; }
+        if (dancing != "") { if (Hold(dancing) is { } toy) { if (toy.GetParent() != R.J[10]) toy.Reparent(R.J[10], false); toy.RotationDegrees = new(0, 0, -90); } return; }
         if (F.State != State.Attack || F.Move is not { } m || !looks.TryGetValue(m.Id, out var look) || look.Held == "") return;
-        var ways = look.Held.Split('/'); string id = ways[F.MoveFrame < m.Startup ? 0 : ^1]; if (id == "" || Hold(id) == null) return;
+        var ways = look.Held.Split('/'); string id = ways[F.MoveFrame < m.Startup ? 0 : ^1]; if (id == "" || Hold(id) == null) return; var hand = R.J[F.Facing < 0 && book.Move(m.Id)?.Left != null ? 11 : 10]; if (held!.GetParent() != hand) held.Reparent(hand, false);
         float tilt = m.Spawn != null && F.Def.Projectiles.TryGetValue(m.Spawn, out var shot) && F.MoveFrame <= m.Startup + 6 ? Math.Clamp(F.In.Y, -1, 1) * shot.Aim : 0; held!.RotationDegrees = new(0, 0, -90 + tilt);
     }
     Node3D? Hold(string id)
