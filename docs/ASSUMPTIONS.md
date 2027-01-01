@@ -132,7 +132,7 @@ Choices made without asking, all easy to change.
 - The tutorial asks for running, a double jump and a shield, then all 25 moves, then the bot. A move counts once it comes out, whether or not it hits; grabs, pummels and throws need the bot in hand. There is no skip, as asked. The bot is the wooden stump at an ordinary weight and starts the last part at 50% so it goes quickly.
 - Fast falls used to need down within 8 frames of the top of the jump, and a nearly full push of the stick. Now a press at any time in the air counts, and a diagonal push counts too. On the way up it waits 4 frames, so down then attack is still a down air, and then cuts the rise short. Both numbers are in `data/rules.json`.
 - "Light attacks" were read as jabs, tilts, aerials and the attacks from a run, a ledge and the floor. They grew by 12% and everything else by 7%, measured from the middle of the body. Grabs and throws did not change. Bonk's side smash got thicker but keeps its 2.05 m, because of the limit max set for it.
-- The white flash is drawn from the hit area itself, so it can't disagree with it.
+- (Until M23 a white flash was drawn over each hit area. Trails replaced it.)
 - Tilts were already in every fighter's moves, but the right stick could only do smashes. It has a setting now, shared or for each saved player.
 - Down airs go through floating platforms for all 12 fighters, and stop on solid ground.
 - Perfect Tom's down air changed only in looks: he turns to the camera with his arms out as the guard of a knife, and the blade covers the area that hits.
@@ -161,8 +161,7 @@ Choices made without asking, all easy to change.
 - Sample: Perfect Tom at the French Village Fête, because the home screen that max likes shows the dockyard. Everything else keeps the old look until max has judged it. It is off unless the game is started with `-- --new-look`.
 - Direction from max's four Deadlock pictures: adult proportions, cut planes, painted layered clothing, one strong light and a hard edge light. Nothing is copied from that game.
 - All textures come from `art/textures.py` and the body from `art/bodies.py`. Nothing was downloaded.
-- In the new look, Perfect Tom's light attacks draw slashes along the hit area, so the white flash is left out for him.
-- Each fighter's light attack effects (`game/StrikeStyles.cs`) are laid along the real hit areas and replace the white flash in the new look only. Smashes and specials keep their old effects for now.
+- Each fighter's light attack effects (`game/StrikeStyles.cs`) are laid along the real hit areas, in the new look only. Since M23 only the loose pieces (snow, sparks, chalk) are left of them; the trail shows the swing.
 - The older models are lit about a third less on the rebuilt fête, because its light is made for the rebuilt look and bleached Zogggy and James's hat.
 
 ## M13: dances, emotes, own music, the last knockout
@@ -250,3 +249,12 @@ Choices made without asking, all easy to change.
 - The announcer is the male voice that comes with Windows (Microsoft George), made deep and rough by art/announcer.py. Nothing was downloaded. Replace it with a recorded person before any public release, because the licence for giving that voice out with a game has not been checked.
 - The stocks reminder is for stock matches only. The KO blast is drawn behind the fighters so it hides nobody.
 - The last hit of a match keeps its own slow effect; the blast follows when they leave the picture.
+
+## M23: trails, hit stars, everybody's own combo, fur, and the Village Fête
+- The white attack areas are gone from every fighter, with their setting. A trail follows the blade, fist, foot or prop along the path it really takes in the animation, and is fitted so its edge ends where the hit ends. A self-test fails if they differ by more than 12 cm. Hit areas were not changed for this.
+- The star where a hit lands is our own drawing, after max's picture. Quick hits on the same spot refresh one star instead of piling up. A fighter who is hit now flashes only faintly, so the star can be seen.
+- "The basic 3 hit combo" is the jab combo. All 20 fighters have exactly three hits of their own; a test compares every pose with every other one. New fighters must pass it too. Bonk had two hits and Foxy four; both have three now. Every fighter's combo does the same total damage as before. Starting and recovery times moved by three frames at most, and the hits moved with the limbs. No balancing was run.
+- All combo poses were made by hand here. Nothing was downloaded.
+- Mr. Pog's fur is thick soft locks that taper and lie over each other, in both looks; max named Incineroar's fur for the feel, nothing of that character is used. In the new look his suit is matte wool. Ajay's hair, also when it attacks, hardly shines any more.
+- The fête's new look: max wanted it in the Night Dockyard's style. Platforms and edges are where they were. The old look and the home screen are unchanged.
+- A setting that no longer exists is passed over when settings are loaded, so the others are kept.
