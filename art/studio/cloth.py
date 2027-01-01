@@ -31,8 +31,8 @@ def islands(o):
 def smooth(x, a, b): t = np.clip((np.asarray(x) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def check(u, v):
     """Buffalo check woven from red and near-black yarn, with a thin pale line. u and v in metres."""
-    s = 0.052; f = lambda q: (smooth(np.abs(((q / s) % 2) - 1), 0.47, 0.53)); a, b = f(u), f(v); tw = ((u + v) / 0.0075) % 1 > 0.5; yarn = np.where(tw, a, b); dark = 0.5 * (a + b) + (tw - 0.5) * 0.05 * (np.abs(a - b) > 0.5)
-    red = np.array([0.56, 0.055, 0.045]); black = np.array([0.045, 0.035, 0.04]); c = red * (1 - dark[..., None]) + black * dark[..., None]; line = np.maximum(np.exp(-((((u / s) % 2) - 1.0) / 0.035) ** 2), np.exp(-((((v / s) % 2) - 1.0) / 0.035) ** 2)) * 0.28; return c * (1 - line[..., None]) + np.array([0.80, 0.68, 0.50]) * line[..., None]
+    s = 0.064; f = lambda q: (smooth(np.abs(((q / s) % 2) - 1), 0.47, 0.53)); a, b = f(u), f(v); tw = ((u + v) / 0.0075) % 1 > 0.5; yarn = np.where(tw, a, b); dark = 0.5 * (a + b) + (tw - 0.5) * 0.02 * (np.abs(a - b) > 0.5)
+    red = np.array([0.58, 0.040, 0.035]); black = np.array([0.045, 0.035, 0.04]); c = red * (1 - dark[..., None]) + black * dark[..., None]; line = np.maximum(np.exp(-((((u / s) % 2) - 1.0) / 0.035) ** 2), np.exp(-((((v / s) % 2) - 1.0) / 0.035) ** 2)) * 0.28; return c * (1 - line[..., None]) + np.array([0.80, 0.68, 0.50]) * line[..., None]
 def recolour(o, arm, out, size=2048):
     me = o.data; n = len(me.vertices); co = coords(o); loop = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", loop); isl = islands(o); cen = np.array([co[list(p.vertices)].mean(0) for p in me.polygons]); hip = arm.data.bones["pelvis"].head_local.z
     bones = {b.name: (np.array(b.head_local), np.array(b.tail_local)) for b in arm.data.bones}; uvw = np.zeros((len(loop), 3)); kind = np.zeros(len(me.polygons), int)
@@ -48,7 +48,7 @@ def recolour(o, arm, out, size=2048):
         ls = list(p.loop_indices); u = uvw[ls, 0]; R = 0.0662
         if np.ptp(u) > np.pi * R: u[u < 0] += 2 * np.pi * R; uvw[ls, 0] = u
     pos, hit = raster(o, size, uvw); K, _ = raster(o, size, np.repeat(kind, [p.loop_total for p in me.polygons])[:, None].astype(float)); K = np.round(K[..., 0]); shirt = hit & (K == 0); legs = hit & (K == 1)
-    lum = dif[..., :3] @ np.array([0.3, 0.6, 0.1]); s = lum / np.median(lum[shirt]); tone = np.clip(s, 0.4, 1.7)[..., None] ** 1.1; rng = np.random.default_rng(1); fuzz = (rng.random((size, size, 1)) - 0.5) * 0.10 + 1
+    lum = dif[..., :3] @ np.array([0.3, 0.6, 0.1]); s = lum / np.median(lum[shirt]); tone = np.clip(s, 0.4, 1.7)[..., None] ** 1.1; rng = np.random.default_rng(1); fuzz = (rng.random((size, size, 1)) - 0.5) * 0.03 + 1
     res = dif[..., :3].copy(); col = check(pos[..., 0], pos[..., 1]); srgb = lambda c: np.where(c < 0.0031308, c * 12.92, 1.055 * np.clip(c, 1e-6, None) ** (1 / 2.4) - 0.055)
     white = (dif[..., :3].min(-1) > 0.42)      # buttons stay pale
     res[shirt] = (srgb(col) * tone * fuzz)[shirt]; res[shirt & white] = [0.85, 0.80, 0.70]

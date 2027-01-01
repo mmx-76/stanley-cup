@@ -36,3 +36,35 @@ def grow(name, verts, faces, eye, style, atlas):
     for i, l in enumerate(me.loops): uv.data[i].uv = UV[l.vertex_index]
     for i, c in enumerate(C): col.data[i].color = (*c, 1)
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons)); me.normals_split_custom_set_from_vertices(N); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); print("hair cards", made, "triangles", len(F) * 2); return o
+def locks(name, verts, faces, eye, style):
+    """Hair as a polished fighting game has it: a few hundred solid, tapered locks that overlap like feathers."""
+    rng = np.random.default_rng(style.get("seed", 1)); T = BVHTree.FromPolygons([V(v) for v in verts], faces); head = verts[verts[:, 2] > eye - 0.02]; cen = V((0, (head[:, 1].min() + 0.02 + head[:, 1].max()) / 2, eye + 0.035)); top = verts[:, 2].max()
+    az = lambda p: math.degrees(math.atan2(abs(p[0]), -(p[1] - cen.y))); line = style["line"]; c = style["crown"]; u0 = V((c[0], c[1], 0.3)).normalized(); crown, _, _, _ = T.ray_cast(cen + u0 * 0.5, -u0)
+    def near(p): a, n, _, _ = T.find_nearest(p); n = V(n); return a, (n if n.dot(a - cen) > 0 else -n)
+    roots = []
+    for _ in range(26000):      # evenly spread, never two in one place
+        d = V(rng.normal(size=3)).normalized(); d.z = abs(d.z) * 1.5 - 0.75; h, _, _, _ = T.ray_cast(cen + d.normalized() * 0.5, -d.normalized())
+        if h is None: continue
+        a = az(h); hh = h.z - eye - interp(a, line)
+        if hh < 0.001: continue
+        up = min(1, max(0, (h.z - eye - 0.045) / (top - eye - 0.045))); k = style["lock"](a, up, h.x, hh); gap = k["gap"]
+        if all((h - q[0]).length > (gap + q[1]) / 2 for q in roots): roots.append((h, gap, a, up, hh, k))
+    P, F, UV, C = [], [], [], []; lo, hi = [np.array(q) for q in style["colour"]]; roots.sort(key=lambda r: (r[0] - crown).length, reverse=True); SEG, RING = 9, 7
+    for q, gap, a, up, hh, k in roots:
+        vy = k.get("vary", 0.2); sz = rng.uniform(1 - vy, 1 + vy * 0.8); L = k["long"] * (0.45 + 0.55 * sz) * rng.uniform(0.9, 1.1); big = noise.noise(q * 38 + V((3, 1, 7))); _, n = near(q); p = q - n * 0.004; d = None; pts, nor = [p], [n]; step = L / SEG
+        for s in range(SEG):
+            _, m = near(p); flow = p - crown; flow -= m * flow.dot(m); flow = flow.normalized() if flow.length > 0.006 else V((0.2, -1, 0)); w = V(k.get("sweep", (0, 0, 0))); flow += w - m * w.dot(m); side = m.cross(flow); flow = (flow + side * (k.get("mess", 0.2) * (big * 2.0 + rng.normal(0, 0.12)))).normalized(); t = s / SEG
+            want = (flow + m * (k["lift"] * (1 - t) ** 1.2 - k.get("fall", 0.3) * t) + V((0, 0, -1)) * k.get("heavy", 0) * t).normalized(); d = want if d is None else (d * 0.5 + want * 0.5).normalized(); p = p + d * step; g, m = near(p); gap_ = (p - g).dot(m); need = k["body"] * (0.35 + 0.5 * math.sin(math.pi * min(1, t * 1.1)))
+            if gap_ < need: p = p + m * (need - gap_)
+            pts.append(p.copy()); nor.append(m)
+        b = len(P); shade = rng.uniform(0.25, 0.8); flip = rng.uniform(0, 1)
+        for i, p in enumerate(pts):
+            t = i / SEG; d = (pts[min(i + 1, SEG)] - pts[max(i - 1, 0)]).normalized(); s = d.cross(nor[i]).normalized(); u = s.cross(d).normalized(); fat = (0.62 + 0.38 * min(1, t * 4)) * (1 - max(0, (t - 0.25) / 0.75) ** 1.35); wd = k["wide"] * sz * fat / 2 + 0.0002; th = k["body"] * (0.55 + 0.45 * fat) * (1 - t ** 3) / 2 + 0.0002
+            for j in range(RING):
+                g = 2 * math.pi * j / RING; x, y = math.cos(g), math.sin(g); ridge = 1 + 0.16 * math.cos(3 * g); P.append(p + s * x * wd + u * y * th * ridge); tone = lo * (1 - shade) + hi * shade; C.append(tone * (0.50 + 0.50 * min(1, t * 2.2)) * (0.72 + 0.28 * max(-0.6, y)) * (1 + 0.16 * t)); 
+                if i:
+                    j2 = (j + 1) % RING; a0 = b + (i - 1) * RING; a1 = b + i * RING; F.append((a0 + j, a0 + j2, a1 + j2, a1 + j)); UV.append([((j + 0) / RING + flip, (i - 1) / SEG), ((j + 1) / RING + flip, (i - 1) / SEG), ((j + 1) / RING + flip, i / SEG), (j / RING + flip, i / SEG)])
+    me = bpy.data.meshes.new(name); me.from_pydata(P, [], F); uv = me.uv_layers.new(name="UVMap"); col = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); flat = [q for f in UV for q in f]
+    for i in range(len(me.loops)): uv.data[i].uv = flat[i]
+    for i, c in enumerate(C): col.data[i].color = (*c, 1)
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons)); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); me.update(); import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); print("hair locks", len(roots), "triangles", len(F) * 2); return o

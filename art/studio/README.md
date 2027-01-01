@@ -24,9 +24,25 @@ files there, and run from there in Git Bash.
 5. `bash go.sh <name>` builds, animates and films off screen (about a minute). It writes `out/<name>/<name>_human.glb`,
    `cmp.png` (moves) and `cmp2.png` (face).
 6. `bash movie.sh <name>` makes the clip. Edit `show/clip.json` to choose shots.
+   `bash face.sh <name>` builds and films only the stills; `bash waist.sh <name>` films the waist in every move.
+   `bash versus.sh <name>` puts the model beside the photo, from the photo's own camera (for your eyes only, it stays in the lab).
 7. Show max. Change what they ask. Only then put the fighter in the game.
 
 `build.py` still borrows Tom's boots and swords from `models/perfect_tom_body.glb`; another friend needs their own.
+
+## The look max asked for (1 January 2027)
+
+A character from a polished fighting game, not a copy of a real person: still clearly the friend, but with slightly bolder
+shapes, clean surfaces and more detail in the costume. In `people.py`:
+
+- `caricature` exaggerates what makes the face theirs, `head_size` the head, `shape` adds muscle and bolder features.
+- `clean` paints the skin smoother. `browshape` sets how strong the brows are (`brows.py`).
+- `hair` with a `lock` function gives solid, tapered locks (`hair.locks`); with `zone` alone it gives thin strands.
+- `gilet` cuts a quilted gilet from the shirt itself (`gilet.py`), so it fits and bends with any body.
+
+`anim.py` keeps arms, hands and blades outside the body in every frame, and prints how deep each was before and after.
+
+Trails: the model has `blade_r_base`, `blade_r_tip`, `blade_l_base` and `blade_l_tip`, which move with the hands.
 
 ## Setting up the working folder again
 
@@ -53,6 +69,6 @@ game. The Bandai Namco motion set is non-commercial, so it is not used. Mixamo n
 
 ## Still to do before the first one goes in the game
 
-- Bring 102,000 triangles and 29 MB down (about 60,000 and 2K textures), then measure four fighters at 2560x1440.
+- Bring 164,000 triangles (60,000 of them hair) and 26 MB down (about 60,000 and 2K textures), then measure four fighters at 2560x1440.
 - Load a `Skeleton3D` fighter in the game: named clips, same face shape names, and the old 12 joints kept as real nodes
   on the matching bones, so that hits, held things and effects still work.
