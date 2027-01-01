@@ -64,8 +64,10 @@ choices (colours, trims, cap, badge, stripes, pint) are the `outfit` part of the
 - `film.ps1 <person> film`, then `bash movie.sh <person> film`, makes the clip.
 - `python lineup.py 1`, then `lineup.ps1`, films everyone side by side.
 
-Known faults: Luc's trousers still look like pale jeans, not linen, and the moustache sits close to the lip; Cal's shirt hem
-creases in big moves; Ajay's arms still cut 11 mm into the body in the roll.
+Linen trousers are `linen` in the `legs` part. A shirt with `hug` rests on the belly, and `calm_belly` softens how the body
+itself bends there, because shirt and skin must move as one or the skin pokes through.
+
+Known faults: Cal's shirt still folds over itself when bending right down; Ajay's arms cut 11 mm into the body in the roll.
 
 ## Setting up the working folder again
 

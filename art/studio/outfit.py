@@ -66,6 +66,23 @@ def folds(co, N, hip, neck, k):
 def gilet_near_hem(co, tri, far):
     """Points close to the bottom edge, and how much each should follow the body."""
     R = sort_rims(co, tri)["hem"]; t = KDTree(len(R)); [t.insert(V(co[i]), i) for i in R]; t.balance(); return [(i, float(1 - SS(0.0, far, d))) for i, c in enumerate(co) for d in [t.find(V(c))[2]] if d < far]
+def calm_belly(E, names, lo, it):
+    """The belly bends softly and follows the trunk, not the legs, so that skin and shirt move as one. Changes the body, returns its weights."""
+    o = E["o"]; NB = 13380; co = E["base"][:NB]; at = {o.vertex_groups[n].index: i for i, n in enumerate(names) if n in o.vertex_groups}; W = np.zeros((NB, len(names)))
+    for v in o.data.vertices[:NB]:
+        for g in v.groups:
+            if g.group in at: W[v.index, at[g.group]] = g.weight
+    W /= np.maximum(W.sum(1, keepdims=True), 1e-9); arm = sum(W[:, i] for i, n in enumerate(names) if n.startswith(("upperarm", "lowerarm", "hand", "clavicle"))); R = W.copy(); pel = names.index("pelvis"); up = one(SS(lo - 0.045, lo + 0.02, co[:, 2]))[:, :1]; tr = [tuple(f[:3]) for f in E["bodyf"]] + [(f[0], f[2], f[3]) for f in E["bodyf"] if len(f) == 4]
+    for i, n in enumerate(names):
+        if n.startswith(("thigh", "calf")): d = R[:, i] * up[:, 0]; R[:, pel] += d; R[:, i] -= d
+    zone = (co[:, 2] > lo - 0.045) & (co[:, 2] < lo + 0.34) & (arm < 0.05); R = gilet.smooth(R, tr, it, zone); R /= np.maximum(R.sum(1, keepdims=True), 1e-9); ch = np.where(np.abs(R - W).max(1) > 1e-4)[0]
+    for i, n in enumerate(names):
+        if n not in o.vertex_groups: continue
+        g = o.vertex_groups[n]
+        for v in ch:
+            if R[v, i] > 1e-4: g.add([int(v)], float(R[v, i]), "REPLACE")
+            elif W[v, i] > 0: g.remove([int(v)])
+    return R
 def tee(E, S, P):
     """A T-shirt: body colour, and trims at the neck, sleeves and hem."""
     C, kind, B3 = E["C"], E["kind"], E["B3"]; co, tri, W, names = cut_cloth(C, kind == 0, E["bones"], 2); neck = B3["neck_01"][0]; cy = co[:, 1].mean(); hipz = co[:, 2].min()
@@ -75,10 +92,14 @@ def tee(E, S, P):
         for i in gilet_near_hem(co, tri, S["hug"]):
             h = E["skin_t"].find_nearest(V(co[i[0]])); c = np.array(h[0]) + np.array(h[1]) * 0.008
             if h[3] > 0.008: co[i[0]] += (c - co[i[0]]) * i[1]
-        co = gilet.smooth(co, tri, 3, ~rim)
+        co = gilet.smooth(co, tri, 3, ~rim); hem = sort_rims(co, tri)["hem"]; p = co[hem]
+        for _ in range(60): p = (np.roll(p, 1, 0) + 2 * p + np.roll(p, -1, 0)) / 4
+        co[hem] = p; co = gilet.smooth(co, tri, 12, ~rim & (co[:, 2] < p[:, 2].max() + 0.05)); SK, n_ = E["base"][:13380], E["vn0"]; f = near(SK, n_, calm_belly(E, names, co[hem][:, 2].mean(), S.get("calm", 140))); k = 1 - SS(0.16, 0.30, co[:, 2] - co[hem][:, 2].mean()); W = W.copy()
+        for i in np.where(k > 0)[0]: W[i] = W[i] * (1 - k[i]) + f(co[i])[2] * k[i]
+        W /= W.sum(1, keepdims=True)
     N = gilet.normals(co, tri); col = np.array(S["colour"]); P.names = names; lum = 1 - 0.10 * np.clip([noise.noise(V(c * 9)) for c in co], -1, 1); P.add(co, tri, W, col * lum[:, None]); R = sort_rims(co, tri); tr = S["trim"]
     for r, (w, t, n, sh) in dict(neck=(0.021, 0.0100, 72, 0.0025), hem=(S.get("hemband", 0.016), S.get("hemthick", 0.006), 110, S.get("hemlift", 0)), l=(0.022, 0.0075, 40, 0), r=(0.022, 0.0075, 40, 0)).items():
-        p, q, w_ = ring(co, N, W, R[r], n, 12)
+        p, q, w_ = ring(co, N, W, R[r], n, 3 if r == "hem" and "hug" in S else 12)
         P.add(*rope(p, q, w_, w, t, lift=sh), col * 0.85 if r == "hem" and not S.get("hemtrim", True) else np.array(tr))
     return co, tri, W, N, R, names
 def puffer(E, S, P):
@@ -112,13 +133,18 @@ def legs(E, S, size=2048):
     if S.get("wide"):      # a looser leg, more so towards the ankle
         for sd in "lr":
             m = np.array([i for i in ids if (co[i, 0] > 0) == (sd == "l")]); k = SS(B3["thigh_l"][0][2] - 0.05, B3["foot_l"][0][2] + 0.10, co[m][:, 2]) * S["wide"]; c = centre(co[m][:, 2], sd); co[m, :2] = c + (co[m, :2] - c) * (1 + k)[:, None]
-    lum = dif @ np.array([0.3, 0.6, 0.1]); med = np.median(lum[hit]); t = np.clip(lum / med, 0.3, 1.9)[..., None]; rng = np.random.default_rng(1); fuzz = 1 + (rng.random((size, size, 1)) - 0.5) * S.get("weave", 0.05); col = np.array(S["colour"]); res = np.ones((size, size, 3)) * 0.5; res[hit] = (cloth.srgb(col) * t ** S.get("worn", 0.6) * fuzz)[hit]
+    lum = dif @ np.array([0.3, 0.6, 0.1]); med = np.median(lum[hit]); t = np.clip(lum / med, 0.3, 1.9)[..., None]; rng = np.random.default_rng(1); fuzz = 1 + (rng.random((size, size, 1)) - 0.5) * S.get("weave", 0.05); col = np.array(S["colour"]); res = np.ones((size, size, 3)) * 0.5
+    if S.get("linen"):      # no denim fading: an even colour with fine uneven threads both ways
+        def th(n, L): g = rng.random((size // n, size // L)); g = np.repeat(np.repeat(g, n, 0), L, 1)[:size, :size]; return sum(np.roll(g, k * L // 8, 1) for k in range(8)) / 8      # short threads, n wide and L long
+        th = [th(2, 64), th(2, 64).T]
+        t = 1 + S["linen"] * ((th[0] + th[1])[..., None] - 1.0); t = t * np.clip(0.80 + 0.25 * ao, 0.85, 1.05)[..., None]; S = dict(S, worn=1.0)
+    res[hit] = (cloth.srgb(col) * t ** S.get("worn", 0.6) * fuzz)[hit]
     if S.get("stripe"):
         for sd in "lr": m = hit & ((pos[..., 0] > 0) == (sd == "l")); c = centre(pos[..., 2], sd); x = (pos[..., 0] - c[..., 0]) * (1 if sd == "l" else -1); y = pos[..., 1] - c[..., 1]; r = np.hypot(x, y); arc = np.abs(np.arctan2(y - 0.004, x)) * r; m &= x > 0; res[m & (arc < 0.0135)] = cloth.srgb(np.array(S["stripe"][1])); res[m & (arc < 0.0085)] = cloth.srgb(np.array(S["stripe"][0]))
     got = hit.copy()
     for _ in range(12):
         for ax, st in ((0, 1), (0, -1), (1, 1), (1, -1)): r = np.roll(got, st, ax) & ~got; res[r] = np.roll(res, st, ax)[r]; got |= r
-    who, OUT = E["who"], E["OUT"]; orm = np.stack([np.maximum(0.45 + 0.55 * ao, 0.55), np.full_like(ao, 0.9), ao * 0], -1); J = E["take"](C, kind == 1, "clothes", co); q = J.modifiers.new("s", "SUBSURF"); q.levels = q.render_levels = 1; E["dress"](J, E["material"]("cloth", image=cloth.save_img(OUT + f"/{who}_cloth.png", np.clip(res, 0, 1)), normal=E["load"](d + "normal.png"), orm=cloth.save_img(OUT + f"/{who}_cloth_orm.png", orm, data=True), rough=0.9)); lc, lt, lw, nm = cut_cloth(C, kind == 1, E["bones"], 1)
+    who, OUT = E["who"], E["OUT"]; orm = np.stack([np.maximum(0.45 + 0.55 * ao, 0.55), np.full_like(ao, 0.9), ao * 0], -1); J = E["take"](C, kind == 1, "clothes", co); q = J.modifiers.new("s", "SUBSURF"); q.levels = q.render_levels = 1; E["dress"](J, E["material"]("cloth", image=cloth.save_img(OUT + f"/{who}_cloth.png", np.clip(res, 0, 1)), normal=cloth.save_img(OUT + f"/{who}_cloth_n.png", np.dstack([np.full((size, size), 0.5), np.full((size, size), 0.5), np.ones((size, size))]), data=True) if S.get("linen") else E["load"](d + "normal.png"), orm=cloth.save_img(OUT + f"/{who}_cloth_orm.png", orm, data=True), rough=0.9)); lc, lt, lw, nm = cut_cloth(C, kind == 1, E["bones"], 1)
     if S.get("wide"):
         for sd in "lr": m = (lc[:, 0] > 0) == (sd == "l"); k = SS(B3["thigh_l"][0][2] - 0.05, B3["foot_l"][0][2] + 0.10, lc[m][:, 2]) * S["wide"]; c = centre(lc[m][:, 2], sd); lc[m, :2] = c + (lc[m, :2] - c) * (1 + k)[:, None]
     ln = gilet.normals(lc, lt); R = sorted(gilet.rims(lc, lt), key=len, reverse=True); R = sorted(R[:3], key=lambda l: -lc[l][:, 2].mean()); print("trouser top %.3f ends %.3f" % (lc[R[0]][:, 2].mean(), lc[R[1]][:, 2].mean())); return J, lc, lt, lw, ln, R, nm
@@ -244,7 +270,7 @@ def make(E):
     """Dresses the person. Returns the names of what was made, and which of the skin's polygons still show."""
     P, base, B3, NB = E["P"], E["base"], E["B3"], 13380; O = P["outfit"]; C = E["C"]; co = coords(C); isl = cloth.islands(C); me = C.data; cen = np.array([co[list(p.vertices)].mean(0) for p in me.polygons]); hip = B3["pelvis"][0][2]; kind = np.zeros(len(cen), int)
     for i in set(isl): f = np.where(isl == i)[0]; z = cen[f].mean(0)[2]; kind[f] = (1 if z > 0.2 else 2) if z < hip - 0.02 else 0
-    E["kind"] = kind; names = list(E["bones"]); made = []; L = legs(E, O["legs"]); made.append("clothes"); low = Piece(names); top = Piece(names)
+    E["kind"] = kind; names = list(E["bones"]); made = []; E["vn0"] = gilet.normals(base[:NB], [tuple(f[:3]) for f in E["bodyf"]] + [(f[0], f[2], f[3]) for f in E["bodyf"] if len(f) == 4]); L = legs(E, O["legs"]); made.append("clothes"); low = Piece(names); top = Piece(names)
     if "tee" in O: t = tee(E, O["tee"], top)
     else: t = puffer(E, O["puffer"], top)
     if "belt" in O: belt(O["belt"], low, L)
