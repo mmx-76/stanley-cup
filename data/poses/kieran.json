@@ -1,8 +1,8 @@
 {
   // Which shared pose each move uses, and what changes. He puts his hands together before anything big.
-  "jab1": "reach1",
-  "jab2": "reach_l",
-  "jab3": {"use": "push2", "strike": {"face": "shout"}},
+  "jab1": {"windup": {"aR": [130, 10], "fR": [110], "ch": [4, 0, -30], "hd": [6, 0, 20], "sq": 10}, "strike": {"aR": [94, -4], "fR": [0], "aL": [20, -50], "fL": [110], "ch": [-8, 0, 30], "hd": [4, 0, -20], "sq": 8, "x": 0.14, "face": "effort"}, "recover": {"aR": [70, 0], "fR": [50], "sq": 12}},
+  "jab2": {"windup": {"aL": [60, 50], "fL": [90], "aR": [20, 20], "fR": [70], "ch": [0, 0, 56], "hd": [0, 0, -36], "sq": 20}, "strike": {"aL": [82, -40], "fL": [0], "aR": [-20, 40], "fR": [50], "ch": [-6, 0, -52], "hd": [0, 0, 36], "tR": [38], "sR": [-32], "tL": [-40], "sL": [-6], "sq": 16, "x": 0.16}, "recover": {"aL": [50, -30], "fL": [40], "ch": [-4, 0, -16], "sq": 14}},
+  "jab3": {"windup": {"aR": [150, 40], "fR": [90], "aL": [150, -40], "fL": [90], "ch": [24, 0, 0], "hd": [20, 0, 0], "sq": 0, "y": 0.06, "face": "effort"}, "strike": {"aR": [56, 18], "fR": [20], "aL": [56, -18], "fL": [20], "ch": [-48, 0, 0], "hd": [38, 0, 0], "tR": [10], "sR": [-30], "tL": [10], "sL": [-30], "sq": 38, "x": 0.18, "face": "shout"}, "recover": {"aR": [50, 20], "fR": [30], "aL": [50, -20], "fL": [30], "ch": [-26, 0, 0], "hd": [18, 0, 0], "sq": 26}},
   "dash_attack": {"use": "charge", "strike": {"aR": [92, 0], "fR": [0], "aL": [-40, -20], "fL": [40], "face": "shout"}},
   "tilt_side": {"use": "reach1", "strike": {"aR": [92, 0], "fR": [0], "aL": [10, -50], "fL": [100], "ch": [-18, 0, 26], "face": "shout"}},
   "tilt_up": "raise1",

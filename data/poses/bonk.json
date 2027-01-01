@@ -1,7 +1,8 @@
 {
   // Which shared pose each move uses. Write { "use": "name", "strike": { ... } } to change part of one. The bat is in the right hand, so most of these swing it.
-  "jab1": "reach_l",
-  "jab2": "bat_poke",
+  "jab1": "bat_poke",
+  "jab2": {"windup": {"aL": [30, 40], "fL": [110], "aR": [-20, 30], "fR": [30], "ch": [0, 0, 56], "hd": [0, 0, -30], "sq": 14}, "strike": {"aL": [86, -30], "fL": [4], "aR": [-30, 30], "fR": [30], "ch": [-8, 0, -44], "hd": [4, 0, 26], "tR": [38], "sR": [-32], "tL": [-40], "sL": [-6], "sq": 14, "x": 0.18, "face": "effort"}, "recover": {"aL": [50, -30], "fL": [50], "ch": [-4, 0, -16], "sq": 13}},
+  "jab3": {"windup": {"aR": [190, 10], "fR": [50], "aL": [170, -16], "fL": [70], "ch": [20, 0, -14], "hd": [10, 0, 0], "sq": 2, "y": 0.06, "face": "effort"}, "strike": {"aR": [62, -6], "fR": [4], "aL": [60, 20], "fL": [30], "ch": [-30, 0, 16], "hd": [16, 0, 0], "tR": [-38], "sR": [-6], "tL": [42], "sL": [-34], "sq": 28, "x": 0.16, "face": "shout"}, "recover": {"aR": [50, 6], "fR": [30], "ch": [-14, 0, 6], "sq": 20}},
   "dash_attack": "charge",
   "tilt_side": {"use": "bat_swing", "strike": {"sq": 14}},
   "tilt_up": "bat_up",

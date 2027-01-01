@@ -1,8 +1,8 @@
 {
   // Which shared pose each move uses, and what he changes. The saxophone, the sausage and the ice axe sit in his right hand and point along the arm.
-  "jab1": {"use": "reach1"},
-  "jab2": {"use": "reach_l"},
-  "jab3": {"use": "push2"},
+  "jab1": {"windup": {"aR": [80, 86], "fR": [10], "aL": [80, -86], "fL": [10], "ch": [12, 0, 0], "sq": 10}, "strike": {"aR": [84, -10], "fR": [8], "aL": [84, 10], "fL": [8], "ch": [-12, 0, 0], "hd": [6, 0, 0], "sq": 14, "x": 0.1}, "recover": {"aR": [60, 10], "fR": [50], "aL": [60, -10], "fL": [50], "sq": 12}},
+  "jab2": {"windup": {"aR": [20, 10], "fR": [100], "aL": [60, -10], "fL": [60], "ch": [-26, 0, -24], "hd": [20, 0, 0], "sq": 44}, "strike": {"aR": [140, 0], "fR": [4], "aL": [-10, -26], "fL": [30], "ch": [2, 0, 40], "hd": [24, 0, -20], "tR": [-30], "sR": [-4], "tL": [60], "sL": [-70], "sq": 0, "y": 0.16, "x": 0.14, "face": "effort"}, "recover": {"aR": [90, 4], "fR": [50], "ch": [0, 0, 12], "sq": 10}},
+  "jab3": {"windup": {"aR": [40, 40], "fR": [60], "aL": [40, -40], "fL": [60], "ch": [4, 0, 30], "tR": [-10], "sR": [-10], "tL": [50], "sL": [-110], "sq": 18, "face": "effort"}, "strike": {"aR": [10, 60], "fR": [20], "aL": [30, -70], "fL": [20], "ch": [34, 10, -50], "hd": [-20, 0, 40], "tR": [-12], "sR": [-10], "tL": [104], "sL": [0], "sq": 6, "x": 0.16, "face": "shout"}, "recover": {"ch": [10, 0, -10], "tR": [0], "sR": [-8], "tL": [50], "sL": [-60], "sq": 14}},
   "dash_attack": {"use": "pounce"},
   "tilt_side": {"use": "bat_swing"},
   "tilt_up": {"use": "raise1", "strike": {"aR": [160, 0], "fR": [10]}},

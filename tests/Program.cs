@@ -362,6 +362,7 @@ Head("Traps, stuns, stale moves and floor recovery");
 Head("Every fighter, all 25 moves");
 {
     int good = Moves.Run(data, Check, args.Contains("moves"));
+    Combos.Run(data, args.Length > 0 ? args[0] : "data", Check);
     Console.WriteLine($"  {good} of {data.Fighters.Count * Moves.Slots.Length} moves pass");
     if (args.Contains("moves")) return 0;
 }

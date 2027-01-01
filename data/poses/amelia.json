@@ -1,7 +1,7 @@
 {
   // Which shared pose each move uses, and what changes. The fork sits in her right hand and points along the arm.
-  "jab1": {"use": "reach1", "strike": {"face": "shout"}},
-  "jab2": {"use": "reach1", "strike": {"ch": [-22, 0, 10], "aR": [100, 0], "face": "shout"}},
+  "jab1": {"windup": {"aR": [96, 24], "fR": [120], "aL": [20, -44], "fL": [80], "ch": [6, 0, -34], "hd": [10, 8, 20], "sq": 6}, "strike": {"aR": [88, -6], "fR": [0], "aL": [-30, -46], "fL": [40], "ch": [-14, 0, 40], "hd": [10, -6, -26], "tR": [-44], "sR": [-4], "tL": [34], "sL": [-26], "sq": 12, "x": 0.14, "face": "shout"}, "recover": {"aR": [70, 6], "fR": [60], "ch": [-4, 0, 10], "sq": 10}},
+  "jab2": {"windup": {"aR": [-10, 10], "fR": [20], "aL": [50, -20], "fL": [70], "ch": [-30, 0, -30], "hd": [20, 0, 0], "sq": 44}, "strike": {"aR": [126, -4], "fR": [10], "aL": [20, -40], "fL": [60], "ch": [10, 0, 36], "hd": [6, 0, -20], "tR": [-26], "sR": [-6], "tL": [24], "sL": [-20], "sq": 2, "x": 0.16, "face": "effort"}, "recover": {"aR": [90, 0], "fR": [60], "sq": 10}},
   "jab3": {"use": "headbutt", "strike": {"aR": [40, 40], "fR": [40], "aL": [40, -40], "fL": [40], "hd": [24, 0, 0], "face": "shout"}},
   "dash_attack": {"use": "charge", "strike": {"aR": [90, 0], "fR": [0], "aL": [-20, -30], "fL": [50], "ch": [-34, 0, 10], "hd": [28, 0, 0], "face": "shout"}},
   "tilt_side": {"use": "headbutt", "windup": {"aR": [60, 50], "fR": [70], "ch": [20, 0, -20], "hd": [10, 0, 10], "sq": 20, "face": "shout"}, "strike": {"aR": [70, 50], "fR": [20], "aL": [60, -50], "fL": [20], "ch": [-40, 0, 0], "hd": [32, 0, 0], "x": 0.18, "sq": 16, "face": "shout"}},

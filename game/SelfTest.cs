@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "intro" => Intros(), "blast" => Blasts(), "hits" => Hits(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("combos") => Combos(Part.Length > 7 ? Part[7..].Split(',') : [.. Main.Roster]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "intro" => Intros(), "blast" => Blasts(), "hits" => Hits(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -944,6 +944,30 @@ public sealed partial class SelfTest : Node
     }
 
     /// The KO blast from every side, with four fighters, on each stage.
+    /// Everybody's three-hit combo on a dummy: all three must connect, and no two fighters may strike the same pose. One row each.
+    IEnumerable<int> Combos(string[] ids)
+    {
+        Game.PracticeStage = "village_fete"; var rows = new List<List<Image>>();
+        foreach (var id in ids)
+        {
+            var row = new List<Image>(); rows.Add(row); Yard(id, id == "cal" ? "marcus" : "cal", 0, 1.05f, 0); Game.Practice.Mode = DummyMode.Stand; Game.Ui.Hide(); Game.Overlay.Hide(); Game.World.PlatformsOn = false; Game.CloseUp = (new(0.5f, 1.6f, 6.4f), new(0.5f, 1.3f, 0)); yield return 25;
+            var f = Game.World.Fighters[0]; var t = Game.World.Fighters[1]; f.Place(new(0, 0), 1); t.Place(new(0.95f, 0), -1); yield return 6; float was = t.Damage; int landed = 0, done = 0; string last = ""; var links = new List<string>();
+            for (int g = 0; g < 110; g++)
+            {
+                Send(Key.G, g % 6 < 3); yield return 1; if (t.Damage > was + 0.01f) { was = t.Damage; landed++; }
+                if (f.State == State.Attack && f.Move is { } m && m.Id.StartsWith("jab"))
+                {
+                    if (m.Id != last) { last = m.Id; done = 0; if (links.Count < 3) links.Add(m.Id); else break; }
+                    foreach (int at in new[] { m.Startup - 2, m.Startup + 1 }) if (f.MoveFrame >= at && done == (at < m.Startup ? 0 : 1) && row.Count < 6) { done++; RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight(); var r = im.GetRegion(new((im.GetWidth() - h * 9 / 10) / 2, 0, h * 9 / 10, h)); r.Resize(324, 360); row.Add(r); }), (uint)ConnectFlags.OneShot); yield return 0; }
+                }
+                else if (links.Count >= 3) break;
+            }
+            Release(); yield return 3; Check(string.Join(" ", links) == "jab1 jab2 jab3" && landed >= 3, $"{id}: {string.Join(" ", links)}, {landed} landed for {was:0.0}%"); yield return 30;
+        }
+        const int Per = 7; for (int page = 0; page * Per < rows.Count; page++) { var sheet = Image.CreateEmpty(324 * 6, 360 * Per, false, rows[0][0].GetFormat()); for (int r = 0; r < Per && page * Per + r < rows.Count; r++) for (int c = 0; c < rows[page * Per + r].Count; c++) sheet.BlitRect(rows[page * Per + r][c], new(0, 0, 324, 360), new(c * 324, r * 360)); sheet.SavePng(Path.Combine(OutDir, $"combos_{page + 1}.png")); shots++; }
+        Game.CloseUp = null; Game.PracticeStage = "practice_yard";
+    }
+
     /// The flash where a hit lands: small for a jab, big for a smash, on the spot, and soon gone.
     IEnumerable<int> Hits()
     {

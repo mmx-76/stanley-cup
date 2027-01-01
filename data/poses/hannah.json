@@ -1,7 +1,7 @@
 {
   // Which shared pose each move uses, and what changes. The megaphone sits in her right hand. Nearly everything else is shouting.
-  "jab1": {"use": "reach1", "strike": {"aR": [90, 0], "fR": [0], "aL": [10, -50], "fL": [96], "ch": [-16, 0, 24], "hd": [4, 0, -10], "face": "shout"}},
-  "jab2": {"use": "reach1", "strike": {"aR": [104, 0], "fR": [0], "aL": [10, -50], "fL": [96], "ch": [-22, 0, 8], "hd": [4, 0, -10], "face": "shout"}},
+  "jab1": {"windup": {"aR": [150, 20], "fR": [100], "aL": [-14, -44], "fL": [104], "ch": [6, 0, -26], "hd": [8, 0, 14], "sq": 6, "face": "effort"}, "strike": {"aR": [86, -4], "fR": [0], "aL": [-14, -50], "fL": [104], "ch": [-20, 0, 28], "hd": [-4, 0, -14], "tR": [-12], "sR": [-4], "tL": [26], "sL": [-16], "sq": 10, "x": 0.14, "face": "shout"}, "recover": {"aR": [66, 6], "fR": [50], "aL": [-14, -44], "fL": [104], "sq": 10}},
+  "jab2": {"windup": {"aR": [30, 50], "fR": [110], "aL": [30, -50], "fL": [110], "ch": [10, 0, 0], "hd": [4, 0, 0], "tR": [86], "sR": [-96], "tL": [0], "sL": [0], "sq": 2, "face": "effort"}, "strike": {"aR": [10, 50], "fR": [110], "aL": [10, -50], "fL": [110], "ch": [-20, 0, 0], "hd": [14, 0, 0], "tR": [44], "sR": [-16], "tL": [-20], "sL": [-10], "sq": 18, "x": 0.2, "face": "shout"}, "recover": {"aR": [20, 40], "fR": [96], "aL": [20, -40], "fL": [96], "ch": [-8, 0, 0], "sq": 14}},
   "jab3": {"use": "headbutt", "strike": {"aR": [-20, 34], "fR": [20], "aL": [-30, -34], "fL": [30], "ch": [-20, 0, 0], "hd": [10, 0, 0], "face": "shout"}},
   "dash_attack": {"use": "charge", "strike": {"aR": [20, 20], "fR": [70], "aL": [-30, -20], "fL": [40], "ch": [-30, 0, 0], "hd": [20, 0, 0], "face": "shout"}},
   "tilt_side": {"use": "reach1", "strike": {"aR": [90, 0], "fR": [0], "aL": [10, -50], "fL": [96], "ch": [-30, 0, 10], "hd": [4, 0, -10], "face": "shout", "x": 0.1}},

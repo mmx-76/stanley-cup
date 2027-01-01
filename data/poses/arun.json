@@ -1,8 +1,8 @@
 {
   // Which shared pose each move uses. Write { "use": "name", "strike": { ... } } to change part of one.
-  "jab1": "reach_l",
-  "jab2": "reach1",
-  "jab3": "push2",
+  "jab1": {"windup": {"aL": [60, -10], "fL": [110], "aR": [50, 10], "fR": [100], "ch": [-4, 0, 16], "sq": 10}, "strike": {"aL": [84, 0], "fL": [10], "aR": [56, 10], "fR": [96], "ch": [-8, 0, -22], "hd": [-4, 0, 12], "sq": 10, "x": 0.1}, "recover": {"aL": [60, 0], "fL": [70], "sq": 10}},
+  "jab2": {"windup": {"aR": [66, 6], "fR": [100], "aL": [64, 0], "fL": [70], "ch": [-4, 0, -16], "sq": 10}, "strike": {"aR": [84, 0], "fR": [8], "aL": [60, -6], "fL": [84], "ch": [-10, 0, 24], "hd": [-4, 0, -12], "sq": 12, "x": 0.14}, "recover": {"aR": [60, 0], "fR": [70], "sq": 10}},
+  "jab3": {"windup": {"aR": [186, 14], "fR": [50], "aL": [40, -20], "fL": [80], "ch": [18, 0, -30], "hd": [10, 0, 10], "sq": 2, "y": 0.06, "face": "effort"}, "strike": {"aR": [54, -4], "fR": [0], "aL": [-30, -30], "fL": [40], "ch": [-36, 0, 32], "hd": [16, 0, -10], "tR": [-38], "sR": [-6], "tL": [42], "sL": [-34], "sq": 32, "x": 0.2, "face": "shout"}, "recover": {"aR": [44, 0], "fR": [20], "ch": [-20, 0, 10], "sq": 22}},
   "dash_attack": "knees",
   "tilt_side": {"use": "bat_swing"},
   "tilt_up": "reach_l",

@@ -22,12 +22,12 @@
     },
     "jab2": {
       "name": "Behind the Back",
-      "startup": 3,
+      "startup": 4,
       "active": 3,
-      "recovery": 12,
+      "recovery": 11,
       "next": "jab3",
       "nextFrom": 9,
-      "hits": [{"x": 0.35, "y": 1.12, "x2": 0.9, "y2": 1.12, "r": 0.34, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.35, "y": 1.0, "x2": 0.9, "y2": 1.0, "r": 0.35, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.0, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {

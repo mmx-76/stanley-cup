@@ -17,7 +17,7 @@
       "recovery": 12,
       "next": "jab2",
       "nextFrom": 9,
-      "hits": [{"x": 0.35, "y": 1.12, "x2": 0.9, "y2": 1.12, "r": 0.34, "damage": 2.7, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.35, "y": 1.2, "x2": 0.9, "y2": 1.2, "r": 0.34, "damage": 2.7, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.0, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
@@ -27,15 +27,15 @@
       "recovery": 12,
       "next": "jab3",
       "nextFrom": 9,
-      "hits": [{"x": 0.35, "y": 1.12, "x2": 0.9, "y2": 1.12, "r": 0.34, "damage": 2.7, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.35, "y": 1.05, "x2": 0.9, "y2": 1.15, "r": 0.36, "damage": 2.7, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.0, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
-      "name": "Rebuttal",
-      "startup": 6,
+      "name": "Table Slam",
+      "startup": 7,
       "active": 4,
-      "recovery": 19,
-      "hits": [{"x": 0.45, "y": 1.15, "x2": 1.15, "y2": 1.15, "r": 0.42, "damage": 4, "angle": 42, "base": 17, "growth": 0.22}],
+      "recovery": 18,
+      "hits": [{"x": 0.45, "y": 1.45, "x2": 1.1, "y2": 0.95, "r": 0.42, "damage": 4, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.25, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {

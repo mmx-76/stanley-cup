@@ -332,7 +332,7 @@ public sealed partial class FighterView : Node3D
         DrawWorn(time); DrawHeld(); DrawProp(striking, time);
 
         bool dodge = F.Dodging && F.Untouchable;
-        bool hot = flash > 0.3f; float light = hot ? 0.72f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : dodge ? 0.45f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
+        bool hot = flash > 0.3f; float light = hot ? 0.32f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : dodge ? 0.45f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
         var tone = hot ? Overlay.Heat(F.Damage) : Colors.White; var tint = new Vector3(tone.R, tone.G, tone.B) * 1; foreach (var mat in R.Mats) { mat.SetShaderParameter("flash", light); mat.SetShaderParameter("flash_tint", tint); }
 
         // The shadow falls on whatever is below: a platform or the main floor

@@ -11,41 +11,31 @@
   "timing": {"hitstopMax": 10, "spotDodgeSafe": 15, "rollSafe": 14, "airDodgeSafe": 22},
   "moves": {
     "jab1": {
-      "name": "Paw Flurry",
+      "name": "Dig",
       "startup": 3,
       "active": 3,
       "recovery": 9,
       "next": "jab2",
       "nextFrom": 7,
-      "hits": [{"x": 0.336, "y": 0.979, "x2": 0.56, "y2": 0.979, "r": 0.358, "damage": 2.1, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.336, "y": 0.95, "x2": 0.58, "y2": 0.7, "r": 0.358, "damage": 2.9, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.96, "r": 0.8, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
-      "name": "Paw Flurry 2",
+      "name": "Dig Dig",
       "startup": 3,
       "active": 3,
       "recovery": 9,
       "next": "jab3",
       "nextFrom": 7,
-      "hits": [{"x": 0.336, "y": 0.979, "x2": 0.56, "y2": 0.979, "r": 0.358, "damage": 2.1, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.336, "y": 0.95, "x2": 0.5, "y2": 0.7, "r": 0.358, "damage": 2.9, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.96, "r": 0.8, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
-      "name": "Paw Flurry 3",
-      "startup": 3,
-      "active": 3,
-      "recovery": 9,
-      "next": "jab4",
-      "nextFrom": 7,
-      "hits": [{"x": 0.336, "y": 0.979, "x2": 0.56, "y2": 0.979, "r": 0.358, "damage": 2.1, "angle": 60, "base": 6, "growth": 0.02}],
-      "swooshes": [{"x": 0.2, "y": 0.96, "r": 0.8, "fromAngle": 50, "toAngle": -25}]
-    },
-    "jab4": {
-      "name": "Paw Flurry 4",
-      "startup": 4,
+      "name": "Snap!",
+      "startup": 5,
       "active": 3,
       "recovery": 16,
-      "hits": [{"x": 0.336, "y": 0.979, "x2": 0.728, "y2": 0.979, "r": 0.358, "damage": 3.2, "angle": 42, "base": 17, "growth": 0.22}],
+      "hits": [{"x": 0.336, "y": 1.05, "x2": 0.76, "y2": 1.15, "r": 0.37, "damage": 3.7, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 0.96, "r": 0.95, "fromAngle": -35, "toAngle": 45}]
     },
     "dash_attack": {

@@ -1,8 +1,8 @@
 {
   // Which shared pose each move uses, and what he changes. For anything airborne his arms are the wings.
-  "jab1": {"use": "reach1"},
-  "jab2": {"use": "reach1", "strike": {"ch": [-14, 0, 10]}},
-  "jab3": "push2",
+  "jab1": {"windup": {"aR": [70, 0], "fR": [120], "aL": [70, 0], "fL": [110], "ch": [8, 0, -10], "sq": 8, "x": -0.06}, "strike": {"aR": [84, 0], "fR": [4], "aL": [70, 14], "fL": [60], "ch": [-8, 0, 20], "hd": [10, 0, -10], "tR": [-10], "sR": [-4], "tL": [16], "sL": [-10], "sq": 8, "x": 0.16, "face": "smug"}, "recover": {"aR": [70, 0], "fR": [60], "sq": 12}},
+  "jab2": {"windup": {"aR": [50, 6], "fR": [0], "aL": [70, -10], "fL": [50], "ch": [-36, 0, 20], "hd": [20, 0, 0], "sq": 44, "x": 0.06}, "strike": {"aR": [80, 10], "fR": [124], "aL": [60, -20], "fL": [60], "ch": [14, 0, -36], "hd": [0, 0, 26], "tR": [20], "sR": [-30], "tL": [-30], "sL": [-6], "sq": 10, "x": 0.16, "face": "effort"}, "recover": {"aR": [50, 10], "fR": [90], "sq": 14}},
+  "jab3": {"windup": {"aR": [70, 50], "fR": [110], "aL": [70, -50], "fL": [110], "ch": [16, 0, 0], "hd": [10, 0, 0], "sq": 4, "x": -0.12, "face": "effort"}, "strike": {"aR": [84, 40], "fR": [70], "aL": [84, -40], "fL": [70], "ch": [-22, 0, 0], "hd": [24, 0, 0], "tR": [-26], "sR": [-6], "tL": [30], "sL": [-40], "sq": 26, "x": 0.22, "face": "shout"}, "recover": {"aR": [50, 30], "fR": [60], "aL": [50, -30], "fL": [60], "sq": 16}},
   "dash_attack": {"use": "dive_flat", "strike": {"aR": [10, 88], "fR": [0], "aL": [10, -88], "fL": [0]}},
   // Three golf swings, side-on to the camera: up behind him, down through the ball, and round over the other shoulder
   "tilt_side": {"sideon": true, "windup": {"aR": [64, -41], "fR": [125, 12], "aL": [47, 44], "fL": [71, 46], "ch": [-10, 0, -58], "hp": [-6, 0, -22], "hd": [-4, 0, 52], "tR": [6, 12], "sR": [-10], "tL": [14, -10], "sL": [-20], "sq": 14, "front": 1, "x": -0.06, "face": "effort"},

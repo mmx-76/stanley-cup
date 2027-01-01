@@ -11,21 +11,31 @@
   "timing": {"hitstopMax": 15, "spotDodgeSafe": 12, "rollSafe": 11, "airDodgeSafe": 18},
   "moves": {
     "jab1": {
-      "name": "Knock Knock",
+      "name": "Tung",
       "startup": 6,
       "active": 3,
-      "recovery": 15,
+      "recovery": 14,
       "next": "jab2",
       "nextFrom": 10,
-      "hits": [{"x": 0.336, "y": 1.652, "x2": 0.963, "y2": 1.652, "r": 0.358, "damage": 4.3, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.34, "y": 1.65, "x2": 0.96, "y2": 1.65, "r": 0.36, "damage": 3.2, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.62, "r": 1.15, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
-      "name": "Who's There",
-      "startup": 7,
+      "name": "Tung Tung",
+      "startup": 5,
+      "active": 3,
+      "recovery": 15,
+      "next": "jab3",
+      "nextFrom": 9,
+      "hits": [{"x": 0.34, "y": 1.45, "x2": 1.0, "y2": 1.45, "r": 0.36, "damage": 3.0, "angle": 60, "base": 6, "growth": 0.02}],
+      "swooshes": [{"x": 0.2, "y": 1.62, "r": 1.2, "fromAngle": -35, "toAngle": 45}]
+    },
+    "jab3": {
+      "name": "Tung Tung Tung!",
+      "startup": 8,
       "active": 3,
       "recovery": 22,
-      "hits": [{"x": 0.336, "y": 1.652, "x2": 1.03, "y2": 1.652, "r": 0.358, "damage": 5.4, "angle": 42, "base": 17, "growth": 0.22}],
+      "hits": [{"x": 0.38, "y": 2.1, "x2": 1.1, "y2": 1.25, "r": 0.38, "damage": 3.5, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.62, "r": 1.2, "fromAngle": -35, "toAngle": 45}]
     },
     "dash_attack": {

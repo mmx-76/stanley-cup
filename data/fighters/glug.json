@@ -11,31 +11,31 @@
   "timing": {"hitstopMax": 13, "spotDodgeSafe": 13, "rollSafe": 12, "airDodgeSafe": 20},
   "moves": {
     "jab1": {
-      "name": "Handle Rattle",
+      "name": "Lid Pop",
       "startup": 4,
       "active": 3,
       "recovery": 12,
       "next": "jab2",
       "nextFrom": 8,
-      "hits": [{"x": 0.336, "y": 0.979, "x2": 0.672, "y2": 0.979, "r": 0.358, "damage": 2.5, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.3, "y": 1.3, "x2": 0.62, "y2": 1.42, "r": 0.36, "damage": 2.5, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.96, "r": 0.9, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
-      "name": "Handle Rattle 2",
+      "name": "Side Slosh",
       "startup": 4,
       "active": 3,
       "recovery": 12,
       "next": "jab3",
       "nextFrom": 8,
-      "hits": [{"x": 0.336, "y": 0.979, "x2": 0.672, "y2": 0.979, "r": 0.358, "damage": 2.5, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.34, "y": 0.8, "x2": 0.72, "y2": 0.8, "r": 0.36, "damage": 2.5, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.96, "r": 0.9, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
-      "name": "Handle Rattle 3",
+      "name": "Rattle Round",
       "startup": 5,
       "active": 3,
       "recovery": 19,
-      "hits": [{"x": 0.336, "y": 0.979, "x2": 0.84, "y2": 0.979, "r": 0.358, "damage": 3.3, "angle": 42, "base": 17, "growth": 0.22}],
+      "hits": [{"x": 0.34, "y": 0.98, "x2": 0.84, "y2": 0.98, "r": 0.36, "damage": 3.3, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 0.96, "r": 1.05, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {

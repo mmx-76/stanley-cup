@@ -11,31 +11,31 @@
   "timing": {"hitstopMax": 13, "spotDodgeSafe": 12, "rollSafe": 12, "airDodgeSafe": 20},
   "moves": {
     "jab1": {
-      "name": "Split Ends",
+      "name": "Side Sweep",
       "startup": 5,
       "active": 3,
       "recovery": 12,
       "next": "jab2",
       "nextFrom": 9,
-      "hits": [{"x": 0.336, "y": 1.102, "x2": 0.672, "y2": 1.102, "r": 0.358, "damage": 2.4, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.336, "y": 1.25, "x2": 0.672, "y2": 1.1, "r": 0.358, "damage": 2.4, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.08, "r": 0.9, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
-      "name": "Split Ends 2",
+      "name": "Back Comb",
       "startup": 5,
       "active": 3,
       "recovery": 12,
       "next": "jab3",
       "nextFrom": 9,
-      "hits": [{"x": 0.336, "y": 1.102, "x2": 0.672, "y2": 1.102, "r": 0.358, "damage": 2.4, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.336, "y": 1.0, "x2": 0.672, "y2": 1.3, "r": 0.358, "damage": 2.4, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.08, "r": 0.9, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
-      "name": "Split Ends 3",
-      "startup": 6,
+      "name": "Helicopter",
+      "startup": 7,
       "active": 3,
-      "recovery": 19,
-      "hits": [{"x": 0.336, "y": 1.102, "x2": 0.84, "y2": 1.102, "r": 0.358, "damage": 3.2, "angle": 42, "base": 17, "growth": 0.22}],
+      "recovery": 18,
+      "hits": [{"x": 0.336, "y": 1.2, "x2": 0.84, "y2": 1.2, "r": 0.37, "damage": 3.2, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.08, "r": 1.05, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {

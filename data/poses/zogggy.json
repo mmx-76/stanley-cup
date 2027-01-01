@@ -1,7 +1,7 @@
 {
   // Which shared pose each move uses, and what she changes. The rifle and the cans sit in her right hand and point along the arm.
-  "jab1": {"use": "reach1", "strike": {"ch": [-10, 0, 26]}},
-  "jab2": {"use": "reach1", "strike": {"ch": [-14, 0, 10], "aR": [92, 0]}},
+  "jab1": {"windup": {"aR": [-20, 20], "fR": [60], "aL": [40, 10], "fL": [60], "ch": [0, 0, -56], "hd": [0, 0, 30], "sq": 22}, "strike": {"aR": [96, -30], "fR": [96], "aL": [70, 26], "fL": [60], "ch": [-10, 0, 54], "hd": [6, 0, -30], "tR": [-38], "sR": [-6], "tL": [42], "sL": [-34], "sq": 12, "x": 0.16, "face": "effort"}, "recover": {"aR": [60, 0], "fR": [80], "ch": [-6, 0, 14], "sq": 14}},
+  "jab2": {"windup": {"aR": [20, 10], "fR": [110], "aL": [60, 16], "fL": [50], "ch": [6, 0, -24], "sq": 14, "x": -0.08}, "strike": {"aR": [90, -4], "fR": [0], "aL": [74, 26], "fL": [30], "ch": [-14, 0, 16], "hd": [6, 0, -8], "tR": [-38], "sR": [-6], "tL": [42], "sL": [-34], "sq": 18, "x": 0.2}, "recover": {"aR": [70, 0], "fR": [50], "ch": [-6, 0, 6], "sq": 14}},
   "jab3": {"use": "cast", "strike": {"aR": [90, -6], "fR": [0], "aL": [76, 26], "fL": [34]}},
   "dash_attack": {"use": "ride", "strike": {"aR": [88, -8], "fR": [0], "aL": [88, 8], "fL": [0], "ch": [26, 0, 0], "hd": [-6, 0, 0], "tR": [34], "sR": [-30], "tL": [26], "sL": [-34], "y": 0, "face": "shout"}},
   "tilt_side": {"use": "swipe", "strike": {"aR": [104, -4], "fR": [0], "ch": [-12, 0, 22], "hd": [4, 0, -14]}},

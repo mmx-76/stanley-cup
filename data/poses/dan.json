@@ -1,8 +1,8 @@
 {
   // Which shared pose each move uses, and what changes. The gun barrel and the ball sit in his right hand and point along the arm.
-  "jab1": "reach1",
-  "jab2": "reach_l",
-  "jab3": "push2",
+  "jab1": {"windup": {"aR": [50, 10], "fR": [120], "aL": [30, -30], "fL": [80], "ch": [-4, 6, -40], "hd": [4, 0, 26], "sq": 26, "x": -0.1}, "strike": {"aR": [92, -4], "fR": [0], "aL": [-30, -30], "fL": [70], "ch": [-26, -10, 36], "hd": [18, 0, -20], "tR": [-38], "sR": [-6], "tL": [42], "sL": [-34], "sq": 30, "x": 0.22, "face": "effort"}, "recover": {"aR": [70, 4], "fR": [40], "ch": [-16, 0, 10], "sq": 22}},
+  "jab2": {"windup": {"aL": [40, -10], "fL": [110], "aR": [-20, 20], "fR": [40], "ch": [0, 0, 40], "sq": 30, "x": -0.14}, "strike": {"aL": [50, 30], "fL": [120], "aR": [-40, 24], "fR": [30], "ch": [-34, 12, -64], "hd": [20, 0, 50], "tR": [38], "sR": [-32], "tL": [-40], "sL": [-6], "sq": 34, "x": 0.38, "face": "effort"}, "recover": {"ch": [-16, 0, -16], "sq": 24, "x": 0.1}},
+  "jab3": {"windup": {"aR": [86, 0], "fR": [30], "aL": [86, 0], "fL": [30], "ch": [-20, 0, 0], "tR": [-44], "sR": [-30], "tL": [16], "sL": [-14], "sq": 30, "face": "effort"}, "strike": {"aR": [20, 10], "fR": [100], "aL": [20, -10], "fL": [100], "ch": [-8, 0, 0], "hd": [8, 0, 0], "tR": [108], "sR": [-104], "tL": [-16], "sL": [-6], "sq": 0, "y": 0.12, "x": 0.34, "face": "shout"}, "recover": {"ch": [-12, 0, 0], "tR": [40], "sR": [-60], "tL": [0], "sL": [-10], "sq": 20, "x": 0.1}},
   "dash_attack": {"use": "dive_flat", "strike": {"aR": [110, -20], "fR": [60], "aL": [120, 10], "fL": [30]}},
   "tilt_side": "bat_swing",
   "tilt_up": "raise2",

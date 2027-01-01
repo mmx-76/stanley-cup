@@ -11,31 +11,31 @@
   "timing": {"hitstopMax": 12, "spotDodgeSafe": 13, "rollSafe": 14, "airDodgeSafe": 21},
   "moves": {
     "jab1": {
-      "name": "Pole Jabs",
+      "name": "Right Pole",
       "startup": 4,
       "active": 3,
       "recovery": 12,
       "next": "jab2",
       "nextFrom": 8,
-      "hits": [{"x": 0.336, "y": 1.193, "x2": 1.232, "y2": 1.193, "r": 0.358, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.34, "y": 1.3, "x2": 1.23, "y2": 1.3, "r": 0.34, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.17, "r": 1.4, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
-      "name": "Pole Jabs 2",
+      "name": "Left Pole",
       "startup": 4,
       "active": 3,
       "recovery": 12,
       "next": "jab3",
       "nextFrom": 8,
-      "hits": [{"x": 0.336, "y": 1.193, "x2": 1.232, "y2": 1.193, "r": 0.358, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.34, "y": 0.85, "x2": 1.23, "y2": 0.6, "r": 0.34, "damage": 2.8, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.17, "r": 1.4, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
-      "name": "Pole Jabs 3",
-      "startup": 5,
+      "name": "Snowplough",
+      "startup": 6,
       "active": 3,
-      "recovery": 19,
-      "hits": [{"x": 0.336, "y": 1.193, "x2": 1.4, "y2": 1.193, "r": 0.358, "damage": 3.8, "angle": 42, "base": 17, "growth": 0.22}],
+      "recovery": 18,
+      "hits": [{"x": 0.34, "y": 1.1, "x2": 1.4, "y2": 1.1, "r": 0.38, "damage": 3.8, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.17, "r": 1.55, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {

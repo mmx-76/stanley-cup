@@ -11,7 +11,7 @@
   "timing": {"hitstopMax": 14},
   "moves": {
     "jab1": {
-      "name": "Chalked Hand",
+      "name": "Chalk Clap",
       "startup": 5,
       "active": 3,
       "recovery": 12,
@@ -21,21 +21,21 @@
       "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.0, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
-      "name": "Other Hand",
+      "name": "Next Hold",
       "startup": 5,
       "active": 3,
       "recovery": 12,
       "next": "jab3",
       "nextFrom": 9,
-      "hits": [{"x": 0.35, "y": 1.15, "x2": 0.8, "y2": 1.15, "r": 0.36, "damage": 3.4, "angle": 60, "base": 6, "growth": 0.02}],
+      "hits": [{"x": 0.3, "y": 1.35, "x2": 0.7, "y2": 1.62, "r": 0.36, "damage": 3.4, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.0, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
-      "name": "Chalk Cloud",
-      "startup": 6,
+      "name": "Heel Hook",
+      "startup": 7,
       "active": 4,
-      "recovery": 19,
-      "hits": [{"x": 0.4, "y": 1.15, "x2": 1.05, "y2": 1.15, "r": 0.42, "damage": 4.5, "angle": 42, "base": 17, "growth": 0.22}],
+      "recovery": 18,
+      "hits": [{"x": 0.4, "y": 1.0, "x2": 1.05, "y2": 1.2, "r": 0.4, "damage": 4.5, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.15, "r": 1.25, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {
