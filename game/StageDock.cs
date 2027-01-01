@@ -13,7 +13,7 @@ public sealed partial class StageView
     void DockNew(StageDef s)
     {
         DockLight(); float w = s.Right - s.Left, cx = (s.Left + s.Right) / 2;
-        DockPier(s, w, cx); int near = GetChildCount(); DockQuay(); DockCranes(); DockShip(); DockBoats(); DockBulbs(s, w); foreach (var n in GetChildren().Skip(near)) NoShadow(n);      // too far off for anybody to see what they shade
+        DockPier(s, w, cx); int near = GetChildCount(); DockQuay(); DockCranes(); DockShip(); DockBoats(); DockBulbs(s, w); foreach (var n in GetChildren().Skip(near)) { NoShadow(n); Behind(n); }      // too far off for anybody to see what they shade
         DockFloodlights(s);
         AddChild(new MeshInstance3D { Mesh = new PlaneMesh { Size = new(420, 220) }, Position = new(0, -8.2f, -80), MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/water.gdshader") }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         // Mist lying on the water, and fine drops drifting through the light
@@ -21,12 +21,16 @@ public sealed partial class StageView
         for (int i = 0; i < 60; i++) { var f = Ball(this, Mats.Lamp("ffe2b0", 1.1f), R(-14, 14) * wide, R(-1, 9), R(-6, 1.5f), 0.010f, 0.010f, 0.010f); NoShadow(f); float ph = R(0, 9), v = R(0.25f, 0.5f), x0 = f.Position.X, z0 = f.Position.Z; moving.Add((_, t) => f.Position = new(x0 + MathF.Sin(t * 0.4f + ph) * 0.8f, 9 - (t * v + ph) % 10, z0)); }
     }
 
+    /// Scenery across the water has its own light: the moon and the haze over the harbour, not the floodlights on the quay.
+    static void Behind(Node n) { if (n is VisualInstance3D v and not Light3D) v.Layers = 2; foreach (var c in n.GetChildren()) Behind(c); }
+
     void DockLight()
     {
-        Light(new("03060d", "0a1a2b", "1f4650", "04080f", "3a6f7c", new(-0.30f, 0.27f, -1), 0.16f, "355a66", "070d16", 0.55f, 0.55f), "ffd9a2", 1.45f, new(-46, -34, 0), "58b4ff", 2.3f, new(-16, 154, 0), "5f8fae", 0.36f, 30, 170, 0.75f, 0.8f, 1.0f);
+        Light(new("060d1a", "15304a", "3f6f80", "0a141d", "3a6f7c", new(-0.30f, 0.27f, -1), 0.16f, "355a66", "070d16", 0.55f, 0.55f), "ffdcae", 1.05f, new(-46, -34, 0), "58b4ff", 2.3f, new(-16, 154, 0), "6f9dbb", 0.46f, 16, 150, 0.62f, 0.7f, 1.08f);
         air.TonemapMode = Godot.Environment.ToneMapper.Aces; air.TonemapWhite = 5.5f; air.AdjustmentContrast = 1.03f; air.AdjustmentSaturation = 1.05f;
         air.SsaoRadius = 0.8f; air.SsaoIntensity = 3.0f; air.SsaoPower = 1.6f; air.SsaoLightAffect = 0.15f; air.SsilEnabled = true; air.SsilIntensity = 0.9f; air.SsilRadius = 4; air.GlowHdrThreshold = 1.1f; air.SsrEnabled = true; air.SsrMaxSteps = 40; air.SsrFadeIn = 0.1f; air.SsrFadeOut = 2;
-        GetChildren().OfType<DirectionalLight3D>().Last().LightSpecular = 0.04f; studio = true; dimmed = this; RenderingServer.GlobalShaderParameterSet("painted_light", 0.66f);
+        var suns = GetChildren().OfType<DirectionalLight3D>().ToArray(); suns[1].LightSpecular = 0.04f; suns[0].LightCullMask = 0xFFFFD;
+        AddChild(new DirectionalLight3D { RotationDegrees = new(-38, -28, 0), LightColor = new("a9cbe8"), LightEnergy = 2.1f, LightSpecular = 0.2f, LightCullMask = 2 }); studio = true; dimmed = this; RenderingServer.GlobalShaderParameterSet("painted_light", 0.66f);
     }
 
     // ---------------------------------------------------------------- steelwork
@@ -71,23 +75,26 @@ public sealed partial class StageView
 
     void Stencil(Node3D to, string text, Vector3 at, float tall, string c = "d9d2c0", float strength = 0.7f) => to.AddChild(new Label3D { Text = text, Position = at, FontSize = 96, PixelSize = tall / 96, Modulate = Hex(c) with { A = strength }, OutlineSize = 0, Shaded = true, AlphaCut = Label3D.AlphaCutMode.Disabled });
 
+    /// Paint that has been out in the weather: quieter and darker, so the fighters are the brightest thing on the quay.
+    static string Worn(string c) { var q = Hex(c); float g = q.Luminance; return q.Lerp(new Color(g, g, g), 0.22f).Darkened(0.26f).ToHtml(false); }
+
     /// The containers people fight on, hanging in chains from a spreader.
     void DockContainer(Node3D n, float w, int index)
     {
-        var b = Group(n, 0, 0, -0.85f); const float h = 0.86f, d = 1.62f; SteelBox(b, Painted(DockPaint[index == 0 ? 6 : index], false), new(0, -h / 2, 0), w, h, d);
+        var b = Group(n, 0, 0, -0.85f); const float h = 0.86f, d = 1.62f; SteelBox(b, Painted(Worn(DockPaint[index == 0 ? 6 : index]), false), new(0, -h / 2, 0), w, h, d);
         Stencil(b, new[] { "NORTH QUAY", "HARBOUR LINE", "STANLEY CUP" }[index % 3], new(0.1f, -h / 2 + 0.05f, d / 2 + 0.012f), 0.26f); Stencil(b, $"SCU {4107 + index * 733} {index + 2}", new(w / 2 - 0.52f, -0.20f, d / 2 + 0.012f), 0.075f);
         // A worn yellow edge shows where the top is
-        Real.Block(b, Painted("e0a81c", false), new(0, -0.022f, d / 2 + 0.005f), new(w, 0.055f, 0.03f), 0.01f); var chain = Iron; var links4 = Group(b, 0, 0, 0); float top = 1.62f;
+        Real.Block(b, Painted("9c761c", false), new(0, -0.022f, d / 2 + 0.005f), new(w, 0.055f, 0.03f), 0.01f); var chain = Iron; var links4 = Group(b, 0, 0, 0); float top = 1.62f;
         foreach (int s in Sides) foreach (int z in Sides) { var from = new Vector3((w / 2 - 0.09f) * s, 0.02f, (d / 2 - 0.09f) * z); var to = new Vector3(0.18f * s, top, 0.10f * z); int links = 17; for (int i = 0; i < links; i++) { var a = from.Lerp(to, i / (float)links); var c = from.Lerp(to, (i + 1.25f) / links); var side = i % 2 == 0 ? new Vector3(0, 0, 0.028f) : new Vector3(0.022f, 0.016f * s, 0); Rod(links4, chain, a + side, c + side, 0.011f, n: 5); Rod(links4, chain, a - side, c - side, 0.011f, n: 5); } }
         Merged(links4, chain);
-        var gear = Group(b, 0, top, 0); Real.Block(gear, Painted("e0a81c", false), new(0, 0.10f, 0), new(0.62f, 0.20f, 0.34f), 0.04f); foreach (int s in Sides) Real.Turned(gear, Iron, new(0.13f * s, 0.34f, 0.09f), (0.001f, -0.03f), (0.13f, -0.03f), (0.11f, 0), (0.13f, 0.03f), (0.001f, 0.03f)).RotationDegrees = new(90, 0, 0); Real.Block(gear, Painted("e0a81c", false), new(0, 0.36f, 0), new(0.42f, 0.34f, 0.12f), 0.05f);
+        var gear = Group(b, 0, top, 0); Real.Block(gear, Painted("9c761c", false), new(0, 0.10f, 0), new(0.62f, 0.20f, 0.34f), 0.04f); foreach (int s in Sides) Real.Turned(gear, Iron, new(0.13f * s, 0.34f, 0.09f), (0.001f, -0.03f), (0.13f, -0.03f), (0.11f, 0), (0.13f, 0.03f), (0.001f, 0.03f)).RotationDegrees = new(90, 0, 0); Real.Block(gear, Painted("9c761c", false), new(0, 0.36f, 0), new(0.42f, 0.34f, 0.12f), 0.05f);
         foreach (int s in Sides) Rod(gear, Iron, new(0.10f * s, 0.45f, 0), new(0.10f * s, 16, 0), 0.018f);
     }
 
     /// The hook that swings through: forged steel under a yellow block, as big as the space it hits.
     public static void CraneHook(Node3D to)
     {
-        var steel = Real.Make("steel", Hex("8c949c"), 0.9f, 0.4f, Hex("2a2420"), 1, 0.05f, 0.7f); var yellow = Real.Make("rust", Hex("e0a81c"), 0.8f, 0.55f, Hex("3a1c10"), 1.05f, 0.10f, 0.25f); var dark = Real.Make("rust", Hex("2e3036"), 1.4f, 0.4f, Hex("3c2015"), 1, 0.05f, 0.7f);
+        var steel = Real.Make("steel", Hex("8c949c"), 0.9f, 0.4f, Hex("2a2420"), 1, 0.05f, 0.7f); var yellow = Real.Make("rust", Hex("86661c"), 0.8f, 0.55f, Hex("3a1c10"), 1.05f, 0.10f, 0.25f); var dark = Real.Make("rust", Hex("2e3036"), 1.4f, 0.4f, Hex("3c2015"), 1, 0.05f, 0.7f);
         Sculptor.Pipe(to, steel, [new(0, 0.62f, 0), new(0, 0.36f, 0), .. Enumerable.Range(0, 12).Select(i => { float a = Mathf.DegToRad(75 - i * 23f); return new Vector3(MathF.Cos(a) * 0.46f, -0.18f + MathF.Sin(a) * 0.46f, 0); })], t => t < 0.12f ? 0.11f : 0.17f * (1 - 0.70f * MathF.Pow(t, 3)), rings: 60);
         Rod(to, dark, new(-0.36f, 0.02f, 0), new(0.06f, 0.36f, 0), 0.03f);      // the safety latch
         Real.Block(to, yellow, new(0, 0.92f, 0), new(0.62f, 0.62f, 0.30f), 0.08f); foreach (int z in Sides) Real.Turned(to, dark, new(0, 0.98f, 0.17f * z), (0.001f, -0.03f), (0.22f, -0.03f), (0.24f, 0), (0.22f, 0.03f), (0.001f, 0.03f)).RotationDegrees = new(90, 0, 0); foreach (int k in Sides) for (int i = 0; i < 2; i++) Real.Block(to, dark, new(0.17f * k + 0.05f * k, 0.70f + i * 0.46f, 0.152f), new(0.13f, 0.07f, 0.01f), 0.003f, new(0, 0, 45));

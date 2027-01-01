@@ -73,6 +73,10 @@ public sealed partial class Overlay : Control
     }
 
 
+    static readonly Dictionary<string, Texture2D> heads = [];
+    /// The small drawn head that stands for a life (art/icons.py).
+    static Texture2D Head(string id) => heads.TryGetValue(id, out var t) ? t : heads[id] = GD.Load<Texture2D>($"res://icons/{id}.svg");
+
     Vector2 P(System.Numerics.Vector2 v) => Game.Cam.UnprojectPosition(new(v.X, v.Y, 0));
 
     void Text(Font f, Vector2 at, string s, int size, Color c, HorizontalAlignment a = HorizontalAlignment.Left, float width = -1, int line = 8)
@@ -98,33 +102,47 @@ public sealed partial class Overlay : Control
         for (int i = alone ? n : 0; i < n; i++)
         {
             var f = w.Fighters[i]; bool gone = f.State == State.Out;
-            float x = x0 + i * (pw + gap), y = Size.Y - 122;
-            DrawStyleBox(Panel(gone ? new("6b6675") : Side[i]), new Rect2(x, y, pw, 100));
-            if (i < who.Length && Game.Screens.Pics.Face(who[i].id, who[i].skin) is { } face) DrawTextureRect(face, new(x + 4, y - 26, 124, 124), false, gone ? new(0.4f, 0.4f, 0.45f, 0.7f) : Colors.White);
+            float x = x0 + i * (pw + gap), y = Size.Y - 138; string id = i < who.Length ? who[i].id : "";
+            // The portrait, standing out of a leaning shape in the player's colour
+            var col = gone ? new("6b6675") : Side[i]; var mid = new Vector2(x + 62, y + 62); Vector2[] shape = [mid + new Vector2(-6, -60), mid + new Vector2(61, -7), mid + new Vector2(8, 60), mid + new Vector2(-59, 9)];
+            Color ink = new(0.08f, 0.05f, 0.1f); DrawColoredPolygon([.. shape.Select(p => mid + (p - mid) * 1.10f)], ink); DrawPolygon(shape, [col.Lightened(0.12f), col, col.Darkened(0.42f), col.Darkened(0.12f)]);
+            // The bar with the names, tucked behind the portrait's shape
+            Vector2[] bar = [new(x + 110, y + 70), new(x + pw, y + 70), new(x + pw - 9, y + 98), new(x + 88, y + 98)]; DrawColoredPolygon(bar, new(0.07f, 0.05f, 0.1f, 0.86f)); DrawColoredPolygon([new(x + 88, y + 98), new(x + pw - 9, y + 98), new(x + pw - 10, y + 101), new(x + 86, y + 101)], col);
+            if (i < who.Length && Game.Screens.Pics.Face(who[i].id, who[i].skin) is { } face)
+            {
+                // Free at the top, cut along the shape's two lower edges
+                bool shown = id is "bonk" or "glug" or "mr_pog" or "gog" or "james" or "zogggy"; float big = shown ? 140 : 176; var corner = new Vector2(mid.X - big / 2, mid.Y - big * (shown ? 0.60f : 0.50f)); float l = shape[3].X, r = shape[1].X;
+                Vector2[] cut = [new(l, corner.Y), new(r, corner.Y), shape[1], shape[2], shape[3]]; var tint = gone ? new(0.4f, 0.4f, 0.45f, 0.7f) : Colors.White;
+                Vector2[] uv = [.. cut.Select(p => (p - corner) / big)]; DrawPolygon(cut, new Color[] { tint }, uv, face);
+            }
             var c = Heat(f.Damage);
             if (!gone)
             {
-                int size = (int)(54 * (1 + bump[i])); string whole = $"{MathF.Floor(f.Damage + 0.001f):0}";
-                Text(Bold, new(x + 128, y + 62), whole, size, c, HorizontalAlignment.Left, -1, 12);
-                float ww = Bold.GetStringSize(whole, HorizontalAlignment.Left, -1, size).X;
-                Text(Bold, new(x + 132 + ww, y + 62), $".{(int)(f.Damage * 10 + 0.01f) % 10}%", 24, c);
+                int size = (int)(62 * (1 + bump[i])); string whole = $"{MathF.Floor(f.Damage + 0.001f):0}";
+                float ww = Bold.GetStringSize(whole, HorizontalAlignment.Left, -1, size).X, at = x + 250 - ww;
+                Text(Bold, new(at, y + 62), whole, size, c, HorizontalAlignment.Left, -1, 14);
+                Text(Bold, new(x + 253, y + 62), $".{(int)(f.Damage * 10 + 0.01f) % 10}%", 24, c);
             }
-            else Text(Bold, new(x + 128, y + 60), "OUT", 44, new("b9b3c4"), HorizontalAlignment.Left, -1, 10);
+            else Text(Bold, new(x + 144, y + 60), "OUT", 46, new("b9b3c4"), HorizontalAlignment.Left, -1, 10);
             string name = Game.Mode == Mode.Practice ? (i == 0 ? "You" : Game.Lesson != null ? "" : "Dummy") : Game.NameOf(Game.Playing[i], i);
-            Text(Body, new(x + 128, y + 88), name, Lettering.Fit(Body, name, 17, 74), Colors.White, HorizontalAlignment.Left, -1, 5); Lettering.Name(this, who[i].id, f.Def.Name, new(x + 206, y + 89), 20, HorizontalAlignment.Right, pw - 216);
+            Text(Body, new(x + 122, y + 90), name, Lettering.Fit(Body, name, 17, 72), Colors.White, HorizontalAlignment.Left, -1, 5); Lettering.Name(this, id, f.Def.Name, new(x + 198, y + 91), 20, HorizontalAlignment.Right, pw - 212);
+            // One small head for every life left
             if (m != null && !m.Rules.Timed)
-                for (int k = 0; k < Math.Max(0, f.Lives); k++) { var at = new Vector2(x + pw - 16 - k * 21, y + 18); DrawCircle(at, 9, new(0.08f, 0.05f, 0.1f)); DrawCircle(at, 6.5f, Side[i]); }
-            else if (m != null) Text(Bold, new(x + pw - 100, y + 26), $"{m.Tallies[i].Kos} KO", 20, Colors.White, HorizontalAlignment.Right, 90, 6);
+            {
+                int lives = Math.Max(0, f.Lives); float step = lives > 1 ? MathF.Min(36, (pw - 130) / (lives - 1)) : 0;
+                for (int k = lives - 1; k >= 0; k--) if (id != "") DrawTextureRect(Head(id), new(x + 92 + k * step, y + 101, 36, 36), false);
+            }
+            else if (m != null) Text(Bold, new(x + 100, y + 126), $"{m.Tallies[i].Kos} KO", 22, Colors.White, HorizontalAlignment.Left, -1, 7);
             if (Game.Mode == Mode.Fight && !gone) Tag(f, i);
             Bar(f);
-            if (f.Item != null && !gone) Text(Bold, new(x, y - 12), $"{f.Item.Def.Name}: grab to {(f.Item.Def.Speed > 0 ? "throw" : f.Item.Def.Rise > 0 ? "let go" : "put down")}", 16, new("ffe08a"), HorizontalAlignment.Right, pw, 6);
+            if (f.Item != null && !gone) Text(Bold, new(x, y - 34), $"{f.Item.Def.Name}: grab to {(f.Item.Def.Speed > 0 ? "throw" : f.Item.Def.Rise > 0 ? "let go" : "put down")}", 16, new("ffe08a"), HorizontalAlignment.Right, pw, 6);
         }
         if (m != null)
         {
             int sec = Math.Max(0, (m.TimeLeft + 59) / 60);
             if (m.Phase is Core.Phase.Countdown or Core.Phase.Fight && m.Frame >= 0) Text(Bold, new(0, 62), $"{sec / 60}:{sec % 60:00}", 46, sec <= 10 ? new("ff5a4d") : Colors.White, HorizontalAlignment.Center, Size.X, 12);
         }
-        if (toldLeft > 0) Text(Bold, new(0, Size.Y - 176), told, 26, new Color(1, 0.94f, 0.7f, MathF.Min(1, toldLeft / 20f)), HorizontalAlignment.Center, Size.X, 9);
+        if (toldLeft > 0) Text(Bold, new(0, Size.Y - 200), told, 26, new Color(1, 0.94f, 0.7f, MathF.Min(1, toldLeft / 20f)), HorizontalAlignment.Center, Size.X, 9);
         // Arrows for anyone outside the picture
         for (int i = 0; i < n; i++)
         {

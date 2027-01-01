@@ -35,12 +35,12 @@ public sealed partial class StageView
             {
                 int k = rng.Next(3); float len = 0.215f + 0.030f * k, at = x + len / 2; x += len + 0.013f; if (at + len / 2 > s.Right - 0.02f) break;
                 float low = Low(at, z); var b = Basis.FromEuler(new(R(-0.035f, 0.035f), R(-0.03f, 0.03f), R(-0.03f, 0.03f)));
-                stones[k].Add((new(b, new(at, s.Top - 0.045f - 0.006f - R(0, 0.007f) - 0.030f * low, z)), Hex(tones[rng.Next(6)]).Darkened(0.06f + R(0, 0.14f) + 0.28f * low)));
+                stones[k].Add((new(b, new(at, s.Top - 0.045f - 0.006f - R(0, 0.007f) - 0.030f * low, z)), Hex(tones[rng.Next(6)]).Darkened(0.24f + R(0, 0.12f) + 0.20f * low)));
             }
         }
         var granite = Real.Make("concrete", Colors.White, 1.3f, 0.45f, Hex("262c31"), 0.8f, 0.30f, inPlace: true, grime: 0.35f); for (int i = 0; i < 3; i++) Many(this, mesh[i], granite, stones[i]);
         // Long kerb stones along the front, each with its own chips
-        var kerb = Real.Make("concrete", Hex("747b7e"), 0.9f, 0.6f, Hex("2c3236"), 0.9f, 0.22f, inPlace: true, grime: 0.55f); float X = s.Left + 0.03f; while (X < s.Right - 0.1f) { float len = MathF.Min(R(0.85f, 1.35f), s.Right - 0.03f - X); if (s.Right - X - len < 0.4f) len = s.Right - 0.03f - X; Real.Block(this, kerb, new(X + len / 2, s.Top - 0.095f - R(0, 0.004f), 1.655f), new(len - 0.016f, 0.18f, 0.42f), 0.028f, new(0, R(-0.15f, 0.15f), 0)); X += len; }
+        var kerb = Real.Make("concrete", Hex("565d61"), 0.9f, 0.6f, Hex("2c3236"), 0.9f, 0.22f, inPlace: true, grime: 0.55f); float X = s.Left + 0.03f; while (X < s.Right - 0.1f) { float len = MathF.Min(R(0.85f, 1.35f), s.Right - 0.03f - X); if (s.Right - X - len < 0.4f) len = s.Right - 0.03f - X; Real.Block(this, kerb, new(X + len / 2, s.Top - 0.095f - R(0, 0.004f), 1.655f), new(len - 0.016f, 0.18f, 0.42f), 0.028f, new(0, R(-0.15f, 0.15f), 0)); X += len; }
         // Iron covers and drains let into the stones, and bolts along the steel edge
         foreach (float f in new[] { 0.27f, 0.71f }) { float x = s.Left + w * f; Real.Turned(this, Iron, new(x, s.Top - 0.02f, -0.72f), (0.34f, -0.02f), (0.34f, 0.008f), (0.30f, 0.010f), (0.295f, 0.004f), (0.001f, 0.004f)); var ribs = Group(this, x, s.Top - 0.012f, -0.72f); for (int i = -3; i <= 3; i++) for (int k = -3; k <= 3; k++) if (i * i + k * k < 11) Real.Block(ribs, null!, new(i * 0.078f, 0, k * 0.078f), new(0.045f, 0.010f, 0.020f), 0.004f, new(0, (i + k) % 2 == 0 ? 45 : -45, 0)); Merged(ribs, Iron); }
         var bolts = new List<(Transform3D, Color)>(); for (float x = s.Left + 0.15f; x < s.Right; x += 0.31f) foreach (float y in new[] { -0.08f, -0.25f }) bolts.Add((Put(new(x, s.Top + y, 2.07f)), Colors.White)); Many(this, Shape(g => { var o = Real.Block(g, null!, Vector3.Zero, new(0.042f, 0.042f, 0.03f), 0.012f); return o; }), Iron, bolts);
