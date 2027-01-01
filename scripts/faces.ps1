@@ -4,11 +4,11 @@
 $own = "$root\override.cfg"; if (Test-Path $own) { Write-Host "$own is in the way"; exit 1 }
 $bad = 0
 try {
-    Set-Content $own "[display]`nwindow/size/no_focus=true`nwindow/size/initial_position_type=0`nwindow/size/initial_position=Vector2i(6000, 200)`nwindow/size/mode=0" -Encoding ascii
+    Set-Content $own "[display]`nwindow/size/no_focus=true`nwindow/size/initial_position_type=0`nwindow/size/initial_position=Vector2i(6000, 200)`nwindow/size/mode=1" -Encoding ascii
     $runs = foreach ($look in 'old', 'new') {
         $to = "$root\build\faces\$look"; New-Item -ItemType Directory -Force $to | Out-Null; Get-ChildItem $to -Filter *.png | Remove-Item
         $more = if ($look -eq 'new') { ' --new-look' } else { '' }
-        $p = Start-Process $godot -ArgumentList "--path `"$root`" --audio-driver Dummy --windowed --resolution 640x360 --position 6000,200 -- --selftest `"$to`" faces$more" -PassThru -WindowStyle Hidden -RedirectStandardOutput "$root\build\faces\$look.txt" -RedirectStandardError "$root\build\faces\$look.err.txt"
+        $p = Start-Process $godot -ArgumentList "--path `"$root`" --audio-driver Dummy --resolution 640x360 -- --selftest `"$to`" faces$more" -PassThru -WindowStyle Hidden -RedirectStandardOutput "$root\build\faces\$look.txt" -RedirectStandardError "$root\build\faces\$look.err.txt"
         $null = $p.Handle; [pscustomobject]@{ Look = $look; To = $to; P = $p }
     }
     foreach ($r in $runs) { if (-not $r.P.WaitForExit(120000)) { $r.P.Kill(); $bad = 1 } elseif ($r.P.ExitCode) { $bad = 1 } }

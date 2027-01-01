@@ -99,7 +99,13 @@ public sealed partial class Main : Node3D
         // The self-test never touches real saves
         SaveDir = t >= 0 ? Path.Combine(t + 1 < args.Length ? args[t + 1] : home, "saves_" + (t + 2 < args.Length ? args[t + 2] == "reopen" ? "night" : args[t + 2].Split(':')[0] : "all")) : Path.Combine(home, "saves");
         Engine.MaxFps = 60;
-        if (t >= 0) GetWindow().SetFlag(Window.Flags.NoFocus, true);      // a self-test never takes the keyboard from whoever is using the PC
+        if (t >= 0)
+        {
+            // Nobody using the PC should see or feel a self-test: it starts minimised, never takes the keyboard, and is opened only once it is far off every screen (a minimised window is not drawn, so it cannot stay so)
+            GetWindow().SetFlag(Window.Flags.NoFocus, true); var size = DisplayServer.WindowGetSize(); for (int i = 0; i + 1 < OS.GetCmdlineArgs().Length; i++) if (OS.GetCmdlineArgs()[i] == "--resolution" && OS.GetCmdlineArgs()[i + 1].Split('x') is [var w, var h]) size = new(w.ToInt(), h.ToInt());
+            Hide(size); if (DisplayServer.GetName() != "headless") { DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed); Hide(size); }
+            static void Hide(Vector2I size) { DisplayServer.WindowSetSize(size); DisplayServer.WindowSetPosition(new(-12000, 200)); }
+        }
         Input.UseAccumulatedInput = false;
 
         Cam = new Camera3D { Fov = 36, Position = new(0, 2.6f, 20), Current = true }; AddChild(Cam);
