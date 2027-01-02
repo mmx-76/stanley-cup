@@ -27,7 +27,7 @@ func _ready():
 		for f in frames:
 			if not shot.has("at"): player.advance(1.0 / plan.fps)
 			var t = float(f) / max(1, frames - 1); t = t * t * (3 - 2 * t); var look = v3(shot.look).lerp(v3(shot.get("look2", shot.look)), t); var hip = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("pelvis")).origin; if shot.get("waist", false): look.y = hip.y + 0.08
-			if shot.get("head", false): look.y = (skel.global_transform * skel.get_bone_global_pose(skel.find_bone("head")).origin).y + 0.095
+			if shot.get("head", false): look.y = (skel.global_transform * skel.get_bone_global_pose(skel.find_bone("head")).origin).y + shot.get("up", 0.095)
 			if shot.get("follow", true): look += Vector3(hip.x, 0, hip.z)
 			var yaw = deg_to_rad(lerp(float(shot.yaw), float(shot.get("yaw2", shot.yaw)), t)); var far = lerp(float(shot.far), float(shot.get("far2", shot.far)), t); var pitch = deg_to_rad(shot.get("pitch", 4)); cam.position = look + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * far; cam.look_at(look)
 			for m in faces:

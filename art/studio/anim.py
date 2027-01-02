@@ -94,7 +94,7 @@ def blades(poses):
             for b in down: d[b] = hd @ old.inverted() @ d[b]
 def load(lib):
     had, acts = set(bpy.data.objects), set(bpy.data.actions); bpy.ops.import_scene.gltf(filepath=LIB[lib][0]); new = [o for o in bpy.data.objects if o not in had]; A = [o for o in new if o.type == "ARMATURE"][0]; A.animation_data_create(); [t for t in list(A.animation_data.nla_tracks) if A.animation_data.nla_tracks.remove(t)]; return A, {a.name.split(".0")[0]: a for a in bpy.data.actions if a not in acts}, new
-def bake(A, act, which, a0, a1, name, tweak=None, speed=None, root=True, grip=True, chin=0):
+def bake(A, act, which, a0, a1, name, tweak=None, speed=None, root=True, grip=True, chin=0, ease=None):
     """speed: a list of (time in the new clip, frame in the old one), so a strike can wait, snap and settle."""
     names = {n: q[which] for n, q in HUM.items() if q[which] in A.data.bones}; h, d = dirs(A, names); f = frames(h, d); A.animation_data.action = act
     if hasattr(act, "slots") and len(act.slots): A.animation_data.action_slot = act.slots[0]
@@ -105,6 +105,7 @@ def bake(A, act, which, a0, a1, name, tweak=None, speed=None, root=True, grip=Tr
         src = float(np.interp(i, [k[0] for k in keys], [k[1] for k in keys])); S.frame_set(int(math.floor(src)), subframe=src - math.floor(src)); world = {}
         for m, q in names.items():
             pb = A.pose.bones[q]; now = (A.matrix_world @ pb.matrix).to_3x3(); was = (A.matrix_world @ pb.bone.matrix_local).to_3x3(); world[m] = (now @ was.inverted()).normalized()
+            if ease: k_ = ease[0] if m.split("_")[0] in ("pelvis", "spine", "neck", "head") else ease[1] if m.split("_")[0] in ("thigh", "calf", "foot", "ball") else 0; world[m] = Quaternion().slerp(world[m].to_quaternion(), 1 - k_).to_matrix() if k_ else world[m]
         pel = (A.matrix_world @ A.pose.bones[names["pelvis"]].matrix).translation - h["pelvis"]; done = {}
         for b in order:
             pa = arm.data.bones[b].parent; pm = done.get(pa.name) if pa else Matrix(); loc = (rest[pa.name].inverted() @ rest[b]) if pa else rest[b]; base = pm @ loc
@@ -117,6 +118,8 @@ def bake(A, act, which, a0, a1, name, tweak=None, speed=None, root=True, grip=Tr
             if b in ("neck_01", "head") and chin: m = m.copy(); t0 = m.translation.copy(); m = Matrix.Rotation(math.radians(-chin / 2), 4, (done["spine_03"].to_3x3() @ rest["spine_03"].to_3x3().inverted() @ V((1, 0, 0))).normalized()) @ m; m.translation = t0
             if tweak: m = tweak(b, i / n, m, base) or m
             done[b] = m
+        if ease and ease[1]:      # straighter legs reach lower: lift him so that the feet stay where they were
+            low = lambda F_: min(min((F_(f"foot_{s}")).z - FT[0], (F_(f"ball_{s}")).z - FT[1]) for s in "lr"); FT = (me_h["foot_l"].z, me_h["ball_l"].z); HS_ = (h["foot_l"].z, h["ball_l"].z); src_ = min(min((A.matrix_world @ A.pose.bones[names[f"foot_{s}"]].matrix).translation.z - HS_[0], (A.matrix_world @ A.pose.bones[names[f"ball_{s}"]].matrix).translation.z - HS_[1]) for s in "lr") * scale; up_ = Matrix.Translation(V((0, 0, max(0.0, src_) - low(lambda q: done[q].translation)))); done = {b: up_ @ q if arm.data.bones[b].parent or b == "pelvis" else q for b, q in done.items()}
         poses.append(done)
     worst = clash(poses, name); new_ = 0
     cut0 = [blade_in(d, s)[0] for d in poses for s in TIP]
@@ -133,7 +136,7 @@ cache = {}
 for c in anims_list.FOR.get(who, anims_list.CLIPS):
     lib, src = c["from"].split(":")
     if lib not in cache: cache[lib] = load(lib)
-    A, acts, _ = cache[lib]; act = acts[src]; a, b = act.frame_range; bake(A, act, LIB[lib][1], a, b, c["name"], speed=[(t, a + (b - a) * f) for t, f in c["time"]] if "time" in c else None, root=c.get("root", True), grip=c.get("grip", True), chin=c.get("chin", 0))
+    A, acts, _ = cache[lib]; act = acts[src]; a, b = act.frame_range; bake(A, act, LIB[lib][1], a, b, c["name"], speed=[(t, a + (b - a) * f) for t, f in c["time"]] if "time" in c else None, root=c.get("root", True), grip=c.get("grip", True), chin=c.get("chin", 0), ease=c.get("ease"))
 keep = set(made)
 for _, _, new in cache.values(): [bpy.data.objects.remove(o, do_unlink=True) for o in new]
 for a in list(bpy.data.actions):

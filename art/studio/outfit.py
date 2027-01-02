@@ -75,7 +75,11 @@ def calm_belly(E, names, lo, it):
     W /= np.maximum(W.sum(1, keepdims=True), 1e-9); arm = sum(W[:, i] for i, n in enumerate(names) if n.startswith(("upperarm", "lowerarm", "hand", "clavicle"))); R = W.copy(); pel = names.index("pelvis"); up = one(SS(lo - 0.045, lo + 0.02, co[:, 2]))[:, :1]; tr = [tuple(f[:3]) for f in E["bodyf"]] + [(f[0], f[2], f[3]) for f in E["bodyf"] if len(f) == 4]
     for i, n in enumerate(names):
         if n.startswith(("thigh", "calf")): d = R[:, i] * up[:, 0]; R[:, pel] += d; R[:, i] -= d
-    zone = (co[:, 2] > lo - 0.045) & (co[:, 2] < lo + 0.34) & (arm < 0.05); R = gilet.smooth(R, tr, it, zone); R /= np.maximum(R.sum(1, keepdims=True), 1e-9); ch = np.where(np.abs(R - W).max(1) > 1e-4)[0]
+    zone = (co[:, 2] > lo - 0.045) & (co[:, 2] < lo + 0.34) & (arm < 0.05); R = gilet.smooth(R, tr, it, zone); R /= np.maximum(R.sum(1, keepdims=True), 1e-9)
+    ball = E["P"]["outfit"].get("ball")
+    if ball:      # the belly itself moves as one solid ball, so it stays round however the back bends
+        z_ = (co[:, 2] - lo) ; cy = E["B3"]["spine_01"][0][1]; m = SS(cy + 0.03, cy - 0.07, co[:, 1]) * SS(-0.06, 0.0, z_) * SS(ball[1], ball[1] - 0.24, z_) * (arm < 0.05) * (np.abs(co[:, 0]) < 0.34); fix = np.zeros(len(names)); fix[[names.index(q) for q in ("pelvis", "spine_01", "spine_02")]] = ball[0]; m = gilet.smooth(one(m), tr, 8)[:, :1]; R = R * (1 - m) + fix * m
+    ch = np.where(np.abs(R - W).max(1) > 1e-4)[0]
     for i, n in enumerate(names):
         if n not in o.vertex_groups: continue
         g = o.vertex_groups[n]
@@ -94,7 +98,7 @@ def tee(E, S, P):
             if h[3] > 0.008: co[i[0]] += (c - co[i[0]]) * i[1]
         co = gilet.smooth(co, tri, 3, ~rim); hem = sort_rims(co, tri)["hem"]; p = co[hem]
         for _ in range(60): p = (np.roll(p, 1, 0) + 2 * p + np.roll(p, -1, 0)) / 4
-        co[hem] = p; co = gilet.smooth(co, tri, 12, ~rim & (co[:, 2] < p[:, 2].max() + 0.05)); SK, n_ = E["base"][:13380], E["vn0"]; f = near(SK, n_, calm_belly(E, names, co[hem][:, 2].mean(), S.get("calm", 140))); k = 1 - SS(0.16, 0.30, co[:, 2] - co[hem][:, 2].mean()); W = W.copy()
+        co[hem] = p; co = gilet.smooth(co, tri, 12, ~rim & (co[:, 2] < p[:, 2].max() + 0.05)); SK, n_ = E["base"][:13380], E["vn0"]; f = near(SK, n_, calm_belly(E, names, co[hem][:, 2].mean(), S.get("calm", 140))); k = 1 - SS(*((0.30, 0.42) if E["P"]["outfit"].get("ball") else (0.16, 0.30)), co[:, 2] - co[hem][:, 2].mean()); W = W.copy()
         for i in np.where(k > 0)[0]: W[i] = W[i] * (1 - k[i]) + f(co[i])[2] * k[i]
         W /= W.sum(1, keepdims=True)
     N = gilet.normals(co, tri); col = np.array(S["colour"]); P.names = names; lum = 1 - 0.10 * np.clip([noise.noise(V(c * 9)) for c in co], -1, 1); P.add(co, tri, W, col * lum[:, None]); R = sort_rims(co, tri); tr = S["trim"]
@@ -116,11 +120,12 @@ def puffer(E, S, P):
     r = np.array([root(i) for i in range(len(co))]); big = r == np.bincount(r).argmax(); ok = np.where(big)[0]; at = -np.ones(len(co), int); at[ok] = np.arange(len(ok)); tri = [tuple(at[list(q)]) for q in tri if big[q[0]]]; co, W, A, t = co[ok], W[ok], A[ok], t[ok]
     rim = np.zeros(len(co), bool); rim[[i for e in gilet.edges(tri) for i in e]] = True; flat = gilet.smooth(co, tri, 45, ~rim); N = unit(gilet.smooth(gilet.normals(flat, tri), tri, 4)); raw = np.clip(((co - flat) * N).sum(1), 0, 0.04); gap = raw.copy()
     for _ in range(4): gap = np.maximum(gilet.smooth(one(gap), tri, 4)[:, 0], raw)
-    far = np.ones(len(co)); far[rim] = 0; far = gilet.smooth(one(far), tri, 3)[:, 0]; seam = np.clip(np.abs(A - 0.5) / 0.42, 0, 1) ** 0.6; zz = np.where(A > 0.5, t / S.get("roll_arm", 0.066), (flat[:, 2] - hip) / S.get("roll", 0.072)); puff = np.abs(np.sin(np.pi * zz)) ** 0.5; crinkle = np.array([noise.noise(V((c[0] * 42, c[1] * 42, c[2] * 16))) for c in flat]); amp = puff * seam * far; co = flat + N * (gap + S.get("fat", 0.010) + S.get("puff", 0.019) * amp + 0.0022 * crinkle * (1 - amp) * far)[:, None]; N = gilet.normals(co, tri); col = np.array(S["colour"]); P.names = names; P.add(co, tri, W, col * (0.45 + 0.55 * np.clip(amp * 1.5, 0, 1))[:, None]); R = sort_rims(co, tri); dark = np.array(S["dark"])
+    far = np.ones(len(co)); far[rim] = 0; far = gilet.smooth(one(far), tri, 3)[:, 0]; seam = np.clip(np.abs(A - 0.5) / 0.42, 0, 1) ** 0.6; zz = np.where(A > 0.5, t / S.get("roll_arm", 0.066), (flat[:, 2] - hip) / S.get("roll", 0.072)); puff = np.abs(np.sin(np.pi * zz)) ** 0.5; crinkle = np.array([noise.noise(V((c[0] * 42, c[1] * 42, c[2] * 16))) for c in flat]); amp = puff * seam * far; co = flat + N * (gap + S.get("fat", 0.010) + S.get("puff", 0.019) * amp + 0.0022 * crinkle * (1 - amp) * far)[:, None]; N = gilet.normals(co, tri); col = np.array(S["colour"]); P.names = names; dark = np.array(S["dark"]); ra_, rb_ = S.get("roll_arm", 0.066), S.get("roll", 0.072); split = round((neck[2] - S.get("yoke", 0.20) - hip) / rb_) * rb_ + hip; yoke = np.where(A > 0.5, t < ra_ * S.get("yoke_arm", 1), flat[:, 2] > split) if "yoke" in S else np.zeros(len(co), bool)
+    P.add(co, tri, W, np.where(yoke[:, None], dark * 1.25, col) * (0.45 + 0.55 * np.clip(amp * 1.5, 0, 1))[:, None]); R = sort_rims(co, tri)
     for r, (w, th, n) in dict(hem=(0.042, 0.016, 110), l=(0.040, 0.016, 44), r=(0.040, 0.016, 44)).items(): p, q, w_ = ring(co, N, W, R[r], n, 12); P.add(*rope(p + q * 0.001, q, w_, w, th), dark)
     # the collar: two fat rolls standing round the neck, open a little at the front
     p, q, w_ = ring(co, N, W, R["neck"], 64, 14); c0 = p.mean(0); out = unit((p - c0) * [1, 1, 0]); tops = []
-    for k, (up, inn, r_, flat_) in enumerate(((0.004, 0.000, 0.024, 1.0), (0.027, 0.004, 0.021, 0.72), (0.048, 0.008, 0.016, 0.42))): m = p * [1, 1, flat_] + [0, 0, c0[2] * (1 - flat_)] + [0, 0, up] - out * inn; P.add(*rope(m, out, w_, r_ * 2, r_ * 1.5, sides=12, sq=0.95), col * (1.0 if k else 0.94)); tops.append(m)
+    for k, (up, inn, r_, flat_) in enumerate(((0.004, 0.000, 0.024, 1.0), (0.027, 0.004, 0.021, 0.72), (0.048, 0.008, 0.016, 0.42))): m = p * [1, 1, flat_] + [0, 0, c0[2] * (1 - flat_)] + [0, 0, up] - out * inn; P.add(*rope(m, out, w_, r_ * 2, r_ * 1.5, sides=12, sq=0.95), (dark * 1.25 if "yoke" in S else col) * (1.0 if k else 0.94)); tops.append(m)
     # the zip, from hem to collar
     T = BVHTree.FromPolygons([V(c) for c in co], tri); f = near(co, N, W); zs = np.linspace(R and co[R["hem"]][:, 2].mean() + 0.005, co[R["neck"]][:, 2].min() - 0.004, 40); line = []
     for z in zs: h = T.ray_cast(V((0, -0.6, z)), V((0, 1, 0)), 0.6); line.append(h[0] if h[0] else (line[-1] if line else V((0, cy - 0.15, z))))

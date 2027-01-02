@@ -53,6 +53,22 @@ legs were liked. Still clearly the friend, through hair, colouring, brows, face 
 
 Trails: the model has `blade_r_base`, `blade_r_tip`, `blade_l_base` and `blade_l_tip`, which move with the hands.
 
+## The faces now (2 January 2027): max found the redrawn anime faces odd, so this replaces them
+
+`gameface.py`, switched on by `game(...)` at the end of `people.py`. It keeps the person's own fitted head, with its real brow,
+nose, lips, jaw and chin, and only tidies it: smoother planes, eyes a little larger than life, clean painted skin, a painted
+iris on the real eyeball, solid lashes and brows. `anime.py` is used only for a person without a `game` entry.
+
+- `eyes` and `eye_tall` size the eyes, `iris` the iris in metres; `nose_small`, `nose_up`, lips and `tache` do what they say.
+- Tom: no gilet, more muscle, `blade` shortens the knives. `ease` in `anims_list.py` straightens a move towards standing upright
+  (trunk, legs) and keeps the feet on the ground.
+- Cal: `belly` is one round shape (centre, radii); `ball` in the outfit keeps it round while it moves.
+- Luc: `yoke` is the black top of the puffer.
+- `bash all.sh tom cal luc ajay` builds, animates and checks everyone, with a sheet each (`c_<person>.png`).
+
+Known faults: Tom's blades still pass through the body in 6 of 90 frames of the roll (worst 52 mm), Ajay's arms cut 11 mm into
+the body in the roll, and Cal shows some belly between shirt and jeans.
+
 ## Cal, Luc and Ajay
 
 Everyone but Tom gets their clothes from `outfit.py`: each garment is cut and measured on the person's own body, and the
@@ -67,7 +83,7 @@ choices (colours, trims, cap, badge, stripes, pint) are the `outfit` part of the
 Linen trousers are `linen` in the `legs` part. A shirt with `hug` rests on the belly, and `calm_belly` softens how the body
 itself bends there, because shirt and skin must move as one or the skin pokes through.
 
-Known faults: Cal's shirt still folds over itself when bending right down; Ajay's arms cut 11 mm into the body in the roll.
+Known fault: Cal's shirt still folds over itself when bending right down.
 
 ## Setting up the working folder again
 

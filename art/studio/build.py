@@ -13,6 +13,8 @@ for n, m_ in P.get("shape", {}).items():
     for q in ([n.replace("*", "l"), n.replace("*", "r")] if "*" in n else [n]): more += raw(q) * m_
 shaped = B0_ + z["delta"] * P.get("caricature", 1.0) + more; shaped[:, 2] += (B0_[:13380, 2].min() - shaped[:13380, 2].min()) if P.get("outfit") else 0; neck0 = (shaped if P.get("outfit") else B0_)[:13380, 2].max() - 0.235; hs = P.get("head_size", 1.0); wz = np.clip((shaped[:, 2] - neck0 + 0.03) / 0.07, 0, 1); wz = (wz * wz * (3 - 2 * wz) * (np.abs(shaped[:, 0]) < 0.14))[:, None]; cn = np.array([0, shaped[:13380][shaped[:13380, 2] > neck0 + 0.05][:, 1].mean(), neck0]); shaped = shaped + (shaped - cn) * (hs - 1) * wz
 k.data.foreach_set("co", shaped.ravel()); k.value = 1
+if P.get("belly"):      # a belly that is one round shape from the chest to under the waistband
+    (cy_, cz_), (rx_, ry_, rz_) = P["belly"]; now_ = coords(o); cz_ += now_[:13380, 2].min(); q_ = np.clip(1 - (now_[:, 0] / rx_) ** 2 - ((now_[:, 2] - cz_) / rz_) ** 2, 0, 1); yt_ = cy_ - ry_ * np.sqrt(q_); g_ = 0.02; d_ = now_[:, 1] - yt_; on_ = (q_ > 0) & (now_[:, 1] < cy_ + 0.06); print("belly filled out by mm", round(float(d_[:13380][on_[:13380]].max()) * 1000)); shaped[:, 1] -= np.where(on_, (d_ + np.sqrt(d_ * d_ + g_ * g_)) / 2 * np.clip(q_ / 0.12, 0, 1), 0); k.data.foreach_set("co", shaped.ravel())
 HS.add_builtin_rig(o, "game_engine"); arm = [x for x in bpy.data.objects if x.type == "ARMATURE"][0]; base = coords(o); NB = 13380
 before = set(bpy.data.objects); parts = {}
 for kind, name in [("eyes", "high-poly"), ("eyebrows", P.get("brows", "eyebrow001")), ("eyelashes", "eyelashes01"), ("teeth", "teeth_base"), ("tongue", "tongue01")] + [("clothes", c) for c in P["clothes"]]:
@@ -29,7 +31,9 @@ def target(n):
     return d
 moves = {n: sum(target(q) * m for q, m in e.items()) for n, e in EXPRESS.items()}; rest = P.get("rest", {}); base = base + sum((target(q) * m for q, m in rest.items()), np.zeros_like(base))
 if 'view0' in z: P0 = np.load(LAB + '/plain.npz')['v']; moves['photo'] = (z['view0'] - P0 - z['delta']) - sum((target(q) * m for q, m in rest.items()), np.zeros_like(base))      # the face pulled in the photo, only to compare
-AN = P.get("anime"); F = None
+GF = P.get("game"); AN = None if GF else P.get("anime"); F = None
+if GF:      # the person's own head, tidied (gameface.py)
+    import gameface; gj_ = lambda n: o.vertex_groups[n].index; jn_ = lambda n: base[[q.index for q in o.data.vertices if any(w.group == gj_(n) for w in q.groups)]].mean(0); ears_ = [q.index for q in o.data.vertices if q.index < 13380 and any(w.group == gj_("ears") for w in q.groups)]; G = gameface.Head(base, [list(p.vertices) for p in o.data.polygons if max(p.vertices) < 13380], coords(parts["eyes"][0]), [jn_("joint-l-eye"), jn_("joint-r-eye")], ears_, GF); b0_ = base + G.d; shut_k = G.shut(b0_, sum(target(q) for q in ("eye-left-closure", "eye-right-closure")), coords(parts["eyes"][0]), [list(p.vertices) for p in parts["eyes"][0].data.polygons]); more_ = (shut_k - 1) * sum(target(q) for q in ("eye-left-closure", "eye-right-closure")); moves["blink"] = moves["blink"] + more_; moves["hurt"] = moves["hurt"] + more_; n0_ = G.warp(b0_); moves = {n: G.warp(b0_ + d) - n0_ for n, d in moves.items()}; base = n0_; G.nz = base[:13380][(np.abs(base[:13380, 0]) < 0.008) & (base[:13380, 2] < G.eye - 0.015) & (base[:13380, 2] > G.eye - 0.07)]; G.nz = G.nz[G.nz[:, 1].argmin()][2]; G.settle(base, (G.warp(coords(parts["eyes"][0])), [list(p.vertices) for p in parts["eyes"][0].data.polygons]))
 if AN:
     import anime; moves = {n: sum((target(q) * m for q, m in e.items() if not q.startswith(("eye-", "eyebrows", "nose-"))), np.zeros_like(base)) for n, e in EXPRESS.items()}; gi0 = lambda n: o.vertex_groups[n].index; j_ = base[[q.index for q in o.data.vertices if any(w.group == gi0("joint-l-eye") for w in q.groups)]].mean(0); eb = parts["eyes"][0]; AN = dict(AN, eye_faces=[list(p.vertices) for p in eb.data.polygons]); bf_ = [list(p.vertices) for p in o.data.polygons if max(p.vertices) < 13380]; F = anime.Face(base, bf_, coords(eb), j_[2], None, AN)
     near_ = (base[:, 2] > F.chin - 0.09) & (np.abs(base[:, 0]) < 0.14) & (np.arange(len(base)) < 13380); new_, r0_ = F.move(base, F.out); mv = {}
@@ -173,7 +177,7 @@ else:      # Tom
                 else:
                     for l, q in zip(e.loops, a.data): c4[l.vertex_index] = tuple(q.color)[:3]
                 cl += list(c4)
-            co = np.array(co); hand, mid1 = B3["hand_" + s][0], B3["middle_01_" + s][0]; ix, pk = B3["index_01_" + s][0], B3["pinky_01_" + s][0]; up = ix - pk; up /= np.linalg.norm(up); fwd = mid1 - hand; fwd -= up * (fwd @ up); ln = np.linalg.norm(fwd); fwd /= ln; th = B3["thumb_02_" + s][0] - hand; pal = np.cross(up, fwd); pal *= np.sign(pal @ (B3["middle_03_" + s][1] - mid1) + 1e-9); blade = up * 0.97 + fwd * 0.24; blade /= np.linalg.norm(blade); wide = np.cross(pal, blade); wide /= np.linalg.norm(wide)
+            co = np.array(co); co[:, 2] = np.where(co[:, 2] < -0.11, -0.11 + (co[:, 2] + 0.11) * P.get("blade", 1.0), co[:, 2]); hand, mid1 = B3["hand_" + s][0], B3["middle_01_" + s][0]; ix, pk = B3["index_01_" + s][0], B3["pinky_01_" + s][0]; up = ix - pk; up /= np.linalg.norm(up); fwd = mid1 - hand; fwd -= up * (fwd @ up); ln = np.linalg.norm(fwd); fwd /= ln; th = B3["thumb_02_" + s][0] - hand; pal = np.cross(up, fwd); pal *= np.sign(pal @ (B3["middle_03_" + s][1] - mid1) + 1e-9); blade = up * 0.97 + fwd * 0.24; blade /= np.linalg.norm(blade); wide = np.cross(pal, blade); wide /= np.linalg.norm(wide)
             k = P.get("hold_size", 1.0); at = hand + fwd * (ln * 0.96) + pal * 0.030 + (ix + pk) / 2 * 0; at = at + up * (((ix + pk) / 2 - at) @ up); p = at + (-(co[:, 2:3]) * k - 0.010) * blade + co[:, 0:1] * k * wide + co[:, 1:2] * k * np.cross(blade, wide); i = np.arange(len(p)); x = plain("held_" + s, p, fs, None, {"hand_" + s: (i, np.ones(len(i)))}); a = x.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.c_[np.array(cl), np.ones(len(cl))].astype(np.float32).ravel()); dress(x, material("held", vertex=True, rough=0.35))
         [bpy.data.objects.remove(x, do_unlink=True) for x in new]
     # ---------------------------------------------------------------- skin: only what the clothes leave showing
@@ -205,13 +209,15 @@ if P.get("clean"):
     keepd = np.clip(np.abs(tex - sm).max(-1) / 0.10, 0, 1)[..., None]; q_ = P["clean"] * (1 - keepd); tex = tex * (1 - q_) + sm * q_
 # Brows drawn on the skin hair by hair, along the line of the add-on's own brows
 import subprocess
-bc = coords(parts["eyebrows"][0]); bx = np.abs(bc[:, 0]); lo_, hi_ = np.percentile(bx, [1, 99]); bins = np.linspace(lo_, hi_, 9); mid_ = [float(np.median(bc[np.abs(bx - q) < 0.004][:, 2])) for q in bins]; mid_ = np.polyval(np.polyfit(bins, mid_, 3), bins); PX = 12000; B0 = (0.0, eye - 0.02); cw, ch = int(0.085 * PX), int(0.075 * PX)
-json.dump(dict(lo=lo_, hi=hi_, bins=list(bins), mid=[float(q) for q in mid_], z0=B0[1], shape=P.get("browshape", {})), open(OUT + "/brow.json", "w"), default=float); subprocess.run([LAB + "/venv/Scripts/python.exe", "-I", LAB + "/brows.py", OUT + "/brow.json", OUT + "/brow.npy"], check=True, env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"}); BR = np.load(OUT + "/brow.npy"); BR = {1: BR[0], -1: BR[1]}; ix = np.clip(ax * PX, 0, cw - 1).astype(int); iy = np.clip(ch - (Zp - B0[1]) * PX, 0, ch - 1).astype(int); ok_ = hit & (Y < -0.05) & (Zp > B0[1]) & (Zp < B0[1] + 0.074) & (ax < 0.084); bm_ = np.where(X > 0, BR[1][iy, ix], BR[-1][iy, ix]) * ok_ * P.get("browdark", 0.8); tex = tex * (1 - bm_[..., None]) + SRGB(np.array(P["brow"])) * bm_[..., None]
+bc = coords(parts["eyebrows"][0]); bc = G.warp(bc) if GF else bc; bx = np.abs(bc[:, 0]); lo_, hi_ = np.percentile(bx, [1, 99]); bins = np.linspace(lo_, hi_, 9); mid_ = [float(np.median(bc[np.argsort(np.abs(bx - q))[:10]][:, 2])) for q in bins]; mid_ = np.polyval(np.polyfit(bins, mid_, 3), bins); PX = 12000; B0 = (0.0, eye - 0.02); cw, ch = int(0.085 * PX), int(0.075 * PX)
+json.dump(dict(lo=lo_, hi=hi_, bins=list(bins), mid=[float(q) for q in mid_], z0=B0[1], shape=P.get("browshape", {})), open(OUT + "/brow.json", "w"), default=float); subprocess.run([LAB + "/venv/Scripts/python.exe", "-I", LAB + "/brows.py", OUT + "/brow.json", OUT + "/brow.npy"], check=True, env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"}); BR = np.load(OUT + "/brow.npy"); BR = {1: BR[0], -1: BR[1]}; ix = np.clip(ax * PX, 0, cw - 1).astype(int); iy = np.clip(ch - (Zp - B0[1]) * PX, 0, ch - 1).astype(int); ok_ = hit & (Y < -0.05) & (Zp > B0[1]) & (Zp < B0[1] + 0.074) & (ax < 0.084); bm_ = np.where(X > 0, BR[1][iy, ix], BR[-1][iy, ix]) * ok_ * P.get("browdark", 0.8); bm_ = bm_ * (0 if GF else 1); tex = tex * (1 - bm_[..., None]) + SRGB(np.array(P["brow"])) * bm_[..., None]
 # Lips, the pink under the eyes, and moles where the photo has them
 lipm = np.clip(((tex[..., 0] - tex[..., 1]) - 0.30) / 0.10, 0, 1) * (ax < 0.034) * (Zp < nz[2] - 0.010) * (Zp > nz[2] - 0.065) * front; tex = tex * (1 - lipm[..., None]) + tex * np.array(P.get("lips", (1, 1, 1))) * lipm[..., None]; print("lip pixels", int((lipm > 0.5).sum()))
 under = bump(ax, eyes[0][0] * 1.0, 0.014) * bump(Zp, eye - 0.017, 0.0055) * front * hit * P.get("tired", 0.0); tex = tex * (1 - under[..., None] * np.array([0.18, 0.34, 0.26]))
 if "mole_i" in z:
     for q in (base[z["mole_i"]] * z["mole_w"][..., None]).sum(1): dd = ((pos - q) ** 2).sum(-1); m_ = np.exp(-(dd / 0.0008 ** 2) ** 1.5) * hit * 0.45; tex = tex * (1 - m_[..., None] * np.array([0.55, 0.72, 0.75]))
+if GF:
+    in_ = G.inside(base[:NB]); ia_, _ = cloth.raster(o, size, np.repeat(np.r_[in_, np.zeros(len(base) - NB)][lv][:, None], 3, 1), sel); tex = gameface.paint(G, GF, tex, hit, X, Y, Zp, lipm, np.clip(ia_[..., 0] * 2 - 1, 0, 1), edge, SRGB, ear); tex = tex * (1 - 0.94 * scalp[..., None]) + SRGB(np.array(H["colour"][0]) * 0.80) * 0.94 * scalp[..., None]
 if AN:      # painted instead: one clean tone, a little warmth, a thin line for the mouth
     flat_ = SRGB(np.array(AN["skin"])); keep_ = np.clip((ax - 0.45) / 0.05, 0, 1)[..., None]; hm = tex[hit & (ax > 0.5)].mean(0); tex = flat_ * (1 - keep_) + np.clip(flat_ * (1 + (tex / hm - 1) * 0.45), 0, 1) * keep_; U_ = np.arctan2(X, -(Y - F.cy)) * anime.R0; au = np.abs(U_)
     warm = (0.30 * bump(au, 0.046, 0.020) * bump(Zp, F.nz2 + 0.004, 0.013) + 0.16 * bump(au, 0, 0.008) * bump(Zp, F.nz2, 0.007) + 0.30 * ear) * (np.abs(U_) < 0.14) * hit; sock = 0.30 * bump(au, F.eu, 0.021) * np.clip(anime.ss(F.ez + 0.021, F.ez + 0.010, Zp), 0, 1) * anime.ss(F.ez - 0.004, F.ez + 0.006, Zp) * hit * (Y < F.cy); und = 0.34 * bump(au, 0, 0.0075) * bump(Zp, F.nz2 - 0.0075, 0.0034) * hit * (Y < F.cy); lipw = AN.get("lip_low", 0.22) * bump(au, 0, 0.012) * bump(Zp, F.mz2 - 0.0036, 0.0026) * hit * (Y < F.cy)
@@ -224,11 +230,12 @@ for _ in range(10):
 # Pores: the skin texture's own fine detail turned into bumps
 lum = tex.mean(-1); blur = lum.copy()
 for _ in range(6): blur = (blur + np.roll(blur, 1, 0) + np.roll(blur, -1, 0) + np.roll(blur, 1, 1) + np.roll(blur, -1, 1)) / 5
-hgt = np.clip(lum - blur, -0.05, 0.05) * hit * (1 - scalp) + (rngs.random((size, size)) - 0.5) * 0.010 * hit; hgt = hgt * (1 - 0.7 * P.get('clean', 0)); hgt = hgt * (0 if AN else 1); gx = (np.roll(hgt, -1, 1) - np.roll(hgt, 1, 1)) * 5; gy = (np.roll(hgt, -1, 0) - np.roll(hgt, 1, 0)) * 5; nn = np.stack([-gx, -gy, np.ones_like(gx)], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
-S = take(o, show, "skin", base, moves); dress(S, material("skin", image=cloth.save_img(OUT + f"/{who}_skin.png", np.clip(tex, 0, 1)), normal=cloth.save_img(OUT + f"/{who}_skin_n.png", nn * 0.5 + 0.5, data=True), orm=cloth.save_img(OUT + f"/{who}_skin_orm.png", np.stack([np.ones_like(h), (0.62 if AN else 0.50) + (0.38 if AN else 0.50) * scalp, np.zeros_like(h)], -1), data=True)))
+hgt = np.clip(lum - blur, -0.05, 0.05) * hit * (1 - scalp) + (rngs.random((size, size)) - 0.5) * 0.010 * hit; hgt = hgt * (1 - 0.7 * P.get('clean', 0)); hgt = hgt * (0 if AN or GF else 1); gx = (np.roll(hgt, -1, 1) - np.roll(hgt, 1, 1)) * 5; gy = (np.roll(hgt, -1, 0) - np.roll(hgt, 1, 0)) * 5; nn = np.stack([-gx, -gy, np.ones_like(gx)], -1); nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
+S = take(o, show, "skin", base, moves); dress(S, material("skin", image=cloth.save_img(OUT + f"/{who}_skin.png", np.clip(tex, 0, 1)), normal=cloth.save_img(OUT + f"/{who}_skin_n.png", nn * 0.5 + 0.5, data=True), orm=cloth.save_img(OUT + f"/{who}_skin_orm.png", np.stack([np.ones_like(h), (0.60 if AN or GF else 0.50) + (0.40 if AN or GF else 0.50) * scalp, np.zeros_like(h)], -1), data=True)))
 # ---------------------------------------------------------------- eyes, brows, lashes, teeth
 def piece(kind, mat):
     x, fold = parts[kind]; I, W = follow(fold); n = len(x.data.vertices); assert len(I) == n, (kind, len(I), n); sh = {k: (d[I] * W[..., None]).sum(1) for k, d in moves.items()}; co = coords(x) + sum(((target(q) * m)[I] * W[..., None]).sum(1) for q, m in rest.items()) if rest else coords(x)
+    if GF: co = G.warp(co)
     if AN: a_ = F.outline(co) * [0.82, 1, 1] + [0, 0.006, F.mz2 - F.mz]; sh = {k: (d[I] * W[..., None]).sum(1) for k, d in moves.items()}; co = a_
     y = take(x, np.ones(len(x.data.polygons), bool), kind, co, sh if kind != "eyes" else None); i = np.arange(len(y.data.vertices)); [y.vertex_groups.remove(g) for g in list(y.vertex_groups)]; y.vertex_groups.new(name="head").add([int(a) for a in i], 1, "REPLACE"); dress(y, mat); return y
 def png(kind): f = parts[kind][1]; return load(os.path.join(f, [q for q in sorted(os.listdir(f)) if q.endswith(".png") and "normal" not in q][0]))
@@ -237,24 +244,39 @@ def iris():
     c = im[..., :3]; inner = np.clip(1 - r_ / 0.075, 0, 1); new = c * (np.array(P.get("iris", (1, 1, 1))) * (1 - inner) + np.array(P.get("iris_in", P.get("iris", (1, 1, 1)))) * inner); im[..., :3] = np.where(w_ > 0, c * (1 - w_) + new * w_, c * np.array([0.86, 0.82, 0.80])); return cloth.save_img(OUT + f"/{who}_eye.png", im)
 def lashes():
     p_ = png("eyelashes"); w, h_ = p_.size; a = np.empty(w * h_ * 4, np.float32); p_.pixels.foreach_get(a); a = a.reshape(h_, w, 4); a[..., :3] = [0.17, 0.11, 0.08]; a[:int(h_ * 0.47), :, 3] *= 0.30; a[int(h_ * 0.47):, :, 3] *= 0.85; return cloth.save_img(OUT + f"/{who}_lash.png", a)
-if AN:
+if AN or GF:
     def drawn(name, pieces, mat, uvs=None, cols=None):
         co, fs, sh = [], [], {}
         for basis, q, keys in pieces:
             n0 = len(co); co += list(basis); fs += [tuple(i + n0 for i in f) for f in q]
             for k_ in moves: sh.setdefault(k_, []).append((keys or {}).get(k_, basis) - basis)
+
         x = plain(name, co, fs, uvs, {"head": (np.arange(len(co)), np.ones(len(co)))}, {k_: np.concatenate(v) for k_, v in sh.items()} if name != "eyes" else None); dress(x, mat); return x
+if GF:
+    LA = [G.lash(sd, l_) for sd in (1, -1) for l_ in (False, True)]; BRW = [G.brow(sd, bins, mid_) for sd in (1, -1)]; kk_ = lambda p_, q_, h_, edge=False: (p_, q_, {k_: p_ + (np.tile(G.follow(h_[:len(h_) // 3], d), (3, 1)) if edge else G.follow(h_, d)) for k_, d in moves.items()}); LK_ = [kk_(*q) for q in LA]; [LK_[i_][2].update({n_: G.lash(sd, closed=True)[0] for n_ in ("blink", "hurt")}) for i_, sd in ((0, 1), (2, -1))]; drawn("eyelashes", LK_, material("lashes", colour=GF["lash_c"], rough=0.8)); drawn("eyebrows", [kk_(*q) for q in BRW], material("brows", colour=GF["brow_c"], rough=0.8))
+    if "tache" in GF: lt_ = float(np.percentile(Zp[(lipm > 0.5) & (ax < 0.010)], 97)); print("lip top below nose mm", (G.nz - lt_) * 1000); drawn("moustache", [kk_(*gameface.tache(G, GF, sd, lt_)) for sd in (1, -1)], material("moustache", colour=GF["tache"], rough=0.85))
+    E0 = parts["eyes"][0]; e0c = G.warp(coords(E0)); el_ = np.empty(len(E0.data.loops), int); E0.data.loops.foreach_get("vertex_index", el_); ei0 = cloth.linear_img(os.path.join(MH, "eyes", "materials", P["eyes"] + "_eye.png"), 1024).copy(); epos, ehit = cloth.raster(E0, ei0.shape[0], e0c[el_]); ei0 = gameface.ball(G, GF, ei0, ehit, epos); piece("eyes", material("eyes", image=cloth.save_img(OUT + f"/{who}_eye.png", ei0), alpha=0.3, rough=0.2))
+if AN:
     LA, BRW = [], []; shut = SHUT; fur = dict(shout=(1, 0), strain=(0.9, 0), hurt=(0, 1), worn=(0, 0.9))
     for sd in (1, -1):
         p_, q_ = anime.lash(F, sd); LA.append((p_, q_, {k_: anime.lash(F, sd, c)[0] for k_, c in shut.items()})); p_, q_ = anime.lash(F, sd, low=True); LA.append((p_, q_, None)); p_, q_ = anime.brow(F, sd); BRW.append((p_, q_, {k_: anime.brow(F, sd, *c)[0] for k_, c in fur.items()}))
     drawn("eyelashes", LA, material("lashes", colour=AN["lash_c"], rough=0.8)); drawn("eyebrows", BRW, material("brows", colour=AN["brow_c"], rough=0.8)); ep = [anime.eyepatch(F, sd) for sd in (1, -1)]; uvl_ = np.concatenate([e[1][[i for f in e[2] for i in f]] for e in ep]); drawn("eyes", [(e[0], e[2], None) for e in ep], material("eyes", image=cloth.save_img(OUT + f"/{who}_eye.png", np.dstack([anime.eyepicture(AN), np.ones((1024, 1024))])), rough=0.25), uvl_)
 if AN and "tache" in AN: q_ = [anime.moustache(F, sd) for sd in (1, -1)]; drawn("moustache", [(a_, b_, None) for a_, b_ in q_], material("moustache", colour=AN["tache"], rough=0.85))
-if not AN: E_ = piece("eyes", material("eyes", image=iris(), alpha=0.3, rough=0.12)); bi = png("eyebrows"); w, h_ = bi.size; a = np.empty(w * h_ * 4, np.float32); bi.pixels.foreach_get(a); a = a.reshape(h_, w, 4); l_ = a[..., :3].mean(-1, keepdims=True); a[..., :3] = np.clip(SRGB(P["brow"]) * (0.75 + l_ * 0.9), 0, 1); a[..., 3] = np.clip(a[..., 3] * 1.25, 0, 1); bn = cloth.save_img(OUT + f"/{who}_brow.png", a)
-if not AN: piece("eyelashes", material("lashes", image=lashes(), alpha=0.4, rough=0.8))
+if not AN and not GF: E_ = piece("eyes", material("eyes", image=iris(), alpha=0.3, rough=0.12)); bi = png("eyebrows"); w, h_ = bi.size; a = np.empty(w * h_ * 4, np.float32); bi.pixels.foreach_get(a); a = a.reshape(h_, w, 4); l_ = a[..., :3].mean(-1, keepdims=True); a[..., :3] = np.clip(SRGB(P["brow"]) * (0.75 + l_ * 0.9), 0, 1); a[..., 3] = np.clip(a[..., 3] * 1.25, 0, 1); bn = cloth.save_img(OUT + f"/{who}_brow.png", a)
+if not AN and not GF: piece("eyelashes", material("lashes", image=lashes(), alpha=0.4, rough=0.8))
 ti = png("teeth"); w, h_ = ti.size; a = np.empty(w * h_ * 4, np.float32); ti.pixels.foreach_get(a); a = a.reshape(h_, w, 4); tooth = (a[..., 0] - a[..., 1] < 0.10)[..., None]; l_ = a[..., :3].mean(-1, keepdims=True); a[..., :3] = np.where(tooth, np.array([0.90, 0.86, 0.79]) * (0.80 + 0.2 * np.clip(l_ * 1.3, 0, 1)), a[..., :3] * 0.9); a[..., 3] = 1
+if GF: a[..., :3] = np.where(tooth, np.array([0.93, 0.90, 0.85]), np.array([0.62, 0.30, 0.30]))
 if not AN: th = piece("teeth", material("teeth", image=cloth.save_img(OUT + f"/{who}_teeth.png", a), rough=0.3))
 for kb in (th.data.shape_keys.key_blocks if not AN and th.data.shape_keys else []):      # a slightly narrower jaw, so the gums never come through a shouting cheek
     c = np.empty(len(kb.data) * 3); kb.data.foreach_get("co", c); c = c.reshape(-1, 3); c[:, 0] *= 0.86; c[:, 1] += 0.002; kb.data.foreach_set("co", c.ravel())
+if GF and th.data.shape_keys and "shout" in th.data.shape_keys.key_blocks:      # the upper row comes down into view in a shout, as the flat lip would hide it
+    par = list(range(len(th.data.vertices)))
+    def root_(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    for e_ in th.data.edges: par[root_(e_.vertices[0])] = root_(e_.vertices[1])
+    rt = np.array([root_(i) for i in par]); c0 = np.empty(len(rt) * 3); th.data.shape_keys.key_blocks[0].data.foreach_get("co", c0); c0 = c0.reshape(-1, 3); mean_ = {r: c0[rt == r, 2].mean() for r in set(rt.tolist())}; v_ = np.sort(list(mean_.values())); g_ = int(np.argmax(np.diff(v_))); mid_ = (v_[g_] + v_[g_ + 1]) / 2; print("teeth parts at mm", np.round(v_ * 1000)); up_ = np.array([mean_[r] > mid_ for r in rt.tolist()])
+    kb = th.data.shape_keys.key_blocks["shout"]; c = np.empty(len(rt) * 3); kb.data.foreach_get("co", c); c = c.reshape(-1, 3); print("upper teeth", int(up_.sum()), "of", len(rt), "moved in shout by", np.round((c - c0)[up_].mean(0) * 1000, 1)); c[up_, 2] -= 0.005; kb.data.foreach_set("co", c.ravel())
 piece("tongue", material("tongue", image=png("tongue"), rough=0.4))
 # ---------------------------------------------------------------- hair
 noears = [f for f in bodyf if not all(i in earset for i in f)]
