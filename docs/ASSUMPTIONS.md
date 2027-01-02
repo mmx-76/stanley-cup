@@ -165,6 +165,7 @@ Choices made without asking, all easy to change.
 - The older models are lit about a third less on the rebuilt fête, because its light is made for the rebuilt look and bleached Zogggy and James's hat.
 - "A ruined sky map like this" came without a picture, so "this" was read as the bright sky ruins behind the sparkle screenshot max sent just before. The layout, buildings, banners and crystals of Sky Ruins are our own.
 - Sky Ruins looks the same with and without the new look, because it never had an older version. Its rolling column hits like the fête's cheese, and its tune is new; nobody has listened to it yet.
+- Snowy Mountain (M24) became a timber terrace because bare snow was the "weirdly bright" ground max disliked at the dockyard. The platforms, the size and the avalanche's rules did not change.
 
 ## M13: dances, emotes, own music, the last knockout
 - "Every single time" was read as every knockout that ends a one-on-one. Four-player fights are still never slowed until two are left.

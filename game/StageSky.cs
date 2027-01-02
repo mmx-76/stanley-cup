@@ -13,7 +13,7 @@ public sealed partial class StageView
     ShaderMaterial Temple => temple ??= Real.Make("concrete", Hex("c4b596"), 0.7f, 1.1f, Hex("6a5d46"), 1.1f, grime: 0.42f);
     ShaderMaterial SkyRock => skyRock ??= Real.Make("rock", Colors.White, 0.35f, 1.3f, Hex("4a443c"), 1.1f, grime: 0.3f);
     /// The rock under what people stand on: always in shade, so it gets some light of its own.
-    ShaderMaterial NearRock => nearRock ??= Real.Make("rock", Hex("ffffff"), 0.35f, 1.1f, Hex("8a7c6c"), 0.8f, grime: 0.2f).With("glow", 0.17f);
+    ShaderMaterial NearRock => nearRock ??= Real.Make("rock", Hex("ffffff"), 0.35f, 1.1f, Hex("8a7c6c"), 0.8f, thin: true, grime: 0.2f).With("glow", 0.17f);
     ShaderMaterial Aqua => aqua ??= Gem("58c4c0", "0e5568"); ShaderMaterial Rose => rose ??= Gem("e08a7a", "7a2c4e");
     static ShaderMaterial Gem(string c, string deep) => Real.Make("rock", Hex(c), 0.5f, 0.25f, Hex(deep), 1.5f, 0.55f, 0.1f).With("glow", 0.16f).With("rim", 0.9f).With("spark", 0.9f);
 

@@ -77,6 +77,7 @@ public sealed partial class Fx
                 lamp = new OmniLight3D { LightColor = new("ff4a2a"), OmniRange = 7, LightEnergy = 0, Position = new(0, 0.9f, 1) }; hazard.AddChild(lamp);
                 Mats.Ball(hazard, Mats.Flat(new("ff5a2a")), new(0, 0.85f, 0), new(0.22f, 0.22f, 0.22f)).Name = "bulb";
             }
+            else if (StageView.Studio) { var m = StageView.Snow(); for (int i = 0; i < 34; i++) { snow.Add(Terrain.Lump(hazard, m, default, Vector3.One * R(0.20f, 0.55f), i, 0.7f)); var b = Fx.Billow(hazard); b.SetInstanceShaderParameter(Fx.Tint, new Color(0.93f, 0.94f, 1, 0.85f)); b.SetInstanceShaderParameter(Fx.Stage, new Vector4(R(0.15f, 0.45f), R(0, 1), 0, 0)); b.Scale = Vector3.One * R(0.7f, 1.3f); snow.Add(b); } }
             else for (int i = 0; i < 34; i++) snow.Add(Mats.Ball(hazard, Mats.Make(i % 4 == 0 ? new("cfe4f7") : new("ffffff"), 0.02f), default, Vector3.One * R(0.25f, 0.75f)));
         }
         var pos = w.HazardPos;

@@ -33,7 +33,7 @@ public sealed partial class StageView : Node3D
         Id = id; Def = s; wide = MathF.Max(1, s.Right / 8.6f); Spent = ""; since.Restart();
         switch (id)
         {
-            case "snowy_mountain": Mountain(s); break;
+            case "snowy_mountain": if (Studio) SnowNew(s); else Mountain(s); break;
             case "sky_ruins": SkyRuins(s); break;
             case "village_fete": if (Studio) FeteNew(s); else Fete(s); break;
             case "night_dockyard": if (Studio && !Home) DockNew(s); else Dockyard(s); break;
@@ -83,6 +83,8 @@ public sealed partial class StageView : Node3D
         if (studio && p.Model == "table") { FeteTable(Group(n, 0, 0, -0.95f), w, index); return; }
         if (studio && p.Model == "balloon") { FeteBalloon(Group(n, 0, 0, -0.5f), w); return; }
         if (studio && p.Model == "marquee") { FeteTent(Group(n, 0, 0, -1.05f), w); return; }
+        if (studio && p.Model == "ledge") { SnowDeck(Group(n, 0, 0, -0.9f), w, p.Y, index); return; }
+        if (studio && p.Model == "chair") { SnowChair(n, w); return; }
         if (p.Model == "slab") { SkySlab(Group(n, 0, 0, -0.85f), w, index); return; }
         if (studio && p.Model == "container") { DockContainer(n, w, index); return; }
         // Set back so that nobody disappears behind a tablecloth or a container when they walk underneath
