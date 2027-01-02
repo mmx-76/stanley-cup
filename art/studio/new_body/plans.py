@@ -13,3 +13,11 @@ L=dict(punch=77,kick=71,slam=97,uppercut=93); S=[dict(clip="idle",cut=True,frame
 for c,y in (("punch",20),("kick",15),("slam",25),("uppercut",15)): S.append(dict(clip=c,cut=True,frames=L[c],look=[.15,1.0 if c!="uppercut" else 1.2,0],far=4.6 if c!="uppercut" else 5.4,yaw=y,yaw2=y+8,pitch=5,follow=True))
 for c,y,a,n,lk in (("punch",48,.15,110,[.15,1.25,0]),("kick",50,.12,120,[.15,1.05,0]),("slam",40,.3,130,[.1,1.05,0]),("uppercut",45,.2,130,[0,1.3,0])): S.append(dict(clip=c,cut=True,**{"from":a},speed=.25,frames=n,look=lk,far=3.0,far2=2.7,yaw=y,yaw2=y-14,pitch=3,follow=True))
 json.dump(dict(size=[1280,720],fps=60,light=True,own_face=True,shots=S),open("show/newfilm.json","w"))
+
+B=lambda y,far=4.4,**k:dict(clip="idle",at=0,look=[0,.95,0],far=far,yaw=y,pitch=4,**k); H=lambda y:dict(clip="idle",at=0,look=[0,0,0],head=True,up=.06,far=1.15,yaw=y,pitch=2)
+json.dump(dict(size=[600,700],fps=60,light=True,own_face=True,shots=[H(90),H(55),H(10),H(240),B(70),B(20),B(200)]+[dict(C(c,f),far=4.6) for c,f in [("punch",25),("kick",21),("slam",28),("slam",38),("uppercut",34)]]),open("show/q.json","w"))
+
+Q=json.load(open("show/newfilm.json")); Q["size"]=[800,720]
+for s_ in Q["shots"]:
+    if s_.get("head"): s_.update(far=1.35,far2=1.2,up=.05)
+json.dump(Q,open("show/qfilm.json","w"))
