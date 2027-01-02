@@ -5,6 +5,7 @@ func _ready():
 	get_window().position = Vector2i(-12000, 200); get_window().mode = Window.MODE_WINDOWED; get_window().position = Vector2i(-12000, 200)
 	var a = OS.get_cmdline_user_args(); var plan = JSON.parse_string(FileAccess.get_file_as_string(a[1])); var size = Vector2i(plan.size[0], plan.size[1])
 	view = SubViewport.new(); view.size = size; view.own_world_3d = true; view.msaa_3d = Viewport.MSAA_4X; view.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(view); var w = Node3D.new(); view.add_child(w); set_scene(w)
+	if plan.get("light", false): relight(w)
 	var d = GLTFDocument.new(); var s = GLTFState.new(); var e = d.append_from_file(a[0], s); if e != OK: print("ERROR load ", e); get_tree().quit(1); return
 	who = d.generate_scene(s); w.add_child(who); who.rotation.y = PI / 2; player = who.find_children("*", "AnimationPlayer", true, false)[0]; skel = who.find_children("*", "Skeleton3D", true, false)[0]; player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL; var tris = 0
 	for c in ["idle", "run", "walk", "dance", "fall"]:
@@ -86,3 +87,11 @@ func sharp(t):
 	if done.has(t): return done[t]
 	var im = t.get_image(); if im.is_compressed(): im.decompress()
 	im.generate_mipmaps(); done[t] = ImageTexture.create_from_image(im); return done[t]
+
+func relight(w):
+	# a bright daytime stage: strong warm key, cool fill from the sky, a clear rim from behind, a light background
+	for c in w.get_children(): if c is WorldEnvironment or c is Light3D: w.remove_child(c); c.queue_free()
+	for c in w.get_children(): if c is MeshInstance3D: var mt = StandardMaterial3D.new(); mt.albedo_color = Color(0.50, 0.56, 0.62); mt.roughness = 1.0; mt.metallic_specular = 0.1; c.material_override = mt
+	var e = Environment.new(); e.background_mode = Environment.BG_SKY; var sk = Sky.new(); var p = ProceduralSkyMaterial.new(); p.sky_top_color = Color(0.22, 0.45, 0.80); p.sky_horizon_color = Color(0.72, 0.84, 0.94); p.ground_horizon_color = Color(0.66, 0.74, 0.80); p.ground_bottom_color = Color(0.40, 0.42, 0.46); p.sun_angle_max = 1; sk.sky_material = p; e.sky = sk; e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; e.ambient_light_energy = 0.75; e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = 1.15; e.ssao_enabled = true; e.ssao_radius = 0.6; e.ssao_intensity = 2.5; e.ssil_enabled = true; e.adjustment_enabled = true; e.adjustment_contrast = 1.08; e.adjustment_saturation = 1.18; var we = WorldEnvironment.new(); we.environment = e; w.add_child(we)
+	var k = DirectionalLight3D.new(); k.rotation_degrees = Vector3(-42, 62, 0); k.light_color = Color(1, 0.94, 0.84); k.light_energy = 1.7; k.shadow_enabled = true; k.directional_shadow_max_distance = 14; k.shadow_blur = 1.5; k.shadow_bias = 0.03; k.shadow_normal_bias = 2.2; w.add_child(k)
+	for q in [[Vector3(-2.4, 2.8, -2.6), Color(0.80, 0.90, 1.0), 9.0], [Vector3(2.4, 2.6, -2.6), Color(1.0, 0.95, 0.88), 6.0]]: var o = SpotLight3D.new(); w.add_child(o); o.position = q[0]; o.look_at(Vector3(0, 1.2, 0)); o.light_color = q[1]; o.light_energy = q[2]; o.spot_range = 9; o.spot_angle = 40
