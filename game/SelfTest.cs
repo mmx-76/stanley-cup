@@ -1070,7 +1070,7 @@ public sealed partial class SelfTest : Node
 
     IEnumerable<int> Speed()
     {
-        Game.Prefs.Items = Game.Prefs.Hazards = true;
+        Game.Prefs.Items = Game.Prefs.Hazards = true; if (Game.Prefs.SmoothMotion) Game.ToggleSmooth();      // a run that was cut short can leave it on
         for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 9; s.Fighter = Main.Roster[i * 3]; }
         foreach (var st in Main.StageIds.Take(Main.Arenas))
         {
