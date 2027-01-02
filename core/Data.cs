@@ -311,6 +311,9 @@ public sealed class RulesDef
     public float ShieldDamage { get; set; }
     public float ShieldStunBase { get; set; }
     public float ShieldStunPerDamage { get; set; }
+    /// The share of that from aerials and from smashes.
+    public float ShieldStunAir { get; set; } = 1;
+    public float ShieldStunSmash { get; set; } = 1;
     public int ShieldDrop { get; set; }
     public int ShieldBreakStun { get; set; }
     public int MashFrames { get; set; }

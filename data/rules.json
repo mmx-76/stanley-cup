@@ -48,8 +48,10 @@
   "shieldFrames": 330,
   "shieldRegen": 0.08,
   "shieldDamage": 1.0,
-  "shieldStunBase": 3,
-  "shieldStunPerDamage": 0.6,
+  "shieldStunBase": 2,
+  "shieldStunPerDamage": 0.8,
+  "shieldStunAir": 0.33,
+  "shieldStunSmash": 0.725,
   "shieldDrop": 9,
   "shieldBreakStun": 210,
   "mashFrames": 4,       // each press while held or stunned by a shield break cuts this many frames

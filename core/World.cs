@@ -147,7 +147,7 @@ public sealed partial class World
             if (h.Effect == "grab") { grabs.Add((from!, to)); continue; }
             if (to.Shielding && !h.Unblockable)
             {
-                to.BlockHit(dmg, dir, Math.Max(2, stop * 2 / 3));
+                to.BlockHit(dmg, dir, Math.Max(2, stop * 2 / 3), from?.Move?.Id ?? "");
                 if (from != null) from.Hitstop = Math.Max(from.Hitstop, Math.Max(2, stop * 2 / 3));
                 else if (ent!.Def.VanishOnHit) ent.Dead = true;
                 Emit(Ev.Block, at, to.Id, dmg, source, owner.Id);

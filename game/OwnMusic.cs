@@ -23,7 +23,22 @@ public sealed partial class Music
     public string OwnFile => file;
     public bool Sounding => now.Playing;
 
-    static string Plain(string s) => new string(s.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray()).Replace("practiceyard", "practice").Replace("frenchvillage", "village").Replace("theme", "fight");
+    static string Plain(string s) => new string(s.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray()).Replace("practiceyard", "practice").Replace("frenchvillage", "village").Replace("menutheme", "menu").Replace("theme", "fight");
+
+    /// "menu (loop 2.33).mp3" plays as far as 2 minutes 33 and goes back to the start there. Seconds, or nothing when the name doesn't say.
+    static readonly System.Text.RegularExpressions.Regex LoopName = new(@"[\(\[]?\s*loop\s*(\d+)[.:m\-_ ](\d{1,2}(?:[.,]\d+)?)\s*s?\s*[\)\]]?", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    public static double LoopAt(string f) => LoopName.Match(Path.GetFileNameWithoutExtension(f)) is { Success: true } m ? int.Parse(m.Groups[1].Value) * 60 + double.Parse(m.Groups[2].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture) : 0;
+
+    /// Music comes at very different strengths. This is how much to turn a file up or down so that it sits with the game's own tunes.
+    readonly Dictionary<AudioStream, float> level = [];
+    public float LevelOf(string f) => read.TryGetValue(f, out var r) && r.s != null && level.TryGetValue(r.s, out float g) ? g : 1;
+    public const float Usual = 0.21f;      // about how strong the game's own tunes are on average
+    public static float Strength(AudioStream s, out float peak)
+    {
+        peak = 0; double sum = 0; int n = 0; var p = s.InstantiatePlayback(); double length = s.GetLength(); const int Pieces = 48;
+        for (int i = 0; i < Pieces; i++) { p.Start(length * (i + 0.5) / Pieces); foreach (var v in p.MixAudio(1, 2048)) { sum += (v.X * v.X + v.Y * v.Y) / 2; peak = MathF.Max(peak, MathF.Max(MathF.Abs(v.X), MathF.Abs(v.Y))); n++; } }
+        p.Stop(); return n == 0 ? 0 : (float)Math.Sqrt(sum / n);
+    }
 
     /// Looks in the folder again. Several files for one moment, such as "fight 1" and "fight 2", take turns.
     public void Look()
@@ -32,7 +47,7 @@ public sealed partial class Music
         if (Directory.Exists(Folder))
             foreach (var f in Directory.EnumerateFiles(Folder).Where(f => Kinds.Contains(Path.GetExtension(f).ToLowerInvariant())).Order())
             {
-                string name = Plain(Path.GetFileNameWithoutExtension(f)).TrimEnd("0123456789".ToCharArray()); var m = Moments.FirstOrDefault(m => Plain(m.file) == name);
+                string name = Plain(LoopName.Replace(Path.GetFileNameWithoutExtension(f), "")).TrimEnd("0123456789".ToCharArray()); var m = Moments.FirstOrDefault(m => Plain(m.file) == name);
                 if (m.tune == null || Read(f) == null) { Odd.Add(Path.GetFileName(f)); continue; }
                 if (!own.TryGetValue(m.tune, out var l)) own[m.tune] = l = []; l.Add(f);
             }
@@ -52,6 +67,7 @@ public sealed partial class Music
                 case ".wav": if (AudioStreamWav.LoadFromFile(f) is { } w) { w.LoopMode = AudioStreamWav.LoopModeEnum.Forward; w.LoopEnd = (int)(w.GetLength() * w.MixRate); s = w; } break;
             }
             if (s != null && s.GetLength() < 0.5) s = null;
+            if (s != null && Strength(s, out float peak) is > 0.001f and var strong) level[s] = Math.Clamp(MathF.Min(Usual / strong, 1.4f / MathF.Max(0.01f, peak)), 0.25f, 2.5f);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { GD.PrintErr($"{f}: {e.Message}"); }
         read[f] = (at, s); return s;
@@ -68,7 +84,7 @@ public sealed partial class Music
     {
         Directory.CreateDirectory(Folder); string note = Path.Combine(Folder, "WHAT TO CALL YOUR MUSIC.txt");
         if (!File.Exists(note)) File.WriteAllText(note, "Put MP3 files in this folder and name each one after the moment it should play.\r\nEach one loops until the moment is over. A moment without a file keeps the game's own tune.\r\n\r\n" + string.Join("\r\n", Moments.Select(m => $"{m.file + ".mp3",-20} {m.when}"))
-            + "\r\n\r\nFor more than one tune for a moment, add a number: fight 1.mp3, fight 2.mp3. They take turns.\r\nOGG and WAV files work too. You can add files while the game is open: click back on the game and they are picked up.\r\nEvery new version of the game uses this same folder.\r\n");
+            + "\r\n\r\nTo go back to the start before the end of a file, say where in its name: menu (loop 2.33).mp3 plays to 2 minutes 33 and starts again.\r\nFor more than one tune for a moment, add a number: fight 1.mp3, fight 2.mp3. They take turns.\r\nOGG and WAV files work too. You can add files while the game is open: click back on the game and they are picked up.\r\nEvery new version of the game uses this same folder.\r\n");
         if (show) OS.ShellOpen(Folder);
     }
 }

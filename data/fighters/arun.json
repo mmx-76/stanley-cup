@@ -12,54 +12,54 @@
   "moves": {
     "jab1": {
       "name": "Left Shift",
-      "startup": 4,
+      "startup": 1,
       "active": 3,
-      "recovery": 13,
+      "recovery": 19,
       "next": "jab2",
-      "nextFrom": 8,
+      "nextFrom": 5,
       "hits": [{"x": 0.34, "y": 1.07, "x2": 0.78, "y2": 1.07, "r": 0.35, "damage": 2.6, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.05, "r": 1.0, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
       "name": "Right Shift",
-      "startup": 3,
+      "startup": 1,
       "active": 3,
-      "recovery": 13,
+      "recovery": 21,
       "next": "jab3",
-      "nextFrom": 8,
+      "nextFrom": 6,
       "hits": [{"x": 0.34, "y": 1.07, "x2": 0.8, "y2": 1.07, "r": 0.35, "damage": 2.6, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.05, "r": 1.0, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
       "name": "Enter",
-      "startup": 7,
+      "startup": 2,
       "active": 3,
-      "recovery": 19,
+      "recovery": 29,
       "hits": [{"x": 0.34, "y": 1.55, "x2": 0.95, "y2": 0.95, "r": 0.38, "damage": 3.5, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.05, "r": 1.15, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {
       "name": "Knee Slide",
-      "startup": 7,
-      "active": 6,
-      "recovery": 17,
-      "motion": [{"from": 1, "to": 13, "vx": 13.0}],
+      "startup": 6,
+      "active": 8,
+      "recovery": 37,
+      "motion": [{"from": 1, "to": 14, "vx": 12.1}],
       "hits": [{"x": 0.224, "y": 0.578, "x2": 1.064, "y2": 0.578, "r": 0.426, "damage": 7, "angle": 50, "base": 17.0, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.61, "r": 1.3, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
       "name": "Hot Link",
-      "startup": 10,
-      "active": 4,
-      "recovery": 16,
+      "startup": 5,
+      "active": 3,
+      "recovery": 20,
       "hits": [{"x": 0.336, "y": 0.97, "x2": 1.837, "y2": 0.97, "r": 0.403, "damage": 6.1, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 0.96, "r": 2.0, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
       "name": "Screen Flip",
-      "startup": 10,
-      "active": 4,
-      "recovery": 16,
+      "startup": 2,
+      "active": 5,
+      "recovery": 38,
       "hits": [
         {"x": 0.616, "y": 0.78, "x2": 0.672, "y2": 1.754, "r": 0.47, "damage": 6.1, "angle": 90, "base": 16.0, "growth": 0.28},
         {"x": -0.504, "y": 1.911, "x2": 0.56, "y2": 1.911, "r": 0.47, "damage": 6.1, "angle": 90, "base": 16.0, "growth": 0.28}
@@ -68,28 +68,28 @@
     },
     "tilt_down": {
       "name": "Cable Sweep",
-      "startup": 10,
-      "active": 4,
-      "recovery": 15,
+      "startup": 7,
+      "active": 3,
+      "recovery": 19,
       "hits": [{"x": 0.336, "y": 0.175, "x2": 1.254, "y2": 0.175, "r": 0.314, "damage": 6.1, "angle": 40, "effect": "trip", "effectFrames": 30}],
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.4, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
       "name": "Giant Cursor",
-      "startup": 19,
+      "startup": 12,
       "active": 4,
-      "recovery": 29,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "recovery": 40,
+      "charge": {"holdFrame": 6, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [{"x": 0.428, "y": 0.88, "x2": 2.461, "y2": 0.88, "r": 0.535, "damage": 14.2, "angle": 40, "base": 8.8, "growth": 0.553}],
-      "motion": [{"from": 15, "to": 20, "vx": 4}],
+      "motion": [{"from": 9, "to": 13, "vx": 4.8}],
       "swooshes": [{"x": 0.1, "y": 0.88, "r": 2.8, "fromAngle": 75, "toAngle": -50}]
     },
     "smash_up": {
       "name": "Server Stack",
-      "startup": 19,
-      "active": 4,
-      "recovery": 29,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "startup": 9,
+      "active": 7,
+      "recovery": 32,
+      "charge": {"holdFrame": 4, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [
         {"x": 0.589, "y": 0.784, "x2": 0.642, "y2": 1.715, "r": 0.535, "damage": 15.5, "angle": 90, "base": 8.8, "growth": 0.431},
         {"x": -0.482, "y": 1.865, "x2": 0.535, "y2": 1.865, "r": 0.535, "damage": 15.5, "angle": 90, "base": 8.8, "growth": 0.431},
@@ -100,8 +100,8 @@
     "smash_down": {
       "name": "Ground Pulse",
       "startup": 19,
-      "active": 4,
-      "recovery": 31,
+      "active": 5,
+      "recovery": 17,
       "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [
         {"x": 0.321, "y": 0.313, "x2": 1.712, "y2": 0.313, "r": 0.428, "damage": 16.2, "angle": 35, "base": 8.8, "growth": 0.495, "away": true},
@@ -111,54 +111,54 @@
     },
     "air_neutral": {
       "name": "Code Brackets",
-      "startup": 8,
-      "active": 12,
-      "recovery": 14,
+      "startup": 9,
+      "active": 6,
+      "recovery": 36,
       "hits": [{"x": -0.728, "y": 0.881, "x2": 0.728, "y2": 0.881, "r": 0.538, "damage": 6.8, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 0.88, "r": 1.2, "fromAngle": 170, "toAngle": -150}],
-      "landLag": 7
+      "landLag": 8
     },
     "air_forward": {
       "name": "Data Bolt",
-      "startup": 8,
+      "startup": 5,
       "active": 4,
-      "recovery": 17,
+      "recovery": 37,
       "hits": [{"x": 0.448, "y": 1.362, "x2": 2.038, "y2": 0.78, "r": 0.448, "damage": 6.8, "angle": 45, "base": 13.0, "growth": 0.364}],
       "swooshes": [{"x": 0.1, "y": 0.96, "r": 2.2, "fromAngle": 100, "toAngle": -45}],
-      "landLag": 9
+      "landLag": 10
     },
     "air_back": {
       "name": "Backpack Swing",
-      "startup": 8,
-      "active": 4,
-      "recovery": 17,
+      "startup": 7,
+      "active": 3,
+      "recovery": 30,
       "hits": [{"x": -0.392, "y": 0.97, "x2": -1.277, "y2": 0.97, "r": 0.403, "damage": 10.8, "angle": 142, "base": 13.0, "growth": 0.403}],
       "swooshes": [{"x": -0.1, "y": 0.96, "r": 1.5, "fromAngle": 200, "toAngle": 165}],
-      "landLag": 9
+      "landLag": 10
     },
     "air_up": {
       "name": "Pop-up Window",
-      "startup": 8,
-      "active": 4,
-      "recovery": 15,
+      "startup": 5,
+      "active": 5,
+      "recovery": 24,
       "hits": [{"x": -0.672, "y": 2.314, "x2": 0.728, "y2": 2.314, "r": 0.47, "damage": 8.4, "angle": 80, "base": 16.0, "growth": 0.27}],
       "swooshes": [{"x": 0, "y": 0.96, "r": 1.7, "fromAngle": 15, "toAngle": 160}],
-      "landLag": 9
+      "landLag": 5
     },
     "air_down": { "through": true,
       "name": "Laptop Stomp",
-      "startup": 11,
+      "startup": 13,
       "active": 5,
-      "recovery": 20,
+      "recovery": 32,
       "hits": [{"x": 0.112, "y": 0.489, "x2": 0.168, "y2": -0.06, "r": 0.426, "damage": 9.6, "angle": 285, "base": 12.0, "growth": 0.3}],
       "swooshes": [{"x": 0.1, "y": 0.88, "r": 1.5, "fromAngle": -65, "toAngle": -100}],
-      "landLag": 14
+      "landLag": 18
     },
     "grab": {
       "name": "Selection Box",
-      "startup": 9,
+      "startup": 8,
       "active": 3,
-      "recovery": 28,
+      "recovery": 33,
       "hits": [{"x": 0.4, "y": 0.88, "x2": 0.98, "y2": 0.88, "r": 0.32, "effect": "grab"}]
     },
     "pummel": {"name": "Rapid Clicks", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 0.8}]},

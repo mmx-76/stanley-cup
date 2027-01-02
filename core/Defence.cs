@@ -179,11 +179,12 @@ public sealed partial class Fighter
         W.Emit(Ev.ShieldBreak, Pos, Id);
     }
 
-    public void BlockHit(float damage, int dir, int hitstop)
+    /// How long a blocked hit holds the shield up. Aerials and smashes hold it for less than their strength would.
+    public void BlockHit(float damage, int dir, int hitstop, string move = "")
     {
         Shield -= damage * R.ShieldDamage;
         Hitstop = hitstop;
-        Hitstun = (int)(R.ShieldStunBase + damage * R.ShieldStunPerDamage);
+        Hitstun = (int)(R.ShieldStunBase + damage * R.ShieldStunPerDamage * (move.StartsWith("air_") ? R.ShieldStunAir : move.StartsWith("smash_") ? R.ShieldStunSmash : 1));
         Vel.X = dir * (1.5f + damage * 0.28f);
         if (Shield <= 0) BreakShield(); else Set(State.ShieldStun);
     }

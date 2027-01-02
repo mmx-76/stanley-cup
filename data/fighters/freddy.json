@@ -12,11 +12,11 @@
   "moves": {
     "jab1": {
       "name": "Dig",
-      "startup": 4,
+      "startup": 6,
       "active": 3,
-      "recovery": 11,
+      "recovery": 14,
       "next": "jab2",
-      "nextFrom": 8,
+      "nextFrom": 10,
       "hits": [{"x": 0.34, "y": 0.85, "x2": 0.9, "y2": 1.15, "r": 0.36, "damage": 2.6, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 1.29, "r": 1.1, "fromAngle": 50, "toAngle": -25}]
     },
@@ -24,7 +24,7 @@
       "name": "Set",
       "startup": 4,
       "active": 3,
-      "recovery": 11,
+      "recovery": 18,
       "next": "jab3",
       "nextFrom": 8,
       "hits": [{"x": 0.3, "y": 1.5, "x2": 0.72, "y2": 1.62, "r": 0.36, "damage": 2.6, "angle": 60, "base": 6, "growth": 0.02}],
@@ -32,34 +32,34 @@
     },
     "jab3": {
       "name": "Spike",
-      "startup": 6,
+      "startup": 5,
       "active": 3,
-      "recovery": 17,
+      "recovery": 26,
       "hits": [{"x": 0.34, "y": 1.75, "x2": 1.06, "y2": 1.05, "r": 0.38, "damage": 3.4, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 1.29, "r": 1.25, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {
       "name": "Diving Save",
-      "startup": 9,
-      "active": 9,
-      "recovery": 23,
-      "motion": [{"from": 1, "to": 18, "vx": 10.4}],
+      "startup": 16,
+      "active": 4,
+      "recovery": 34,
+      "motion": [{"from": 2, "to": 20, "vx": 9.85}],
       "hits": [{"x": 0.224, "y": 0.711, "x2": 1.736, "y2": 0.711, "r": 0.426, "damage": 6.8, "angle": 60, "base": 17.0, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.75, "r": 1.9, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
       "name": "Forearm Pass",
-      "startup": 10,
+      "startup": 14,
       "active": 4,
-      "recovery": 17,
+      "recovery": 21,
       "hits": [{"x": 0.336, "y": 1.193, "x2": 1.501, "y2": 1.193, "r": 0.403, "damage": 7.7, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 1.18, "r": 1.7, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
       "name": "Quick Set",
-      "startup": 10,
-      "active": 4,
-      "recovery": 17,
+      "startup": 7,
+      "active": 5,
+      "recovery": 23,
       "hits": [
         {"x": 0.616, "y": 0.957, "x2": 0.672, "y2": 2.156, "r": 0.47, "damage": 6.8, "angle": 88, "base": 16.0, "growth": 0.28},
         {"x": -0.504, "y": 2.29, "x2": 0.56, "y2": 2.29, "r": 0.47, "damage": 6.8, "angle": 88, "base": 16.0, "growth": 0.28}
@@ -68,28 +68,28 @@
     },
     "tilt_down": {
       "name": "Knee-pad Slide",
-      "startup": 10,
-      "active": 4,
-      "recovery": 16,
+      "startup": 9,
+      "active": 3,
+      "recovery": 18,
       "hits": [{"x": 0.336, "y": 0.151, "x2": 1.366, "y2": 0.151, "r": 0.314, "damage": 6.8, "angle": 40, "effect": "trip", "effectFrames": 30}],
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.5, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
       "name": "Two-handed Block",
-      "startup": 21,
-      "active": 6,
-      "recovery": 29,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.312, "knockback": 1.15},
+      "startup": 16,
+      "active": 3,
+      "recovery": 31,
+      "charge": {"holdFrame": 7, "maxFrames": 60, "damage": 1.312, "knockback": 1.15},
       "hits": [{"x": 0.428, "y": 1.07, "x2": 1.498, "y2": 1.07, "r": 0.535, "damage": 13.3, "angle": 40, "base": 8.8, "growth": 0.585}],
-      "motion": [{"from": 17, "to": 22, "vx": 4}],
+      "motion": [{"from": 13, "to": 17, "vx": 4.8}],
       "swooshes": [{"x": 0.1, "y": 1.07, "r": 1.9, "fromAngle": 75, "toAngle": -50}]
     },
     "smash_up": {
       "name": "Net Leap",
-      "startup": 21,
-      "active": 4,
-      "recovery": 29,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
+      "startup": 9,
+      "active": 5,
+      "recovery": 48,
+      "charge": {"holdFrame": 4, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
         {"x": 0.589, "y": 0.963, "x2": 0.642, "y2": 2.108, "r": 0.535, "damage": 19, "angle": 90, "base": 8.8, "growth": 0.455},
         {"x": -0.482, "y": 2.279, "x2": 0.535, "y2": 2.279, "r": 0.535, "damage": 19, "angle": 90, "base": 8.8, "growth": 0.455},
@@ -99,10 +99,10 @@
     },
     "smash_down": {
       "name": "Floor Slap",
-      "startup": 21,
-      "active": 4,
-      "recovery": 31,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
+      "startup": 11,
+      "active": 6,
+      "recovery": 39,
+      "charge": {"holdFrame": 5, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
         {"x": 0.321, "y": 0.299, "x2": 1.498, "y2": 0.299, "r": 0.428, "damage": 17.5, "angle": 35, "base": 8.8, "growth": 0.523, "away": true},
         {"x": -0.321, "y": 0.299, "x2": -1.498, "y2": 0.299, "r": 0.428, "damage": 17.5, "angle": 35, "base": 8.8, "growth": 0.523, "away": true}
@@ -111,54 +111,54 @@
     },
     "air_neutral": {
       "name": "Spinning Reach",
-      "startup": 8,
-      "active": 10,
-      "recovery": 14,
+      "startup": 6,
+      "active": 12,
+      "recovery": 20,
       "hits": [{"x": -0.84, "y": 1.069, "x2": 0.84, "y2": 1.069, "r": 0.538, "damage": 7.9, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 1.07, "r": 1.3, "fromAngle": 170, "toAngle": -150}],
-      "landLag": 7
+      "landLag": 6
     },
     "air_forward": {
       "name": "Jump Spike",
-      "startup": 11,
-      "active": 4,
-      "recovery": 17,
+      "startup": 15,
+      "active": 5,
+      "recovery": 31,
       "hits": [{"x": 0.448, "y": 1.674, "x2": 1.254, "y2": 0.957, "r": 0.448, "damage": 11.3, "angle": 325, "base": 13.0, "growth": 0.338}],
       "swooshes": [{"x": 0.1, "y": 1.18, "r": 1.5, "fromAngle": 100, "toAngle": -45}],
-      "landLag": 9
+      "landLag": 11
     },
     "air_back": {
       "name": "Back Set",
-      "startup": 8,
-      "active": 4,
-      "recovery": 17,
+      "startup": 5,
+      "active": 5,
+      "recovery": 20,
       "hits": [{"x": -0.392, "y": 1.193, "x2": -1.501, "y2": 1.193, "r": 0.403, "damage": 7.7, "angle": 142, "base": 13.0, "growth": 0.403}],
       "swooshes": [{"x": -0.1, "y": 1.18, "r": 1.7, "fromAngle": 200, "toAngle": 165}],
-      "landLag": 9
+      "landLag": 6
     },
     "air_up": {
       "name": "High Tip",
-      "startup": 7,
-      "active": 4,
-      "recovery": 16,
+      "startup": 10,
+      "active": 8,
+      "recovery": 41,
       "hits": [{"x": -0.672, "y": 2.391, "x2": 0.728, "y2": 2.391, "r": 0.47, "damage": 6.8, "angle": 80, "base": 16.0, "growth": 0.27}],
       "swooshes": [{"x": 0, "y": 1.18, "r": 1.5, "fromAngle": 15, "toAngle": 160}],
-      "landLag": 9
+      "landLag": 14
     },
     "air_down": { "through": true,
       "name": "Straight Down",
-      "startup": 12,
+      "startup": 13,
       "active": 5,
-      "recovery": 21,
+      "recovery": 42,
       "hits": [{"x": 0.112, "y": 0.588, "x2": 0.168, "y2": -0.006, "r": 0.426, "damage": 7.7, "angle": 280, "base": 12.0, "growth": 0.3}],
       "swooshes": [{"x": 0.1, "y": 1.07, "r": 1.6, "fromAngle": -65, "toAngle": -100}],
-      "landLag": 14
+      "landLag": 18
     },
     "grab": {
       "name": "Ball Hold",
-      "startup": 7,
-      "active": 3,
-      "recovery": 28,
+      "startup": 5,
+      "active": 2,
+      "recovery": 27,
       "hits": [{"x": 0.4, "y": 1.07, "x2": 0.93, "y2": 1.07, "r": 0.32, "effect": "grab"}]
     },
     "pummel": {"name": "Spin on Finger", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 1.2}]},

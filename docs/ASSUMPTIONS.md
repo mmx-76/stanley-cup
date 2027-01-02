@@ -271,3 +271,13 @@ Choices made without asking, all easy to change.
 - All of this changes who wins a little. No balancing was run, because max wants that only when he asks.
 - The new dodges cover the same distance in the same time and are safe for as long as everybody's. Only how they look and where they are fastest differs.
 - Luc's four wrench attacks replace other light attacks and keep their numbers.
+
+## M26: timings closer to Smash's
+- max: "i'd rather have timings closer to smash's". Each of our fighters follows one Smash Ultimate fighter of about the same weight and style (the list is in PLAYTEST-M26.md). The figures were read from ultimateframedata.com, the site in max's picture, on 2027-01-02: first hit, last hit, total length and landing lag of the combo, dash attack, tilts, smashes, aerials and the grab.
+- Kept within limits: an attack can hit for at least 3 frames (so that the moving area can be seen and dodged), long weak ends of Smash moves are shortened because ours hit at full strength throughout, and the very slowest side smashes (King Dedede's 40 frames, Ike's 31) are 27 and 26.
+- Where the Smash fighter has fewer hits in the combo than ours, the third was timed like the others'.
+- Down aerials stay our own plunges; only wind-up and lag follow Smash.
+- Specials, throws, ledge and getting-up attacks were left alone. Our specials are our own inventions, and the site gives no figures for the last two.
+- Shield stun uses Smash's way of working: 2 + 0.8 x damage, with 0.725 of that share for smashes and 0.33 for aerials.
+- Damage, knockback and reach were not touched and no balancing was run. A rules test makes sure no light attack or smash links into itself more than 6 times; the longest is 3.
+- max: "2:33 is the loop point for the track". Read as: play from the start to 2:33, then go back to the start. The track itself belongs to somebody else, so it only ever goes in max's own music folder, never into the repository or the packaged game.

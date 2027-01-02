@@ -36,7 +36,7 @@ public sealed partial class Music : Node
     readonly Dictionary<string, AudioStreamWav> streams = [];
     AudioStreamPlayer now = null!, old = null!;
     string playing = "";
-    float fade;
+    float fade, quick = 1.4f, nowGain = 1, oldGain = 1; double turn;      // how fast one tune gives way to the next, how much each is turned up, and where the one playing goes back to its start
     public float Volume = 0.6f, Duck = 1;
     public IReadOnlyDictionary<string, Task<byte[]>> Made => made;
 
@@ -50,6 +50,8 @@ public sealed partial class Music : Node
 
     readonly Dictionary<string, float> left = []; string paused = "";     // whose turn it was when the fight was paused
     public string Playing => playing;
+    /// How often the tune playing has gone back to its start at a loop point. For tests.
+    public int Turns; public double At => now.GetPlaybackPosition(); public void Seek(double to) => now.Seek((float)to);
     public void Want(string id, bool resume = false)
     {
         if (id == "select" && !Has(id)) id = "menu";
@@ -59,12 +61,12 @@ public sealed partial class Music : Node
         if (back) file = paused; else if (id == "pause") paused = before;
         if ((back ? Read(file) : Own(id)) is { } mine)
         {
-            (now, old) = (old, now); now.Stream = mine; fade = 0; Tick(0); now.Play(resume && left.TryGetValue(id, out float from) ? from : 0); return;
+            (now, old) = (old, now); oldGain = nowGain; nowGain = LevelOf(file); turn = LoopAt(file); if (turn >= mine.GetLength()) turn = 0; quick = 1.4f; now.Stream = mine; fade = 0; Tick(0); now.Play(resume && left.TryGetValue(id, out float from) ? from : 0); return;
         }
         file = ""; if (t == null) return;
         if (t.IsFaulted) { GD.PrintErr($"Tune '{id}': {t.Exception!.InnerException!.Message}"); return; }
         if (!streams.TryGetValue(id, out var s)) { var d = t.Result; streams[id] = s = new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Stereo = true, Data = d, LoopMode = AudioStreamWav.LoopModeEnum.Forward, LoopBegin = 0, LoopEnd = d.Length / 4 }; }
-        (now, old) = (old, now);
+        (now, old) = (old, now); oldGain = nowGain; nowGain = 1; turn = 0; quick = 1.4f;
         now.Stream = s; fade = 0; Tick(0);
         // After a pause the fight tune carries on from where it was
         now.Play(resume && left.TryGetValue(id, out float at) ? at : 0);
@@ -72,9 +74,11 @@ public sealed partial class Music : Node
 
     public void Tick(float dt)
     {
-        fade = MathF.Min(1, fade + dt * 1.4f);
-        now.VolumeDb = Mathf.LinearToDb(MathF.Max(0.0001f, Volume * Duck * 0.62f * fade));
-        old.VolumeDb = Mathf.LinearToDb(MathF.Max(0.0001f, Volume * Duck * 0.62f * (1 - fade)));
+        // At its loop point a tune starts again on the other player, just as far in as it had run over, so the beat doesn't stumble
+        if (turn > 0 && now.Playing && now.GetPlaybackPosition() + AudioServer.GetTimeSinceLastMix() is var at && at >= turn && at < turn + 2) { (now, old) = (old, now); oldGain = nowGain; quick = 25; fade = 0; now.Stream = old.Stream; now.Play((float)(at - turn)); Turns++; }
+        fade = MathF.Min(1, fade + dt * quick);
+        now.VolumeDb = Mathf.LinearToDb(MathF.Max(0.0001f, Volume * Duck * 0.62f * nowGain * fade));
+        old.VolumeDb = Mathf.LinearToDb(MathF.Max(0.0001f, Volume * Duck * 0.62f * oldGain * (1 - fade)));
         if (fade >= 1 && old.Playing) old.Stop();
     }
 

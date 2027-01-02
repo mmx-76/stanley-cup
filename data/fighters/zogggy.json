@@ -12,145 +12,145 @@
   "moves": {
     "jab1": {
       "name": "Rifle Butt",
-      "startup": 5,
+      "startup": 2,
       "active": 3,
       "recovery": 12,
       "next": "jab2",
-      "nextFrom": 9,
+      "nextFrom": 6,
       "hits": [{"x": 0.336, "y": 0.9, "x2": 0.7, "y2": 1.05, "r": 0.358, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.9, "r": 0.9, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
       "name": "Barrel Poke",
-      "startup": 5,
+      "startup": 2,
       "active": 3,
-      "recovery": 12,
+      "recovery": 14,
       "next": "jab3",
-      "nextFrom": 9,
+      "nextFrom": 6,
       "hits": [{"x": 0.336, "y": 0.911, "x2": 0.7, "y2": 0.911, "r": 0.358, "damage": 3, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.9, "r": 0.9, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
       "name": "Pop",
-      "startup": 6,
+      "startup": 5,
       "active": 3,
-      "recovery": 19,
+      "recovery": 22,
       "hits": [{"x": 0.336, "y": 0.911, "x2": 0.84, "y2": 0.911, "r": 0.358, "damage": 4, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 0.9, "r": 1.05, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {
       "name": "Tow Rope",
       "startup": 9,
-      "active": 10,
-      "recovery": 15,
-      "motion": [{"from": 1, "to": 19, "vx": 9.1}],
+      "active": 8,
+      "recovery": 23,
+      "motion": [{"from": 1, "to": 17, "vx": 10.2}],
       "hits": [{"x": 0.224, "y": 0.485, "x2": 0.952, "y2": 0.485, "r": 0.426, "damage": 8, "angle": 50, "base": 17.0, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.52, "r": 1.2, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
       "name": "Rifle Butt",
-      "startup": 11,
-      "active": 4,
-      "recovery": 14,
+      "startup": 4,
+      "active": 3,
+      "recovery": 22,
       "hits": [{"x": 0.336, "y": 0.832, "x2": 1.501, "y2": 0.832, "r": 0.403, "damage": 9, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 0.83, "r": 1.7, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
       "name": "Big Burp",
-      "startup": 11,
-      "active": 4,
-      "recovery": 14,
+      "startup": 7,
+      "active": 7,
+      "recovery": 17,
       "hits": [{"x": 0.616, "y": 0.664, "x2": 0.672, "y2": 1.493, "r": 0.47, "damage": 9, "angle": 90, "base": 16.0, "growth": 0.28}, {"x": -0.504, "y": 1.639, "x2": 0.56, "y2": 1.639, "r": 0.47, "damage": 9, "angle": 90, "base": 16.0, "growth": 0.28}],
       "swooshes": [{"x": 0, "y": 0.75, "r": 1.3, "fromAngle": -10, "toAngle": 150}]
     },
     "tilt_down": {
       "name": "Spilt Can",
-      "startup": 11,
-      "active": 4,
+      "startup": 7,
+      "active": 3,
       "recovery": 13,
       "hits": [{"x": 0.336, "y": 0.183, "x2": 1.142, "y2": 0.183, "r": 0.314, "damage": 8, "angle": 40, "effect": "trip", "effectFrames": 30}],
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.3, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
       "name": "Point Blank",
-      "startup": 21,
+      "startup": 13,
       "active": 3,
-      "recovery": 29,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.3, "knockback": 1.15},
+      "recovery": 36,
+      "charge": {"holdFrame": 6, "maxFrames": 60, "damage": 1.3, "knockback": 1.15},
       "hits": [{"x": 0.535, "y": 0.96, "x2": 2.354, "y2": 0.96, "r": 0.385, "damage": 16.9, "angle": 38, "base": 9, "growth": 0.449}],
       "swooshes": [],
-      "motion": [{"from": 22, "to": 26, "vx": -3}]
+      "motion": [{"from": 14, "to": 18, "vx": -3}]
     },
     "smash_up": {
       "name": "Starting Gun",
-      "startup": 21,
-      "active": 3,
-      "recovery": 28,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "startup": 10,
+      "active": 5,
+      "recovery": 31,
+      "charge": {"holdFrame": 4, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [{"x": 0.214, "y": 1.548, "x2": 0.374, "y2": 3.26, "r": 0.449, "damage": 16.8, "angle": 88, "base": 9, "growth": 0.408}],
       "swooshes": []
     },
     "smash_down": {
       "name": "Stamped Cans",
-      "startup": 21,
-      "active": 4,
-      "recovery": 28,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
+      "startup": 6,
+      "active": 6,
+      "recovery": 37,
+      "charge": {"holdFrame": 3, "maxFrames": 60, "damage": 1.333, "knockback": 1.15},
       "hits": [{"x": 0.321, "y": 0.318, "x2": 1.177, "y2": 0.318, "r": 0.428, "damage": 18.2, "angle": 35, "base": 8.8, "growth": 0.423, "away": true}, {"x": -0.321, "y": 0.318, "x2": -1.177, "y2": 0.318, "r": 0.428, "damage": 18.2, "angle": 35, "base": 8.8, "growth": 0.423, "away": true}],
       "swooshes": [{"x": 0, "y": 0.4, "r": 1.5, "fromAngle": 50, "toAngle": -5}, {"x": 0, "y": 0.4, "r": 1.5, "fromAngle": 130, "toAngle": 185}]
     },
     "air_neutral": {
       "name": "Rifle Twirl",
-      "startup": 9,
+      "startup": 2,
       "active": 12,
-      "recovery": 12,
+      "recovery": 30,
       "hits": [{"x": -0.616, "y": 0.743, "x2": 0.616, "y2": 0.743, "r": 0.538, "damage": 7.2, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 0.75, "r": 1.1, "fromAngle": 170, "toAngle": -150}],
       "landLag": 7
     },
     "air_forward": {
       "name": "Can Crusher",
-      "startup": 9,
-      "active": 4,
-      "recovery": 15,
+      "startup": 15,
+      "active": 5,
+      "recovery": 23,
       "hits": [{"x": 0.448, "y": 1.157, "x2": 1.03, "y2": 0.664, "r": 0.448, "damage": 8.3, "angle": 45, "base": 13.0, "growth": 0.364}],
       "swooshes": [{"x": 0.1, "y": 0.83, "r": 1.3, "fromAngle": 100, "toAngle": -45}],
-      "landLag": 9
+      "landLag": 12
     },
     "air_back": {
       "name": "Shoulder Kick",
-      "startup": 9,
-      "active": 4,
-      "recovery": 15,
+      "startup": 10,
+      "active": 6,
+      "recovery": 39,
       "hits": [{"x": -0.392, "y": 0.832, "x2": -1.165, "y2": 0.832, "r": 0.403, "damage": 8.8, "angle": 142, "base": 13.0, "growth": 0.403}],
       "swooshes": [{"x": -0.1, "y": 0.83, "r": 1.4, "fromAngle": 200, "toAngle": 165}],
-      "landLag": 9
+      "landLag": 11
     },
     "air_up": {
       "name": "Shaken Fizz",
-      "startup": 9,
-      "active": 4,
-      "recovery": 13,
+      "startup": 4,
+      "active": 3,
+      "recovery": 29,
       "hits": [{"x": -0.672, "y": 2.176, "x2": 0.728, "y2": 2.176, "r": 0.47, "damage": 6.8, "angle": 80, "base": 16.0, "growth": 0.27}],
       "swooshes": [{"x": 0, "y": 0.83, "r": 1.7, "fromAngle": 15, "toAngle": 160}],
-      "landLag": 9
+      "landLag": 8
     },
     "air_down": {
       "name": "Recoil Hop",
-      "startup": 11,
+      "startup": 15,
       "active": 4,
-      "recovery": 23,
+      "recovery": 37,
       "hits": [{"x": 0.112, "y": 0.239, "x2": 0.168, "y2": -1.217, "r": 0.336, "damage": 7.8, "angle": 285, "base": 12, "growth": 0.3}],
       "swooshes": [],
-      "landLag": 14,
-      "motion": [{"from": 13, "to": 16, "vy": 6.5}],
+      "landLag": 17,
+      "motion": [{"from": 17, "to": 21, "vy": 5.2}],
       "through": true
     },
     "grab": {
       "name": "Headlock",
-      "startup": 7,
-      "active": 3,
-      "recovery": 28,
+      "startup": 9,
+      "active": 4,
+      "recovery": 31,
       "hits": [{"x": 0.4, "y": 0.75, "x2": 0.68, "y2": 0.75, "r": 0.32, "effect": "grab"}]
     },
     "pummel": {

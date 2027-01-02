@@ -413,8 +413,9 @@ public sealed partial class SelfTest : Node
             Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, thrown ? 0.9f : 7); Game.Practice.Mode = DummyMode.Stand; Game.Ui.Hide(); if (!boxes) Game.Overlay.Hide(); Game.ShowBoxes = boxes; Game.CloseUp = (new(0.3f * face, 1.6f, 7.2f), new(0.3f * face, 1.3f, 0)); yield return 20;
             var f = Game.World.Fighters[0]; if (thrown) { if (face < 0) { Game.World.Fighters[1].Place(new(-0.9f, 0), 1); f.Place(new(0, 0), -1); } f.StartMove(d.Moves["grab"]); for (int g = 0; g < 40 && f.State != State.Holding; g++) yield return 1; } else f.Place(new(0, m.Id.StartsWith("air") ? 0.6f : 0), face);
             if (m.Id.StartsWith("air")) { f.Grounded = false; f.Set(State.Air); f.Vel = new(0, 5); }
-            f.StartMove(m); foreach (int at in new[] { m.Startup - 4, m.Startup - 1, m.Startup, m.Startup + 1, m.Startup + m.Active / 2 + 1, m.Startup + m.Active + 2, m.Startup + m.Active + m.Recovery / 2 })
+            f.StartMove(m); int seen = 0; foreach (int want in new[] { m.Startup - 4, m.Startup - 1, m.Startup, m.Startup + 1, m.Startup + m.Active / 2 + 1, m.Startup + m.Active + 2, m.Startup + m.Active + m.Recovery / 2 })
             {
+                int at = seen = Math.Max(seen + 1, want);      // a quick move has no frames that early
                 for (int g = 0; g < 90 && f.MoveFrame < at && f.Move == m; g++) yield return 1;
                 RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight(), w = h * Wide / Tall; im = im.GetRegion(new((im.GetWidth() - w) / 2, 0, w, h)); im.Resize(Wide, Tall, Image.Interpolation.Bilinear); cells.Add(im); }), (uint)ConnectFlags.OneShot); yield return 1;
             }
@@ -942,6 +943,16 @@ public sealed partial class SelfTest : Node
         for (int i = 0; i < 4; i++) { Game.Slots[i].On = i < 2; Game.Slots[i].Cpu = 0; Game.Slots[i].Device = -1; } Game.StartMatch("night_dockyard"); yield return 10; string first = mu.OwnFile; Check(first.Contains("ight "), $"the fight has ours: {Path.GetFileName(first)}");
         Game.Screens.Go(Page.Pause); yield return 10; Check(mu.OwnFile == "", "pause keeps the game's tune"); Game.Screens.Go(Page.None); yield return 10; Check(mu.OwnFile == first, "and the same fight music carries on after it");
         if (File.Exists(mp3)) { Game.StartMatch("village_fete"); yield return 10; Check(mu.OwnFile.EndsWith("Fete.mp3"), "a stage's own MP3 comes before the fight music"); yield return 100; Check(mu.Sounding, "an MP3 plays and loops"); }
+        // A name can say where to go back to the start, and quiet and loud files come out alike
+        Check(Music.LoopAt("menu (loop 2.33).mp3") == 153 && Music.LoopAt("Menu Theme loop 2m33.5.mp3") == 153.5 && Music.LoopAt("menu.mp3") == 0, "loop points are read from names");
+        foreach (var f in Directory.GetFiles(mu.Folder, "Menu*")) File.Delete(f); var tone = Beep(330); var twice = tone.Concat(tone.Skip(44)).Concat(tone.Skip(44)).ToArray(); BitConverter.GetBytes(36 + twice.Length - 44).CopyTo(twice, 4); BitConverter.GetBytes(twice.Length - 44).CopyTo(twice, 40); File.WriteAllBytes(Path.Combine(mu.Folder, "Menu Theme (loop 0.01).wav"), twice);
+        mu.Look(); Game.ToMenu(); for (int g = 0; g < 90 && !mu.OwnFile.Contains("loop"); g++) yield return 1; int turns = mu.Turns; yield return 200; Check(mu.OwnFile.Contains("loop") && mu.Turns - turns is 3 or 4 && mu.At < 1.2, $"goes back at its loop point: {mu.Turns - turns} times in 3.3 seconds"); Say($"a tone at strength 0.13 is played at {mu.LevelOf(mu.OwnFile):0.00}");
+        // A real track with a loop point, if there is one to try
+        if (ProjectSettings.GlobalizePath("res://build/look/menutheme.mp3") is var track && File.Exists(track))
+        {
+            foreach (var f in Directory.GetFiles(mu.Folder, "Menu*")) File.Delete(f); File.Copy(track, Path.Combine(mu.Folder, "menu (loop 2.33).mp3")); mu.Look(); for (int g = 0; g < 90 && !mu.OwnFile.EndsWith(".mp3"); g++) yield return 1;
+            yield return 60; double before = mu.At; mu.Seek(151); turns = mu.Turns; yield return 180; Check(before > 0.5 && mu.Turns == turns + 1 && mu.At is > 0.5 and < 1.5, $"the real track goes back at 2:33 (now at {mu.At:0.00})"); Say($"and is played at {mu.LevelOf(mu.OwnFile):0.00} of its own strength");
+        }
         Game.ToMenu(); Game.Screens.Go(Page.Options); yield return 5; Shot("own_music"); yield return 3; Directory.Delete(mu.Folder, true); mu.Look(); Game.Screens.Go(Page.Main); for (int g = 0; g < 90 && (mu.OwnFile != "" || mu.Playing != "menu"); g++) yield return 1; Check(mu.OwnFile == "" && mu.Playing == "menu", "taking the files away brings the game's tunes back");
         string dir = Path.Combine(OutDir, "sound"); Directory.CreateDirectory(dir);
         foreach (var (id, m) in Game.Music.Made) { Check(m.IsCompletedSuccessfully, $"tune {id} is made {m.Exception?.InnerException?.Message}"); if (m.IsCompletedSuccessfully) File.WriteAllBytes(Path.Combine(dir, $"tune_{id}.raw"), m.Result); }

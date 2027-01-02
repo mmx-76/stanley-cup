@@ -9,34 +9,34 @@
 
   "moves": {
     "jab1": {
-      "name": "Knife slash", "startup": 4, "active": 3, "recovery": 12, "next": "jab2", "nextFrom": 8,
+      "name": "Knife slash", "startup": 3, "active": 3, "recovery": 15, "next": "jab2", "nextFrom": 7,
       "hits": [ { "x": 0.448, "y": 1.28, "x2": 1.512, "y2": 1.28, "r": 0.358, "damage": 2.3, "angle": 60, "base": 6, "growth": 0.02 } ],
       "swooshes": [ { "x": 0.2, "y": 1.25, "r": 1.35, "fromAngle": 50, "toAngle": -25 } ]
     },
     "jab2": {
-      "name": "Second slash", "startup": 4, "active": 3, "recovery": 13, "next": "jab3", "nextFrom": 8,
+      "name": "Second slash", "startup": 3, "active": 3, "recovery": 15, "next": "jab3", "nextFrom": 7,
       "hits": [ { "x": 0.448, "y": 1.224, "x2": 1.568, "y2": 1.224, "r": 0.358, "damage": 2.3, "angle": 60, "base": 6, "growth": 0.02 } ],
       "swooshes": [ { "x": 0.2, "y": 1.2, "r": 1.4, "fromAngle": -35, "toAngle": 45 } ]
     },
     "jab3": {
-      "name": "Crossing slash", "startup": 5, "active": 3, "recovery": 20,
+      "name": "Crossing slash", "startup": 3, "active": 3, "recovery": 28,
       "hits": [ { "x": 0.448, "y": 1.224, "x2": 1.736, "y2": 1.224, "r": 0.448, "damage": 3.1, "angle": 42, "base": 17, "growth": 0.22 } ],
       "swooshes": [ { "x": 0.2, "y": 1.2, "r": 1.6, "fromAngle": 55, "toAngle": -40 }, { "x": 0.2, "y": 1.2, "r": 1.45, "fromAngle": -55, "toAngle": 40 } ]
     },
     "dash_attack": {
-      "name": "Sliding tackle", "startup": 8, "active": 9, "recovery": 21,
-      "motion": [ { "from": 1, "to": 17, "vx": 10.5 } ],
+      "name": "Sliding tackle", "startup": 10, "active": 8, "recovery": 19,
+      "motion": [ { "from": 1, "to": 18, "vx": 9.92 } ],
       "hits": [ { "x": 0.224, "y": 0.272, "x2": 1.288, "y2": 0.272, "r": 0.392, "damage": 6.1, "angle": 62, "base": 17, "growth": 0.28 } ],
       "swooshes": [ { "x": 0.3, "y": 0.45, "r": 1.1, "fromAngle": 60, "toAngle": -20 } ]
     },
 
     "tilt_side": {
-      "name": "Wide slash", "startup": 10, "active": 4, "recovery": 16,
+      "name": "Wide slash", "startup": 7, "active": 3, "recovery": 24,
       "hits": [ { "x": 0.336, "y": 1.112, "x2": 1.904, "y2": 1.112, "r": 0.403, "damage": 6.9, "angle": 38, "base": 13, "growth": 0.40 } ],
       "swooshes": [ { "x": 0.1, "y": 1.1, "r": 1.85, "fromAngle": 65, "toAngle": -35 } ]
     },
     "tilt_up": {
-      "name": "Rising slash", "startup": 10, "active": 5, "recovery": 15,
+      "name": "Rising slash", "startup": 6, "active": 5, "recovery": 24,
       "hits": [
         { "x": 0.672, "y": 0.888, "x2": 0.784, "y2": 2.344, "r": 0.448, "damage": 6.9, "angle": 86, "base": 17, "growth": 0.27 },
         { "from": 1, "x": -0.336, "y": 2.456, "x2": 0.672, "y2": 2.568, "r": 0.448, "damage": 6.9, "angle": 90, "base": 17, "growth": 0.27 }
@@ -44,21 +44,21 @@
       "swooshes": [ { "x": 0.0, "y": 1.1, "r": 1.65, "fromAngle": -20, "toAngle": 125 } ]
     },
     "tilt_down": {
-      "name": "Low leg sweep", "startup": 10, "active": 4, "recovery": 14,
+      "name": "Low leg sweep", "startup": 4, "active": 3, "recovery": 20,
       "hits": [ { "x": 0.336, "y": 0.16, "x2": 1.568, "y2": 0.16, "r": 0.314, "damage": 6.9, "angle": 74, "base": 14, "growth": 0.24 } ],
       "swooshes": [ { "x": 0.1, "y": 0.35, "r": 1.4, "fromAngle": 25, "toAngle": -15 } ]
     },
 
     "smash_side": {
-      "name": "Crossed-knives slash", "startup": 20, "active": 4, "recovery": 32,
+      "name": "Crossed-knives slash", "startup": 19, "active": 4, "recovery": 18,
       "charge": { "holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15 },
-      "motion": [ { "from": 16, "to": 21, "vx": 4.5 } ],
+      "motion": [ { "from": 15, "to": 20, "vx": 4.5 } ],
       "hits": [ { "x": 0.428, "y": 1.107, "x2": 1.873, "y2": 1.107, "r": 0.535, "damage": 18.7, "angle": 38, "base": 5, "growth": 0.534 } ],
       "swooshes": [ { "x": 0.1, "y": 1.1, "r": 2.1, "fromAngle": 75, "toAngle": -50 }, { "x": 0.1, "y": 1.1, "r": 1.9, "fromAngle": -65, "toAngle": 55 } ]
     },
     "smash_up": {
-      "name": "Crossed-knives uppercut", "startup": 20, "active": 5, "recovery": 32,
-      "charge": { "holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15 },
+      "name": "Crossed-knives uppercut", "startup": 12, "active": 6, "recovery": 29,
+      "charge": { "holdFrame": 5, "maxFrames": 60, "damage": 1.375, "knockback": 1.15 },
       "hits": [
         { "x": 0.589, "y": 0.893, "x2": 0.642, "y2": 1.963, "r": 0.482, "damage": 14.7, "angle": 88, "base": 5, "growth": 0.412 },
         { "x": -0.642, "y": 2.498, "x2": 0.642, "y2": 2.498, "r": 0.589, "damage": 14.7, "angle": 88, "base": 5, "growth": 0.412 }
@@ -66,8 +66,8 @@
       "swooshes": [ { "x": 0.0, "y": 1.3, "r": 1.85, "fromAngle": 0, "toAngle": 165 } ]
     },
     "smash_down": {
-      "name": "Splitting slash", "startup": 20, "active": 5, "recovery": 31,
-      "charge": { "holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15 },
+      "name": "Splitting slash", "startup": 13, "active": 5, "recovery": 25,
+      "charge": { "holdFrame": 6, "maxFrames": 60, "damage": 1.375, "knockback": 1.15 },
       "hits": [
         { "x": 0.321, "y": 0.304, "x2": 1.605, "y2": 0.304, "r": 0.428, "damage": 16.6, "angle": 30, "base": 5, "growth": 0.461, "away": true },
         { "x": -0.321, "y": 0.304, "x2": -1.605, "y2": 0.304, "r": 0.428, "damage": 16.6, "angle": 30, "base": 5, "growth": 0.461, "away": true }
@@ -76,31 +76,31 @@
     },
 
     "air_neutral": {
-      "name": "Spinning double slash", "startup": 8, "active": 13, "recovery": 14, "landLag": 7,
+      "name": "Spinning double slash", "startup": 6, "active": 12, "recovery": 24, "landLag": 9,
       "hits": [
         { "from": 0, "to": 4, "x": -1.064, "y": 1, "x2": 1.064, "y2": 1, "r": 0.504, "damage": 2.9, "angle": 75, "base": 7, "growth": 0.02, "group": 0, "away": true },
-        { "from": 7, "to": 12, "x": -1.12, "y": 1, "x2": 1.12, "y2": 1, "r": 0.56, "damage": 5, "angle": 48, "base": 14, "growth": 0.30, "group": 1, "away": true }
+        { "from": 6, "to": 11, "x": -1.12, "y": 1, "x2": 1.12, "y2": 1, "r": 0.56, "damage": 5, "angle": 48, "base": 14, "growth": 0.30, "group": 1, "away": true }
       ],
       "swooshes": [ { "x": 0.0, "y": 1.0, "r": 1.4, "fromAngle": 170, "toAngle": -150 } ]
     },
     "air_forward": {
-      "name": "Forward chop", "startup": 8, "active": 4, "recovery": 21, "landLag": 9,
+      "name": "Forward chop", "startup": 6, "active": 3, "recovery": 31, "landLag": 10,
       "hits": [ { "x": 0.56, "y": 1.784, "x2": 1.568, "y2": 0.776, "r": 0.47, "damage": 7.9, "angle": 42, "base": 12, "growth": 0.38 } ],
       "swooshes": [ { "x": 0.1, "y": 1.1, "r": 1.7, "fromAngle": 100, "toAngle": -45 } ]
     },
     "air_back": {
-      "name": "Backward stab", "startup": 8, "active": 3, "recovery": 22, "landLag": 9,
+      "name": "Backward stab", "startup": 12, "active": 3, "recovery": 29, "landLag": 15,
       "hits": [ { "x": -0.448, "y": 1.112, "x2": -1.792, "y2": 1.112, "r": 0.381, "damage": 10.6, "angle": 142, "base": 13, "growth": 0.44 } ],
       "swooshes": [ { "x": -0.1, "y": 1.1, "r": 1.75, "fromAngle": 200, "toAngle": 165 } ]
     },
     "air_up": {
-      "name": "Overhead arc", "startup": 8, "active": 5, "recovery": 17, "landLag": 7,
+      "name": "Overhead arc", "startup": 6, "active": 3, "recovery": 29, "landLag": 10,
       "hits": [ { "x": -0.784, "y": 2.288, "x2": 0.84, "y2": 2.288, "r": 0.504, "damage": 10.6, "angle": 82, "base": 14, "growth": 0.33 } ],
       "swooshes": [ { "x": 0.0, "y": 1.1, "r": 1.6, "fromAngle": 15, "toAngle": 160 } ]
     },
     "air_down": { "through": true,
-      "name": "Knife plunge", "startup": 8, "active": 14, "recovery": 21, "landLag": 15,
-      "motion": [ { "from": 1, "to": 8, "vy": 2.5 }, { "from": 9, "to": 22, "vy": -15 } ],
+      "name": "Knife plunge", "startup": 15, "active": 14, "recovery": 24, "landLag": 19,
+      "motion": [ { "from": 2, "to": 15, "vy": 1.88 }, { "from": 16, "to": 29, "vy": -15 } ],
       "hits": [
         { "from": 0, "to": 3, "x": 0.168, "y": 0.44, "x2": 0.168, "y2": -0.456, "r": 0.403, "damage": 10.6, "angle": 275, "base": 12, "growth": 0.30 },
         { "from": 4, "to": 13, "x": 0.168, "y": 0.44, "x2": 0.168, "y2": -0.344, "r": 0.358, "damage": 10.6, "angle": 65, "base": 14, "growth": 0.24 }
@@ -127,7 +127,7 @@
     },
 
     "grab": {
-      "name": "Rope hook", "startup": 7, "active": 2, "recovery": 26,
+      "name": "Rope hook", "startup": 5, "active": 2, "recovery": 29,
       "hits": [ { "x": 0.4, "y": 1.1, "x2": 1.35, "y2": 1.1, "r": 0.32, "effect": "grab" } ]
     },
     "pummel": { "name": "Hilt tap", "startup": 5, "active": 1, "recovery": 9, "hits": [ { "damage": 1.2 } ] },

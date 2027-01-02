@@ -12,54 +12,54 @@
   "moves": {
     "jab1": {
       "name": "Lid Pop",
-      "startup": 4,
+      "startup": 3,
       "active": 3,
-      "recovery": 12,
+      "recovery": 13,
       "next": "jab2",
-      "nextFrom": 8,
+      "nextFrom": 7,
       "hits": [{"x": 0.3, "y": 1.3, "x2": 0.62, "y2": 1.42, "r": 0.36, "damage": 2.5, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.96, "r": 0.9, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
       "name": "Side Slosh",
-      "startup": 4,
+      "startup": 3,
       "active": 3,
-      "recovery": 12,
+      "recovery": 15,
       "next": "jab3",
-      "nextFrom": 8,
+      "nextFrom": 7,
       "hits": [{"x": 0.34, "y": 0.8, "x2": 0.72, "y2": 0.8, "r": 0.36, "damage": 2.5, "angle": 60, "base": 6, "growth": 0.02}],
       "swooshes": [{"x": 0.2, "y": 0.96, "r": 0.9, "fromAngle": -35, "toAngle": 45}]
     },
     "jab3": {
       "name": "Rattle Round",
-      "startup": 5,
+      "startup": 3,
       "active": 3,
-      "recovery": 19,
+      "recovery": 27,
       "hits": [{"x": 0.34, "y": 0.98, "x2": 0.84, "y2": 0.98, "r": 0.36, "damage": 3.3, "angle": 42, "base": 17, "growth": 0.22}],
       "swooshes": [{"x": 0.2, "y": 0.96, "r": 1.05, "fromAngle": 50, "toAngle": -25}]
     },
     "dash_attack": {
       "name": "Roller Dash",
-      "startup": 8,
-      "active": 10,
-      "recovery": 21,
+      "startup": 9,
+      "active": 9,
+      "recovery": 27,
       "motion": [{"from": 1, "to": 18, "vx": 9.9}],
       "hits": [{"x": 0.224, "y": 0.531, "x2": 1.512, "y2": 0.531, "r": 0.426, "damage": 6.7, "angle": 50, "base": 17.0, "growth": 0.286}],
       "swooshes": [{"x": 0.2, "y": 0.56, "r": 1.7, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
       "name": "Brush Stroke",
-      "startup": 10,
-      "active": 4,
-      "recovery": 20,
+      "startup": 4,
+      "active": 3,
+      "recovery": 23,
       "hits": [{"x": 0.336, "y": 0.89, "x2": 1.501, "y2": 0.89, "r": 0.403, "damage": 7.5, "angle": 38, "base": 13.0, "growth": 0.39}],
       "swooshes": [{"x": 0.1, "y": 0.88, "r": 1.7, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
       "name": "Lid Pop",
-      "startup": 10,
+      "startup": 6,
       "active": 4,
-      "recovery": 20,
+      "recovery": 14,
       "hits": [
         {"x": 0.616, "y": 0.71, "x2": 0.672, "y2": 1.606, "r": 0.47, "damage": 7.5, "angle": 90, "base": 16.0, "growth": 0.28},
         {"x": -0.504, "y": 1.752, "x2": 0.56, "y2": 1.752, "r": 0.47, "damage": 7.5, "angle": 90, "base": 16.0, "growth": 0.28}
@@ -68,35 +68,35 @@
     },
     "tilt_down": {
       "name": "Drip",
-      "startup": 10,
-      "active": 4,
-      "recovery": 19,
+      "startup": 6,
+      "active": 3,
+      "recovery": 17,
       "hits": [{"x": 0.336, "y": 0.184, "x2": 1.142, "y2": 0.184, "r": 0.314, "damage": 6.7, "angle": 30, "base": 12.0, "growth": 0.312}],
       "swooshes": [{"x": 0.1, "y": 0.35, "r": 1.3, "fromAngle": 25, "toAngle": -15}]
     },
     "smash_side": {
       "name": "Bucket Slam",
-      "startup": 21,
-      "active": 4,
-      "recovery": 35,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.294, "knockback": 1.15},
+      "startup": 15,
+      "active": 5,
+      "recovery": 32,
+      "charge": {"holdFrame": 6, "maxFrames": 60, "damage": 1.294, "knockback": 1.15},
       "hits": [{"x": 0.428, "y": 0.8, "x2": 1.284, "y2": 0.8, "r": 0.535, "damage": 20.4, "angle": 40, "base": 8.8, "growth": 0.523}],
-      "motion": [{"from": 17, "to": 22, "vx": 4}],
+      "motion": [{"from": 12, "to": 16, "vx": 4.8}],
       "swooshes": [{"x": 0.1, "y": 0.8, "r": 1.7, "fromAngle": 75, "toAngle": -50}]
     },
     "smash_up": {
       "name": "Paint Geyser",
-      "startup": 21,
-      "active": 4,
-      "recovery": 35,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
+      "startup": 10,
+      "active": 6,
+      "recovery": 33,
+      "charge": {"holdFrame": 4, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
-        {"from": 0, "to": 1, "x": 0.589, "y": 0.714, "x2": 0.642, "y2": 1.57, "r": 0.535, "damage": 6.4, "angle": 85, "base": 9, "growth": 0, "group": 0},
-        {"from": 0, "to": 1, "x": -0.482, "y": 1.709, "x2": 0.535, "y2": 1.709, "r": 0.535, "damage": 6.4, "angle": 85, "base": 9, "growth": 0, "group": 0},
-        {"from": 0, "to": 1, "x": 0, "y": 1.656, "x2": 0, "y2": 3.154, "r": 0.535, "damage": 6.4, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 0, "to": 2, "x": 0.589, "y": 0.714, "x2": 0.642, "y2": 1.57, "r": 0.535, "damage": 6.4, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 0, "to": 2, "x": -0.482, "y": 1.709, "x2": 0.535, "y2": 1.709, "r": 0.535, "damage": 6.4, "angle": 85, "base": 9, "growth": 0, "group": 0},
+        {"from": 0, "to": 2, "x": 0, "y": 1.656, "x2": 0, "y2": 3.154, "r": 0.535, "damage": 6.4, "angle": 85, "base": 9, "growth": 0, "group": 0},
         {
-          "from": 2,
-          "to": 3,
+          "from": 3,
+          "to": 5,
           "x": 0.589,
           "y": 0.714,
           "x2": 0.642,
@@ -109,8 +109,8 @@
           "group": 1
         },
         {
-          "from": 2,
-          "to": 3,
+          "from": 3,
+          "to": 5,
           "x": -0.482,
           "y": 1.709,
           "x2": 0.535,
@@ -123,8 +123,8 @@
           "group": 1
         },
         {
-          "from": 2,
-          "to": 3,
+          "from": 3,
+          "to": 5,
           "x": 0,
           "y": 1.656,
           "x2": 0,
@@ -141,10 +141,10 @@
     },
     "smash_down": {
       "name": "Splat",
-      "startup": 21,
-      "active": 4,
-      "recovery": 37,
-      "charge": {"holdFrame": 9, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
+      "startup": 14,
+      "active": 5,
+      "recovery": 35,
+      "charge": {"holdFrame": 6, "maxFrames": 60, "damage": 1.375, "knockback": 1.15},
       "hits": [
         {"x": 0.321, "y": 0.318, "x2": 1.07, "y2": 0.318, "r": 0.428, "damage": 14.9, "angle": 35, "base": 8.8, "growth": 0.468, "away": true},
         {"x": -0.321, "y": 0.318, "x2": -1.07, "y2": 0.318, "r": 0.428, "damage": 14.9, "angle": 35, "base": 8.8, "growth": 0.468, "away": true}
@@ -153,54 +153,54 @@
     },
     "air_neutral": {
       "name": "Tumbling Tin",
-      "startup": 8,
+      "startup": 2,
       "active": 12,
-      "recovery": 16,
+      "recovery": 37,
       "hits": [{"x": -0.616, "y": 0.8, "x2": 0.616, "y2": 0.8, "r": 0.538, "damage": 7.6, "angle": 45, "base": 13.0, "growth": 0.312, "away": true}],
       "swooshes": [{"x": 0, "y": 0.8, "r": 1.1, "fromAngle": 170, "toAngle": -150}],
       "landLag": 7
     },
     "air_forward": {
       "name": "Roller Smack",
-      "startup": 8,
+      "startup": 4,
       "active": 4,
-      "recovery": 21,
+      "recovery": 17,
       "hits": [{"x": 0.448, "y": 1.248, "x2": 1.03, "y2": 0.71, "r": 0.448, "damage": 9.8, "angle": 45, "base": 13.0, "growth": 0.364}],
       "swooshes": [{"x": 0.1, "y": 0.88, "r": 1.3, "fromAngle": 100, "toAngle": -45}],
-      "landLag": 9
+      "landLag": 10
     },
     "air_back": {
       "name": "Tin Kick",
       "startup": 8,
-      "active": 4,
-      "recovery": 21,
+      "active": 5,
+      "recovery": 27,
       "hits": [{"x": -0.392, "y": 0.89, "x2": -1.165, "y2": 0.89, "r": 0.403, "damage": 7.9, "angle": 142, "base": 13.0, "growth": 0.403}],
       "swooshes": [{"x": -0.1, "y": 0.88, "r": 1.4, "fromAngle": 200, "toAngle": 165}],
-      "landLag": 9
+      "landLag": 13
     },
     "air_up": {
       "name": "Lid Flip",
       "startup": 8,
-      "active": 4,
-      "recovery": 19,
+      "active": 7,
+      "recovery": 21,
       "hits": [{"x": -0.672, "y": 1.808, "x2": 0.728, "y2": 1.808, "r": 0.47, "damage": 6.9, "angle": 80, "base": 16.0, "growth": 0.27}],
       "swooshes": [{"x": 0, "y": 0.88, "r": 1.3, "fromAngle": 15, "toAngle": 160}],
-      "landLag": 9
+      "landLag": 10
     },
     "air_down": { "through": true,
       "name": "Heavy Tin",
-      "startup": 12,
+      "startup": 7,
       "active": 5,
-      "recovery": 26,
+      "recovery": 37,
       "hits": [{"x": 0.112, "y": 0.442, "x2": 0.168, "y2": -0.029, "r": 0.426, "damage": 9.9, "angle": 280, "base": 12.0, "growth": 0.3}],
       "swooshes": [{"x": 0.1, "y": 0.8, "r": 1.4, "fromAngle": -65, "toAngle": -100}],
-      "landLag": 14
+      "landLag": 12
     },
     "grab": {
       "name": "Lid Clamp",
       "startup": 7,
-      "active": 3,
-      "recovery": 28,
+      "active": 4,
+      "recovery": 35,
       "hits": [{"x": 0.4, "y": 0.8, "x2": 0.68, "y2": 0.8, "r": 0.32, "effect": "grab"}]
     },
     "pummel": {"name": "Stir", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 1.1}]},

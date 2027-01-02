@@ -1,5 +1,7 @@
 # Tests the rules, then makes the playable Windows build in .\build\StanleyCup
 . "$PSScriptRoot\env.ps1"
+# No compiler is left running afterwards, because the export would wait for it
+$env:UseSharedCompilation = "false"; $env:MSBUILDDISABLENODEREUSE = "1"
 & "$PSScriptRoot\check.ps1"; if ($LASTEXITCODE) { exit 1 }
 # The rule tests run beside the export, from their own finished build.
 dotnet build tests -c Release -v q; if ($LASTEXITCODE) { exit 1 }
