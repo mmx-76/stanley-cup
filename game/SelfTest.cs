@@ -73,7 +73,7 @@ public sealed partial class SelfTest : Node
     {
         Directory.CreateDirectory(OutDir);
         yield return 30;
-        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("race") => Race(Part == "race"), _ when Part.StartsWith("cost:") => Cost(Part[5..]), _ when Part.StartsWith("combos") => Combos(Part.Length > 7 ? Part[7..].Split(',') : [.. Main.Roster]), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "intro" => Intros(), "blast" => Blasts(), "hits" => Hits(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
+        var part = Part switch { "menus" => Menus(), "open" => Opening(), "opennow" => Opening(true), _ when Part.StartsWith("stageopen:") => StageOpening(Part[10..]), "faces" => Faces(), "keys" => KeyRun(), _ when Part.StartsWith("emotes:") => EmoteSheets(Part[7..]), _ when Part.StartsWith("race") => Race(Part == "race"), _ when Part.StartsWith("cost:") => Cost(Part[5..]), _ when Part.StartsWith("combos") => Combos(Part.Length > 7 ? Part[7..].Split(',') : [.. Main.Roster]), _ when Part.StartsWith("bodies") => WriteBodies(Part[6..].Trim(':')), _ when Part.StartsWith("rolls") => RollFilm(Part[5..].Trim(':')), _ when Part.StartsWith("film:") => Film(Part[5..]), _ when Part.StartsWith("strikes:") => StrikeSheets(Part[8..]), "speed" => Speed(), "panels" => Panels(), "intro" => Intros(), "blast" => Blasts(), "hits" => Hits(), "fps" => Fps(), "stages" => Stages(), "extras" => Extras(), "sound" => Sound(), "night" => Night(), "reopen" => Reopen(), "training" => Train(), "skis" => Skis(), "pops" => PopLook(), "select" => Select(), "bonk" => BonkLooks(), "bat" => Bat(), "finish" => Finishes(), "moment" => FinishLook(), "shield" => ShieldLook(), "join" => Joining(), "mixed" => Mixed(), "dropout" => Dropout(), "emote" => EmotePads(), "flash" => Flashes(), "lesson" => Lessons(), "knife" => Knife(), "vote" => Voting(), "homer" => Homer(), _ when Part.StartsWith("beauty:") => Beauty(Part[7..]), _ when Part.StartsWith("dance") => Dances(Part[5..]), _ when Part.StartsWith("close:") => CloseMoves(Part[6..]), _ when Part.StartsWith("mood:") => Look(Part[5..], moods: true), _ when Part.StartsWith("yell") => Look(Part[4..].Trim(':'), true, true), _ when Part.StartsWith("face") => Look(Part[4..].Trim(':'), true), _ when Part.StartsWith("look") => Look(Part[4..].Trim(':')), _ when Part.StartsWith("poses") => Poses(int.Parse(Part[5..])), _ => Menus().Concat(KeyRun()) };
         foreach (var x in part) yield return x;
         yield return 10;
         Finish();
@@ -369,13 +369,48 @@ public sealed partial class SelfTest : Node
     }
 
     /// Seven moments of each move, one row a move. film:ethan,tilt_side,tilt_side< (the second one facing left)
+    /// Writes data/bodies from the models. scripts/bodies.ps1 runs it.
+    IEnumerable<int> WriteBodies(string who)
+    {
+        StageView.Studio = true; string dir = Path.Combine(ProjectSettings.GlobalizePath("res://"), "data", "bodies"); Directory.CreateDirectory(dir); int n = 0;
+        foreach (var id in who == "" ? Main.Roster : who.Split(','))
+        {
+            Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, 7); yield return 8; File.WriteAllText(Path.Combine(dir, id + ".json"), Game.Views[0].Skeleton()); n++; yield return 1;
+        }
+        Check(n > 0, $"{n} skeletons written");
+    }
+
+    /// A dodge both ways, in twelve pictures each, with the camera standing still.
+    IEnumerable<int> RollFilm(string who)
+    {
+        const int Wide = 520, Tall = 240, N = 12;
+        foreach (var id in (who == "" ? "perfect_tom,luc,cal" : who).Split(','))
+        {
+            var cells = new List<Image>(); string other = id == "perfect_tom" ? "foxy" : "perfect_tom";
+            foreach (int way in new[] { 1, -1 })
+            {
+                Yard(id, other, -1.9f * way, 9); Game.Ui.Hide(); Game.Overlay.Hide(); Game.World.PlatformsOn = false; Game.CloseUp = (new(0, 1.5f, 6.6f), new(0, 1.05f, 0)); yield return 30;
+                var f = Game.World.Fighters[0]; f.Place(new(-1.9f * way, 0), 1); yield return 10; Send(Key.Q, true); yield return 1; float from = f.Pos.X; f.TestRoll(way); Send(Key.Q, false);
+                for (int i = 0; i < N; i++)
+                {
+                    int cell = i;
+                    RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(() => { var im = GetViewport().GetTexture().GetImage(); int h = im.GetHeight() * 4 / 5, w = h * Wide / Tall; im = im.GetRegion(new((im.GetWidth() - w) / 2, im.GetHeight() / 10, w, h)); im.Resize(Wide, Tall, Image.Interpolation.Bilinear); if (cell >= 0) cells.Add(im); }), (uint)ConnectFlags.OneShot); yield return 3;
+                }
+                Check(MathF.Abs(MathF.Abs(f.Pos.X - from) - f.Rules.DodgeRollDistance * 21 / 22) < 0.03f, $"{id} rolls {MathF.Abs(f.Pos.X - from):0.00} m"); yield return 2;
+            }
+            var sheet = Image.CreateEmpty(4 * Wide, (cells.Count + 3) / 4 * Tall, false, cells[0].GetFormat()); for (int i = 0; i < cells.Count; i++) sheet.BlitRect(cells[i], new(0, 0, Wide, Tall), new(i % 4 * Wide, i / 4 * Tall));
+            sheet.SavePng(Path.Combine(OutDir, $"roll_{id}.png")); shots++; Game.CloseUp = null;
+        }
+    }
+
     IEnumerable<int> Film(string what)
     {
+        bool boxes = what.StartsWith("box+"); if (boxes) what = what[4..];
         var bits = what.Split(','); var id = bits[0]; var d = Game.Data.Fighters[id]; var cells = new List<Image>(); const int Wide = 340, Tall = 300;
         foreach (var slot in bits.Skip(1))
         {
             var m = d.Moves[slot.TrimEnd('<')]; int face = slot.EndsWith('<') ? -1 : 1; bool thrown = m.Id.StartsWith("throw") || m.Id == "pummel";
-            Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, thrown ? 0.9f : 7); Game.Practice.Mode = DummyMode.Stand; Game.Ui.Hide(); Game.Overlay.Hide(); Game.CloseUp = (new(0.3f * face, 1.6f, 7.2f), new(0.3f * face, 1.3f, 0)); yield return 20;
+            Yard(id, id == "perfect_tom" ? "foxy" : "perfect_tom", 0, thrown ? 0.9f : 7); Game.Practice.Mode = DummyMode.Stand; Game.Ui.Hide(); if (!boxes) Game.Overlay.Hide(); Game.ShowBoxes = boxes; Game.CloseUp = (new(0.3f * face, 1.6f, 7.2f), new(0.3f * face, 1.3f, 0)); yield return 20;
             var f = Game.World.Fighters[0]; if (thrown) { if (face < 0) { Game.World.Fighters[1].Place(new(-0.9f, 0), 1); f.Place(new(0, 0), -1); } f.StartMove(d.Moves["grab"]); for (int g = 0; g < 40 && f.State != State.Holding; g++) yield return 1; } else f.Place(new(0, m.Id.StartsWith("air") ? 0.6f : 0), face);
             if (m.Id.StartsWith("air")) { f.Grounded = false; f.Set(State.Air); f.Vel = new(0, 5); }
             f.StartMove(m); foreach (int at in new[] { m.Startup - 4, m.Startup - 1, m.Startup, m.Startup + 1, m.Startup + m.Active / 2 + 1, m.Startup + m.Active + 2, m.Startup + m.Active + m.Recovery / 2 })
@@ -386,7 +421,7 @@ public sealed partial class SelfTest : Node
             yield return 2;
         }
         var sheet = Image.CreateEmpty(7 * Wide, (cells.Count + 6) / 7 * Tall, false, cells[0].GetFormat()); for (int i = 0; i < cells.Count; i++) sheet.BlitRect(cells[i], new(0, 0, Wide, Tall), new(i % 7 * Wide, i / 7 * Tall));
-        sheet.SavePng(Path.Combine(OutDir, $"film_{id}.png")); shots++; Check(cells.Count == 7 * (bits.Length - 1), $"{id}: {bits.Length - 1} moves filmed"); Game.CloseUp = null;
+        sheet.SavePng(Path.Combine(OutDir, $"film_{id}{(boxes ? "_box" : "")}.png")); shots++; Check(cells.Count == 7 * (bits.Length - 1), $"{id}: {bits.Length - 1} moves filmed"); Game.CloseUp = null; Game.ShowBoxes = false;
     }
 
     /// Large pictures of a model from the front, the side and behind. look:luc,cal for some of them.

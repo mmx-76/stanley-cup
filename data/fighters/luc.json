@@ -8,6 +8,7 @@
   "jump": 110,
   "height": 1.85,
   "width": 0.42,
+  "roll": {"style": "jet", "pace": [0.5, 1.9, 1.5, 0.9, 0.35]},
   "timing": {"hitstopMax": 11, "spotDodgeSafe": 14, "rollSafe": 13, "airDodgeSafe": 23},
   "moves": {
     "jab1": {
@@ -21,7 +22,7 @@
       "swooshes": [{"x": 0.2, "y": 1.11, "r": 1.0, "fromAngle": 50, "toAngle": -25}]
     },
     "jab2": {
-      "name": "Plug Hook",
+      "name": "Spanner Slap",
       "startup": 3,
       "active": 3,
       "recovery": 11,
@@ -48,7 +49,7 @@
       "swooshes": [{"x": 0.2, "y": 0.65, "r": 1.3, "fromAngle": 60, "toAngle": -20}]
     },
     "tilt_side": {
-      "name": "Thruster Kick",
+      "name": "Big Spanner",
       "startup": 9,
       "active": 4,
       "recovery": 15,
@@ -56,7 +57,7 @@
       "swooshes": [{"x": 0.1, "y": 1.02, "r": 1.5, "fromAngle": 65, "toAngle": -35}]
     },
     "tilt_up": {
-      "name": "Nose Cone",
+      "name": "Torque Up",
       "startup": 9,
       "active": 4,
       "recovery": 15,
@@ -119,7 +120,7 @@
       "landLag": 7
     },
     "air_forward": {
-      "name": "Stage Separation",
+      "name": "Righty Tighty",
       "startup": 7,
       "active": 4,
       "recovery": 16,

@@ -524,7 +524,7 @@ public sealed partial class Main : Node3D
         if (Match == null || Match.Phase != Phase.Over)
             for (int i = 0; i < Playing.Length && i < Views.Count; i++) if (Playing[i].Cpu == 0 && Keys.Emote(Playing[i].Device) is >= 0 and var emote) Views[i].Emote(Emotes(Playing[i].Fighter)[emote]);
         DanceInTurn(); foreach (var v in Views) v.Tick(World.Events);
-        fx.OnEvents(World); fx.Puffs(World, Views);
+        fx.OnEvents(World); fx.Puffs(World, Views); fx.Steps(World, Views);
         foreach (var e in World.Events)
         {
             if (e.Type == Ev.Hit) shake = MathF.Max(shake, e.Value * 0.011f);

@@ -33,6 +33,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
     readonly World W = world;
     /// The shared rules, with this fighter's own timings on top.
     readonly RulesDef R = world.Rules.With(def);
+    public RulesDef Rules => R;
     FeelDef Feel => W.Feel;
 
     // Body
@@ -66,6 +67,8 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
     bool launchPending;
     public float LastLaunchSpeed;
     int rollDir;
+    /// The way the last roll went.
+    public int RollDir => rollDir;
     public int GuardUsed, SinceHit;
     public Vector2 Wind;         // pushed along this frame, without being hurt
     Vector2 aim;
@@ -242,6 +245,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         DefenceTimers();
         if (++SinceHit > 240 && Grounded) LastHitBy = -1;   // falling long after a hit is nobody's KO
         Frame++;
+        if (State is State.Walk or State.Dash or State.Run) Stride += MathF.Abs(Vel.X) * 0.034f + 0.02f; if (Tuck > 0) Tuck = State == State.Air ? Tuck - 1 : 0;
 
         switch (State)
         {
@@ -385,7 +389,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         Launch *= 0.5f;
         riseWindow = 0;
         Set(State.Air); Frame = 1;
-        W.Emit(Ev.DoubleJump, Pos, Id);
+        Tuck = 14; W.Emit(Ev.DoubleJump, Pos, Id);
     }
 
     void AirControl(float k)
@@ -521,8 +525,8 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
         if (State != State.Attack || Move == null || Hitstop > 0 || TetherTo != null || Charging) yield break;
         int f = MoveFrame - Move.Startup - 1;
         if (f < 0 || f >= Move.Active) yield break;
-        foreach (var h in Move.Hits)
-            if (f >= h.From && f <= h.To) yield return (h, Shape(h, Pos, Facing, Zone?.Size ?? 1));
+        for (int i = 0; i < Move.Hits.Count; i++)
+            if (Move.Hits[i] is var h && f >= h.From && f <= h.To) yield return (h, Carried(h, i, f));
     }
 
     /// The colour a timed charge is in, or was let go in.
@@ -535,6 +539,7 @@ public sealed partial class Fighter(World world, int id, FighterDef def)
     public bool AlreadyHit(int group, int target) => hitBy.TryGetValue(group, out var s) && s.Contains(target);
     public void MarkHit(int group, int target) { if (!hitBy.TryGetValue(group, out var s)) hitBy[group] = s = []; s.Add(target); }
 
+    /// One plain shape round the whole fighter, for shields, tumbling and rough guesses. What can really be hit is in Body.cs.
     public Capsule Hurtbox()
     {
         float h = Def.Height, r = Def.Width;

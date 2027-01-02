@@ -4,6 +4,7 @@
   "weight": 95.7, "speed": 81, "damage": 88.6,
   "height": 2.0, "width": 0.42,
   // Timings that may differ by fighter. Anything left out uses rules.json. The dodge values are used from M2.
+  "roll": {"style": "commando", "pace": [0.9, 1.15, 1.1, 0.7]},
   "timing": { "hitstopMax": 13, "spotDodgeSafe": 14, "rollSafe": 12, "airDodgeSafe": 20 },
 
   "moves": {

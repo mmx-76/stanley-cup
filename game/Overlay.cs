@@ -262,7 +262,7 @@ public sealed partial class Overlay : Control
         foreach (var f in w.Fighters)
         {
             if (f.State is State.Dead or State.Out) continue;
-            Shape(f.Hurtbox(), f.Invincible > 0 ? new("40e0ff") : new("ffe640"));
+            foreach (var part in f.Parts()) Shape(part, f.Invincible > 0 ? new("40e0ff") : new("ffe640"));
             foreach (var (_, c) in f.ActiveHits()) Shape(c, new("ff2020"));
             var at = P(f.Pos + new System.Numerics.Vector2(0, 2.7f));
             string line = f.Move is { } m ? $"{m.Id}  frame {f.MoveFrame}/{m.Total}" : $"{f.State}  {f.Frame}";

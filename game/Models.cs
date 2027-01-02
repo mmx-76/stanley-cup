@@ -1,4 +1,5 @@
 using Godot;
+using StanleyCup.Core;
 using static StanleyCup.Rig;
 
 namespace StanleyCup;
@@ -392,8 +393,8 @@ public static class Models
     /// The rocket on his back, with a flame that only shows while it pushes him.
     static Node3D Jet(Rig r, float x, float y, Material fire)
     {
-        var boost = Group(r.Chest, x, y, 0); var flame = Cone(boost, fire, 0, -0.42f, 0, 0.005f, 0.085f, 0.40f);
-        r.Extras.Add(m => { flame.Visible = m.Striking && m.Move is "special_up" or "dash_attack" or "smash_side" && m.Striking; flame.Scale = new(1, 0.8f + 0.4f * MathF.Abs(MathF.Sin(m.Time * 50)), 1); }); return boost;
+        var boost = Group(r.Chest, x, y, 0); var flame = Props.Flame(boost, new(0, -0.20f, 0), 0.10f, 0.75f);
+        r.Extras.Add(m => { bool dodge = m.State is State.Roll or State.GetupRoll or State.TechRoll && MathF.Abs(m.Vel.X) > 4; flame.Visible = dodge || m.Striking && m.Move is "special_up" or "dash_attack" or "smash_side" && m.Striking; flame.Scale = new(0.10f, (dodge ? 0.95f : 0.75f) * (0.85f + 0.25f * MathF.Abs(MathF.Sin(m.Time * 50))), 0.10f); }); return boost;
     }
 
     static Rig Luc(int skin)

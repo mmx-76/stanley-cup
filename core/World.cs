@@ -97,8 +97,7 @@ public sealed partial class World
                 {
                     if (t == a || t.State is State.Dead or State.Respawn or State.Out || Friends(a.Id, t.Id) || h.Effect != "wind" && a.AlreadyHit(h.Group, t.Id)) continue;
                     if (h.Effect == "grab" && (t.GrabImmune > 0 || t.GrabbedBy != null || t.State is State.Down or State.Ledge or State.Hitstun)) continue;
-                    var hurt = t.Hurtbox();
-                    if (!shape.Overlaps(hurt)) continue;
+                    if (!t.Touched(shape, out var hurt)) continue;
                     if (h.Effect == "wind") { if (!t.Untouchable && !t.Shielding) t.Wind += new Vector2(MathF.Sign(t.Pos.X - a.Pos.X) * h.Base, 0); continue; }
                     a.MarkHit(h.Group, t.Id);
                     if (t.Untouchable) continue;
@@ -112,10 +111,9 @@ public sealed partial class World
             foreach (var t in Fighters)
             {
                 if (Friends(t.Id, e.Owner) || t.State is State.Dead or State.Respawn or State.Out || t.Untouchable || e.Hit.Contains(t.Id)) continue;
-                if (e.Def.Slip) { if (t.Grounded && shape.Overlaps(t.Hurtbox())) { t.Slip = 24; if (e.Hit.Add(t.Id)) { t.Damage += e.Def.Hit.Damage; Emit(Ev.Trip, t.Pos, t.Id, 1); } } continue; }
+                if (e.Def.Slip) { if (t.Grounded && t.Touched(shape, out _)) { t.Slip = 24; if (e.Hit.Add(t.Id)) { t.Damage += e.Def.Hit.Damage; Emit(Ev.Trip, t.Pos, t.Id, 1); } } continue; }
                 if (e.Def.Hit.Effect == "trip" && (!t.Grounded || t.EffectImmune > 0 || t.State == State.Tripped)) continue;
-                var hurt = t.Hurtbox();
-                if (!shape.Overlaps(hurt)) continue;
+                if (!t.Touched(shape, out var hurt)) continue;
                 e.Hit.Add(t.Id);
                 found.Add((null, e, t, e.Def.Hit, Contact(shape, hurt)));
             }

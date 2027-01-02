@@ -4,7 +4,7 @@ using static StanleyCup.Rig;
 namespace StanleyCup;
 
 /// Models for things that aren't fighters: projectiles, traps, items and the props moves conjure up. All face +X.
-public static class Props
+public static partial class Props
 {
     static ShaderMaterial M(string c, float line = 0.02f) => Mats.Make(new Color(c), line);
     static StandardMaterial3D Glass(string c, float a, bool front = false) { var k = new Color(c); k.A = a; return Mats.Flat(k, front); }
@@ -14,6 +14,7 @@ public static class Props
     {
         var n = new Node3D();
         var mine = Mats.Make(own, 0.02f);
+        if (Rockets(n, id)) return n;
         switch (id)
         {
             // ------------------------------------------------ projectiles
@@ -28,9 +29,6 @@ public static class Props
             case "chat_bubble":
                 Box(n, M("2ee6b8"), 0, 0.03f, 0, 0.62f, 0.36f, 0.14f); Ball(n, M("2ee6b8"), -0.2f, -0.2f, 0, 0.09f, 0.09f, 0.06f);
                 for (int i = -1; i <= 1; i++) Ball(n, M("ffffff", 0), i * 0.16f, 0.03f, 0.08f, 0.045f, 0.045f, 0.02f); break;
-            case "bottle_rocket":
-                Tube(n, M("6bd08a"), 0, 0, 0, 0.10f, 0.46f, 0, 0, 90); Cone(n, M("e2402f"), 0.30f, 0, 0, 0.10f, 0.01f, 0.2f, 0, 0, -90); foreach (int s in new[] { -1, 1 }) Box(n, M("ffffff"), -0.2f, 0.1f * s, 0, 0.16f, 0.12f, 0.03f, 0, 0, 20 * s);
-                Cone(n, M("ffb52e", 0), -0.36f, 0, 0, 0.08f, 0.01f, 0.28f, 0, 0, 90).Name = "flame"; break;
             case "top_hat": { var hat = new Rig(0); hat.Sculpt("james", 0, 0); var piece = hat.Hat!; hat.Head.RemoveChild(piece); hat.Turn.Free(); n.AddChild(piece); piece.Position = new(0, -0.42f, 0); } break;
             case "bat": Bat(n, 1); break;
             case "flag":
@@ -333,7 +331,6 @@ public static class Props
             case "cape": Ball(n, M("a83a6a"), 0, 0, 0, 0.6f, 0.4f, 0.06f, 0, 0, 14); Ball(n, M("2a2338"), 0, 0, -0.05f, 0.64f, 0.44f, 0.05f, 0, 0, 14); break;
             case "fangs": foreach (int k in new[] { -1, 1 }) foreach (int s in new[] { -1, 1 }) Cone(n, M("ffffff"), 0.16f * s, 0.24f * k, 0.1f, 0.09f, 0.004f, 0.34f, k > 0 ? 180 : 0); break;
             case "flame": foreach (var (c, s) in new[] { ("ff5a26", 1f), ("ffa62e", 0.72f), ("fff2a0", 0.42f) }) { Ball(n, M(c, 0), 0.05f, 0, (1 - s) * 0.3f, 0.5f * s, 0.34f * s, 0.3f * s); Cone(n, M(c, 0), 0.5f * s, 0, (1 - s) * 0.3f, 0.26f * s, 0.01f, 0.6f * s, 0, 0, -90); } break;
-            case "nose_cone": Cone(n, M("ffffff"), 0, 0, 0, 0.34f, 0.03f, 0.65f); Cone(n, M("e2402f"), 0, -0.26f, 0, 0.36f, 0.32f, 0.12f); Ball(n, M("e2402f"), 0, 0.33f, 0, 0.06f, 0.09f, 0.06f); break;
             case "planets": for (int i = 0; i < 3; i++) { float a = i * 2.094f; Ball(n, M(i == 0 ? "ffb347" : i == 1 ? "6fb7e8" : "e2785f"), MathF.Cos(a) * 1.0f, 0, MathF.Sin(a) * 1.0f, 0.2f, 0.2f, 0.2f); } Ring(n, Glass("ffffff", 0.7f), 0, 0, 0, 1.0f, 0.015f); break;
             case "clamp": foreach (int s in new[] { -1, 1 }) { Box(n, M("cfd6de"), -0.1f, 0.24f * s, 0, 0.4f, 0.09f, 0.2f); Box(n, M("dc2f2f"), 0.12f, 0.19f * s, 0, 0.1f, 0.18f, 0.2f); } Box(n, M("cfd6de"), -0.3f, 0, 0, 0.09f, 0.5f, 0.2f); break;
             case "cheese": Cone(n, M("f5c542"), 0, 0, 0, 1.6f, 1.6f, 1.1f, 90); Cone(n, M("e09a2a"), 0, 0, 0, 1.63f, 1.63f, 0.8f, 90); for (int i = 0; i < 9; i++) Ball(n, M("d99b1f", 0), MathF.Cos(i * 2.4f) * (0.4f + i % 3 * 0.4f), MathF.Sin(i * 2.4f) * (0.4f + i % 3 * 0.4f), 0.55f, 0.16f, 0.16f, 0.04f); break;
@@ -724,7 +721,7 @@ public static class Props
             Box(n, blue, -0.72f, 0.34f + 0.03f, 0.27f * s, 0.36f, 0.03f, 0.22f, 12 * s); Sculptor.Pipe(n, steel, [new(-0.75f, 0.06f, 0.25f * s), new(0.10f, 0.04f, 0.25f * s), new(0.72f, 0.05f, 0.25f * s), new(0.98f, 0.18f, 0.23f * s), new(0.96f, 0.32f, 0.21f * s)], _ => 0.030f);
             foreach (float x in new[] { -0.45f, 0.35f }) Sculptor.Pipe(n, steel, [new(x, 0.05f, 0.25f * s), new(x, 0.18f, 0.21f * s), new(x, 0.28f, 0.15f * s)], _ => 0.022f);
         }
-        Box(n, blue, -0.74f, 0.60f, 0, 0.34f, 0.24f, 0.03f, 0, 0, 24); var flame = Group(n, -1.05f, 0.34f, 0); flame.Name = "flame"; Cone(flame, M("ff8a1e", 0), -0.24f, 0, 0, 0.15f, 0.01f, 0.50f, 0, 0, 90); Cone(flame, M("fff0a0", 0), -0.14f, 0, 0, 0.09f, 0.01f, 0.30f, 0, 0, 90);
+        Box(n, blue, -0.74f, 0.60f, 0, 0.34f, 0.24f, 0.03f, 0, 0, 24); var flame = Group(n, -1.05f, 0.34f, 0); flame.Name = "flame"; Flame(flame, default, 0.15f, 0.85f, new(0, 0, -90));
         if (luc) { LucRides(n); return; }
         // The rider sits astride, leaning into it
         var r = Group(n, -0.18f, 0.55f, 0); r.Name = "rider";

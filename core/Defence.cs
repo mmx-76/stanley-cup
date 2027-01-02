@@ -78,6 +78,9 @@ public sealed partial class Fighter
         return false;
     }
 
+    /// Starts a roll at once, for tests and pictures.
+    public void TestRoll(int dir) { rollDir = dir; StartDodge(State.Roll, R.RollSafe, R.DodgeRollFrames); }
+
     void StartDodge(State s, int safe, int total)
     {
         // Each recent dodge makes the next one safe for less time and slower to recover from
@@ -131,7 +134,7 @@ public sealed partial class Fighter
                 break;
             case State.Roll:
                 float t = R.DodgeRollFrames - 8;
-                Vel.X = Frame <= t ? rollDir * R.DodgeRollDistance / (t * Dt) : 0;
+                Vel.X = Frame <= t ? rollDir * R.DodgeRollDistance * Def.Roll.Share(Math.Max(1, Frame), (int)t) / Dt : 0;
                 if (Frame == (int)t) Facing = -rollDir;
                 if (Frame > dodgeLag) Set(State.Idle);
                 break;

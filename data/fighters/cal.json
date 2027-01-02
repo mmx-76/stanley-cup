@@ -8,6 +8,7 @@
   "jump": 90,
   "height": 2.3,
   "width": 0.55,
+  "roll": {"style": "slide", "pace": [0.6, 0.9, 1.5, 1.2, 0.6]},
   "timing": {"hitstopMax": 14, "spotDodgeSafe": 12, "rollSafe": 12, "airDodgeSafe": 19},
   "moves": {
     "jab1": {

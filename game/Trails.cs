@@ -24,17 +24,17 @@ public sealed partial class FighterView
     }
 
     /// Plays the strike through on the model, in small steps, and notes where every limb goes.
-    (string name, Vector2[] root, Vector2[] tip)[] Limbs(MoveDef m)
+    (string name, Vector2[] root, Vector2[] tip)[] Limbs(MoveDef m, IEnumerable<float>? when = null)
     {
         // A model with markers on its blades (blade_r_base, blade_r_tip and the same with l) says for itself where they are
         if (reach == null) { Node3D? Mark(string n) => R.Turn.FindChild(n, true, false) as Node3D; marks = [(Mark("blade_r_base"), Mark("blade_r_tip")), (Mark("blade_l_base"), Mark("blade_l_tip"))]; reach = [Below(R.J[10]), Below(R.J[11])]; for (int i = 0; i < 2; i++) if (marks[i] is ({ } from0, { } to0)) reach[i] = from0.GlobalPosition.DistanceTo(to0.GlobalPosition) / 0.7f; }
-        int from = Math.Max(1, m.Startup - 2), end = m.Startup + m.Active; var times = new List<float>(); for (int i = 0; i <= 12; i++) times.Add(from + i * 0.25f);
-        if (book.Move(m.Id) is { } p && (MathF.Abs(p.Strike.Spin) > 60 || MathF.Abs(p.Strike.Flip) > 60)) for (float t = from + 3.5f; t <= end; t += 0.5f) times.Add(t);
-        string[] names = ["right hand", "left hand", "right foot", "left foot", "head"]; var made = names.Select(n => (n, new Vector2[times.Count], new Vector2[times.Count])).ToArray(); var inv = GlobalTransform.AffineInverse(); float mid = F.Def.Height / 2 / R.Size, face = F.Facing;
+        int from = Math.Max(1, m.Startup - 2), end = m.Startup + m.Active; var times = new List<float>(); for (int i = 0; i <= 12; i++) times.Add(from + i * Swing(m) / 12f);
+        if (book.Move(m.Id) is { } p && (MathF.Abs(p.Strike.Spin) > 60 || MathF.Abs(p.Strike.Flip) > 60)) for (float t = from + Swing(m) + 0.5f; t <= end; t += 0.5f) times.Add(t);
+        if (when != null) times = [.. when];
+        string[] names = ["right hand", "left hand", "right foot", "left foot", "head"]; var made = names.Select(n => (n, new Vector2[times.Count], new Vector2[times.Count])).ToArray(); var inv = GlobalTransform.AffineInverse(); float face = F.Facing;
         for (int i = 0; i < times.Count; i++)
         {
-            var q = MovePose(m, times[i]); R.Show(q, F.Grounded); float a = Mathf.DegToRad(q.Root + q.Flip), pivot = q.Flip != 0 ? mid - 1 : 0; R.Body.Rotation = new(0, 0, a); R.Body.Position += new Vector3(pivot * MathF.Sin(a), pivot * (1 - MathF.Cos(a)), 0);
-            R.Turn.Rotation = new(0, Mathf.DegToRad(Mathf.Lerp(F.Facing > 0 ? -28 : -152, -86, q.Front) + q.Spin), 0); R.Turn.Scale = Vector3.One * R.Size;
+            PoseModel(MovePose(m, times[i]), F.Grounded);
             for (int l = 0; l < 5; l++) { var (root, tip) = l < 2 ? (R.J[l * 2], R.J[10 + l]) : l < 4 ? (R.J[l * 2], R.J[l * 2 + 1]) : (R.J[8], R.J[9]); var end3 = l < 2 ? new Vector3(0, -reach[l] - 0.05f, 0) : l < 4 ? new Vector3(0, -R.Shin - 0.05f, 0) : new Vector3(0, 0.45f, 0); var u = Flat(inv * root.GlobalPosition); var v = Flat(inv * (l < 2 && marks[l].tip is { } mark ? mark.GlobalPosition : tip.GlobalTransform * end3)); made[l].Item2[i] = u with { X = u.X * face }; made[l].Item3[i] = v with { X = v.X * face }; }
         }
         return made;
@@ -49,15 +49,15 @@ public sealed partial class FighterView
 
     Trail[] TrailsOf(MoveDef m)
     {
-        var key = (m.Id, F.Facing, F.Grounded); if (trails.TryGetValue(key, out var done)) return done; var limbs = Limbs(m); var drift = m.Motion.Count > 0 ? m.Motion.Max(q => MathF.Abs(q.Vx ?? 0)) : 0; int n = 0; var line = m.Hits.Where(h => h.Effect is not ("wind" or "grab" or "stun")).ToArray();
-        return trails[key] = [.. m.Hits.Select(h => h.Effect is "wind" or "grab" or "stun" ? new Trail() : Plan(h, limbs, drift, n++))];
+        var key = (m.Id, F.Facing, F.Grounded); if (trails.TryGetValue(key, out var done)) return done; var limbs = Limbs(m); var drift = m.Motion.Count > 0 ? m.Motion.Max(q => MathF.Abs(q.Vx ?? 0)) : 0; int n = 0; bool armed = looks.TryGetValue(m.Id, out var look) && look.Held != "" && !look.Held.StartsWith("can"); var line = m.Hits.Where(h => h.Effect is not ("wind" or "grab" or "stun")).ToArray();
+        return trails[key] = [.. m.Hits.Select(h => h.Effect is "wind" or "grab" or "stun" ? new Trail() : Plan(h, limbs, drift, n++, armed))];
     }
 
-    Trail Plan(HitDef h, (string name, Vector2[] root, Vector2[] tip)[] limbs, float drift, int n)
+    Trail Plan(HitDef h, (string name, Vector2[] root, Vector2[] tip)[] limbs, float drift, int n, bool armed)
     {
         Vector2 a = new(h.X, h.Y), b = new(h.X2 ?? h.X, h.Y2 ?? h.Y); float r = h.R; var middle = (a + b) / 2; var trail = new Trail { R = r, A = a, B = b, Mid = middle }; var body = new Vector2(0, F.Def.Height * 0.52f);
-        // The limb that ends up nearest the hit area after moving the furthest
-        float Score((string, Vector2[] root, Vector2[] tip) l) { float far = 0; for (int i = 1; i < l.tip.Length; i++) far += l.tip[i].DistanceTo(l.tip[i - 1]); return MathF.Max(0, ToSegment(l.tip[Math.Min(12, l.tip.Length - 1)], a, b) - r) - 0.30f * MathF.Min(far, 2.5f); }
+        // The limb that ends up nearest the hit area after moving the furthest. A weapon taken out for the move is in the right hand, so that hand does the hitting
+        float Score((string, Vector2[] root, Vector2[] tip) l) { float far = 0; for (int i = 1; i < l.tip.Length; i++) far += l.tip[i].DistanceTo(l.tip[i - 1]); return MathF.Max(0, ToSegment(l.tip[Math.Min(12, l.tip.Length - 1)], a, b) - r) - 0.30f * MathF.Min(far, 2.5f) - (armed && l.Item1 == "right hand" ? 1.2f : 0); }
         var best = limbs.MinBy(Score); trail.Limb = best.name; int at = Math.Min(12, best.tip.Length - 1); var root = best.root[at]; var tip = best.tip[at];
         // All round the body: a ring, or the front of a charge
         bool round = ToSegment(body, a, b) < r * 0.75f && MathF.Abs(middle.X) < MathF.Max(0.45f, r * 0.5f);
@@ -116,7 +116,7 @@ public sealed partial class FighterView
             var h = m.Hits[n]; var t = all[n]; if (t.R == 0) continue; float now = f - h.From, last = Math.Min(h.To, m.Active - 1) - h.From; if (now < -2.2f || now > last + 7) continue; if (h.From > 0 && now < -1) continue;
             // Two hit areas along one blade share a trail: only the one that reaches further is drawn
             if (t.Kind != Kind.Ring && m.Hits.Where((x, j) => j != n && all[j].R > 0 && all[j].Kind == t.Kind && all[j].Limb == t.Limb && x.From <= h.To && x.To >= h.From && all[j].Along.Dot(t.Along) > 0.93f).Any(x => { int j = m.Hits.IndexOf(x); float mine = (t.Points.Count > 0 ? t.Points[^1].o : t.Mid).Length(), other = (all[j].Points.Count > 0 ? all[j].Points[^1].o : all[j].Mid).Length(); return other > mine || other == mine && j < n; })) continue;
-            float head = Mathf.SmoothStep(0, 1, Math.Clamp((now + 2.2f) / 2.6f, 0, 1)), after = MathF.Max(0, now - MathF.Max(last, 1)), gone = Math.Clamp(after / 6.5f, 0, 1), seed = 0.13f * (n + m.Id.Length % 7); Vector2 Big(Vector2 v) => wide == 1 ? v : t.Mid + (v - t.Mid) * wide + new Vector2(t.Mid.X * (wide - 1), 0); var pts = t.Points;
+            float head = Mathf.SmoothStep(0, 1, Math.Clamp((now + 2.2f) / (h.From > 0 ? 2.6f : Swing(m) - 0.4f), 0, 1)), after = MathF.Max(0, now - MathF.Max(last, 1)), gone = Math.Clamp(after / 6.5f, 0, 1), seed = 0.13f * (n + m.Id.Length % 7); Vector2 Big(Vector2 v) => wide == 1 ? v : t.Mid + (v - t.Mid) * wide + new Vector2(t.Mid.X * (wide - 1), 0); var pts = t.Points;
             (Vector2 o, Vector2 i) Point(float u) { float x = Math.Clamp(u, 0, 1) * (pts.Count - 1); int j = Math.Min((int)x, pts.Count - 2); var (p, q) = (pts[j], pts[j + 1]); return (Big(p.o.Lerp(q.o, x - j)), Big(p.i.Lerp(q.i, x - j))); }
             switch (t.Kind)
             {

@@ -211,8 +211,31 @@ public sealed class FighterDef
     public float Jump { get; set; } = 100;
     public float Height { get; set; } = 2f;
     public float Width { get; set; } = 0.42f;
+    /// The skeleton in every pose, from data/bodies.
+    [JsonIgnore] public BodyDef? Body;
+    /// How thick the parts of the body are, where height and width are not enough to go by.
+    public PartsDef Parts { get; set; } = new();
+    /// How this fighter dodges along the ground.
+    public RollDef Roll { get; set; } = new();
     public Dictionary<string, MoveDef> Moves { get; set; } = [];
     public Dictionary<string, ProjectileDef> Projectiles { get; set; } = [];
+}
+
+/// Everyone's roll goes as far, lasts as long and is safe for as long as the rules say. This is only what it looks like and when it is fastest.
+public sealed class RollDef
+{
+    /// "" is a plain somersault; otherwise "commando", "jet" or "slide".
+    public string Style { get; set; } = "";
+    /// The pace over the roll, at evenly spaced moments. Only the proportions count. Empty is steady.
+    public List<float> Pace { get; set; } = [];
+    /// The share of the whole distance covered on this frame.
+    public float Share(int frame, int frames)
+    {
+        if (Pace.Count < 2) return 1f / frames;
+        float At(int f) { float x = (f - 0.5f) / frames * (Pace.Count - 1); int i = Math.Clamp((int)x, 0, Pace.Count - 2); return Pace[i] + (Pace[i + 1] - Pace[i]) * (x - i); }
+        // Frame 1 is the frame the roll is asked for, and nobody moves on it
+        float sum = 0; for (int f = 2; f <= frames; f++) sum += At(f); return At(frame) / sum * (frames - 1) / frames;
+    }
 }
 
 public sealed class FeelDef
@@ -442,6 +465,8 @@ public sealed class GameData
         {
             var def = Read<FighterDef>(f);
             foreach (var (id, m) in def.Moves) m.Id = id;
+            var size = def.Parts; if (size.Body <= 0) size.Body = def.Width * 0.72f; if (size.Head <= 0) size.Head = def.Height * 0.125f; if (size.Arm <= 0) size.Arm = def.Height * 0.055f; if (size.Leg <= 0) size.Leg = def.Height * 0.07f;
+            string bones = Path.Combine(dir, "bodies", Path.GetFileName(f)); if (File.Exists(bones)) def.Body = Read<BodyDef>(bones);
             foreach (var (id, p) in def.Projectiles) p.Id = id;
             foreach (var m in def.Moves.Values)
             {

@@ -4,14 +4,14 @@
   "jab2": {"windup": {"aR": [70, 80], "fR": [40], "aL": [46, -6], "fL": [118], "ch": [0, 0, -56], "hd": [0, 0, 40], "hp": [0, 0, -20], "sq": 18}, "strike": {"aR": [84, -34], "fR": [64], "aL": [40, -10], "fL": [118], "ch": [-10, 0, 60], "hd": [4, 0, -36], "hp": [0, 0, 30], "tR": [-38], "sR": [-6], "tL": [42], "sL": [-34], "sq": 16, "x": 0.18}, "recover": {"aR": [50, 0], "fR": [80], "ch": [-6, 0, 16], "sq": 14}},
   "jab3": {"windup": {"aR": [80, 10], "fR": [60], "aL": [80, -10], "fL": [60], "ch": [-20, 0, 0], "tR": [-40], "sR": [-40], "tL": [10], "sL": [-10], "sq": 40, "face": "effort"}, "strike": {"aR": [-50, 24], "fR": [20], "aL": [-50, -24], "fL": [20], "ch": [12, 0, 0], "hd": [10, 0, 0], "tR": [112], "sR": [-96], "tL": [-14], "sL": [-14], "sq": 0, "y": 0.24, "x": 0.34, "face": "shout"}, "recover": {"ch": [-8, 0, 0], "tR": [40], "sR": [-60], "tL": [0], "sL": [-10], "sq": 18, "x": 0.1}},
   "dash_attack": "charge",
-  "tilt_side": "kick",
-  "tilt_up": "headup",
+  "tilt_side": {"use": "bat_swing", "strike": {"sq": 14, "x": 0.18}},
+  "tilt_up": "bat_up",
   "tilt_down": "kick_low",
   "smash_side": "push2",
   "smash_up": "raise2",
   "smash_down": "slam2",
   "air_neutral": "spinout",
-  "air_forward": "push2",
+  "air_forward": {"use": "bat_slam", "strike": {"sq": 0, "tR": [30], "sR": [-50], "tL": [10], "sL": [-60], "ch": [-24, 0, 0]}},
   "air_back": "kick_back",
   "air_up": "raise2",
   "air_down": "stomp",
@@ -27,5 +27,8 @@
   "throw_down": "toss_d",
   "ledge_attack": "kick",
   "getup_attack": "spin_ground",
-  "win": {"aR": [176, 0], "fR": [0], "aL": [20, -30], "fL": [90], "ch": [8, 0, 10], "hd": [20, 0, 0], "sq": 0, "face": "shout"}
+  "win": {"aR": [176, 0], "fR": [0], "aL": [20, -30], "fL": [90], "ch": [8, 0, 10], "hd": [20, 0, 0], "sq": 0, "face": "shout"},
+  "roll_light": {"sq": 46, "ch": [-34, 0, 0], "hd": [24, 0, 0], "aR": [-40, 20], "fR": [30], "aL": [-40, -20], "fL": [30], "face": "effort"},
+  "roll_fly": {"rt": -66, "y": 0.02, "x": 0.1, "ch": [4, 0, 0], "hd": [48, 0, 0], "aR": [150, 8], "fR": [10], "aL": [-16, -18], "fL": [10], "tR": [-6], "sR": [-16], "tL": [26], "sL": [-62], "sq": 0, "face": "shout"},
+  "roll_skid": {"rt": 16, "sq": 30, "x": -0.1, "ch": [-20, 0, 0], "hd": [6, 0, 0], "tL": [44], "sL": [-4], "tR": [0], "sR": [-30], "aR": [70, 50], "fR": [20], "aL": [-30, -50], "fL": [20], "face": "effort"}
 }

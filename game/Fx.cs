@@ -71,12 +71,12 @@ public sealed partial class Fx : Node3D
                 case Ev.Launched when e.Value > 20:
                     for (int i = 0; i < 6; i++) Add(p, new(R(-3, 3), R(-1, 3), 0), Vector3.One * R(0.12f, 0.25f), 20, new(1, 1, 1, 0.8f));
                     break;
-                case Ev.Jump: Dust(e.Pos, 5); break;
+                case Ev.Jump: Burst(e.Pos, 0.6f); break;
                 case Ev.DoubleJump:
                     for (int i = 0; i < 10; i++) { float a = i * MathF.Tau / 10; Add(p + new Vector3(0, 0, -0.4f), new(MathF.Cos(a) * 4, MathF.Sin(a) * 1.1f, 0), Vector3.One * 0.09f, 14, new(1, 1, 1, 0.9f)); }
                     break;
-                case Ev.Land: Dust(e.Pos, e.Value > 9 ? 8 : 4); break;
-                case Ev.Dash: Dust(e.Pos, 5, -e.Value); break;
+                case Ev.Land: Burst(e.Pos, e.Value > 9 ? 1.1f : 0.6f); break;
+                case Ev.Dash: Kick(e.Pos, -e.Value, 1); break;
                 case Ev.FastFall: Add(p + new Vector3(0, 1.6f, 0), default, Vector3.One * 0.22f, 9, new(1, 1, 0.7f, 0.95f), 0.6f); break;
                 case Ev.Tech: for (int i = 0; i < 10; i++) { float a = i * MathF.Tau / 10; Add(p + new Vector3(0, 0.3f, 0), new(MathF.Cos(a) * 5, MathF.Sin(a) * 5, 0), new(0.1f, 0.1f, 0.1f), 14, new(0.5f, 0.95f, 1)); } break;
                 case Ev.Bonk: Dust(e.Pos, 9); break;

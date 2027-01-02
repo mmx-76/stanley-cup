@@ -31,7 +31,7 @@ public sealed partial class FighterView : Node3D
     int blend;
     State lastState;
     int lastFacing;
-    float yaw, lastYaw, squash = 1, lastSquash = 1, runPhase, tumbleSpin, lastTumble, flash, lastTime;
+    float yaw, lastYaw, squash = 1, lastSquash = 1, tumbleSpin, lastTumble, flash, lastTime;
     System.Numerics.Vector2 pos, lastPos;
     int djump;
     int lastStop;
@@ -94,6 +94,9 @@ public sealed partial class FighterView : Node3D
 
     static float EaseOut(float t) => 1 - (1 - t) * (1 - t);
 
+    /// Frames from wind-up to full strike. It starts two frames before the move hits and ends on its last frame, or on its fifth if it lasts longer.
+    public static float Swing(MoveDef m) => Math.Max(1, m.Startup - 2) is var from ? m.Startup + Math.Clamp(m.Active, 1, 5) - from : 3;
+
     Pose MovePose(MoveDef m, float? moment = null)
     {
         var p = book.Move(m.Id); if (F.Facing < 0 && p?.Left is { } turned) p = turned;
@@ -111,16 +114,16 @@ public sealed partial class FighterView : Node3D
         int end = m.Startup + m.Active;
         if (f <= end)
         {
-            // Two frames from wind-up to full strike, so the hit lands with the arm already out
-            float past = f - strikeAt - 3;
+            // The limb swings through while the move strikes, so what it hits is where it really is
+            float whole = Swing(m), past = f - strikeAt - whole;
             // Then it carries on a little past the end, so nothing stops dead
-            var s = past <= 0 ? Pose.Lerp(p.Windup, p.Strike, (f - strikeAt) / 3f) : Pose.Past(p.Windup, p.Strike, 0.09f * EaseOut(MathF.Min(1, past / 5)));
+            var s = past <= 0 ? Pose.Lerp(p.Windup, p.Strike, (f - strikeAt) / whole) : Pose.Past(p.Windup, p.Strike, 0.09f * EaseOut(MathF.Min(1, past / 5)));
             float turnBy = Math.Clamp((f - strikeAt) / (end - strikeAt), 0, 1);
             s.Spin = p.Strike.Spin * turnBy; s.Flip = p.Strike.Flip * turnBy;
             return s;
         }
         float r = (f - end) / Math.Max(1, m.Recovery);
-        var done = Pose.Past(p.Windup, p.Strike, 0.09f * EaseOut(Math.Clamp((end - strikeAt - 3) / 5f, 0, 1))); done.Spin = done.Flip = 0;
+        var done = Pose.Past(p.Windup, p.Strike, 0.09f * EaseOut(Math.Clamp((end - strikeAt - Swing(m)) / 5f, 0, 1))); done.Spin = done.Flip = 0;
         var rec = p.Recover; 
         return r < 0.45f ? Pose.Lerp(done, rec, EaseOut(r / 0.45f)) : Pose.Lerp(rec, guard, (r - 0.45f) / 0.55f);
     }
@@ -134,8 +137,7 @@ public sealed partial class FighterView : Node3D
             {
                 if (Glides) return Glide();
                 float speed = MathF.Abs(F.Vel.X);
-                runPhase += speed * 0.034f + 0.02f;
-                float s = MathF.Sin(runPhase * MathF.Tau / 1.35f), c = MathF.Cos(runPhase * MathF.Tau / 1.35f);
+                float s = MathF.Sin(F.Stride * MathF.Tau / 1.35f), c = MathF.Cos(F.Stride * MathF.Tau / 1.35f);
                 float k = F.State == State.Walk ? 0.5f : 1;
                 var p = book["guard"].Copy();
                 p.A[4] = new(8 + 52 * k * s, 0, 0); p.A[5] = new(-22 - 48 * k * MathF.Max(0, c), 0, 0);
@@ -163,6 +165,7 @@ public sealed partial class FighterView : Node3D
             case State.Tech: return Pose.Lerp(book["roll"], book["crouch"], F.Frame / 10f);
             case State.GetupRoll: case State.TechRoll:
             {
+                if (RollStyle != "") return OwnRoll();
                 var p = book["roll"].Copy();
                 p.Root = -360f * F.Frame / 24f * (F.Vel.X * F.Facing >= 0 ? 1 : -1);
                 if (F.Frame > 22) p.Root = 0;
@@ -175,6 +178,7 @@ public sealed partial class FighterView : Node3D
             case State.AirDodge: return book["airdodge"];
             case State.Roll: case State.LedgeRoll:
             {
+                if (RollStyle != "") return OwnRoll();
                 var p = book["roll"].Copy();
                 p.Flip = -360f * Math.Clamp(F.Frame / 24f, 0, 1) * (F.Vel.X * F.Facing >= 0 ? 1 : -1);
                 return p;
@@ -200,8 +204,7 @@ public sealed partial class FighterView : Node3D
     bool Glides => R.J[5].GetNodeOrNull("ski") != null;
     Pose Glide()
     {
-        runPhase += MathF.Abs(F.Vel.X) * 0.02f + 0.01f;
-        float s = MathF.Sin(runPhase * MathF.Tau / 1.6f), k = F.State == State.Walk ? 0.6f : 1;
+        float s = MathF.Sin(F.Stride * MathF.Tau / 1.35f), k = F.State == State.Walk ? 0.6f : 1;
         var p = book["guard"].Copy();
         p.A[4] = new(14 + 16 * s * k, 0, 0); p.A[5] = new(-26, 0, 0); p.A[6] = new(14 - 16 * s * k, 0, 0); p.A[7] = new(-26, 0, 0);
         p.A[0] = new(30 - 46 * s * k, 14, 0); p.A[1] = new(46, 0, 0); p.A[2] = new(30 - 46 * s * k, -14, 0); p.A[3] = new(46, 0, 0);
@@ -291,12 +294,12 @@ public sealed partial class FighterView : Node3D
         float sq = Mathf.Lerp(lastSquash, squash, k);
         if (attack && m!.Hits.Count > 0) TrailsOf(m);      // worked out once for each move, before the model is posed for real
 
-        R.Show(p, F.Grounded || F.State is State.LedgeClimb); R.Climb(Won);
+        R.Show(p, (F.Grounded || F.State is State.LedgeClimb) && !(RollStyle == "jet" && RollAt < 0.8f)); R.Climb(Won);
         float roll = F.Tumbling ? Mathf.Lerp(lastTumble, tumbleSpin, k) : 0;
         // Lean about the feet's height, somersault about the middle
         float mid = F.Def.Height / 2 / R.Size;
         float a = Mathf.DegToRad(p.Root + p.Flip + roll);
-        float pivot = p.Flip != 0 || roll != 0 ? mid - 1 : 0;
+        float pivot = RollStyle == "commando" ? 0.12f : p.Flip != 0 || roll != 0 ? mid - 1 : 0;
         R.Body.Rotation = new(0, 0, a);
         R.Body.Position += new Vector3(pivot * MathF.Sin(a), pivot * (1 - MathF.Cos(a)), 0);
         R.Turn.Rotation = new(0, Mathf.DegToRad(Mathf.Lerp(Mathf.Lerp(lastYaw, yaw, k), -86, p.Front) + p.Spin), 0);
@@ -332,7 +335,7 @@ public sealed partial class FighterView : Node3D
         DrawWorn(time); DrawHeld(); DrawProp(striking, time);
 
         bool dodge = F.Dodging && F.Untouchable;
-        bool hot = flash > 0.3f; float light = hot ? 0.13f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : dodge ? 0.45f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
+        bool hot = flash > 0.3f; float light = hot ? 0.13f : F.Charging ? 0.06f + (0.10f + 0.10f * MathF.Sin(time * 34)) * F.ChargeFrames / 60f : dodge ? 0.12f : F.Invincible > 0 && F.State is not State.Tech && clock % 8 < 4 ? 0.35f : 0;
         var tone = hot ? Overlay.Heat(F.Damage) : Colors.White; var tint = new Vector3(tone.R, tone.G, tone.B) * 1; foreach (var mat in R.Mats) { mat.SetShaderParameter("flash", light); mat.SetShaderParameter("flash_tint", tint); }
 
         // The shadow falls on whatever is below: a platform or the main floor
@@ -386,7 +389,7 @@ public sealed partial class FighterView : Node3D
         if (look.Prop.StartsWith("hair_")) { DrawHair(m, look.Prop[5..], time); return; }
         int f = F.MoveFrame - m.Startup;
         bool dunk = look.Prop == "ghost_hoop" && m.Id == "smash_up"; if (F.Grounded || !dunk) hoopFrom = F.Pos.Y;
-        if (f < (dunk ? -8 : -3) || f > m.Active + (dunk ? 9 : 3)) return;
+        bool built = look.Prop is "gear_rocket" or "gear_rocket_up" or "gear_rockets"; if (f < (dunk ? -8 : built ? -9 : -3) || f > m.Active + (dunk ? 9 : 3)) return;
         if (!props.TryGetValue(look.Prop, out prop)) { props[look.Prop] = prop = Props.Build(look.Prop, R.Swoosh); if (prop != null) AddChild(prop); }
         if (prop == null) return;
         var h = m.Hits.Where(x => f <= x.To + 3 && f >= x.From - 3).OrderBy(x => Math.Abs(Math.Clamp(f, x.From, Math.Min(x.To, m.Active)) - f)).ThenByDescending(x => x.X2 ?? x.X).FirstOrDefault() ?? m.Hits.FirstOrDefault();
@@ -401,6 +404,15 @@ public sealed partial class FighterView : Node3D
         foreach (int s in Two) if (prop.FindChild(s > 0 ? "blade_a" : "blade_b", true, false) is Node3D blade) blade.RotationDegrees = new(0, 0, s * (look.Prop == "scissors_wide" ? Math.Clamp(8 + (f + 3) * 17, 8, 80) : 5 + 24 * MathF.Abs(MathF.Cos(f * 1.05f))));
         switch (look.Prop)
         {
+            case "gear_rocket" or "gear_rocket_up" or "gear_rockets":
+            {
+                // While it charges only the gears turn in the air; then they snap together into the rocket, which shoots forward as it strikes
+                float made = Math.Clamp((f + 4) / 4f, 0, 1), out1 = Math.Clamp((f + 1) / 2.5f, 0, 1), left = f > m.Active ? MathF.Max(0.05f, grow) : 1; int s = 0; foreach (var r in prop.GetChildren().OfType<Node3D>()) Props.Assemble(r, time, made, out1, left, s++);
+                prop.Scale = Vector3.One; prop.Position = look.Prop == "gear_rocket" ? new(0.52f * F.Facing, 0.95f, 0.30f) : look.Prop == "gear_rocket_up" ? new(0, 2.08f, 0.1f) : new(0, 0.36f, 0.25f); break;
+            }
+            case "nose_cone": prop.Position = new(0.03f * F.Facing, 1.72f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); break;
+            case "thruster": prop.Position = new(-0.42f * F.Facing, 1.03f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); foreach (var fire in prop.FindChildren("fire*", "MeshInstance3D", true, false)) ((Node3D)fire).Visible = f >= 0 && f <= m.Active + 1; break;
+            case "thruster_down": prop.Position = new(0, 0.10f, 0.1f); prop.Scale = Vector3.One * MathF.Max(0.05f, grow); foreach (var fire in prop.FindChildren("fire*", "MeshInstance3D", true, false)) ((Node3D)fire).Visible = f >= 0 && f <= m.Active + 1; prop.RotationDegrees = Vector3.Zero; return;
             // Things he holds are placed by hand, so that they start where his hands are
             case "scissors": prop.Position += new Vector3(0.32f * F.Facing, 0, 0); break;
             case "scissors_up": prop.Scale = Vector3.One * MathF.Max(0.05f, grow); prop.Position = new(0.28f * F.Facing, 3.05f, 0.3f); break;

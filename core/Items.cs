@@ -190,7 +190,7 @@ public sealed partial class World
             if (on == null && i.Age <= d.Fuse) return;
             i.Gone = true; Emit(Ev.Item, i.Pos, i.Owner, 0, "burst");
             foreach (var f in Fighters)
-                if (f.State is not (State.Dead or State.Respawn or State.Out) && !f.Untouchable && (f.Id == i.Owner || !Friends(f.Id, i.Owner)) && new Capsule(i.Pos, i.Pos, d.Burst).Overlaps(f.Hurtbox())) Strike(f, d.Hit!, i.Pos.X, i.Owner, i.Id);
+                if (f.State is not (State.Dead or State.Respawn or State.Out) && !f.Untouchable && (f.Id == i.Owner || !Friends(f.Id, i.Owner)) && f.Touched(new Capsule(i.Pos, i.Pos, d.Burst), out _)) Strike(f, d.Hit!, i.Pos.X, i.Owner, i.Id);
         }
         else if (on != null)
         {
@@ -235,7 +235,7 @@ public sealed partial class World
             float tall = h.Kind == "avalanche" ? 1.2f : 0;
             var shape = new Capsule(HazardPos, HazardPos - new Vector2(HazardDir * tall, 0), h.R);
             foreach (var f in Fighters)
-                if (f.State is not (State.Dead or State.Respawn or State.Out) && !f.Untouchable && !hazardHit.Contains(f.Id) && shape.Overlaps(f.Hurtbox())) { hazardHit.Add(f.Id); Strike(f, h.Hit, HazardPos.X - HazardDir, -1, h.Kind); }
+                if (f.State is not (State.Dead or State.Respawn or State.Out) && !f.Untouchable && !hazardHit.Contains(f.Id) && f.Touched(shape, out _)) { hazardHit.Add(f.Id); Strike(f, h.Hit, HazardPos.X - HazardDir, -1, h.Kind); }
             return;
         }
         if (HazardWarning > 0)

@@ -261,3 +261,13 @@ Choices made without asking, all easy to change.
 - Mr. Pog's fur is thick soft locks that taper and lie over each other, in both looks; max named Incineroar's fur for the feel, nothing of that character is used. In the new look his suit is matte wool. Ajay's hair, also when it attacks, hardly shines any more.
 - The fête's new look: max wanted it in the Night Dockyard's style. Platforms and edges are where they were. The old look and the home screen are unchanged.
 - A setting that no longer exists is passed over when settings are loaded, so the others are kept.
+
+## M25: hitboxes that move, dodges, Luc's wrench and rockets, dust
+- max sent frames of another game to show what moving hitboxes are. Only the behaviour was taken from them. No timing or strength was copied, and no move of ours got a new one.
+- "All players follow their limbs and torso" was read as both things: attack areas ride on the limb or weapon, and the body that can be hit is a head, a body, two-part arms and two-part legs. While shielding or tumbling it is still one plain shape.
+- The fight rules do not use the models. scripts/bodies.ps1 measures every pose on the models and writes data/bodies; run it again after changing a model, a pose or a move's timing. A rules test fails if it was forgotten.
+- How far an attack reaches, and how thick it is, still comes from the fighter's file, and on one frame at least the area is just where that file puts it. Attacks in which the whole body spins, and attacks made by a prop (rockets, cars, the hoop), open outwards instead of following a limb. The area of a kick that winds up behind the fighter does not count behind.
+- Limbs now swing through while the move strikes, over its first five active frames at most, instead of arriving within two frames.
+- All of this changes who wins a little. No balancing was run, because max wants that only when he asks.
+- The new dodges cover the same distance in the same time and are safe for as long as everybody's. Only how they look and where they are fastest differs.
+- Luc's four wrench attacks replace other light attacks and keep their numbers.
