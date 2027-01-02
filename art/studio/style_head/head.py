@@ -74,15 +74,15 @@ def piece(S,outline,lift,sd,n=14,at=None):
     ex,ez=at or S["eye"]; o=np.asarray(outline,float); c=o.mean(0); m=len(o); G=np.concatenate([c+(o-c)*t for t in np.linspace(.02,1,n)]); x=ex+G[:,0]; z=ez+G[:,1]; y=front(x,z,S)+lift; P=np.stack([x*sd,y,z],-1); F=[(i*m+j,i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j) for i in range(n-1) for j in range(m)]; return P,F if sd<0 else [f[::-1] for f in F]
 def band(S,top,bot,lift,sd,at=None):
     ex,ez=at or S["eye"]; t,b=np.asarray(top,float),np.asarray(bot,float); k=len(t); n=6; G=np.concatenate([t+(b-t)*u for u in np.linspace(0,1,n)]); x=ex+G[:,0]; z=ez+G[:,1]; P=np.stack([x*sd,front(x,z,S)+lift,z],-1); F=[(i*k+j,i*k+j+1,(i+1)*k+j+1,(i+1)*k+j) for i in range(n-1) for j in range(k-1)]; return P,F if sd>0 else [f[::-1] for f in F]
-def eyes(S,w=.058,h=.046,iris=.040,tall=1.15,blink=0.,lash=.011,brow=(0.,0.)):
+def eyes(S,w=.058,h=.046,iris=.040,tall=1.15,blink=0.,lash=.011,brow=(0.,0.),browthick=1.,whole=False,lift=1.):
     """White, iris, pupil, glint, upper lash line and brow, each its own piece. w and h are half sizes of the opening."""
     out=[]; u=np.linspace(0,1,41); up=lambda u: h*(1-blink*1.75)*(np.sin(np.pi*u**.92)**.72)*(1-.10*(u-.5)); lo=lambda u: -h*.80*np.sin(np.pi*u)**.70; X=lambda u:(u-.5)*2*w; tilt=lambda u:.010*(u-.45)
     T=np.stack([X(u),up(u)+tilt(u)],1); B=np.stack([X(u),lo(u)+tilt(u)],1); T[:,1]=np.maximum(T[:,1],B[:,1]+1e-4); white=np.concatenate([T,B[::-1][1:-1]])
     def clip(r,rt,cx=0,cz=0):
         a=np.linspace(0,2*np.pi,64,endpoint=False); q=np.stack([cx+r*np.cos(a),cz+rt*np.sin(a)],1); t=np.interp(q[:,0],T[:,0],T[:,1]); b=np.interp(q[:,0],B[:,0],B[:,1]); q[:,1]=np.clip(q[:,1],b+.0008,np.maximum(t-.0008,b+.0009)); return q
     for sd in (1,-1):
-        if blink<.9: cx=-.004; out+= [("white",*piece(S,white,.0025,sd)),("iris",*piece(S,clip(iris,iris*tall,cx),.0045,sd)),("pupil",*piece(S,clip(iris*.55,iris*tall*.58,cx),.0060,sd)),("glint",*piece(S,clip(iris*.24,iris*.26,cx-sd*.0+.013*(1 if sd>0 else -1),iris*tall*.42),.0075,sd))]
-        th=lash*(.35+.9*u**.8)*np.clip(np.sin(np.pi*np.clip(u*1.0,0,.93))*2.2,0,1); tip=np.clip((u-.86)/.14,0,1); O=np.stack([X(u)*1.03+.010*tip,T[:,1]+th*.75+.006*tip],1); I=np.stack([X(u)*1.0+.010*tip,T[:,1]-th*.30+.006*tip],1); out.append(("lash",*band(S,O,I,.0105,sd)))
-        bu=np.linspace(0,1,30); bx=(bu-.5)*.150; bz=.110+.016*np.sin(np.pi*bu**1.25)-.010*bu+brow[0]-brow[1]*(.5-bu); bt=.0125*(1-.72*bu)*np.clip(bu*9+.45,0,1); out.append(("brow",*band(dict(S,plane=9.),np.stack([bx,bz+bt],1),np.stack([bx,bz-bt],1),.005,sd)))
+        if blink<.9 or whole: cx=-.004; out+= [("white",*piece(S,white,.0025*lift,sd)),("iris",*piece(S,clip(iris,iris*tall,cx),.0045*lift,sd)),("pupil",*piece(S,clip(iris*.55,iris*tall*.58,cx),.0060*lift,sd)),("glint",*piece(S,clip(iris*.24,iris*.26,cx-sd*.0+.013*(1 if sd>0 else -1),iris*tall*.42),.0075*lift,sd))]
+        th=lash*(.35+.9*u**.8)*np.clip(np.sin(np.pi*np.clip(u*1.0,0,.93))*2.2,0,1); tip=np.clip((u-.86)/.14,0,1); O=np.stack([X(u)*1.03+.010*tip,T[:,1]+th*.75+.006*tip],1); I=np.stack([X(u)*1.0+.010*tip,T[:,1]-th*.80+.006*tip],1); out.append(("lash",*band(S,O,I,.0105*lift,sd)))
+        bu=np.linspace(0,1,30); bx=(bu-.5)*.150; bz=.110+.016*np.sin(np.pi*bu**1.25)-.010*bu+brow[0]-brow[1]*(.5-bu); bt=.0125*browthick*(1-.72*bu)*np.clip(bu*9+.45,0,1); out.append(("brow",*band(dict(S,plane=9.),np.stack([bx,bz+bt],1),np.stack([bx,bz-bt],1),.005,sd)))
     return out
 def finish(S): a=cast(unit(V(1,-.10,-.10))[None],S)[0]; S["ear_x"]=a[0]-.004; return S

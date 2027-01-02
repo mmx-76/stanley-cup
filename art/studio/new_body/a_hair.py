@@ -1,0 +1,5 @@
+# the friend's hair, grown on our own head -> <who>_hair.npz (metres, head's own middle at 0, facing -y). a_hair.py <who> [view]
+from mh import *; import head as H,hair; from people import PEOPLE; from faces import LOOK
+clear(); who=args[0]; L=LOOK[who]; S=H.finish(H.prepare(**L["head"])); k=L["size"]; P,F,info=H.build(S,rings=90,seg=96); P=P*[k,-k,k]; F=[f[::-1] for f in F]; st=dict(PEOPLE[who]["hair"]); st.update(L.get("hair",{})); eye=S["eye"][1]*k+.012
+nb=info["bag"]; o=hair.sheets("hair",P,F,eye,st); me=o.data; me.calc_loop_triangles(); t=np.empty(len(me.loop_triangles)*3,int); me.loop_triangles.foreach_get("vertices",t); l=np.empty_like(t); me.loop_triangles.foreach_get("loops",l); u=np.empty(len(me.loops)*2); me.uv_layers.active.data.foreach_get("uv",u); v=np.empty(len(me.vertices)*3); me.vertices.foreach_get("co",v); c=np.empty(len(me.vertices)*4); me.color_attributes[0].data.foreach_get("color",c); n=np.array([list(x.vector) for x in me.corner_normals]); print("OUT hair",len(t)//3)
+np.savez(f"{who}_hair.npz",v=v.reshape(-1,3),t=t.reshape(-1,3),uv=(1-(1-u.reshape(-1,2)[l])*[1,.84]).reshape(-1,3,2),n=n[l].reshape(-1,3,3),c=c.reshape(-1,4)[:,:3])
