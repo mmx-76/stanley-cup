@@ -108,40 +108,40 @@
     },
 
     "special_neutral": {
-      "name": "Dazzle", "startup": 12, "active": 4, "recovery": 28,
+      "name": "Dazzle", "startup": 20, "active": 4, "recovery": 24,
       "hits": [ { "x": 0.374, "y": 1.749, "x2": 0.589, "y2": 3.354, "r": 0.535, "damage": 1.7, "effect": "stun", "effectFrames": 45 } ],
       "swooshes": [ { "x": 0.3, "y": 1.6, "r": 2.0, "fromAngle": 62, "toAngle": 108 } ]
     },
     "special_side": {
-      "name": "Stag charge", "startup": 14, "active": 1, "recovery": 28, "spawn": "stag"
+      "name": "Stag charge", "startup": 15, "active": 1, "recovery": 36, "spawn": "stag"
     },
     "special_up": {
-      "name": "Lasso swing", "startup": 6, "active": 14, "recovery": 14, "landLag": 14,
+      "name": "Lasso swing", "startup": 5, "active": 14, "recovery": 14, "landLag": 30,
       "helpless": true, "oncePerAir": true,
-      "motion": [ { "from": 1, "to": 6, "vx": 0, "vy": 0 }, { "from": 7, "to": 20, "vy": 13 } ],
+      "motion": [ { "from": 1, "to": 5, "vx": 0, "vy": 0 }, { "from": 6, "to": 19, "vy": 13 } ],
       "tether": { "range": 6.5, "pullSpeed": 24 },
       "hits": [ { "x": 0.321, "y": 1.856, "x2": 1.07, "y2": 2.819, "r": 0.428, "damage": 4.7, "angle": 80, "base": 18, "growth": 0.18 } ]
     },
     "special_down": {
-      "name": "Rope snare", "startup": 10, "active": 1, "recovery": 18, "spawn": "snare"
+      "name": "Rope snare", "startup": 19, "active": 1, "recovery": 19, "spawn": "snare"
     },
 
     "grab": {
       "name": "Rope hook", "startup": 5, "active": 2, "recovery": 29,
       "hits": [ { "x": 0.4, "y": 1.1, "x2": 1.35, "y2": 1.1, "r": 0.32, "effect": "grab" } ]
     },
-    "pummel": { "name": "Hilt tap", "startup": 5, "active": 1, "recovery": 9, "hits": [ { "damage": 1.2 } ] },
-    "throw_forward": { "name": "Rope sling", "startup": 7, "active": 2, "recovery": 18, "holdX": 1.2, "holdY": 0.5, "hits": [ { "damage": 5.9, "angle": 42, "base": 19, "growth": 0.20 } ] },
-    "throw_back": { "name": "Rope swing round", "startup": 7, "active": 2, "recovery": 20, "holdX": -1.2, "holdY": 0.6, "hits": [ { "damage": 5.9, "angle": 138, "base": 18, "growth": 0.27 } ] },
-    "throw_up": { "name": "Rope hoist", "startup": 7, "active": 2, "recovery": 18, "holdX": 0.2, "holdY": 1.9, "hits": [ { "damage": 5.9, "angle": 88, "base": 20, "growth": 0.20 } ] },
-    "throw_down": { "name": "Hog-tie slam", "startup": 7, "active": 2, "recovery": 18, "holdX": 0.7, "holdY": 0.1, "hits": [ { "damage": 5.9, "angle": 72, "base": 17, "growth": 0.12 } ] },
+    "pummel": { "name": "Hilt tap", "startup": 2, "active": 2, "recovery": 12, "hits": [ { "damage": 1.2 } ] },
+    "throw_forward": { "name": "Rope sling", "startup": 10, "active": 2, "recovery": 20, "holdX": 1.2, "holdY": 0.5, "hits": [ { "damage": 5.9, "angle": 42, "base": 19, "growth": 0.20 } ] },
+    "throw_back": { "name": "Rope swing round", "startup": 23, "active": 2, "recovery": 22, "holdX": -1.2, "holdY": 0.6, "hits": [ { "damage": 5.9, "angle": 138, "base": 18, "growth": 0.27 } ] },
+    "throw_up": { "name": "Rope hoist", "startup": 26, "active": 2, "recovery": 17, "holdX": 0.2, "holdY": 1.9, "hits": [ { "damage": 5.9, "angle": 88, "base": 20, "growth": 0.20 } ] },
+    "throw_down": { "name": "Hog-tie slam", "startup": 25, "active": 2, "recovery": 13, "holdX": 0.7, "holdY": 0.1, "hits": [ { "damage": 5.9, "angle": 72, "base": 17, "growth": 0.12 } ] },
     "ledge_attack": {
-      "name": "Ledge slash", "startup": 18, "active": 5, "recovery": 22, "invincible": 22,
+      "name": "Ledge slash", "startup": 20, "active": 3, "recovery": 32, "invincible": 23,
       "hits": [ { "x": 0.336, "y": 0.552, "x2": 1.904, "y2": 0.552, "r": 0.448, "damage": 6.1, "angle": 42, "base": 18, "growth": 0.14 } ],
       "swooshes": [ { "x": 0.1, "y": 0.6, "r": 1.7, "fromAngle": 60, "toAngle": -20 } ]
     },
     "getup_attack": {
-      "name": "Floor spin", "startup": 12, "active": 6, "recovery": 18, "invincible": 14,
+      "name": "Floor spin", "startup": 15, "active": 7, "recovery": 23, "invincible": 22,
       "hits": [ { "x": -1.232, "y": 0.216, "x2": 1.232, "y2": 0.216, "r": 0.392, "damage": 4.6, "angle": 40, "base": 18, "growth": 0.10, "away": true } ],
       "swooshes": [ { "x": 0.0, "y": 0.35, "r": 1.4, "fromAngle": 180, "toAngle": -100 } ]
     }

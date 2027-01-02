@@ -1,12 +1,12 @@
 using StanleyCup.Core;
 
-/// No light attack may link into itself for ever. The attacker repeats it the moment they can; the rival jumps away the moment they can.
+/// No attack on the ground may link into itself for ever. The attacker repeats it the moment they can; the rival jumps away the moment they can.
 static class Links
 {
     public static void Run(GameData data, Action<bool, string> check)
     {
         int worst = 0; string who = "";
-        foreach (var (id, def) in data.Fighters) foreach (string slot in new[] { "jab1", "tilt_side", "tilt_up", "tilt_down", "smash_side", "smash_up", "smash_down" })
+        foreach (var (id, def) in data.Fighters) foreach (string slot in new[] { "jab1", "tilt_side", "tilt_up", "tilt_down", "smash_side", "smash_up", "smash_down", "special_neutral", "special_side", "special_down" })
             for (int start = 0; start <= 150; start += 15)
             {
                 var w = new World(data.Rules, data.Feels["balanced"], data.Stages["practice_yard"], def, data.Fighters["cal"]); var (a, b) = (w.Fighters[0], w.Fighters[1]); a.Place(new(0, 0), 1); b.Place(new(0.8f, 0), -1); b.Damage = start; int hits = 0; float was = b.Damage; bool free = false;

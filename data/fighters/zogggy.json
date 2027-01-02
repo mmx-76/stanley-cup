@@ -155,43 +155,43 @@
     },
     "pummel": {
       "name": "Forehead Can",
-      "startup": 4,
+      "startup": 2,
       "active": 2,
-      "recovery": 8,
+      "recovery": 12,
       "hits": [{"damage": 1.2}]
     },
     "throw_forward": {
       "name": "Fired Off",
-      "startup": 7,
+      "startup": 14,
       "active": 1,
-      "recovery": 18,
+      "recovery": 24,
       "holdX": 1.34,
       "holdY": 0.5,
       "hits": [{"damage": 8.5, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Over the Shoulder",
-      "startup": 7,
+      "startup": 19,
       "active": 1,
-      "recovery": 20,
+      "recovery": 23,
       "holdX": -1.34,
       "holdY": 0.6,
       "hits": [{"damage": 8.5, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Cork Pop",
-      "startup": 7,
+      "startup": 12,
       "active": 1,
-      "recovery": 20,
+      "recovery": 30,
       "holdX": 0.2,
       "holdY": 1.42,
       "hits": [{"damage": 9.7, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Drinks On You",
-      "startup": 7,
+      "startup": 24,
       "active": 1,
-      "recovery": 20,
+      "recovery": 18,
       "holdX": 0.94,
       "holdY": 0.05,
       "hits": [{"damage": 7.3, "angle": 70, "base": 19.0, "growth": 0.112}]
@@ -205,45 +205,45 @@
     },
     "special_side": {
       "name": "Spit Take",
-      "startup": 15,
+      "startup": 18,
       "active": 26,
-      "recovery": 21,
+      "recovery": 26,
       "hits": [{"from": 0, "to": 4, "x": 0.642, "y": 1.142, "x2": 3.189, "y2": 1.142, "r": 0.449, "damage": 1, "angle": 60, "base": 5, "growth": 0, "group": 0}, {"from": 5, "to": 9, "x": 0.642, "y": 1.142, "x2": 3.189, "y2": 1.142, "r": 0.449, "damage": 1, "angle": 60, "base": 5, "growth": 0, "group": 1}, {"from": 10, "to": 15, "x": 0.642, "y": 1.142, "x2": 3.189, "y2": 1.142, "r": 0.449, "damage": 1, "angle": 60, "base": 5, "growth": 0, "group": 2}, {"from": 16, "to": 20, "x": 0.642, "y": 1.142, "x2": 3.189, "y2": 1.142, "r": 0.449, "damage": 1, "angle": 60, "base": 5, "growth": 0, "group": 3}, {"from": 21, "to": 25, "x": 0.642, "y": 1.142, "x2": 3.189, "y2": 1.142, "r": 0.449, "damage": 3.7, "angle": 25, "base": 19.0, "growth": 0.12, "group": 4}]
     },
     "special_up": {
       "name": "Recoil Climb",
-      "startup": 12,
+      "startup": 7,
       "active": 22,
       "recovery": 18,
-      "landLag": 14,
+      "landLag": 30,
       "helpless": true,
       "oncePerAir": true,
-      "motion": [{"from": 1, "to": 12, "vx": 0, "vy": 0}],
-      "aim": {"from": 13, "to": 34, "speed": 10.6, "tilt": 30},
+      "motion": [{"from": 1, "to": 7, "vx": 0, "vy": 0}],
+      "aim": {"from": 8, "to": 29, "speed": 10.6, "tilt": 30},
       "hits": [{"from": 0, "to": 6, "x": 0.0, "y": 0.371, "x2": 0.107, "y2": -0.645, "r": 0.535, "damage": 1.8, "angle": 80, "base": 9, "growth": 0, "group": 0}, {"from": 7, "to": 14, "x": 0.0, "y": 0.371, "x2": 0.107, "y2": -0.645, "r": 0.535, "damage": 1.8, "angle": 80, "base": 9, "growth": 0, "group": 1}, {"from": 15, "to": 21, "x": 0.0, "y": 0.371, "x2": 0.107, "y2": -0.645, "r": 0.535, "damage": 3.6, "angle": 80, "base": 18.0, "growth": 0.22, "group": 2}]
     },
     "special_down": {
       "name": "Shaken Can",
-      "startup": 18,
+      "startup": 15,
       "active": 1,
-      "recovery": 19,
+      "recovery": 33,
       "spawn": "beer_can"
     },
     "ledge_attack": {
       "name": "Lying Shot",
-      "startup": 19,
-      "active": 4,
-      "recovery": 21,
-      "invincible": 23,
+      "startup": 21,
+      "active": 3,
+      "recovery": 31,
+      "invincible": 24,
       "hits": [{"x": 0.336, "y": 0.575, "x2": 1.232, "y2": 0.575, "r": 0.47, "damage": 8, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.5, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
       "name": "Kicked Cans",
-      "startup": 19,
-      "active": 8,
+      "startup": 15,
+      "active": 7,
       "recovery": 23,
-      "invincible": 21,
+      "invincible": 22,
       "hits": [{"x": -1.176, "y": 0.295, "x2": 1.176, "y2": 0.295, "r": 0.403, "damage": 7, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.4, "fromAngle": 180, "toAngle": -100}]
     }

@@ -269,37 +269,37 @@
       "recovery": 29,
       "hits": [{"x": 0.4, "y": 0.8, "x2": 0.68, "y2": 0.8, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Shake Toy", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 0.8}]},
+    "pummel": {"name": "Shake Toy", "startup": 2, "active": 2, "recovery": 8, "hits": [{"damage": 0.8}]},
     "throw_forward": {
       "name": "Fling",
-      "startup": 7,
+      "startup": 10,
       "active": 1,
-      "recovery": 18,
+      "recovery": 22,
       "holdX": 1.3,
       "holdY": 0.5,
       "hits": [{"damage": 4.3, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Leash Swing",
-      "startup": 7,
+      "startup": 9,
       "active": 1,
-      "recovery": 20,
+      "recovery": 32,
       "holdX": -1.3,
       "holdY": 0.6,
       "hits": [{"damage": 5, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Frisbee Toss",
-      "startup": 7,
+      "startup": 6,
       "active": 1,
-      "recovery": 20,
+      "recovery": 32,
       "holdX": 0.2,
       "holdY": 1.52,
       "hits": [{"damage": 4.3, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Bury the Bone",
-      "startup": 7,
+      "startup": 29,
       "active": 1,
       "recovery": 20,
       "holdX": 0.9,
@@ -308,51 +308,51 @@
     },
     "special_neutral": {
       "name": "Bark",
-      "startup": 9,
+      "startup": 10,
       "active": 6,
-      "recovery": 17,
+      "recovery": 20,
       "hits": [
         {"x": 0.642, "y": 1.228, "x2": 1.712, "y2": 1.142, "r": 0.428, "damage": 2.8, "angle": 20, "base": 20, "growth": 0.04},
         {"x": 1.712, "y": 1.057, "x2": 2.247, "y2": 0.971, "r": 0.535, "damage": 2.8, "angle": 20, "base": 20, "growth": 0.04}
       ]
     },
-    "special_side": {"name": "Fetch!", "startup": 14, "active": 1, "recovery": 19, "spawn": "tennis_ball"},
+    "special_side": {"name": "Fetch!", "startup": 16, "active": 1, "recovery": 32, "spawn": "tennis_ball"},
     "special_up": {
       "name": "Flag of Ethiopia",
-      "startup": 9,
+      "startup": 19,
       "active": 16,
       "recovery": 14,
-      "landLag": 14,
+      "landLag": 20,
       "helpless": true,
       "glide": 0.55,
       "oncePerAir": true,
-      "motion": [{"from": 1, "to": 9, "vx": 0, "vy": 0}],
-      "aim": {"from": 10, "to": 25, "speed": 12.9, "tilt": 55},
+      "motion": [{"from": 2, "to": 19, "vx": 0, "vy": 0}],
+      "aim": {"from": 20, "to": 35, "speed": 12.9, "tilt": 55},
       "hits": [{"x": 0, "y": 0.8, "x2": 0.268, "y2": 1.709, "r": 0.535, "damage": 6.9, "angle": 75, "base": 18.0, "growth": 0.22}]
     },
     "special_down": {
       "name": "Pounce",
-      "startup": 13,
+      "startup": 8,
       "active": 16,
-      "recovery": 19,
-      "motion": [{"from": 14, "to": 29, "vx": 11}, {"from": 14, "to": 17, "vy": 6}],
+      "recovery": 33,
+      "motion": [{"from": 9, "to": 24, "vx": 11}, {"from": 9, "to": 12, "vy": 6}],
       "hits": [{"x": 0.214, "y": 0.586, "x2": 0.642, "y2": 0.372, "r": 0.449, "damage": 9.8, "angle": 60, "base": 18.0, "growth": 0.26}]
     },
     "ledge_attack": {
       "name": "Scramble Bite",
-      "startup": 16,
-      "active": 4,
-      "recovery": 18,
-      "invincible": 20,
+      "startup": 18,
+      "active": 3,
+      "recovery": 34,
+      "invincible": 21,
       "hits": [{"x": 0.336, "y": 0.576, "x2": 1.12, "y2": 0.576, "r": 0.47, "damage": 8.5, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.4, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
       "name": "Belly Rub",
-      "startup": 16,
-      "active": 8,
-      "recovery": 20,
-      "invincible": 18,
+      "startup": 15,
+      "active": 7,
+      "recovery": 23,
+      "invincible": 22,
       "hits": [{"x": -1.064, "y": 0.296, "x2": 1.064, "y2": 0.296, "r": 0.403, "damage": 7.4, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.3, "fromAngle": 180, "toAngle": -100}]
     }

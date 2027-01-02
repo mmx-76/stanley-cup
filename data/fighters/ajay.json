@@ -275,50 +275,50 @@
       "recovery": 27,
       "hits": [{"x": 0.4, "y": 0.9, "x2": 0.68, "y2": 0.9, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Eat Up", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 1}]},
+    "pummel": {"name": "Eat Up", "startup": 2, "active": 2, "recovery": 12, "hits": [{"damage": 1}]},
     "throw_forward": {
       "name": "Next, Please",
-      "startup": 7,
+      "startup": 12,
       "active": 1,
-      "recovery": 18,
+      "recovery": 14,
       "holdX": 1.34,
       "holdY": 0.6,
       "hits": [{"damage": 6.8, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Over the Shoulder",
-      "startup": 7,
+      "startup": 29,
       "active": 1,
-      "recovery": 20,
+      "recovery": 15,
       "holdX": -1.34,
       "holdY": 0.72,
       "hits": [{"damage": 6.8, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Extra Volume",
-      "startup": 7,
+      "startup": 17,
       "active": 1,
-      "recovery": 20,
+      "recovery": 21,
       "holdX": 0.2,
       "holdY": 1.704,
       "hits": [{"damage": 7.8, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Rinse and Repeat",
-      "startup": 7,
+      "startup": 17,
       "active": 1,
-      "recovery": 20,
+      "recovery": 21,
       "holdX": 0.94,
       "holdY": 0.06,
       "hits": [{"damage": 5.8, "angle": 70, "base": 19.0, "growth": 0.112}]
     },
-    "special_neutral": {"name": "Curl Cream", "startup": 16, "active": 1, "recovery": 21, "spawn": "curl_cream"},
+    "special_neutral": {"name": "Curl Cream", "startup": 16, "active": 1, "recovery": 32, "spawn": "curl_cream"},
     "special_side": {
       "name": "Fresh Batch",
-      "startup": 17,
+      "startup": 12,
       "active": 26,
-      "recovery": 18,
-      "motion": [{"from": 18, "to": 37, "vx": 8.6}],
+      "recovery": 24,
+      "motion": [{"from": 13, "to": 32, "vx": 8.6}],
       "hits": [
         {"from": 0, "to": 19, "x": 0.7, "y": 0.6, "x2": 1.2, "y2": 0.6, "r": 0.5, "damage": 6, "angle": 55, "base": 18.0, "growth": 0.28, "group": 0},
         {"from": 20, "to": 25, "x": 0.9, "y": 0.75, "x2": 2.2, "y2": 1.15, "r": 0.5, "damage": 5.2, "angle": 45, "base": 18.0, "growth": 0.26, "group": 1}
@@ -326,14 +326,14 @@
     },
     "special_up": {
       "name": "Hairlicopter",
-      "startup": 12,
+      "startup": 2,
       "active": 22,
       "recovery": 21,
-      "landLag": 14,
+      "landLag": 30,
       "helpless": true,
       "oncePerAir": true,
-      "motion": [{"from": 1, "to": 12, "vx": 0, "vy": 0}],
-      "aim": {"from": 13, "to": 34, "speed": 10.6, "tilt": 30},
+      "motion": [{"from": 1, "to": 2, "vx": 0, "vy": 0}],
+      "aim": {"from": 3, "to": 24, "speed": 10.6, "tilt": 30},
       "hits": [
         {"from": 0, "to": 6, "x": 0, "y": 0.9, "x2": 0.268, "y2": 1.917, "r": 0.535, "damage": 1.5, "angle": 85, "base": 9, "growth": 0, "group": 0},
         {"from": 7, "to": 14, "x": 0, "y": 0.9, "x2": 0.268, "y2": 1.917, "r": 0.535, "damage": 1.5, "angle": 85, "base": 9, "growth": 0, "group": 1},
@@ -353,22 +353,22 @@
         }
       ]
     },
-    "special_down": {"name": "Shampoo Bottle", "startup": 18, "active": 1, "recovery": 22, "spawn": "shampoo"},
+    "special_down": {"name": "Shampoo Bottle", "startup": 19, "active": 1, "recovery": 19, "spawn": "shampoo"},
     "ledge_attack": {
       "name": "Trim",
-      "startup": 19,
-      "active": 4,
-      "recovery": 21,
-      "invincible": 23,
+      "startup": 23,
+      "active": 3,
+      "recovery": 29,
+      "invincible": 26,
       "hits": [{"x": 0.336, "y": 0.698, "x2": 1.232, "y2": 0.698, "r": 0.47, "damage": 6.4, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.72, "r": 1.5, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
       "name": "Bad Hair Day",
-      "startup": 19,
-      "active": 8,
+      "startup": 15,
+      "active": 7,
       "recovery": 23,
-      "invincible": 21,
+      "invincible": 22,
       "hits": [{"x": -1.176, "y": 0.362, "x2": 1.176, "y2": 0.362, "r": 0.403, "damage": 5.6, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.42, "r": 1.4, "fromAngle": 180, "toAngle": -100}]
     }

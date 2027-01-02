@@ -298,8 +298,8 @@ Head("Old saves, Dazzle's reach and the glide");
     string dir = Path.Combine(Path.GetTempPath(), "stanley_save_test_" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir); string file = Path.Combine(dir, "one.json");
     File.WriteAllText(file, "{\"fighters\":{\"gantry\":4},\"moves\":{\"gantry/jab1\":{\"kos\":2}}}"); var old = SafeFile.Load<PlayerStats>(file, out _); File.Delete(file); Directory.Delete(dir);
     Check(old.MostPlayed == "bonk" && old.BestMove == "bonk/jab1", "a save that names Gantry now means Bonk");
-    var w = New(); var a = w.Fighters[0]; var d = w.Fighters[1]; a.Place(new(0, 0), 1); d.Place(new(1.9f, 0), -1); a.StartMove(tom.Moves["special_neutral"]); Wait(w, 20); Check(d.State != State.Stunned, "Dazzle no longer reaches out in front");
-    w = New(); a = w.Fighters[0]; d = w.Fighters[1]; a.Place(new(0, 0), 1); d.Place(new(0.4f, 3.4f), -1); a.StartMove(tom.Moves["special_neutral"]); Wait(w, 16); Check(d.State == State.Stunned, "Dazzle catches somebody above");
+    var w = New(); var a = w.Fighters[0]; var d = w.Fighters[1]; a.Place(new(0, 0), 1); d.Place(new(1.9f, 0), -1); a.StartMove(tom.Moves["special_neutral"]); Wait(w, a.Move!.Startup + 8); Check(d.State != State.Stunned, "Dazzle no longer reaches out in front");
+    w = New(); a = w.Fighters[0]; d = w.Fighters[1]; a.Place(new(0, 0), 1); a.StartMove(tom.Moves["special_neutral"]); Wait(w, a.Move!.Startup - 12); d.Place(new(0.4f, 3.4f), -1); Wait(w, 16); Check(d.State == State.Stunned, "Dazzle catches somebody above");
 }
 
 Head("Letting go of Foxy's flag");
@@ -332,7 +332,7 @@ Head("Traps, stuns, stale moves and floor recovery");
     // Dazzle can't be chained into itself
     a.Place(new(d.Pos.X - 1.2f, 0), 1); a.StartMove(tom.Moves["special_neutral"]); Wait(w, 25);
     Check(d.State != State.Stunned, "a fighter who just recovered from a trip can't be stunned at once");
-    Wait(w, 150); a.StartMove(tom.Moves["special_neutral"]); Wait(w, 20); Check(d.State == State.Stunned, "Dazzle stuns once the immunity ends");
+    Wait(w, 150); a.StartMove(tom.Moves["special_neutral"]); Wait(w, a.Move!.Startup + 8); Check(d.State == State.Stunned, "Dazzle stuns once the immunity ends");
     int free = 0, stunLeft = 0; for (int t = 0; t < 100; t++) { Step(w); if (a.Move != null) free++; if (d.State == State.Stunned) stunLeft++; }
     Console.WriteLine($"  after Dazzle lands, Tom acts {stunLeft - free} frames before the rival does");
     Check(stunLeft - free is > 8 and < 35, "Dazzle advantage");

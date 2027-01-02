@@ -162,68 +162,68 @@
       "recovery": 28,
       "hits": [{"x": 0.4, "y": 1.15, "x2": 0.88, "y2": 1.15, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Squeeze", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 0.9}]},
+    "pummel": {"name": "Squeeze", "startup": 2, "active": 2, "recovery": 14, "hits": [{"damage": 0.9}]},
     "throw_forward": {
       "name": "Belly Launch",
-      "startup": 7,
+      "startup": 14,
       "active": 1,
-      "recovery": 18,
+      "recovery": 30,
       "holdX": 1.38,
       "holdY": 0.5,
       "hits": [{"damage": 6.8, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Bar Slide",
-      "startup": 7,
+      "startup": 14,
       "active": 1,
-      "recovery": 20,
+      "recovery": 24,
       "holdX": -1.38,
       "holdY": 0.6,
       "hits": [{"damage": 7.7, "angle": 140, "base": 18.0, "growth": 0.313}]
     },
     "throw_up": {
       "name": "Beer Fountain",
-      "startup": 7,
+      "startup": 13,
       "active": 1,
-      "recovery": 20,
+      "recovery": 29,
       "holdX": 0.2,
       "holdY": 2.18,
       "hits": [{"damage": 6, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Sat On",
-      "startup": 7,
+      "startup": 18,
       "active": 1,
-      "recovery": 20,
+      "recovery": 32,
       "holdX": 0.97,
       "holdY": 0.05,
       "hits": [{"damage": 5.1, "angle": 70, "base": 19.0, "growth": 0.112}]
     },
     "special_neutral": {
       "name": "Belly Bounce",
-      "startup": 12,
+      "startup": 19,
       "active": 14,
-      "recovery": 24,
+      "recovery": 29,
       "hits": [{"x": 0.321, "y": 1.097, "x2": 0.802, "y2": 1.097, "r": 0.642, "damage": 9.6, "angle": 45, "base": 20.0, "growth": 0.26}]
     },
     "special_side": {
       "name": "Rally Run",
-      "startup": 18,
+      "startup": 17,
       "active": 26,
-      "recovery": 26,
-      "motion": [{"from": 19, "to": 44, "vx": 11.5}],
+      "recovery": 18,
+      "motion": [{"from": 18, "to": 43, "vx": 11.5}],
       "hits": [{"x": 0.05, "y": 0.62, "x2": 0.72, "y2": 0.62, "r": 0.6, "damage": 7.9, "angle": 55, "base": 18.0, "growth": 0.27}]
     },
     "special_up": {
       "name": "Fizz Lift",
-      "startup": 10,
+      "startup": 3,
       "active": 18,
       "recovery": 22,
-      "landLag": 14,
+      "landLag": 38,
       "helpless": true,
       "oncePerAir": true,
-      "motion": [{"from": 1, "to": 10, "vx": 0, "vy": 0}],
-      "aim": {"from": 11, "to": 28, "speed": 10.7, "tilt": 30},
+      "motion": [{"from": 1, "to": 3, "vx": 0, "vy": 0}],
+      "aim": {"from": 4, "to": 21, "speed": 10.7, "tilt": 30},
       "hits": [
         {"from": 0, "to": 5, "x": 0, "y": 1.15, "x2": 0.268, "y2": 2.434, "r": 0.535, "damage": 1.8, "angle": 85, "base": 9, "growth": 0, "group": 0},
         {"from": 6, "to": 11, "x": 0, "y": 1.15, "x2": 0.268, "y2": 2.434, "r": 0.535, "damage": 1.8, "angle": 85, "base": 9, "growth": 0, "group": 1},
@@ -247,7 +247,7 @@
       "name": "Belly-flop shockwave",
       "startup": 0,
       "active": 4,
-      "recovery": 28,
+      "recovery": 35,
       "hits": [
         {"x": 0.214, "y": 0.241, "x2": 1.926, "y2": 0.241, "r": 0.428, "damage": 7.6, "angle": 65, "base": 18.0, "growth": 0.38, "away": true},
         {"x": -0.214, "y": 0.241, "x2": -1.926, "y2": 0.241, "r": 0.428, "damage": 7.6, "angle": 65, "base": 18.0, "growth": 0.38, "away": true}
@@ -256,28 +256,28 @@
     },
     "special_down": {
       "name": "Belly-flop Dive",
-      "startup": 20,
+      "startup": 18,
       "active": 20,
-      "recovery": 33,
-      "motion": [{"from": 4, "to": 12, "vy": 9, "vx": 2.5}, {"from": 21, "to": 40, "vy": -19}],
+      "recovery": 39,
+      "motion": [{"from": 4, "to": 11, "vy": 10.1, "vx": 2.81}, {"from": 19, "to": 38, "vy": -19}],
       "onLand": "special_down_land",
       "hits": [{"x": 0, "y": 0.133, "x2": 0.321, "y2": 0.455, "r": 0.642, "damage": 5, "angle": 290, "base": 10, "growth": 0.2}]
     },
     "ledge_attack": {
       "name": "Belly Haul",
-      "startup": 19,
-      "active": 4,
-      "recovery": 22,
-      "invincible": 23,
+      "startup": 25,
+      "active": 3,
+      "recovery": 27,
+      "invincible": 28,
       "hits": [{"x": 0.336, "y": 0.534, "x2": 1.568, "y2": 0.534, "r": 0.47, "damage": 9.2, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.8, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
       "name": "Turtle Spin",
-      "startup": 19,
-      "active": 8,
-      "recovery": 24,
-      "invincible": 21,
+      "startup": 17,
+      "active": 7,
+      "recovery": 21,
+      "invincible": 24,
       "hits": [{"x": -1.512, "y": 0.254, "x2": 1.512, "y2": 0.254, "r": 0.403, "damage": 8.1, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.7, "fromAngle": 180, "toAngle": -100}]
     }

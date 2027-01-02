@@ -281,3 +281,12 @@ Choices made without asking, all easy to change.
 - Shield stun uses Smash's way of working: 2 + 0.8 x damage, with 0.725 of that share for smashes and 0.33 for aerials.
 - Damage, knockback and reach were not touched and no balancing was run. A rules test makes sure no light attack or smash links into itself more than 6 times; the longest is 3.
 - max: "2:33 is the loop point for the track". Read as: play from the start to 2:33, then go back to the start. The track itself belongs to somebody else, so it only ever goes in max's own music folder, never into the repository or the packaged game.
+
+## M27: specials, throws, ledge and getting-up attacks
+- Carried on from "i'd rather have timings closer to smash's". Every special follows one Smash special that does a similar job, not always from the same Smash fighter as the friend's other moves (table in PLAYTEST-M27.md). Specials and throws: ultimateframedata.com; ledge and getting-up attacks: ssbwiki.com, both read on 2027-01-02.
+- Kept: what a special does, how long it can hit, travel, strength and projectiles. Changed: wind-up, end lag and landing lag. End lag moved by at most 14 frames.
+- Left alone: Bonk's Home Run (its timing bar was set with max) and Zogggy's Long Shot (keeps its M11 numbers).
+- Throws let go after at most 30 frames (Charizard's and Incineroar's longest take nearly 60).
+- SmashWiki gives a free frame of 56 for every ledge attack read (six fighters) and 46 for every getting-up attack; ours all use those. When the hit comes was read for those six and chosen by weight for the rest.
+- The test for attacks that link into themselves now covers ground specials too; the longest is 5 (Zogggy's Spit Take from 0%).
+- Speed tests run in a window nobody sees, and Windows 11 gives such a window a coarse timer: 32 to 44 of 600 frames came late on each stage. With the exact timer, which a visible window gets, 1 or 2 did. The speed test now asks for the exact one.

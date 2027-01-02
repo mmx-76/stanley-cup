@@ -192,46 +192,46 @@
       "recovery": 27,
       "hits": [{"x": 0.4, "y": 0.97, "x2": 1.08, "y2": 0.97, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Pole Prod", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 1.1}]},
+    "pummel": {"name": "Pole Prod", "startup": 2, "active": 2, "recovery": 12, "hits": [{"damage": 1.1}]},
     "throw_forward": {
       "name": "Kicker Flick",
-      "startup": 7,
+      "startup": 17,
       "active": 1,
-      "recovery": 18,
+      "recovery": 16,
       "holdX": 1.31,
       "holdY": 0.5,
       "hits": [{"damage": 7.7, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Switch Turn",
-      "startup": 7,
+      "startup": 18,
       "active": 1,
-      "recovery": 20,
+      "recovery": 25,
       "holdX": -1.31,
       "holdY": 0.6,
       "hits": [{"damage": 8.7, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Big Air",
-      "startup": 7,
+      "startup": 12,
       "active": 1,
-      "recovery": 20,
+      "recovery": 31,
       "holdX": 0.2,
       "holdY": 1.85,
       "hits": [{"damage": 7.7, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Yard Sale",
-      "startup": 7,
+      "startup": 19,
       "active": 1,
-      "recovery": 20,
+      "recovery": 26,
       "holdX": 0.91,
       "holdY": 0.05,
       "hits": [{"damage": 6.6, "angle": 70, "base": 19.0, "growth": 0.112}]
     },
     "special_neutral": {
       "name": "Hockey Stop",
-      "startup": 14,
+      "startup": 18,
       "active": 12,
       "recovery": 20,
       "hits": [
@@ -241,30 +241,30 @@
     },
     "special_side": {
       "name": "Downhill Tuck",
-      "startup": 18,
+      "startup": 12,
       "active": 30,
-      "recovery": 22,
-      "motion": [{"from": 19, "to": 48, "vx": 12}],
+      "recovery": 20,
+      "motion": [{"from": 13, "to": 42, "vx": 12}],
       "hits": [{"x": 0.107, "y": 0.659, "x2": 0.589, "y2": 0.873, "r": 0.535, "damage": 7.5, "angle": 45, "base": 18.0, "growth": 0.27}],
-      "jumpFrom": 23
+      "jumpFrom": 17
     },
     "special_up": {
       "name": "Snow Kicker",
-      "startup": 11,
+      "startup": 4,
       "active": 16,
       "recovery": 19,
-      "landLag": 14,
+      "landLag": 24,
       "helpless": true,
       "oncePerAir": true,
-      "motion": [{"from": 1, "to": 11, "vx": 0, "vy": 0}],
-      "aim": {"from": 12, "to": 27, "speed": 12.5, "tilt": 42},
+      "motion": [{"from": 1, "to": 4, "vx": 0, "vy": 0}],
+      "aim": {"from": 5, "to": 20, "speed": 12.5, "tilt": 42},
       "hits": [{"x": 0, "y": 0.97, "x2": 0.268, "y2": 2.072, "r": 0.535, "damage": 7.1, "angle": 75, "base": 18.0, "growth": 0.22}]
     },
     "special_down": {
       "name": "Pole Spin",
-      "startup": 13,
+      "startup": 6,
       "active": 20,
-      "recovery": 22,
+      "recovery": 36,
       "hits": [
         {
           "from": 0,
@@ -330,19 +330,19 @@
     },
     "ledge_attack": {
       "name": "Drop In",
-      "startup": 18,
-      "active": 4,
-      "recovery": 21,
-      "invincible": 22,
+      "startup": 22,
+      "active": 3,
+      "recovery": 30,
+      "invincible": 25,
       "hits": [{"x": 0.336, "y": 0.555, "x2": 1.568, "y2": 0.555, "r": 0.47, "damage": 7.5, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.8, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
       "name": "Snow Angel",
-      "startup": 18,
-      "active": 8,
+      "startup": 15,
+      "active": 7,
       "recovery": 23,
-      "invincible": 20,
+      "invincible": 22,
       "hits": [{"x": -1.512, "y": 0.275, "x2": 1.512, "y2": 0.275, "r": 0.403, "damage": 6.6, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.7, "fromAngle": 180, "toAngle": -100}]
     }

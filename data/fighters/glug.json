@@ -203,62 +203,62 @@
       "recovery": 35,
       "hits": [{"x": 0.4, "y": 0.8, "x2": 0.68, "y2": 0.8, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Stir", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 1.1}]},
+    "pummel": {"name": "Stir", "startup": 2, "active": 2, "recovery": 12, "hits": [{"damage": 1.1}]},
     "throw_forward": {
       "name": "Pour",
-      "startup": 7,
+      "startup": 12,
       "active": 1,
-      "recovery": 18,
+      "recovery": 20,
       "holdX": 1.35,
       "holdY": 0.5,
       "hits": [{"damage": 7.7, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Slop",
-      "startup": 7,
+      "startup": 24,
       "active": 1,
-      "recovery": 20,
+      "recovery": 32,
       "holdX": -1.35,
       "holdY": 0.6,
       "hits": [{"damage": 7.7, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Shake Well",
-      "startup": 7,
+      "startup": 17,
       "active": 1,
-      "recovery": 20,
+      "recovery": 19,
       "holdX": 0.2,
       "holdY": 1.52,
       "hits": [{"damage": 8.8, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Undercoat",
-      "startup": 7,
+      "startup": 29,
       "active": 1,
-      "recovery": 20,
+      "recovery": 30,
       "holdX": 0.95,
       "holdY": 0.05,
       "hits": [{"damage": 6.6, "angle": 75, "base": 19.0, "growth": 0.112}]
     },
-    "special_neutral": {"name": "Paintball Blaster", "startup": 13, "active": 1, "recovery": 20, "spawn": "paintball"},
+    "special_neutral": {"name": "Paintball Blaster", "startup": 10, "active": 1, "recovery": 25, "spawn": "paintball"},
     "special_side": {
       "name": "Roller Coaster",
-      "startup": 16,
+      "startup": 17,
       "active": 24,
-      "recovery": 26,
-      "motion": [{"from": 17, "to": 40, "vx": 12}],
+      "recovery": 20,
+      "motion": [{"from": 18, "to": 41, "vx": 12}],
       "hits": [{"x": 0.107, "y": 0.543, "x2": 0.589, "y2": 0.714, "r": 0.535, "damage": 7, "angle": 50, "base": 18.0, "growth": 0.27}]
     },
     "special_up": {
       "name": "Pressure Can",
-      "startup": 10,
+      "startup": 3,
       "active": 20,
       "recovery": 24,
-      "landLag": 14,
+      "landLag": 30,
       "helpless": true,
       "oncePerAir": true,
-      "motion": [{"from": 1, "to": 10, "vx": 0, "vy": 0}],
-      "aim": {"from": 11, "to": 30, "speed": 10.6, "tilt": 30},
+      "motion": [{"from": 1, "to": 3, "vx": 0, "vy": 0}],
+      "aim": {"from": 4, "to": 23, "speed": 10.6, "tilt": 30},
       "hits": [
         {"from": 0, "to": 6, "x": 0, "y": 0.8, "x2": 0.268, "y2": 1.709, "r": 0.535, "damage": 1.2, "angle": 85, "base": 9, "growth": 0, "group": 0},
         {"from": 7, "to": 12, "x": 0, "y": 0.8, "x2": 0.268, "y2": 1.709, "r": 0.535, "damage": 1.2, "angle": 85, "base": 9, "growth": 0, "group": 1},
@@ -278,21 +278,21 @@
         }
       ]
     },
-    "special_down": {"name": "Slippery Puddle", "startup": 16, "active": 1, "recovery": 24, "spawn": "puddle"},
+    "special_down": {"name": "Slippery Puddle", "startup": 16, "active": 1, "recovery": 17, "spawn": "puddle"},
     "ledge_attack": {
       "name": "Tip Over",
-      "startup": 18,
-      "active": 4,
-      "recovery": 21,
+      "startup": 19,
+      "active": 3,
+      "recovery": 33,
       "invincible": 22,
       "hits": [{"x": 0.336, "y": 0.576, "x2": 1.12, "y2": 0.576, "r": 0.47, "damage": 6.7, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.4, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
       "name": "Wobble Upright",
-      "startup": 18,
-      "active": 8,
-      "recovery": 23,
+      "startup": 13,
+      "active": 7,
+      "recovery": 25,
       "invincible": 20,
       "hits": [{"x": -1.176, "y": 0.296, "x2": 1.176, "y2": 0.296, "r": 0.403, "damage": 5.8, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.4, "fromAngle": 180, "toAngle": -100}]

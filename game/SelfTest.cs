@@ -235,7 +235,7 @@ public sealed partial class SelfTest : Node
         void Look() { var at = Game.World.Fighters[0].Pos; Game.CloseUp = (new(at.X, at.Y + 1.6f, 7), new(at.X, at.Y + 1.3f, 0)); }
         void Close(float y = 1.9f) => Game.CloseUp = (new(0.6f, y + 0.4f, 11.5f), new(0.5f, y, 0));
         Yard("perfect_tom", "bonk", 0, 0.7f); Close(); yield return 5; var a = Game.World.Fighters[0]; var b = Game.World.Fighters[1];
-        b.Place(new(0.4f, 1.6f), -1); a.StartMove(a.Def.Moves["special_neutral"]); yield return 15; Check(Game.Overlay.Pops.Count > 0, "Dazzle pops"); Check(b.State == State.Stunned, "Dazzle catches a rival overhead"); Shot("pop_dazzle"); yield return 40; Check(Game.Overlay.Pops.Count == 0, "and the pop is soon gone");
+        var dazzle = a.Def.Moves["special_neutral"]; a.StartMove(dazzle); yield return dazzle.Startup - 11; b.Place(new(0.4f, 1.6f), -1); yield return 14; Check(Game.Overlay.Pops.Count > 0, "Dazzle pops"); Check(b.State == State.Stunned, "Dazzle catches a rival overhead"); Shot("pop_dazzle"); yield return 40; Check(Game.Overlay.Pops.Count == 0, "and the pop is soon gone");
         Yard("foxy", "bonk", 0, 1.1f); Close(); yield return 5; a = Game.World.Fighters[0]; b = Game.World.Fighters[1]; a.StartMove(a.Def.Moves["grab"]); for (int g = 0; g < 40 && Game.Overlay.Pops.Newest == ""; g++) yield return 1; Check(Game.Overlay.Pops.Newest != "", "a grab pops"); yield return 5; Shot("pop_grab"); yield return 5;
         Yard("bonk", "perfect_tom", 0, 1.8f); Close(); Game.Practice.Mode = DummyMode.Shield; yield return 30; a = Game.World.Fighters[0]; a.StartMove(a.Def.Moves["smash_side"]); for (int g = 0; g < 70 && Game.Overlay.Pops.Newest == ""; g++) yield return 1; Check(Game.Overlay.Pops.Newest != "", "a blocked hit pops"); yield return 5; Shot("pop_block"); yield return 5;
         foreach (float dmg in new[] { 20f, 70f, 140f })
@@ -1068,8 +1068,14 @@ public sealed partial class SelfTest : Node
         Check(Main.Roster.All(id => ResourceLoader.Exists($"res://icons/{id}.svg")), "every fighter has a small head"); Game.Prefs.Lives = was;
     }
 
+    // Windows gives a window nobody can see a coarse timer, which makes evenly paced frames come in lumps of 15.6 ms. This asks for the exact one,
+    // which a window on the screen always gets, so that a hidden test measures what a player would have.
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern nint GetCurrentProcess();
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool SetProcessInformation(nint process, int kind, uint[] state, int size);
+
     IEnumerable<int> Speed()
     {
+        if (!System.Environment.GetCommandLineArgs().Contains("--coarse-timer")) Say($"exact timer: {SetProcessInformation(GetCurrentProcess(), 4, [1, 4, 0], 12)}");
         Game.Prefs.Items = Game.Prefs.Hazards = true; if (Game.Prefs.SmoothMotion) Game.ToggleSmooth();      // a run that was cut short can leave it on
         for (int i = 0; i < 4; i++) { var s = Game.Slots[i]; s.On = s.Ready = true; s.Cpu = 9; s.Fighter = Main.Roster[i * 3]; }
         foreach (var st in Main.StageIds.Take(Main.Arenas))

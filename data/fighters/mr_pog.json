@@ -247,50 +247,50 @@
       "recovery": 29,
       "hits": [{"x": 0.4, "y": 1.12, "x2": 0.88, "y2": 1.12, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Knead", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 1}]},
+    "pummel": {"name": "Knead", "startup": 2, "active": 2, "recovery": 14, "hits": [{"damage": 1}]},
     "throw_forward": {
       "name": "Off the Shelf",
-      "startup": 7,
+      "startup": 26,
       "active": 1,
-      "recovery": 18,
+      "recovery": 32,
       "holdX": 1.39,
       "holdY": 0.5,
       "hits": [{"damage": 6.3, "angle": 40, "base": 19.0, "growth": 0.208}]
     },
     "throw_back": {
       "name": "Bored Toss",
-      "startup": 7,
+      "startup": 25,
       "active": 1,
-      "recovery": 20,
+      "recovery": 8,
       "holdX": -1.39,
       "holdY": 0.6,
       "hits": [{"damage": 7.3, "angle": 140, "base": 18.0, "growth": 0.267}]
     },
     "throw_up": {
       "name": "Cat Flap",
-      "startup": 7,
+      "startup": 29,
       "active": 1,
-      "recovery": 20,
+      "recovery": 21,
       "holdX": 0.2,
       "holdY": 2.14,
       "hits": [{"damage": 6.3, "angle": 88, "base": 19.0, "growth": 0.192}]
     },
     "throw_down": {
       "name": "Loaf",
-      "startup": 7,
+      "startup": 29,
       "active": 1,
-      "recovery": 20,
+      "recovery": 21,
       "holdX": 0.99,
       "holdY": 0.05,
       "hits": [{"damage": 6.3, "angle": 70, "base": 19.0, "growth": 0.112}]
     },
-    "special_neutral": {"name": "Hairball", "startup": 20, "active": 1, "recovery": 22, "spawn": "hairball"},
+    "special_neutral": {"name": "Hairball", "startup": 15, "active": 1, "recovery": 36, "spawn": "hairball"},
     "special_side": {
       "name": "Pounce Grab",
-      "startup": 17,
+      "startup": 15,
       "active": 12,
-      "recovery": 27,
-      "motion": [{"from": 8, "to": 29, "vx": 7.9}, {"from": 8, "to": 10, "vy": 5}],
+      "recovery": 30,
+      "motion": [{"from": 7, "to": 27, "vx": 8.28}, {"from": 7, "to": 9, "vy": 5}],
       "hits": [{"x": 0.428, "y": 1.12, "x2": 0.963, "y2": 1.12, "r": 0.482, "damage": 8.2, "angle": 45, "base": 18.0, "growth": 0.27, "unblockable": true}]
     },
     "special_up": {
@@ -298,7 +298,7 @@
       "startup": 8,
       "active": 18,
       "recovery": 20,
-      "landLag": 14,
+      "landLag": 30,
       "helpless": true,
       "oncePerAir": true,
       "motion": [{"from": 1, "to": 8, "vx": 0, "vy": 0}],
@@ -326,24 +326,24 @@
       "name": "Arched Back",
       "startup": 11,
       "active": 8,
-      "recovery": 24,
+      "recovery": 27,
       "hits": [{"x": -1.284, "y": 0.991, "x2": 1.284, "y2": 0.991, "r": 0.696, "damage": 6.9, "angle": 50, "base": 21.0, "growth": 0.24, "away": true}]
     },
     "ledge_attack": {
       "name": "Claws First",
-      "startup": 18,
-      "active": 4,
-      "recovery": 21,
-      "invincible": 22,
+      "startup": 25,
+      "active": 3,
+      "recovery": 27,
+      "invincible": 28,
       "hits": [{"x": 0.336, "y": 0.537, "x2": 1.456, "y2": 0.537, "r": 0.47, "damage": 8.5, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 1.7, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
       "name": "Always Lands on Feet",
-      "startup": 18,
-      "active": 8,
-      "recovery": 23,
-      "invincible": 20,
+      "startup": 17,
+      "active": 7,
+      "recovery": 21,
+      "invincible": 24,
       "hits": [{"x": -1.4, "y": 0.257, "x2": 1.4, "y2": 0.257, "r": 0.403, "damage": 7.4, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 1.6, "fromAngle": 180, "toAngle": -100}]
     }

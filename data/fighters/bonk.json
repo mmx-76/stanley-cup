@@ -161,28 +161,28 @@
       "recovery": 29,
       "hits": [{"x": 0.4, "y": 1.35, "x2": 1.18, "y2": 1.35, "r": 0.32, "effect": "grab"}]
     },
-    "pummel": {"name": "Headknock", "startup": 4, "active": 2, "recovery": 8, "hits": [{"damage": 2.4}]},
+    "pummel": {"name": "Headknock", "startup": 2, "active": 2, "recovery": 14, "hits": [{"damage": 2.4}]},
     "throw_forward": {
       "name": "Batter Up",
-      "startup": 7,
+      "startup": 13,
       "active": 1,
-      "recovery": 18,
+      "recovery": 23,
       "holdX": 1.41,
       "holdY": 0.5,
       "hits": [{"damage": 12.2, "angle": 40, "base": 19.0, "growth": 0.288}]
     },
     "throw_back": {
       "name": "Foul Ball",
-      "startup": 7,
+      "startup": 18,
       "active": 1,
-      "recovery": 20,
+      "recovery": 22,
       "holdX": -1.41,
       "holdY": 0.6,
       "hits": [{"damage": 13.5, "angle": 140, "base": 18.0, "growth": 0.368}]
     },
     "throw_up": {
       "name": "Sky High",
-      "startup": 7,
+      "startup": 18,
       "active": 1,
       "recovery": 20,
       "holdX": 0.2,
@@ -191,9 +191,9 @@
     },
     "throw_down": {
       "name": "Tent Peg",
-      "startup": 7,
+      "startup": 25,
       "active": 1,
-      "recovery": 20,
+      "recovery": 15,
       "holdX": 1.01,
       "holdY": 0.05,
       "hits": [{"damage": 10.9, "angle": 65, "base": 19.0, "growth": 0.112}]
@@ -212,9 +212,9 @@
     },
     "special_side": {
       "name": "Long Root",
-      "startup": 24,
+      "startup": 19,
       "active": 16,
-      "recovery": 38,
+      "recovery": 27,
       "hits": [
         {"from": 0, "to": 4, "x": 0.642, "y": 0.708, "x2": 2.247, "y2": 0.601, "r": 0.407, "damage": 4.1, "angle": 130, "base": 21.0, "growth": 0.08},
         {"from": 5, "to": 8, "x": 1.391, "y": 0.708, "x2": 3.424, "y2": 0.601, "r": 0.407, "damage": 4.1, "angle": 130, "base": 21.0, "growth": 0.08},
@@ -226,7 +226,7 @@
       "startup": 14,
       "active": 18,
       "recovery": 31,
-      "landLag": 14,
+      "landLag": 36,
       "helpless": true,
       "oncePerAir": true,
       "motion": [{"from": 1, "to": 14, "vx": 0, "vy": 0}],
@@ -235,9 +235,9 @@
     },
     "special_down": {
       "name": "Autumn Gale",
-      "startup": 10,
+      "startup": 16,
       "active": 26,
-      "recovery": 31,
+      "recovery": 32,
       "hits": [
         {"from": 0, "to": 15, "x": -2.0, "y": 1.0, "x2": 2.0, "y2": 1.0, "r": 0.6, "effect": "wind", "base": -4.5},
         {
@@ -258,19 +258,19 @@
     },
     "ledge_attack": {
       "name": "Branch Out",
-      "startup": 20,
-      "active": 4,
-      "recovery": 24,
-      "invincible": 24,
+      "startup": 25,
+      "active": 3,
+      "recovery": 27,
+      "invincible": 28,
       "hits": [{"x": 0.336, "y": 0.51, "x2": 1.658, "y2": 0.51, "r": 0.47, "damage": 8.7, "angle": 45, "base": 18.0, "growth": 0.14}],
       "swooshes": [{"x": 0.1, "y": 0.6, "r": 2.1, "fromAngle": 60, "toAngle": -20}]
     },
     "getup_attack": {
       "name": "Sweep the Leaves",
-      "startup": 20,
-      "active": 8,
-      "recovery": 26,
-      "invincible": 22,
+      "startup": 17,
+      "active": 7,
+      "recovery": 21,
+      "invincible": 24,
       "hits": [{"x": -1.602, "y": 0.23, "x2": 1.602, "y2": 0.23, "r": 0.403, "damage": 7.6, "angle": 45, "base": 18.0, "growth": 0.126, "away": true}],
       "swooshes": [{"x": 0, "y": 0.35, "r": 2.0, "fromAngle": 180, "toAngle": -100}]
     }
